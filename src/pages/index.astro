@@ -1598,7 +1598,8 @@ const structuredData = [
     }
   }
   @media (max-width: 720px) {
-    .story-logo-grid {
+    /* Skip the entire section when its logo grid is omitted on mobile. */
+    .story-evidence {
       display: none;
     }
   }
@@ -1837,6 +1838,30 @@ const structuredData = [
     .story-writing__feature-title
     span:first-child {
     text-decoration-thickness: 0.085em;
+  }
+  @media (min-width: 981px) {
+    .story-writing__feature-link {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .story-writing__feature-image {
+      /* Give spare row height to the image; wrapped titles keep their space. */
+      flex: 1 1 0;
+      block-size: 0;
+      min-block-size: clamp(170px, 16vw, 215px);
+      max-block-size: none;
+      aspect-ratio: auto;
+    }
+    .story-writing__feature-title {
+      flex: none;
+      margin: 0;
+    }
+    .story-writing__feature-title span:first-child {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
   }
   .story-writing__title {
     max-width: 16ch;
