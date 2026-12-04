@@ -456,7 +456,7 @@ async function main() {
     }
 
     // 3. Write static generated JSON file
-    await fs.writeFile(outputPath, JSON.stringify(generatedMap, null, 2), 'utf8');
+    await fs.writeFile(outputPath, JSON.stringify(generatedMap), 'utf8');
     console.log(`\nSuccessfully wrote static palette cache to ${outputPath}`);
     console.log(`Extraction run complete: ${successCount} new successful, ${failCount} failed.`);
 

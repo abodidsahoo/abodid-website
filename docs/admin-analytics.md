@@ -76,6 +76,10 @@ request, and transient API failures with actionable messages.
 
 ## Collection and legacy reporting architecture
 
+The Chart.js panel described below is historical and has been removed. The
+current `AnalyticsDashboardV2` uses the protected analytics-v2 API and does not
+require `chart.js` or `react-chartjs-2`; install dependencies from `package.json`.
+
 - `public/scripts/journey-tracker.js` records public page opens and active,
   visible engagement time. Admin, API, preview, test, and automated-browser
   traffic is excluded. Initial activity and behavioural evidence trigger compact

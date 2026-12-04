@@ -34,6 +34,14 @@ pnpm-debug.log*
 playwright-report/
 test-results/
 
+# Local document renders, screenshots and design reviews.
+/tmp/
+/work/section-header-review/
+/artifacts/creative-operations-case-study/rendered-*/
+/output/research-cleanup/
+/output/sitemap-qa/
+/output/rss-subscription-*.png
+
 # Private Family Land Register QA captures. These contain record text and must
 # remain local even though they are useful for visual acceptance checks.
 artifacts/land-register/

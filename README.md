@@ -58,18 +58,18 @@ The authenticated admin panel (`/admin/dashboard`) provides a complete SaaS mana
 ---
 
 ### 📊 1. Real-time Privacy-First Analytics Dashboard
-*Location:* [`src/components/admin/AnalyticsDashboard.jsx`](file:///Users/abodid/Documents/GitHub/personal-site/src/components/admin/AnalyticsDashboard.jsx) | *Docs:* [`docs/admin-analytics.md`](file:///Users/abodid/Documents/GitHub/personal-site/docs/admin-analytics.md)
+*Location:* [`src/components/admin/AnalyticsDashboardV2.jsx`](src/components/admin/AnalyticsDashboardV2.jsx) | *Docs:* [`docs/admin-analytics.md`](docs/admin-analytics.md)
 
 * **Human vs. Filtered Traffic Segmentation**: Automatically isolates genuine human engagement (sessions with $\ge 2$ seconds of active visibility) from bots, crawlers, and rapid bounces.
 * **Visitor Journey Tracking**: Logs anonymous page navigation sequences, time-on-page, active scrolling, and mobile menu interaction funnels without storing IP addresses.
-* **Live Telemetry & Visualizations**: Real-time line charts, country acquisition bar charts, and referral pie charts built with **Chart.js** and **Supabase Realtime**.
+* **Visitor Sessions & Journeys**: The current dashboard presents activity summaries, visitor sessions and navigation journeys using the protected analytics API.
 
 ---
 
 ### 📧 2. Newsletter Studio & Drag-and-Drop Sender
 *Location:* [`src/components/admin/NewsletterSender.jsx`](file:///Users/abodid/Documents/GitHub/personal-site/src/components/admin/NewsletterSender.jsx) & [`NewsletterBlockEditor.jsx`](file:///Users/abodid/Documents/GitHub/personal-site/src/components/admin/NewsletterBlockEditor.jsx)
 
-* **Block-Based Drag-and-Drop Editor**: Modular email composer powered by `@dnd-kit/core` and `@react-email/components`.
+* **Block-Based Drag-and-Drop Editor**: Modular email composer powered by `@dnd-kit/core` and the site's HTML email compiler.
 * **Media Integration**: Directly select photos from the internal media library via [`NewsletterMediaPicker.jsx`](file:///Users/abodid/Documents/GitHub/personal-site/src/components/admin/NewsletterMediaPicker.jsx).
 * **Batch Dispatching Engine**: Server-side transactional and campaign email broadcasting using the **Resend API**.
 
@@ -120,7 +120,7 @@ The authenticated admin panel (`/admin/dashboard`) provides a complete SaaS mana
 
 ### 📸 Photography & Moodboard Engine (`/photography`, `/moodboard`)
 * **Polaroid Scatter**: Physics-assisted drag-and-drop polaroid image layout (`PolaroidScatter.jsx`).
-* **Color Palette Extraction**: Dynamic dominant color palette extraction from photos using `colorthief`.
+* **Color Palette Extraction**: Shared palette processing with Sharp-based image extraction and generated palette data.
 * **Punctum Gallery Game**: Interactive visual trivia and photography perception game (`PunctumGame.jsx`).
 
 [Abodid's Master Tag Builder](public/docs/ABODID_MASTER_TAG_BUILDER.md) is the Moodboard's single artistic tagging methodology. The admin library runs it explicitly per image, returns one flat lowercase tag list, reuses the live vocabulary, and merges suggestions without replacing curator tags.
@@ -173,7 +173,7 @@ The platform features a bi-directional Obsidian note sync engine:
 An experimental browser-based touchless gesture navigation system:
 
 * **Location**: [`src/pages/hand-tracking-test.astro`](file:///Users/abodid/Documents/GitHub/personal-site/src/pages/hand-tracking-test.astro) & [`src/components/hand-tracking-test/`](file:///Users/abodid/Documents/GitHub/personal-site/src/components/hand-tracking-test)
-* **ML Stack**: TensorFlow.js (`@tensorflow-models/hand-pose-detection`) and MediaPipe (`@mediapipe/hands`).
+* **ML Stack**: TensorFlow.js (`@tensorflow-models/handpose`) and MediaPipe (`@mediapipe/hands`).
 * **Supported Gestures**:
   * 👌 **Pinch**: Drag and resize elements on the interactive canvas.
   * 👆 **Point**: Move custom liquid/pixel cursor followers ([`LiquidCursor.jsx`](file:///Users/abodid/Documents/GitHub/personal-site/src/components/LiquidCursor.jsx)).
@@ -234,7 +234,7 @@ personal-site/
 │   ├── components/                 # Reusable UI components & React Islands
 │   │   ├── admin/                  # SaaS Admin Panel UI components
 │   │   │   ├── AdminDashboard.jsx  # Main admin orchestrator
-│   │   │   ├── AnalyticsDashboard.jsx # Privacy-first analytics panel
+│   │   │   ├── AnalyticsDashboardV2.jsx # Privacy-first analytics panel
 │   │   │   ├── ContentEditor.jsx   # CMS editor for projects & work
 │   │   │   ├── MediaLibrary.jsx    # S3/R2 asset manager
 │   │   │   ├── NewsletterBlockEditor.jsx # Drag-and-drop email builder
