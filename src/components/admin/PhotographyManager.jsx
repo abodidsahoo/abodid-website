@@ -683,7 +683,15 @@ export default function PhotographyManager() {
           <div className="photography-primary-slug-row">
             <label>
               <span>URL slug</span>
-              <input value={form.slug} placeholder="photo-series" onChange={(event) => setField("slug", slugify(event.target.value))} />
+              <input
+                value={form.slug}
+                placeholder="photo-series"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                // Keep separators while typing; buildPayload normalizes the finished slug on save.
+                onChange={(event) => setField("slug", event.target.value)}
+              />
             </label>
           </div>
 
