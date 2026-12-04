@@ -39,7 +39,7 @@ export const siteDirectory = [
   {
     id: 'lab', title: 'Media Lab & experiments', href: '/lab',
     description: 'Interactive art, generative typography, gesture interfaces and creative tools.',
-    links: [page('lab'), link('Punctum: photographic attention', '/lab/punctum'), link('Image Flick', '/lab/image-flick'), link('Glyph Loom', '/lab/glyph-loom'), link('Sequence Room', '/lab/sequence-room'), link('Art in Every Corner', '/lab/art-in-every-corner'), link('Right-click to Moodboard', '/lab/moodboard-capture-pipeline'), link('Obsidian Tags Interactive Explorer', '/lab/obsidian-tags-interactive-explorer'), link('Audio visualiser', '/lab/audio-visualiser')],
+    links: [page('lab'), link('Punctum: photographic attention', '/lab/punctum'), link('Image Flick', '/lab/image-flick'), link('Glyph Loom', '/lab/glyph-loom'), link('Sequence Room', '/lab/sequence-room'), link('Art in Every Corner', '/lab/art-in-every-corner'), link('Moodboard Capture', '/lab/moodboard-capture-pipeline'), link('Obsidian Tags Interactive Explorer', '/lab/obsidian-tags-interactive-explorer'), link('Audio visualiser', '/lab/audio-visualiser')],
   },
   {
     id: 'curation', title: 'Curation & creative resources', href: '/resources',

@@ -1,7 +1,10 @@
 /* /reading extends the existing /blog card and filter language. */
-.reading-page .blog-masthead { background: var(--color-button); }
-.reading-page .blog-masthead h1 { max-width: none; font: var(--type-role-page-title-font); letter-spacing: var(--type-role-page-title-track); }
-.reading-page .blog-masthead__hero p { max-width: 31rem; }
+.reading-page .reading-masthead {
+  padding: var(--design-section-block) var(--design-page-gutter) 0;
+  border-bottom: 1px solid var(--color-text);
+  background: var(--color-button);
+  color: var(--color-button-text);
+}
 .reading-page .blog-archive { gap: clamp(22px, 3vw, 42px); }
 .reading-page .reading-section-heading { margin-top: 4px; }
 .reading-page .reading-section-heading > div:first-child { display: grid; gap: 10px; }

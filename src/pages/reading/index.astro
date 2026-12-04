@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageSectionHeader from "../../components/PageSectionHeader.astro";
 import ReadingFeed from "../../components/ReadingFeed.jsx";
 import { getPublicReadingFeed, istDate } from "../../lib/reading/publicFeed";
 import { breadcrumbJsonLd, personJsonLd } from "../../lib/seoData";
@@ -48,13 +49,13 @@ const description = "Five worthwhile readings on immersive media, art, photograp
 >
   <div class="blog-editorial">
     <div class="blog-file">
-      <header class="blog-masthead">
-        <p class="blog-file-tag">reading.log — a daily selection</p>
-        <div class="blog-masthead__hero">
-          <h1>Morning Digest</h1>
-          <p>Useful ideas from art, culture, research and creative technology. Five links, carefully chosen; always the original source.</p>
-        </div>
-      </header>
+      <div class="reading-masthead">
+        <PageSectionHeader
+          title="Morning Digest"
+          headingId="reading-heading"
+          introduction="Five daily links on art, culture, research and creative technology, straight to the source."
+        />
+      </div>
       <div class="blog-board">
         <ReadingFeed initialFeed={feed} initialTag={initialTag} initialError={feedError} client:load />
       </div>

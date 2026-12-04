@@ -315,16 +315,15 @@ const structuredData = [
     font-family: var(--font-display);
     text-wrap: balance;
     overflow-wrap: anywhere;
-    font: var(--type-role-page-title-font);
-    letter-spacing: var(--type-role-page-title-track);
+    font: var(--type-role-article-title-font);
+    letter-spacing: var(--type-role-article-title-track);
   }
 
   .blog-post-excerpt {
     margin: 0;
     color: color-mix(in srgb, var(--color-text) 82%, transparent);
-    font-family: var(--font-sans);
-    font-style: italic;
     font: var(--type-role-lead-font);
+    font-weight: var(--type-weight-bold);
     letter-spacing: var(--type-role-lead-track);
   }
 
@@ -847,11 +846,6 @@ const structuredData = [
 
     .blog-post-inner {
       padding-inline: 0.9rem;
-    }
-
-    .blog-post-title {
-        font: var(--type-role-page-title-font);
-        letter-spacing: var(--type-role-page-title-track);
     }
   }
 

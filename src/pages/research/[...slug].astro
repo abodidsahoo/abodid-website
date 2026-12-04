@@ -48,17 +48,19 @@ const nextResearchProject = currentIndex >= 0
   : null;
 
 const { blocks: displayBlocks, outcomeStatus, outcomeText } = researchPresentation(dbProject.blocks);
+const resolvedOutcomeText = outcomeText || dbProject.outcome || "";
 
 const project = {
   id: dbProject.slug || String(dbProject.id),
   slug: dbProject.slug || String(dbProject.id),
   title: dbProject.title,
+  category: dbProject.genre || "Research project",
   oneLineDescription: dbProject.description,
   context: dbProject.description,
   role: dbProject.role || "Lead Researcher",
   outcomeHeading: "Research Outcome",
-  outcomeStatus,
-  outcomeText,
+  outcomeStatus: outcomeStatus || (outcomeText ? null : dbProject.outcome || null),
+  outcomeText: resolvedOutcomeText,
   coverUrl: dbProject.cover_image || dbProject.image,
   coverAlt: dbProject.gallery_images?.[0]?.alt || `${dbProject.title} project cover`,
   experimentUrl: dbProject.experiment_url,

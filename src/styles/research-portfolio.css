@@ -78,48 +78,9 @@ body.research-portfolio-page .page-content-full { padding: 0; }
 
 .rp-projects {
   --rp-card-border: color-mix(in srgb, var(--color-text) 78%, transparent);
-  padding: clamp(3.5rem, 6vw, 5.5rem) clamp(1rem, 6vw, 6rem) 8px;
+  padding: var(--design-section-block) var(--design-page-gutter) 8px;
   background: var(--rp-blue);
   color: var(--rp-cream);
-}
-
-.rp-projects__header {
-  width: min(100%, 1480px);
-  margin: 0 auto clamp(5rem, 8vw, 8.5rem);
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
-  gap: 8px clamp(2rem, 6vw, 7rem);
-  align-items: end;
-  color: var(--rp-cream);
-}
-
-.rp-projects__header :is(h1, p) {
-  color: inherit;
-}
-
-.rp-projects__header .rp-eyebrow {
-  grid-column: 1 / -1;
-  color: var(--rp-yellow);
-}
-
-.rp-projects__header h1 {
-  margin: 0;
-  text-wrap: balance;
-  font: var(--type-role-page-title-font);
-  letter-spacing: var(--type-role-page-title-track);
-}
-
-.rp-projects__header h1 span {
-  display: block;
-}
-
-.rp-projects__header > p:last-child {
-  max-width: 40rem;
-  margin: 0;
-  text-wrap: pretty;
-  color: color-mix(in srgb, var(--color-primary-text) 90%, transparent);
-  font: var(--type-role-lead-font);
-  letter-spacing: var(--type-role-lead-track);
 }
 
 .rp-grid {
@@ -128,29 +89,33 @@ body.research-portfolio-page .page-content-full { padding: 0; }
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 8px;
+  row-gap: var(--project-catalogue-row-gap);
 }
 
 .rp-card {
   min-width: 0;
-  min-height: clamp(520px, 58vw, 680px);
+  min-height: clamp(540px, 54vw, 720px);
   border: 1px solid var(--rp-card-border);
   border-radius: clamp(18px, 2vw, 28px);
   overflow: hidden;
 }
 
-.rp-card:nth-child(4n + 1) { grid-column: span 7; }
-.rp-card:nth-child(4n + 2) { grid-column: span 5; }
-.rp-card:nth-child(4n + 3) { grid-column: span 5; }
-.rp-card:nth-child(4n) { grid-column: span 7; }
+.rp-card[data-span="7"] { grid-column: span 7; }
+.rp-card[data-span="5"] { grid-column: span 5; }
+.rp-card[data-span="6"] { grid-column: span 6; }
+.rp-card[data-span="12"],
 .rp-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .rp-card__shell {
+  height: 100%;
   min-height: inherit;
   padding: 10px;
   display: flex;
   flex-direction: column;
+  gap: clamp(1rem, 2vw, 1.5rem);
   color: inherit;
   text-decoration: none;
+  box-sizing: border-box;
 }
 
 a.rp-card__shell:is(:hover, :focus-visible) { color: inherit; }
@@ -188,96 +153,8 @@ a.rp-card__shell:is(:hover, :focus-visible) { color: inherit; }
   letter-spacing: var(--type-role-label-track);
 }
 
-.rp-card__copy {
-  padding: clamp(1.2rem, 2.2vw, 2rem) clamp(0.65rem, 1.4vw, 1.25rem) clamp(0.75rem, 1.4vw, 1.25rem);
-}
-
-.rp-card__meta {
-  padding-bottom: 0.9rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  border-bottom: 1px solid currentColor;
-  text-transform: uppercase;
-  font: var(--type-role-label-font);
-  letter-spacing: var(--type-role-label-track);
-}
-
-.rp-card__role {
-  max-width: 75%;
-  text-align: right;
-}
-
-.rp-card h2 {
-  margin: 1.35rem 0 0.75rem;
-  color: inherit;
-  text-wrap: balance;
-  font: var(--type-role-card-title-font);
-  letter-spacing: var(--type-role-card-title-track);
-}
-
-.rp-card__premise {
-  max-width: 44rem;
-  margin: 0;
-  text-wrap: pretty;
-  font: var(--type-role-body-font);
-  letter-spacing: var(--type-role-body-track);
-}
-
-.rp-card__themes {
-  margin: 1.25rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  list-style: none;
-}
-
-.rp-card__themes li {
-  padding: 0.42rem 0.65rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font: var(--type-role-label-font);
-  letter-spacing: var(--type-role-label-track);
-}
-
-.rp-card__destination {
-  min-height: 44px;
-  margin-top: 1.25rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  text-transform: uppercase;
-  font: var(--type-role-ui-font);
-  letter-spacing: var(--type-role-ui-track);
-}
-
-.rp-card__destination > span:first-child {
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 2px;
-}
-
-.rp-card__destination > span:last-child {
-  display: inline-block;
-  text-decoration: none;
-  transition: transform 180ms ease;
-}
-
 .rp-card__shell:hover .rp-card__media img,
 .rp-card__shell:focus-visible .rp-card__media img { transform: scale(1.025); }
-
-.rp-card__shell:hover .rp-card__destination > span:first-child,
-.rp-card__shell:focus-visible .rp-card__destination > span:first-child {
-  text-decoration-color: currentColor;
-}
-
-.rp-card__shell:hover .rp-card__destination > span:last-child,
-.rp-card__shell:focus-visible .rp-card__destination > span:last-child {
-  transform: translate(2px, -2px);
-}
 
 a.rp-card__shell:focus-visible {
   outline: 3px solid currentColor;
@@ -631,8 +508,9 @@ a.rp-card__shell:focus-visible {
 .rp-case[data-accent="orange"] { --case-accent: var(--rp-orange); }
 .rp-case[data-accent="purple"] { --case-accent: var(--rp-purple); }
 @media (max-width: 980px) {
-  .rp-projects__header { grid-template-columns: 1fr; }
+  .rp-card[data-span],
   .rp-card:nth-child(n) { grid-column: span 6; }
+  .rp-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
   .rp-proof-strip, .rp-practice, .rp-case__story, .rp-case__outcome { grid-template-columns: 1fr; }
   .rp-case__story h2 { position: static; }
@@ -683,10 +561,14 @@ a.rp-card__shell:focus-visible {
 }
 
 @media (max-width: 720px) {
-  .rp-projects { padding-inline: 1rem; }
+  .rp-card[data-span],
   .rp-card:nth-child(n) {
     grid-column: 1 / -1;
-    min-height: 560px;
+    min-height: 540px;
+  }
+
+  .rp-card__copy {
+    padding-bottom: clamp(2rem, 6vw, 2.75rem);
   }
 
   .rp-proof-strip,
@@ -729,13 +611,13 @@ a.rp-card__shell:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .rp-card__media img,
-  .rp-card__destination > span:last-child,
+  .rp-card__destination > b,
   .rp-button { transition-duration: 0.01ms; }
 
   .rp-card__shell:hover .rp-card__media img,
   .rp-card__shell:focus-visible .rp-card__media img,
-  .rp-card__shell:hover .rp-card__destination > span:last-child,
-  .rp-card__shell:focus-visible .rp-card__destination > span:last-child {
+  .rp-card__shell:hover .rp-card__destination > b,
+  .rp-card__shell:focus-visible .rp-card__destination > b {
     transform: none;
   }
 }

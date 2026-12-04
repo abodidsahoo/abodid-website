@@ -1,5 +1,6 @@
 import { supabase } from '../supabaseClient';
 import { isSupabaseConfigured } from './utils';
+import { researchPresentation } from '../researchPresentation.js';
 import type { Project, PhotographyProject, BlogPost, Film, ResearchPaper, WorkExperience, ServiceItem } from './types';
 import { featuredPhotography as mockPhotography, recentPosts as mockPosts } from '../../utils/mockData';
 import photographyCloudflare from '../../data/photographyCloudflare.generated.json';
@@ -86,14 +87,19 @@ export async function getResearchProjects({ featuredOnly = false }: { featuredOn
 
     return data
         .map((p: any) => {
+            const blocks = Array.isArray(p.blocks) ? p.blocks : [];
+            const presented = researchPresentation(blocks);
+            const fallbackOutcome = presented.outcomeStatus || presented.outcomeText || '';
             return {
                 ...p,
                 slug: p.slug,
                 href: `/research/${p.slug}`,
                 tags: Array.isArray(p.tags) ? p.tags : (p.tags ? p.tags.split(',') : []),
                 image: p.cover_image,
-                blocks: Array.isArray(p.blocks) ? p.blocks : [],
+                blocks,
+                genre: p.genre || 'Research project',
                 role: p.role || 'Research project',
+                outcome: p.outcome || fallbackOutcome,
                 accent: p.accent || 'lime'
             };
         })
@@ -117,13 +123,18 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
         console.error(`Error fetching research ${slug}:`, error);
         return null;
     }
+    const blocks = Array.isArray(data.blocks) ? data.blocks : [];
+    const presented = researchPresentation(blocks);
+    const fallbackOutcome = presented.outcomeStatus || presented.outcomeText || '';
     return {
         ...data,
         href: `/research/${data.slug}`,
         image: data.cover_image,
         tags: Array.isArray(data.tags) ? data.tags : [],
-        blocks: Array.isArray(data.blocks) ? data.blocks : [],
+        blocks,
+        genre: data.genre || 'Research project',
         role: data.role || 'Research project',
+        outcome: data.outcome || fallbackOutcome,
         accent: data.accent || 'lime',
         published: Boolean(data.published),
         experiment_url: data.experiment_url || data.link || null,

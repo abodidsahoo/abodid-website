@@ -1,8 +1,11 @@
 ---
 import HeroVaultTagsCard from "../HeroVaultTagsCard";
+import PageSectionHeader from "../PageSectionHeader.astro";
 import LazyAutoplayVideo from "../LazyAutoplayVideo.astro";
 import { getLabExperiments } from "../../data/labExperiments";
+import { computeTitleWeightedSpans } from "../../lib/cardLayout";
 import { labUrl } from "../../lib/labRoutes.js";
+import "../../styles/project-catalogue.css";
 
 interface Props {
   title?: string;
@@ -11,8 +14,8 @@ interface Props {
 }
 
 const {
-  title = "Selected Experiments",
-  introduction = "This is where I play with images, code, and culture to build interactive storytelling experiences.",
+  title = "Experiments",
+  introduction = "This is where I play with ideas and code to build interactive storytelling experiences.",
   absoluteLinks = false,
 } = Astro.props;
 
@@ -20,23 +23,21 @@ const experimentHref = (href: string) =>
   absoluteLinks ? labUrl(href) : href;
 
 const labExperiments = await getLabExperiments();
+const labSpans = computeTitleWeightedSpans(labExperiments);
 ---
 
 <section class="lab-catalogue" aria-labelledby="lab-catalogue-title">
-  <header class="lab-catalogue__header">
-    <p class="lab-label">Current collection · 2026</p>
-    <h1 id="lab-catalogue-title">{title}</h1>
-    <p>{introduction}</p>
-  </header>
+  <PageSectionHeader title={title} introduction={introduction} headingId="lab-catalogue-title" />
 
   <div class="lab-catalogue__grid">
     {
-      labExperiments.map((experiment) => {
+      labExperiments.map((experiment, position) => {
         const isInteractiveCard = experiment.cardVariant === "vault-tags";
         const href = experimentHref(experiment.href);
+        const resolvedOutcome = experiment.outcome || experiment.status;
 
         return (
-          <article class:list={["lab-card", `lab-card--${experiment.surface}`]}>
+          <article class:list={["lab-card", `lab-card--${experiment.surface}`]} data-span={labSpans[position]}>
             <a class="lab-card__shell" href={href}>
               <figure class:list={["lab-card__media", { "lab-card__media--interactive": isInteractiveCard }]}>
                 {isInteractiveCard ? (
@@ -71,15 +72,31 @@ const labExperiments = await getLabExperiments();
               </figure>
 
               <div class="lab-card__copy">
-                <div class="lab-card__meta">
-                  <span class="lab-card__index">{experiment.index}</span>
-                  <span class="lab-card__discipline">{experiment.discipline}</span>
-                </div>
+                <p class="lab-card__eyebrow">
+                  <span>{experiment.index}</span>
+                  <span>{experiment.discipline}</span>
+                </p>
                 <h3>{experiment.title}</h3>
-                <p>{experiment.description}</p>
+                <p class="lab-card__description">{experiment.description}</p>
+                {(experiment.role || resolvedOutcome) && (
+                  <dl class="lab-card__details">
+                    {experiment.role && (
+                      <div>
+                        <dt>Role</dt>
+                        <dd>{experiment.role}</dd>
+                      </div>
+                    )}
+                    {resolvedOutcome && (
+                      <div>
+                        <dt>Outcome</dt>
+                        <dd>{resolvedOutcome}</dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
                 <span class="lab-card__destination">
                   <span>{experiment.destinationLabel}</span>
-                  <span aria-hidden="true">↗</span>
+                  <b class="link-destination-arrow" aria-hidden="true">↗</b>
                 </span>
               </div>
             </a>
@@ -96,49 +113,9 @@ const labExperiments = await getLabExperiments();
 <style>
   .lab-catalogue {
     --pop-border: color-mix(in srgb, var(--color-text) 78%, transparent);
-    padding: clamp(3.5rem, 6vw, 5.5rem) clamp(1rem, 6vw, 6rem) 8px;
+    padding: var(--design-section-block) var(--design-page-gutter) 8px;
     background: var(--color-primary);
     color: var(--color-primary-text);
-  }
-
-  .lab-catalogue__header {
-    width: min(100%, 1480px);
-    margin: 0 auto clamp(5rem, 8vw, 8.5rem);
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
-    gap: 8px clamp(2rem, 6vw, 7rem);
-    align-items: end;
-    color: var(--color-primary-text);
-  }
-
-  .lab-catalogue__header :is(h1, h2, p) {
-    color: inherit;
-  }
-
-  .lab-label {
-    grid-column: 1 / -1;
-    margin: 0;
-    font: 750 clamp(0.68rem, 0.9vw, 0.78rem)/1.35 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-button);
-  }
-
-  .lab-catalogue__header :is(h1, h2) {
-    margin: 0;
-    font: 620 clamp(3.2rem, 6.5vw, 6.5rem)/0.9 var(--font-display);
-    letter-spacing: -0.055em;
-    text-wrap: balance;
-    color: var(--color-primary-text);
-  }
-
-  .lab-catalogue__header > p:last-child {
-    max-width: 40rem;
-    margin: 0;
-    font: 450 clamp(1.15rem, 1.5vw, 1.5rem)/1.42 var(--font-display);
-    letter-spacing: -0.015em;
-    text-wrap: pretty;
-    color: color-mix(in srgb, var(--color-primary-text) 90%, transparent);
   }
 
   .lab-catalogue__grid {
@@ -147,31 +124,30 @@ const labExperiments = await getLabExperiments();
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 8px;
+    row-gap: var(--project-catalogue-row-gap);
   }
 
   .lab-card {
-    min-height: clamp(520px, 58vw, 680px);
+    min-width: 0;
+    min-height: clamp(540px, 54vw, 720px);
     border: 1px solid var(--pop-border);
     border-radius: clamp(18px, 2vw, 28px);
     overflow: hidden;
   }
 
-  .lab-card:nth-child(4n + 1) {
+  .lab-card[data-span="7"] {
     grid-column: span 7;
   }
 
-  .lab-card:nth-child(4n + 2) {
+  .lab-card[data-span="5"] {
     grid-column: span 5;
   }
 
-  .lab-card:nth-child(4n + 3) {
-    grid-column: span 5;
+  .lab-card[data-span="6"] {
+    grid-column: span 6;
   }
 
-  .lab-card:nth-child(4n) {
-    grid-column: span 7;
-  }
-
+  .lab-card[data-span="12"],
   .lab-card:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
@@ -201,17 +177,22 @@ const labExperiments = await getLabExperiments();
     color: var(--color-text);
   }
 
-  .lab-card :is(h3, p, .lab-card__meta, .lab-card__destination) {
+  .lab-card__copy > :is(h3, p, dl),
+  .lab-card__eyebrow span,
+  .lab-card__details :is(dt, dd) {
     color: inherit;
   }
 
   .lab-card__shell {
+    height: 100%;
     min-height: inherit;
     padding: 10px;
     display: flex;
     flex-direction: column;
+    gap: clamp(1rem, 2vw, 1.5rem);
     color: inherit;
     text-decoration: none;
+    box-sizing: border-box;
   }
 
   a.lab-card__shell:is(:hover, :focus-visible) {
@@ -221,9 +202,8 @@ const labExperiments = await getLabExperiments();
   .lab-card__media {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9.5;
-    min-height: 260px;
-    flex: 1 1 auto;
+    aspect-ratio: 16 / 9;
+    flex: 0 0 auto;
     margin: 0;
     border: 1px solid currentColor;
     border-radius: clamp(10px, 1.2vw, 16px);
@@ -231,7 +211,8 @@ const labExperiments = await getLabExperiments();
     background: var(--color-text);
   }
 
-  .lab-card__media :is(img, video) {
+  .lab-card__media :global(img),
+  .lab-card__media :global(video) {
     width: 100%;
     height: 100%;
     display: block;
@@ -244,138 +225,53 @@ const labExperiments = await getLabExperiments();
     width: 100%;
     height: 100%;
   }
-  .lab-card__media picture img {
+  .lab-card__media :global(picture img) {
     object-fit: contain;
   }
 
   .lab-card__media--interactive {
     --home-next-border: 0;
     --home-next-radius-panel: 0;
+    min-height: 260px;
     background: var(--color-primary);
   }
 
-  .lab-card__copy {
-    padding: clamp(1.2rem, 2.2vw, 2rem) clamp(0.65rem, 1.4vw, 1.25rem) clamp(0.75rem, 1.4vw, 1.25rem);
-  }
-
-  .lab-card__meta {
-    padding-bottom: 0.9rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    border-bottom: 1px solid currentColor;
-    font: 750 clamp(0.68rem, 0.9vw, 0.78rem)/1.35 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .lab-card__discipline {
-    text-align: right;
-  }
-
-  .lab-card h3 {
-    margin: 1.35rem 0 0.75rem;
-    font: 620 clamp(2rem, 4vw, 4.4rem)/0.92 var(--font-display);
-    letter-spacing: -0.055em;
-  }
-
-  .lab-card p {
-    max-width: 44rem;
-    margin: 0;
-    font: 450 clamp(1rem, 1.12vw, 1.1rem)/1.5 var(--font-body);
-    text-wrap: pretty;
-  }
-
-  .lab-card__destination {
-    min-height: 44px;
-    margin-top: 1.5rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-    font: 750 0.78rem/1.35 var(--font-mono);
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-  }
-
-  .lab-card__destination > span:first-child {
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 4px;
-    text-decoration-thickness: 2px;
-  }
-
-  .lab-card__destination > span:last-child {
-    display: inline-block;
-    text-decoration: none;
-    transition: transform 180ms ease;
-  }
-
-  .lab-card__shell:hover .lab-card__media :is(img, video),
-  .lab-card__shell:focus-visible .lab-card__media :is(img, video) {
+  .lab-card__shell:hover .lab-card__media :global(img),
+  .lab-card__shell:hover .lab-card__media :global(video),
+  .lab-card__shell:focus-visible .lab-card__media :global(img),
+  .lab-card__shell:focus-visible .lab-card__media :global(video) {
     transform: scale(1.025);
   }
 
-  .lab-card__shell:hover .lab-card__destination > span:first-child,
-  .lab-card__shell:focus-visible .lab-card__destination > span:first-child,
-  .lab-card__destination:hover > span:first-child,
-  .lab-card__destination:focus-visible > span:first-child {
-    text-decoration-color: currentColor;
-  }
-
-  .lab-card__shell:hover .lab-card__destination > span:last-child,
-  .lab-card__shell:focus-visible .lab-card__destination > span:last-child,
-  .lab-card__destination:hover > span:last-child,
-  .lab-card__destination:focus-visible > span:last-child {
-    transform: translate(2px, -2px);
-  }
-
-  a.lab-card__shell:focus-visible {
-    outline: 3px solid currentColor;
-    outline-offset: -6px;
-  }
-
-  a.lab-card__destination {
-    width: fit-content;
-    color: inherit;
-    text-decoration: none;
-  }
-
   @media (max-width: 980px) {
-    .lab-catalogue__header {
-      grid-template-columns: 1fr;
-    }
-
+    .lab-card[data-span],
     .lab-card:nth-child(n) {
       grid-column: span 6;
     }
 
-    .lab-card:nth-child(3) {
-      grid-column: span 12;
+    .lab-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
   }
 
   @media (max-width: 720px) {
-    .lab-catalogue {
-      padding-inline: 1rem;
-    }
-
+    .lab-card[data-span],
     .lab-card:nth-child(n) {
       grid-column: 1 / -1;
-      min-height: 560px;
+      min-height: 540px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lab-card__media :is(img, video),
-    .lab-card__destination > span:last-child {
+    .lab-card__media :global(img),
+    .lab-card__media :global(video) {
       transition-duration: 0.01ms;
     }
 
-    .lab-card__shell:hover .lab-card__media :is(img, video),
-    .lab-card__shell:focus-visible .lab-card__media :is(img, video),
-    .lab-card__shell:hover .lab-card__destination > span:last-child,
-    .lab-card__shell:focus-visible .lab-card__destination > span:last-child {
+    .lab-card__shell:hover .lab-card__media :global(img),
+    .lab-card__shell:hover .lab-card__media :global(video),
+    .lab-card__shell:focus-visible .lab-card__media :global(img),
+    .lab-card__shell:focus-visible .lab-card__media :global(video) {
       transform: none;
     }
   }

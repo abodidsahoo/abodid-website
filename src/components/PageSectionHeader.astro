@@ -1,0 +1,78 @@
+---
+interface Props {
+  title: string;
+  introduction: string;
+  headingId: string;
+  headingLevel?: "h1" | "h2";
+}
+
+const { title, introduction, headingId, headingLevel = "h1" } = Astro.props;
+const Heading = headingLevel;
+---
+
+<header class="page-section-header" aria-labelledby={headingId}>
+  <div class="page-section-header__layout">
+    <Heading class="page-section-header__title" id={headingId}>{title}</Heading>
+    <p class="page-section-header__introduction">{introduction}</p>
+  </div>
+</header>
+
+<style>
+  .page-section-header {
+    container: page-section-header / inline-size;
+    inline-size: min(100%, 1480px);
+    margin: 0 auto 4rem;
+    color: inherit;
+  }
+
+  .page-section-header__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+    gap: 1.25rem 2rem;
+    align-items: end;
+    align-items: last baseline;
+  }
+
+  .page-section-header__title {
+    min-inline-size: 0;
+    margin: 0;
+    color: inherit;
+    font: var(--type-role-display-font);
+    letter-spacing: var(--type-role-display-track);
+    overflow-wrap: anywhere;
+    text-wrap: wrap;
+    text-wrap: balance;
+  }
+
+  .page-section-header__introduction {
+    min-inline-size: 0;
+    max-inline-size: var(--type-measure-page-intro);
+    justify-self: end;
+    margin: 0;
+    color: inherit;
+    font: var(--type-role-lead-compact-font);
+    letter-spacing: var(--type-role-lead-track);
+    overflow-wrap: anywhere;
+    text-wrap: wrap;
+    text-wrap: balance;
+  }
+
+  /* Stack before the introduction becomes a narrow strip beside the title. */
+  @container page-section-header (inline-size < 69rem) {
+    .page-section-header__layout {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .page-section-header__introduction {
+      justify-self: start;
+    }
+  }
+
+  @container page-section-header (inline-size < 37.5rem) {
+    .page-section-header__introduction {
+      font: var(--type-role-body-font);
+      letter-spacing: var(--type-role-body-track);
+    }
+  }
+</style>

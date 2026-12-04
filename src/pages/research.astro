@@ -1,8 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageSectionHeader from "../components/PageSectionHeader.astro";
 import { getResearchProjects } from "../lib/api";
+import { computeTitleWeightedSpans } from "../lib/cardLayout";
 import { breadcrumbJsonLd, personJsonLd } from "../lib/seoData";
 import "../styles/research-portfolio.css";
+import "../styles/project-catalogue.css";
 
 
 Astro.response.headers.set(
@@ -15,6 +18,7 @@ Astro.response.headers.set(
 );
 
 const researchProjects = await getResearchProjects({ featuredOnly: true });
+const researchSpans = computeTitleWeightedSpans(researchProjects);
 
 const title = "Research — Abodid Sahoo";
 const description =
@@ -46,17 +50,11 @@ const structuredData = [
       id="projects"
       aria-labelledby="projects-heading"
     >
-      <header class="rp-projects__header">
-        <p class="rp-eyebrow">Current collection · 2026</p>
-        <h1 id="projects-heading">
-          <span>Selected</span>
-          <span>Research Projects</span>
-        </h1>
-        <p>
-          Selected projects, papers and ongoing inquiries developed across
-          academic and creative contexts.
-        </p>
-      </header>
+      <PageSectionHeader
+        title="Research"
+        headingId="projects-heading"
+        introduction="This is where my curiosity peaks and I deep dive into questions that doesn't let me sleep."
+      />
 
       <div class="rp-grid">
         {
@@ -65,6 +63,7 @@ const structuredData = [
               class="rp-card"
               data-accent={project.accent}
               data-pop-surface={project.accent}
+              data-span={researchSpans[index]}
             >
               <a class="rp-card__shell" href={`/research/${project.slug}`}>
                 <figure class="rp-card__media">
@@ -80,23 +79,27 @@ const structuredData = [
                   )}
                 </figure>
                 <div class="rp-card__copy">
-                  <div class="rp-card__meta">
-                    <span class="rp-card__index">{String(index + 1).padStart(2, "0")}</span>
-                    <span class="rp-card__role">{project.role}</span>
-                  </div>
+                  <p class="rp-card__eyebrow">
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <span>{project.genre || "Research project"}</span>
+                  </p>
                   <h2>{project.title}</h2>
                   <p class="rp-card__premise">{project.description}</p>
-                  <ul
-                    class="rp-card__themes"
-                    aria-label={`${project.title} themes`}
-                  >
-                    {(project.tags || []).map((theme) => (
-                      <li>{theme}</li>
-                    ))}
-                  </ul>
+                  <dl class="rp-card__details">
+                    <div>
+                      <dt>Role</dt>
+                      <dd>{project.role}</dd>
+                    </div>
+                    {project.outcome && (
+                      <div>
+                        <dt>Outcome</dt>
+                        <dd>{project.outcome}</dd>
+                      </div>
+                    )}
+                  </dl>
                   <span class="rp-card__destination">
                     <span>Open case study</span>
-                    <span aria-hidden="true">↗</span>
+                    <b class="link-destination-arrow" aria-hidden="true">↗</b>
                   </span>
                 </div>
               </a>

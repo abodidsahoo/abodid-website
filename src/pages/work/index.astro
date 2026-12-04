@@ -1,7 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageSectionHeader from "../../components/PageSectionHeader.astro";
 import InlineInquiryForm from "../../components/InlineInquiryForm.astro";
 import LazyAutoplayVideo from "../../components/LazyAutoplayVideo.astro";
+import "../../styles/project-catalogue.css";
 import {
   cloudflareExhibitionFallbacks,
   getHomeStorytellingContent,
@@ -24,16 +26,14 @@ const description = "A curated portfolio of multidisciplinary projects spanning 
 >
   <main class="story-home">
     <section class="story-work" id="selected-work" aria-labelledby="selected-work-heading">
-      <header class="story-work__header">
-        <h1 id="selected-work-heading">Selected Work</h1>
-        <p>
-          A selection of projects across research, creative direction,
-          photography, film, exhibitions and technology.
-        </p>
-      </header>
+      <PageSectionHeader
+        title="Work"
+        headingId="selected-work-heading"
+        introduction="A selection of projects across creative direction, exhibitions, research and technology."
+      />
       <div class="story-work__grid">
         {content.projects.map((project, index) => (
-          <a class={`story-project story-project--${index + 1}`} href={project.href} data-auto-contrast>
+          <a class="story-project" href={project.href} data-auto-contrast>
             <figure>
               {project.heroImage ? (
                 <img
@@ -293,39 +293,10 @@ const description = "A curated portfolio of multidisciplinary projects spanning 
     overflow: clip;
   }
 
-  body.story-home-page a:hover,
-  body.story-home-page a:focus-visible {
-    color: inherit;
-    text-decoration: none;
-  }
-
   .story-work {
-    padding: clamp(3.5rem, 6vw, 5.5rem) clamp(1rem, 6vw, 6rem) var(--home-next-gap);
+    padding: var(--design-section-block) var(--design-page-gutter) var(--home-next-gap);
     background: var(--color-primary);
     color: var(--color-primary-text);
-  }
-  .story-work__header {
-    width: min(100%, 1480px);
-    margin: 0 auto clamp(5rem, 8vw, 8.5rem);
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
-    gap: var(--home-next-gap) clamp(2rem, 6vw, 7rem);
-    align-items: end;
-  }
-  .story-work__header h1 {
-    margin: 0;
-    color: inherit;
-    text-wrap: balance;
-    font: var(--type-role-page-title-font);
-    letter-spacing: var(--type-role-page-title-track);
-  }
-  .story-work__header p {
-    max-width: 40rem;
-    margin: 0;
-    color: color-mix(in srgb, var(--color-primary-text) 90%, transparent);
-    text-wrap: pretty;
-    font: var(--type-role-lead-font);
-    letter-spacing: var(--type-role-lead-track);
   }
   .story-work__grid {
     width: min(100%, 1480px);
@@ -333,47 +304,35 @@ const description = "A curated portfolio of multidisciplinary projects spanning 
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--home-next-gap);
+    row-gap: var(--project-catalogue-row-gap);
     align-items: stretch;
   }
   .story-project {
-    grid-column: span 6;
+    --project-card-foreground: var(--color-text);
+    grid-column: span 7;
     min-height: clamp(540px, 54vw, 720px);
     min-width: 0;
-    padding: var(--home-next-card-inset) var(--home-next-card-inset) clamp(1.1rem, 2vw, 1.6rem);
+    padding: var(--home-next-card-inset);
     display: flex;
     flex-direction: column;
-    gap: var(--home-next-gap);
+    gap: clamp(1rem, 2vw, 1.5rem);
     overflow: hidden;
     border: var(--home-next-border);
     border-radius: var(--home-next-radius-panel);
     background: var(--color-secondary);
-    color: var(--color-text);
+    color: var(--surface-foreground, var(--project-card-foreground));
     text-decoration: none;
     transition: transform var(--home-next-motion), box-shadow var(--home-next-motion);
   }
-  .story-project:hover .story-project__link > span,
-  .story-project:focus-visible .story-project__link > span {
-    text-decoration: underline;
-    text-underline-offset: 3.5px;
-    text-decoration-thickness: 1.5px;
-  }
-  .story-project:hover .story-project__link b,
-  .story-project:focus-visible .story-project__link b {
-    text-decoration: none;
-    transform: translate(2px, -2px);
-  }
-  .story-project:nth-child(6n + 1) { background: var(--color-secondary); color: var(--color-text); }
-  .story-project:nth-child(6n + 2) { background: var(--color-primary); color: var(--color-primary-text); }
-  .story-project:nth-child(6n + 3) { background: var(--color-secondary); color: var(--color-text); }
-  .story-project:nth-child(6n + 4) { background: var(--color-primary); color: var(--color-primary-text); }
-  .story-project:nth-child(6n + 5) { background: var(--color-button); color: var(--color-button-text); }
-  .story-project:nth-child(6n + 6) { background: var(--color-secondary); color: var(--color-text); }
-  .story-project--1 { grid-column: span 7; }
-  .story-project--2 { grid-column: span 5; }
-  .story-project--3 { grid-column: span 5; }
-  .story-project--4 { grid-column: span 7; }
-  .story-project--5 { grid-column: span 7; }
-  .story-project--6 { grid-column: span 5; }
+  .story-project:nth-child(6n + 1) { background: var(--color-secondary); }
+  .story-project:nth-child(6n + 2) { background: var(--color-primary); --project-card-foreground: var(--color-primary-text); }
+  .story-project:nth-child(6n + 3) { background: var(--color-secondary); }
+  .story-project:nth-child(6n + 4) { background: var(--color-primary); --project-card-foreground: var(--color-primary-text); }
+  .story-project:nth-child(6n + 5) { background: var(--color-button); --project-card-foreground: var(--color-button-text); }
+  .story-project:nth-child(6n + 6) { background: var(--color-secondary); }
+  .story-project:nth-child(4n + 2),
+  .story-project:nth-child(4n + 3) { grid-column: span 5; }
+  .story-project:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .story-project figure {
     min-height: 280px;
     margin: 0;
@@ -396,85 +355,6 @@ const description = "A curated portfolio of multidisciplinary projects spanning 
   .story-project:hover figure video {
     transform: scale(1.025);
   }
-  .story-project__copy {
-    padding: .85rem clamp(.35rem, .8vw, .7rem) 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .story-project__copy :is(h3, p, span, dt, dd) {
-    color: inherit;
-  }
-  .story-project__copy > p:first-child {
-    display: flex;
-    align-items: center;
-    gap: .7rem;
-    margin: 0 0 .4rem;
-    text-transform: uppercase;
-    font: var(--type-role-label-font);
-    letter-spacing: var(--type-role-label-track);
-  }
-  .story-project__copy > p:first-child span {
-    color: inherit;
-    opacity: .9;
-  }
-  .story-project h3 {
-    margin: 0 0 .5rem;
-    color: inherit;
-    text-wrap: balance;
-    overflow-wrap: break-word;
-    font: var(--type-role-card-title-font);
-    letter-spacing: var(--type-role-card-title-track);
-  }
-  .story-project__summary {
-    max-width: 48rem;
-    margin: 0 0 1rem;
-    color: inherit;
-    font: var(--type-role-body-font);
-    letter-spacing: var(--type-role-body-track);
-  }
-  .story-project dl {
-    margin: 0;
-    padding-top: .85rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 1rem 1.5rem;
-    border-top: 1px solid currentColor;
-  }
-  .story-project dl div {
-    display: flex;
-    flex-direction: column;
-    gap: .3rem;
-    min-width: 0;
-  }
-  .story-project dt {
-    margin: 0;
-    color: inherit;
-    text-transform: uppercase;
-    opacity: .85;
-    font: var(--type-role-label-font);
-    letter-spacing: var(--type-role-label-track);
-  }
-  .story-project dd {
-    margin: 0;
-    color: inherit;
-    text-wrap: pretty;
-    font: var(--type-role-label-font);
-    letter-spacing: var(--type-role-label-track);
-  }
-  .story-project__link {
-    margin-top: 1.1rem;
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    text-transform: uppercase;
-    font: var(--type-role-ui-font);
-    letter-spacing: var(--type-role-ui-track);
-  }
-  .story-project__link b {
-    display: inline-block;
-    transition: transform var(--home-next-motion);
-  }
-
   .story-enquiry {
     --type-h2-color: var(--color-surface);
     padding-block: clamp(4rem, 6.5vw, 7rem);
@@ -494,17 +374,10 @@ const description = "A curated portfolio of multidisciplinary projects spanning 
     color: var(--color-primary-text);
   }
 
-  @media (max-width: 980px) {
-    .story-work__header { grid-template-columns: 1fr; }
-  }
-
   @media (max-width: 720px) {
-    .story-work { padding-inline: 1rem; }
-    .story-work__header { margin-bottom: clamp(3.5rem, 16vw, 5rem); }
-    .story-work__grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-    .story-project, .story-project--1, .story-project--2, .story-project--3, .story-project--4, .story-project--5, .story-project--6 { grid-column: 1; min-height: 540px; margin-top: 0; padding-top: 10px; }
+    .story-work__grid { display: grid; grid-template-columns: 1fr; gap: var(--project-catalogue-row-gap); }
+    .story-project:nth-child(n) { grid-column: 1; min-height: 540px; margin-top: 0; }
     .story-project figure { min-height: 280px; aspect-ratio: auto; }
-    .story-project dl { grid-template-columns: 1fr; }
     :is(.story-enquiry) { padding-inline: 1rem; }
   }
 </style>

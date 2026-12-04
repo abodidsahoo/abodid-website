@@ -10,6 +10,8 @@ export type LabExperiment = {
   title: string;
   description: string;
   discipline: string;
+  role?: string;
+  outcome?: string;
   status: string;
   year: string;
   href: string;
@@ -33,6 +35,8 @@ type LabCatalogueRow = {
   title: string;
   description: string;
   discipline: string;
+  role: string | null;
+  outcome: string | null;
   status_label: string;
   year_label: string;
   destination_path: string;
@@ -52,6 +56,8 @@ const obsidianVaultExperiment: Omit<LabExperiment, "index"> = {
   description:
     "A public, interactive interface for my local Obsidian vault, synced through GitHub with tag filtering, SEO-friendly shareable notes, and an AI-powered RAG pipeline for semantic search across my knowledge base.",
   discipline: "Knowledge systems · Creative technology",
+  role: "Information Architecture · RAG Pipeline",
+  outcome: "Living synced digital garden",
   status: "Live system",
   year: "2026",
   href: "/obsidian-vault",
@@ -65,17 +71,19 @@ const obsidianVaultExperiment: Omit<LabExperiment, "index"> = {
 
 const moodboardCaptureExperiment: Omit<LabExperiment, "index"> = {
   id: "moodboard-capture-pipeline",
-  title: "Right-click to Moodboard",
+  title: "Moodboard Capture",
   description:
-    "A cross-device capture pipeline that turns an image in Chrome or Finder into a responsive, live visual reference without opening an upload dashboard.",
-  discipline: "Creative tooling · Media infrastructure",
+    "A lightweight browser tool that lets me collect images from anywhere on the web and build a live, organised moodboard in seconds.",
+  discipline: "Creative tooling · Visual research",
+  role: "Product Design · UX · Creative Coding",
+  outcome: "Browser extension + live moodboard workflow",
   status: "Live system",
   year: "2026",
   href: "/lab/moodboard-capture-pipeline",
-  destinationLabel: "Read the case study",
-  thumbnail: "/images/lab/moodboard-capture-pipeline.svg",
+  destinationLabel: "Explore the Tool",
+  thumbnail: "/images/lab/moodboard-capture-pipeline.webp",
   thumbnailAlt:
-    "Diagram showing images moving from Chrome and Finder through a secure cloud pipeline into a live moodboard",
+    "Moodboard Capture frosted browser window preview showing curated photography, colour swatches, and a floating capture button being clicked",
   surface: "pink",
   cardVariant: "media",
 };
@@ -86,6 +94,8 @@ const artistGlobeExperiment: Omit<LabExperiment, "index"> = {
   description:
     "An urge to discover artists beyond the familiar art-world routes, turned into a playful globe. Wander, roll the die, and follow a new practice into the world.",
   discipline: "Artist atlas · Spatial discovery",
+  role: "Concept · Spatial Data · Full-stack",
+  outcome: "Live interactive global atlas",
   status: "Interactive experiment",
   year: "2026",
   href: "/lab/art-in-every-corner",
@@ -105,6 +115,8 @@ const fallbackLabExperiments: Omit<LabExperiment, "index">[] = [
     description:
       "A participatory study of the detail in a photograph that catches, moves, or stays with each viewer.",
     discipline: "Visual attention · Participatory AI",
+    role: "Research · Experience Design · AI Prototyping",
+    outcome: "Live interactive app",
     status: "Live",
     year: "2026",
     href: "/lab/punctum",
@@ -122,6 +134,8 @@ const fallbackLabExperiments: Omit<LabExperiment, "index">[] = [
     description:
       "A physics-led photo stack controlled by cursor movement, hand gestures, and an optional voice trigger.",
     discipline: "Gesture interface · Photography",
+    role: "Concept · Interaction Design · Prototyping",
+    outcome: "Live gesture-controlled app",
     status: "Prototype",
     year: "2026",
     href: "/lab/image-flick",
@@ -138,6 +152,8 @@ const fallbackLabExperiments: Omit<LabExperiment, "index">[] = [
     description:
       "A generative typography instrument that reconstructs live letterforms from modular bars, dots, crosses, and woven structures.",
     discipline: "Generative typography · Creative coding",
+    role: "Concept · Generative Systems · Canvas",
+    outcome: "Live generative typography tool",
     status: "Live",
     year: "2026",
     href: "/lab/glyph-loom",
@@ -153,6 +169,8 @@ const fallbackLabExperiments: Omit<LabExperiment, "index">[] = [
     description:
       "An immersive table for scattering, rearranging, and discovering new relationships between photographs.",
     discipline: "Photo archive · Spatial interaction",
+    role: "Concept · Interaction Design · Full-stack",
+    outcome: "Live interactive workspace",
     status: "Prototype",
     year: "2026",
     href: "/lab/sequence-room",
@@ -171,6 +189,8 @@ const fallbackLabExperiments: Omit<LabExperiment, "index">[] = [
     description:
       "A living, cursor-led window into my Obsidian knowledge system, where movement reveals the ideas and connections shaping my work.",
     discipline: "Knowledge systems · Creative technology",
+    role: "Creative Coding · Interface Design",
+    outcome: "Live cursor-led tag explorer",
     status: "Live system",
     year: "2026",
     href: "/lab/obsidian-tags-interactive-explorer",
@@ -189,6 +209,8 @@ const fallbackLabExperiments: Omit<LabExperiment, "index">[] = [
     description:
       "A live sound-to-image instrument that turns local tracks or Chrome-tab audio into responsive waveforms and magnetic fields you can tune in real time.",
     discipline: "Sound visualisation · Creative coding",
+    role: "Creative Coding · Web Audio · Visuals",
+    outcome: "Live browser audio instrument",
     status: "Live experiment",
     year: "2026",
     href: "/lab/audio-visualiser",
@@ -248,6 +270,8 @@ const restoreRequiredLocalExperiments = (
     restored[index] = {
       ...restored[index],
       ...(import.meta.env.DEV ? artistGlobeExperiment : {}),
+      role: restored[index].role || artistGlobeExperiment.role,
+      outcome: restored[index].outcome || artistGlobeExperiment.outcome,
       thumbnailPoster: artistGlobeExperiment.thumbnailPoster,
     };
   }
@@ -263,6 +287,8 @@ const mapCatalogueRow = (
   title: row.title,
   description: row.description,
   discipline: row.discipline,
+  role: row.role || undefined,
+  outcome: row.outcome || row.status_label || undefined,
   status: row.status_label,
   year: row.year_label,
   href: row.destination_path,
@@ -281,7 +307,7 @@ export async function getLabExperiments({ strict = false } = {}): Promise<LabExp
     const { data, error } = await supabase
       .from("lab_catalogue_entries")
       .select(
-        "entry_key,title,description,discipline,status_label,year_label,destination_path,destination_label,thumbnail_url,video_url,thumbnail_alt,surface,card_variant,preview_heading,preview_cta,sort_order,created_at,updated_at",
+        "entry_key,title,description,discipline,role,outcome,status_label,year_label,destination_path,destination_label,thumbnail_url,video_url,thumbnail_alt,surface,card_variant,preview_heading,preview_cta,sort_order,created_at,updated_at",
       )
       .eq("visible", true)
       .order("sort_order", { ascending: true });

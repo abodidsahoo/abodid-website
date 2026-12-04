@@ -45,6 +45,8 @@ const EMPTY_ENTRY = {
     title: '',
     description: '',
     discipline: '',
+    role: '',
+    outcome: '',
     status_label: 'Live',
     year_label: String(new Date().getFullYear()),
     destination_path: '/lab/',
@@ -77,6 +79,8 @@ const normalizeEntry = (row = {}) => ({
     title: String(row.title || ''),
     description: String(row.description || ''),
     discipline: String(row.discipline || ''),
+    role: String(row.role || ''),
+    outcome: String(row.outcome || ''),
     status_label: String(row.status_label || ''),
     year_label: String(row.year_label || ''),
     destination_path: String(row.destination_path || ''),
@@ -229,6 +233,8 @@ export default function LabExperimentsManager() {
             title: draft.title.trim(),
             description: draft.description.trim(),
             discipline: draft.discipline.trim(),
+            role: draft.role.trim(),
+            outcome: draft.outcome.trim(),
             status_label: draft.status_label.trim(),
             year_label: draft.year_label.trim(),
             destination_path: draft.destination_path.trim(),
@@ -408,8 +414,12 @@ export default function LabExperimentsManager() {
                                 </div>
                                 <Field id="lab-description" label="Description" value={draft.description} rows={4} onChange={(description) => patchDraft({ description })} placeholder="A short description for the catalogue card." />
                                 <div className="lab-admin-field-grid">
-                                    <Field id="lab-discipline" label="Discipline" value={draft.discipline} onChange={(discipline) => patchDraft({ discipline })} placeholder="Creative coding · Typography" />
+                                    <Field id="lab-discipline" label="Genre / Discipline" value={draft.discipline} onChange={(discipline) => patchDraft({ discipline })} placeholder="Creative coding · Typography" />
                                     <Field id="lab-status" label="Status" value={draft.status_label} onChange={(status_label) => patchDraft({ status_label })} placeholder="Live" />
+                                </div>
+                                <div className="lab-admin-field-grid">
+                                    <Field id="lab-role" label="Your role" value={draft.role} onChange={(role) => patchDraft({ role })} placeholder="Concept · Interaction Design · Prototyping" />
+                                    <Field id="lab-outcome" label="Outcome" value={draft.outcome} onChange={(outcome) => patchDraft({ outcome })} placeholder="Live interactive app" />
                                 </div>
                                 <Field id="lab-year" label="Year" value={draft.year_label} onChange={(year_label) => patchDraft({ year_label })} placeholder="2026" />
                             </section>

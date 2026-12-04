@@ -103,12 +103,57 @@ for compact article subsections: 24px / 600, subordinate to card-sized section
 headings and above body copy. The newsletter byline uses the compact 24px lead
 size, rather than inventing another fluid scale.
 
+Project titles in the Work, Research and Lab catalogues intentionally share
+the original Lab treatment through `--type-role-project-title-font` and
+`--type-role-project-title-track`: 32–70.4px, weight 620, line height 0.92 and
+tracking -0.055em. This requested editorial exception applies only to project
+catalogue titles; ordinary card titles retain the v2 role. Titles balance their
+lines and may wrap long words so narrow cards can grow with their content.
+
+`src/styles/project-catalogue.css` owns the shared Work, Research and Lab card
+copy spacing, metadata and destination links. Eyebrows and Role/Outcome labels
+use the 14px metadata role, medium weight and uppercase; values keep their
+authored case at the same size in regular weight with body tracking. Metadata
+columns stack on phones. Destination labels use the 16px interface role in
+uppercase, with a 44px minimum height and no button box or hover colour fill.
+Hover and keyboard focus underline only the label span; the separate `↗`
+indicator stays undecorated. Work repeats 7:5, then 5:7 card spans for every pair
+on wide screens and stacks on phones; a final unpaired card fills the row.
+
+Blog and journal article titles use `--type-role-article-title-font` and
+`--type-role-article-title-track` (36–56px, weight 750, line height 1.08 and
+tracking -0.04em), stepping down from the 48–80px page-title role so multi-word
+headlines break cleanly inside the 740px reading frame while staying distinct
+from the 24–32px excerpt lead below them.
+
 Cap reading columns with `--type-measure-body` (62ch), introductory text with
 `--type-measure-lead` (32ch), and headings where appropriate with
 `--type-measure-heading` (20ch). Narrow containers can shrink below these caps.
 Use natural wrapping and content-driven heights. Adjust layout or stack adjacent
 actions when text needs room; do not shrink text to fit a card. Keep semantic
 heading order independent of visual size. Test at 320px and with enlarged text.
+
+`PageSectionHeader.astro` is the standard header for Work, Research, Experiments
+and Morning Digest. It pairs the display role (48–96px) with
+`--type-role-lead-compact-font` (the existing 24px lead endpoint), switching to
+the 18px body role in narrow containers. Its introduction uses
+`--type-measure-page-intro` (26ch), a 62.5:37.5 column split and a 2rem gap. The
+copy block aligns to the right edge on wide layouts, targeting three balanced
+lines with the approved copy; it returns to the left edge when stacked. The final
+text baselines align on wide layouts, with block-end alignment as a fallback.
+Below a 69rem container width, the title and introduction stack with a 1.25rem
+gap; below 37.5rem, the introduction uses the body role. All four page families
+use the shared page gutter and section spacing, followed by a 4rem content gap.
+
+Keep these short introductions balanced and aim for at least four words per
+line, including the final line. Review actual wrapping at desktop, tablet and
+phone widths after copy edits; CSS balancing does not enforce word counts.
+Preserve approved wording and allow natural reflow with enlarged text rather
+than forcing breaks or reducing type to fit. Introductions are continuous text:
+do not lock phrases into inline blocks, insert hard line breaks, or impose a
+fixed line count. Smooth visual line lengths take priority over enforcing a word
+count when the approved copy contains long words. Introductory eyebrow labels
+are omitted from this header family.
 
 `npm run check:typography` checks migrated page families and shared components
 for new local font-size/weight scales. New standard components should join its

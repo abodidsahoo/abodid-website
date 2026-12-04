@@ -35,7 +35,9 @@ const EMPTY_PROJECT = {
   description: "",
   content: "",
   blocks: [],
+  genre: "",
   role: "Research project",
+  outcome: "",
   accent: "lime",
   cover_image: "",
   gallery_images: [],
@@ -100,7 +102,9 @@ const normalizeProject = (row) => ({
   blocks: Array.isArray(row?.blocks) && row.blocks.length > 0
     ? row.blocks
     : convertMarkdownToBlocks(String(row?.content || "")),
+  genre: String(row?.genre || ""),
   role: String(row?.role || "Research project"),
+  outcome: String(row?.outcome || ""),
   accent: String(row?.accent || "lime"),
   cover_image: String(row?.cover_image || ""),
   gallery_images: normalizeGallery(row?.gallery_images),
@@ -305,7 +309,7 @@ export default function ResearchManager() {
     if (status === "draft" && getStatus(project) !== "draft") return false;
     if (status === "hidden" && project.visible) return false;
     if (!search.trim()) return true;
-    const haystack = [project.title, project.description, project.slug, project.experiment_url, ...project.tags].join(" ").toLowerCase();
+    const haystack = [project.title, project.genre, project.role, project.outcome, project.description, project.slug, project.experiment_url, ...project.tags].join(" ").toLowerCase();
     return haystack.includes(search.trim().toLowerCase());
   }), [projects, search, status]);
   const orderingDisabled = Boolean(search.trim());
@@ -416,7 +420,9 @@ export default function ResearchManager() {
     description: form.description.trim() || null,
     content: compileBlocksToMarkdown(form.blocks),
     blocks: Array.isArray(form.blocks) ? form.blocks : [],
+    genre: form.genre.trim() || "Research project",
     role: form.role.trim() || "Research project",
+    outcome: form.outcome.trim(),
     accent: form.accent || "lime",
     cover_image: form.cover_image.trim() || null,
     gallery_images: normalizeGallery(form.gallery_images),
@@ -654,8 +660,12 @@ export default function ResearchManager() {
                         <label className="editor-field"><span>Project title <b>*</b></span><input value={form.title} placeholder="Untitled research project" onChange={(event) => setField("title", event.target.value)} style={{ fontSize: "1.1rem", fontWeight: 600 }} /></label>
                         <label className="editor-field"><span>Short proposition</span><textarea rows={4} value={form.description} placeholder="What is the question, and why should someone care?" onChange={(event) => setField("description", event.target.value)} /></label>
                         <div className="field-row">
-                          <label className="editor-field"><span>Your role</span><input value={form.role} placeholder="Researcher / Artist" onChange={(event) => setField("role", event.target.value)} /></label>
+                          <label className="editor-field"><span>Project genre</span><input value={form.genre} placeholder="Participatory AI Research" onChange={(event) => setField("genre", event.target.value)} /></label>
                           <label className="editor-field"><span>Card colour</span><select value={form.accent} onChange={(event) => setField("accent", event.target.value)}><option value="lime">Lime</option><option value="pink">Pink</option><option value="yellow">Yellow</option><option value="cyan">Cyan</option><option value="orange">Orange</option><option value="purple">Purple</option></select></label>
+                        </div>
+                        <div className="field-row">
+                          <label className="editor-field"><span>Your role</span><input value={form.role} placeholder="Researcher · Experience Design" onChange={(event) => setField("role", event.target.value)} /></label>
+                          <label className="editor-field"><span>Outcome</span><input value={form.outcome} placeholder="Live interactive app · BSA 2026 roundtable" onChange={(event) => setField("outcome", event.target.value)} /></label>
                         </div>
                         <label className="editor-field"><span>Experiment URL</span><input type="text" inputMode="url" value={form.experiment_url} placeholder="https://… or /research/your-experiment" onChange={(event) => setField("experiment_url", event.target.value)} /></label>
                         <TagEditor values={form.tags} onChange={(tags) => setField("tags", tags)} />
