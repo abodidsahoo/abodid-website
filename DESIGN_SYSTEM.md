@@ -207,6 +207,13 @@ colour declarations when the theme is active. Embedded component styles can
 use the same optional roles with their original CSS values as fallbacks.
 Independently themed routes are listed in `src/lib/siteThemes.js`.
 
+Payment embeds are a separate CSS boundary. The same-origin PayPal wrapper
+copies the resolved surface, foreground, field and feedback roles from its
+iframe element, including after theme changes. Its branded payment buttons
+retain PayPal's styles. Stripe's cross-origin buy-button card, amount and
+validation colours remain provider-owned and must be configured through the
+saved buy button in the Stripe dashboard; the site palette cannot reach them.
+
 Each theme also saves a corner style. **Sharp** squares off authored corners,
 including local and inline component styles, across the Astro site. **Rounded**
 uses each component's regular styles and can override the shared panel, card,

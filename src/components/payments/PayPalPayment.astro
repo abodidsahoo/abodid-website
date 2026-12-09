@@ -24,7 +24,8 @@ const paypalFrameSrcdoc = `<!doctype html>
     body {
       margin: 0;
       padding: 0;
-      background: transparent;
+      background: var(--checkout-background, transparent);
+      color: var(--checkout-text, inherit);
     }
 
     body {
@@ -36,6 +37,28 @@ const paypalFrameSrcdoc = `<!doctype html>
     #paypal-container-22T4QFMFG6BDS {
       width: 100%;
       min-width: 0;
+    }
+
+    /* This document is outside the site's CSS cascade. Keep form text and
+       fields on the shared surface pair, without changing branded buttons. */
+    #paypal-container-22T4QFMFG6BDS #paypal-form-fields-container-22T4QFMFG6BDS :is(input, select, textarea) {
+      background: var(--checkout-field-background);
+      color: var(--checkout-field-text);
+      border-color: var(--checkout-field-text);
+      caret-color: currentColor;
+    }
+
+    #paypal-container-22T4QFMFG6BDS :is(.currency-symbol, .currency-label) {
+      color: var(--checkout-field-text);
+    }
+
+    #paypal-container-22T4QFMFG6BDS :is(input, select, textarea):focus-visible {
+      outline: 2px solid var(--checkout-focus-ring, currentColor);
+      outline-offset: 2px;
+    }
+
+    #paypal-container-22T4QFMFG6BDS #paypal-form-fields-container-22T4QFMFG6BDS .error-label {
+      color: var(--checkout-error-text);
     }
   </style>
   <script src="https://www.paypal.com/sdk/js?client-id=BAAQE8TkamhCfaYjOOl_ZjtgKbY0ZCtyOzmdOe83xf_zWg30P2ZzyrL0_v1NsBdll_k9zw5wYPq9KJkXy8&components=hosted-buttons&disable-funding=venmo&currency=GBP"></script>
@@ -62,15 +85,43 @@ const paypalFrameSrcdoc = `<!doctype html>
         );
       };
 
-      try {
-        const parentTheme =
-          window.parent.document.documentElement.getAttribute("data-theme");
-
-        if ("${appearance}" === "inherit" && parentTheme === "dark") {
-          document.documentElement.setAttribute("data-theme", "dark");
+      const syncAppearance = () => {
+        try {
+          const parentRoot = window.parent.document.documentElement;
+          const frameStyles = window.parent.getComputedStyle(window.frameElement);
+          const root = document.documentElement;
+          const properties = {
+            "--checkout-background": frameStyles.backgroundColor,
+            "--checkout-text": frameStyles.color,
+            "--checkout-field-background": frameStyles.getPropertyValue("--paypal-field-background"),
+            "--checkout-field-text": frameStyles.getPropertyValue("--paypal-field-text"),
+            "--checkout-error-text": frameStyles.getPropertyValue("--paypal-error-text"),
+            "--checkout-focus-ring": frameStyles.getPropertyValue("--ui-focus-ring"),
+          };
+          for (const [name, value] of Object.entries(properties)) {
+            root.style.setProperty(name, value);
+          }
+          root.setAttribute("data-theme",
+            "${appearance}" === "inherit" && parentRoot.getAttribute("data-theme") === "dark"
+              ? "dark" : "light",
+          );
+        } catch (_error) {
+          // The checkout still works if the parent appearance is unavailable.
         }
+      };
+
+      syncAppearance();
+      try {
+        // Published palettes, private theme previews and light/dark switches
+        // all update the parent root. CSS inheritance cannot cross an iframe.
+        const observer = new MutationObserver(syncAppearance);
+        observer.observe(window.parent.document.documentElement, {
+          attributes: true,
+          attributeFilter: ["style", "data-theme", "data-site-palette"],
+        });
+        window.addEventListener("pagehide", () => observer.disconnect(), { once: true });
       } catch (_error) {
-        // The checkout still works if the parent theme is unavailable.
+        // Cross-origin embedding retains the initial native appearance.
       }
 
       const renderPayPal = () => {
@@ -139,11 +190,15 @@ const paypalFrameSrcdoc = `<!doctype html>
 
 <style>
   .paypal-native-frame {
+    --paypal-field-background: var(--site-palette-paper, var(--ui-field-bg));
+    --paypal-field-text: var(--site-palette-ink, var(--ui-field-text));
+    --paypal-error-text: var(--site-palette-ink, var(--ui-error-text));
     display: block;
     width: 100%;
     min-width: 0;
     height: 360px;
     border: 0;
-    color-scheme: light;
+    background: var(--color-background);
+    color: var(--color-text);
   }
 </style>
