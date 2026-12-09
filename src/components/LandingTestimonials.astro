@@ -110,27 +110,31 @@ const { testimonials } = Astro.props;
     background: var(--color-background);
     color: var(--color-text);
   }
-  .landing-testimonials > .testimonial-heading {
+  .landing-testimonials > .testimonial-heading,
+  landing-testimonial-carousel {
     inline-size: calc(100% - 2 * var(--story-evidence-gutter));
     max-inline-size: var(--story-content-max-width);
     margin-inline: auto;
+  }
+  .landing-testimonials > .testimonial-heading {
     text-align: start;
   }
   landing-testimonial-carousel {
+    container: testimonials / inline-size;
     display: flex;
     flex-direction: column;
   }
   .testimonial-rail {
-    --testimonial-width: min(calc(100vw - 3.75rem), clamp(20.5rem, 24.74vw, 29.6875rem));
-    --testimonial-gap: clamp(.8rem, 2.0833vw, 2.5rem);
-    --testimonial-inset: clamp(1.25rem, calc(15vw - 5rem), 13rem);
-    --testimonial-port-space: calc(100% - var(--testimonial-inset));
+    /* Scale cards with the centered frame, including on ultrawide screens. */
+    --testimonial-width: min(100cqi, clamp(20.5rem, 24.74cqi, 29.6875rem));
+    --testimonial-gap: clamp(.8rem, 2.0833cqi, 2.5rem);
     position: relative;
     display: flex;
+    justify-content: safe center;
     gap: var(--testimonial-gap);
-    inline-size: var(--testimonial-port-space);
+    inline-size: 100%;
     box-sizing: border-box;
-    margin-inline-start: var(--testimonial-inset);
+    margin-inline: auto;
     padding-block-start: clamp(1.25rem, 2.5vw, 2.5rem);
     overflow-x: auto;
     overflow-y: hidden;
@@ -159,7 +163,7 @@ const { testimonials } = Astro.props;
   }
   .testimonial-rail[data-loop] {
     display: block;
-    inline-size: min(var(--testimonial-port-space), max(var(--testimonial-width), (var(--testimonial-count) - 1) * (var(--testimonial-width) + var(--testimonial-gap)) - .75rem));
+    inline-size: min(100%, max(var(--testimonial-width), (var(--testimonial-count) - 1) * (var(--testimonial-width) + var(--testimonial-gap)) - .75rem));
     direction: ltr;
   }
   .testimonial-rail[data-loop] .testimonial-track { display: block; inline-size: max-content; }

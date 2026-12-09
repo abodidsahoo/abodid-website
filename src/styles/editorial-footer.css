@@ -1,12 +1,12 @@
 .editorial-footer {
-  --footer-inset: clamp(1.15rem, 5.5vw, 6rem);
+  --footer-inset: var(--design-page-gutter);
   --footer-rule: 1px solid color-mix(in srgb, currentColor 27%, transparent);
   display: block;
   font-family: var(--font-body);
 }
 
 .footer-measure {
-  width: min(78rem, calc(100% - 2 * var(--footer-inset)));
+  width: min(1480px, calc(100% - 2 * var(--footer-inset)));
   margin-inline: auto;
 }
 
@@ -83,254 +83,122 @@
   margin-block-start: 1.45rem;
 }
 
-/* The postage portrait is the artist's own. */
+/* One shared newsletter frame for the footer and standalone signup page. */
 .studio-postcard {
-  padding-block: clamp(2.4rem, 4vw, 4.5rem);
-  background: color-mix(in srgb, var(--color-background) 92%, var(--color-text));
+  container: friday-evenings / inline-size;
+  display: block;
+  padding-block: var(--design-page-gutter);
+  background: var(--color-background);
 }
 
 .studio-postcard__card {
-  position: relative;
-  container-type: inline-size;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  padding: clamp(1.6rem, 3.5vw, 3.2rem);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  padding: var(--design-page-gutter);
   border: 1px solid var(--ui-border-strong);
+  border-radius: var(--design-radius-panel);
   background: var(--color-background);
   color: var(--color-text);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
 }
 
-/* Left Column: Letter */
+.studio-postcard__letter,
+.studio-postcard__address { min-inline-size: 0; }
+
 .studio-postcard__letter {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  padding-inline-end: clamp(1.4rem, 3.5vw, 3.5rem);
-  min-width: 0;
+  gap: 1rem;
+  padding-inline-end: var(--design-page-gutter);
 }
 
 .studio-postcard__kicker {
-  margin: 0 0 .4rem;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text) 72%, transparent);
   font: var(--type-role-label-font);
   letter-spacing: var(--type-role-label-track);
 }
 
 .editorial-footer .studio-postcard__title {
-  margin: 0 0 1.35rem;
-  text-wrap: balance;
-  font-family: var(--font-display);
   font: var(--type-role-section-title-font);
   letter-spacing: var(--type-role-section-title-track);
+  overflow-wrap: anywhere;
 }
 
-.studio-postcard__heading {
-  display: block;
-  letter-spacing: var(--type-role-section-title-track);
-}
-
-.studio-postcard__light {
-  font-weight: var(--type-weight-light);
-}
-
-.studio-postcard__bold,
-.studio-postcard__heading strong {
-  font-weight: var(--type-weight-bold);
-}
-
-.studio-postcard__byline {
-  display: block;
-  margin-block-start: .3rem;
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-style: italic;
-  color: var(--color-text);
-  font: var(--type-role-lead-font);
-  font-size: var(--type-role-lead-compact-size);
-  letter-spacing: var(--type-role-lead-track);
-}
+.studio-postcard__light { font-weight: var(--type-weight-light); }
+.studio-postcard__bold { font-weight: var(--type-weight-bold); }
 
 .studio-postcard__content-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 0.5fr);
   align-items: center;
-  justify-content: space-between;
-  gap: clamp(1.2rem, 2.4vw, 2.2rem);
-  min-width: 0;
+  gap: 1.5rem;
   margin-block-start: auto;
+  padding-block-start: 2rem;
 }
 
-.studio-postcard__copy-wrap {
-  flex: 1 1 16rem;
-  min-width: 0;
-  max-width: var(--type-measure-body);
+.studio-postcard__copy-wrap { min-inline-size: 0; }
+
+.editorial-footer .studio-postcard__lead {
+  margin-block-end: 0.75rem;
+  font: var(--type-role-subheading-font);
+  letter-spacing: var(--type-role-card-title-track);
 }
 
-.studio-postcard__badge {
-  display: inline-block;
-  padding-block: .25rem;
-  padding-inline: .35rem .55rem;
-  margin-inline-start: -.35rem;
-  margin-block-end: .9rem;
-  color: #111;
-  background: #ffe81a;
-  border-radius: 3px;
-  box-shadow: none;
-  font: var(--type-role-ui-font);
-  letter-spacing: var(--type-role-ui-track);
-}
-
-.studio-postcard__copy {
-  margin: 0 0 1.25rem;
+.studio-postcard__copy,
+.studio-postcard__description {
+  max-inline-size: var(--type-measure-body);
   text-wrap: pretty;
-  color: var(--color-text);
+  overflow-wrap: break-word;
   font: var(--type-role-body-font);
   letter-spacing: var(--type-role-body-track);
 }
 
-.studio-postcard__copy strong {
-  font-weight: var(--type-weight-bold);
-  color: var(--color-text);
-}
-
-.studio-postcard__signature-wrap {
-  display: block;
-  margin-block-start: .6rem;
-}
-
-.studio-postcard__signature {
-  display: block;
-  width: clamp(5rem, 6.5vw, 6.2rem);
-  height: 2.6rem;
-  background-color: var(--color-text);
-  -webkit-mask: url("/images/signature-black.png") no-repeat left center / contain;
-  mask: url("/images/signature-black.png") no-repeat left center / contain;
-}
-
 .studio-postcard__illustration-wrap {
-  flex: 0 0 clamp(140px, 16vw, 210px);
-  min-width: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: .4rem;
+  display: block;
+  max-inline-size: 13rem;
+  justify-self: end;
 }
 
 .studio-postcard__illustration {
   display: block;
-  width: 100%;
-  height: auto;
-  max-height: 230px;
+  inline-size: 100%;
+  block-size: auto;
   object-fit: contain;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.04));
-  user-select: none;
-  -webkit-user-drag: none;
 }
 
-:global([data-theme="dark"]) .studio-postcard__illustration {
-  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45)) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
-}
-
-/* Right Column: Address & Subscription */
 .studio-postcard__address {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  padding-inline-start: clamp(1.4rem, 3.5vw, 3.5rem);
+  align-items: stretch;
+  padding-inline-start: var(--design-page-gutter);
   border-inline-start: var(--footer-rule);
-  min-width: 0;
 }
 
 .studio-postcard__address-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  margin-block-end: 1.15rem;
+  display: grid;
+  gap: 0.75rem;
+  margin-block-end: 1.75rem;
 }
 
-.studio-postcard__topics {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .4rem .55rem;
-  padding-block-start: .2rem;
-  color: var(--color-text);
-  text-transform: uppercase;
+.studio-postcard__form-title {
+  margin: 0;
+  color: inherit;
+  font: var(--type-role-card-title-font);
+  letter-spacing: var(--type-role-card-title-track);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.editorial-footer .studio-postcard__note {
+  margin-block-start: 0.75rem;
+  color: var(--ui-text-muted);
   font: var(--type-role-label-font);
-  letter-spacing: var(--type-role-label-track);
-}
-
-.studio-postcard__topic {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
-  white-space: nowrap;
-}
-
-.studio-postcard__topic-icon {
-  flex-shrink: 0;
-  opacity: .85;
-}
-
-.studio-postcard__topic-sep {
-  opacity: .35;
   font-weight: var(--type-weight-regular);
-}
-
-.studio-postcard__postage {
-  position: relative;
-  flex-shrink: 0;
-  width: 5.4rem;
-  height: 5.2rem;
-  margin-block-start: -.5rem;
-}
-
-.studio-postcard__stamp {
-  position: absolute;
-  right: .2rem;
-  top: 0;
-  width: 3.5rem;
-  height: 4.4rem;
-  padding: .35rem;
-  background: var(--site-palette-ink, var(--color-text));
-  transform: rotate(5deg);
-  mask: linear-gradient(currentColor 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
-    radial-gradient(circle at center, transparent 2px, currentColor 2.5px) -4px -4px / 8px 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-}
-
-.studio-postcard__stamp img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 38%;
-}
-
-.studio-postcard__postmark {
-  position: absolute;
-  top: 1.5rem;
-  right: 2.4rem;
-  width: 2.4rem;
-  height: 2.4rem;
-  background: radial-gradient(closest-side, transparent calc(100% - 4px),
-    currentColor calc(100% - 4px) calc(100% - 3px), transparent calc(100% - 3px) calc(100% - 1px), currentColor calc(100% - 1px) 99%, transparent);
-  opacity: .55;
-  transform: rotate(-12deg);
-  pointer-events: none;
-}
-
-.studio-postcard__postmark::after {
-  content: "";
-  position: absolute;
-  inset: 32% 54% 32% -40%;
-  background: repeating-linear-gradient(to bottom, currentColor 0 1px, transparent 1px 4px);
+  letter-spacing: var(--type-role-body-track);
 }
 
 .editorial-footer .studio-postcard__archive {
-  margin-block-start: 1.25rem;
+  align-self: start;
+  margin-block-start: 1.5rem;
   font: var(--type-role-ui-font);
   letter-spacing: var(--type-role-ui-track);
 }
@@ -355,66 +223,28 @@
 }
 .footer-colophon .footer-colophon__credit { font-weight: var(--type-weight-bold); }
 
-@container (max-width: 880px) {
+@container friday-evenings (inline-size < 69rem) {
   .studio-postcard__card {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2.2rem;
+    gap: 2rem;
   }
-  .studio-postcard__letter {
-    padding-inline-end: 0;
-  }
+  .studio-postcard__letter { padding-inline-end: 0; }
   .studio-postcard__address {
     padding-inline-start: 0;
     border-inline-start: 0;
     border-block-start: var(--footer-rule);
-    padding-block-start: 1.8rem;
+    padding-block-start: 2rem;
   }
 }
 
-@container (max-width: 580px) {
+@container friday-evenings (inline-size < 37.5rem) {
   .studio-postcard__content-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.5rem;
-  }
-  .studio-postcard__copy-wrap {
-    max-width: 100%;
-  }
-  .studio-postcard__illustration-wrap {
-    align-self: center;
-    width: clamp(140px, 45vw, 190px);
-    padding: 0;
-  }
-}
-
-@media (max-width: 768px) {
-  .studio-postcard__card {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2.2rem;
-  }
-  .studio-postcard__letter {
-    padding-inline-end: 0;
-  }
-  .studio-postcard__address {
-    padding-inline-start: 0;
-    border-inline-start: 0;
-    border-block-start: var(--footer-rule);
-    padding-block-start: 1.8rem;
-  }
-}
-
-@media (max-width: 540px) {
-  .studio-postcard__content-row {
-    flex-direction: column;
-    align-items: flex-start;
     gap: 1.5rem;
-  }
-  .studio-postcard__copy-wrap {
-    max-width: 100%;
+    padding-block-start: 0.75rem;
   }
   .studio-postcard__illustration-wrap {
-    align-self: center;
-    width: clamp(140px, 45vw, 190px);
-    padding: 0;
+    inline-size: min(50%, 10rem);
+    justify-self: center;
   }
 }

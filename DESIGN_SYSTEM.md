@@ -100,8 +100,7 @@ Prefer the full role shorthand and its matching tracking value:
 Utility classes include `t-display`, `t-title`, `t-heading`, `t-card-title`,
 `t-lead`, `t-body`, `t-ui`, and `t-label`. Use `--type-role-subheading-font`
 for compact article subsections: 24px / 600, subordinate to card-sized section
-headings and above body copy. The newsletter byline uses the compact 24px lead
-size, rather than inventing another fluid scale.
+headings and above body copy.
 
 Project titles in the Work, Research and Lab catalogues intentionally share
 the original Lab treatment through `--type-role-project-title-font` and
@@ -143,8 +142,8 @@ Use natural wrapping and content-driven heights. Adjust layout or stack adjacent
 actions when text needs room; do not shrink text to fit a card. Keep semantic
 heading order independent of visual size. Test at 320px and with enlarged text.
 
-`PageSectionHeader.astro` is the standard header for Work, Research, Experiments
-and Morning Digest. It pairs the display role (48–96px) with
+`PageSectionHeader.astro` is the standard header for About, Work, Research,
+Experiments and Morning Digest. It pairs the display role (48–96px) with
 `--type-role-lead-compact-font` (the existing 24px lead endpoint), switching to
 the 18px body role in narrow containers. Its introduction uses
 `--type-measure-page-intro` (26ch), a 62.5:37.5 column split and a 2rem gap. The
@@ -152,7 +151,7 @@ copy block aligns to the right edge on wide layouts, targeting three balanced
 lines with the approved copy; it returns to the left edge when stacked. The final
 text baselines align on wide layouts, with block-end alignment as a fallback.
 Below a 69rem container width, the title and introduction stack with a 1.25rem
-gap; below 37.5rem, the introduction uses the body role. All four page families
+gap; below 37.5rem, the introduction uses the body role. All five page families
 use the shared page gutter and section spacing, followed by a 4rem content gap.
 
 Keep these short introductions balanced and aim for at least four words per
@@ -164,6 +163,20 @@ do not lock phrases into inline blocks, insert hard line breaks, or impose a
 fixed line count. Smooth visual line lengths take priority over enforcing a word
 count when the approved copy contains long words. Introductory eyebrow labels
 are omitted from this header family.
+
+About uses the same page header, unboxed 14px uppercase metadata, 18px body
+copy and shared `TextLink` actions. Its credential and capability cards use the
+ordinary card-title role rather than the project catalogue title exception.
+Panel and card corners, keylines and gutters come from the shared design
+tokens. Additional client names are a text list, without button-like pills.
+
+Friday Evenings uses one shared 1480px footer frame, aligned to each page's
+content gutters, including its standalone newsletter page. Its two columns
+stack through a named container query, rather than page-specific overrides.
+The coffee-and-books illustration remains; topic icons, postage decoration,
+signature and highlighted slogan badges are omitted. The subscription action
+uses a dark Text-colour surface with Background-colour text in Original, and
+the selected ink/paper pair in two-colour themes.
 
 `npm run check:typography` checks migrated page families and shared components
 for new local font-size/weight scales. New standard components should join its

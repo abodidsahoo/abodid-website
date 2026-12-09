@@ -1930,16 +1930,8 @@ const structuredData = [
   .story-writing__blog-link:focus-visible .story-writing__blog-arrow {
     transform: translateX(4px);
   }
-  .story-home-page .postcard-footer .studio-postcard__card {
-    inline-size: min(
-      var(--story-content-max-width),
-      calc(100% - 2 * var(--story-panel-gutter))
-    );
-  }
-  @container (max-width: 580px) {
-    .story-home-page .postcard-footer .studio-postcard__copy-wrap {
-      flex-basis: auto;
-    }
+  .story-home-page .postcard-footer {
+    --footer-inset: var(--story-panel-gutter);
   }
   @media (max-width: 980px) {
     .story-work__grid .story-project {
@@ -1971,19 +1963,6 @@ const structuredData = [
     .story-services__layout,
     .story-writing__inner {
       grid-template-columns: 1fr;
-    }
-    .story-home-page .postcard-footer .studio-postcard__card {
-      grid-template-columns: minmax(0, 1fr);
-      gap: clamp(1.5rem, 4vw, 2.2rem);
-    }
-    .story-home-page .postcard-footer .studio-postcard__letter {
-      padding-inline-end: 0;
-    }
-    .story-home-page .postcard-footer .studio-postcard__address {
-      padding-inline-start: 0;
-      border-inline-start: 0;
-      border-block-start: var(--footer-rule);
-      padding-block-start: 1.8rem;
     }
   }
 

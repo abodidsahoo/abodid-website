@@ -176,25 +176,32 @@ const googleFontsUrl =
 
     <!-- Theme Initialization to prevent FOUC -->
     <script is:inline>
-      (function () {
-        const prefersLight =
-          window.matchMedia &&
-          window.matchMedia("(prefers-color-scheme: light)").matches;
+      (() => {
+        const applyTheme = () => {
+          const prefersLight =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches;
 
-        let nextTheme = prefersLight ? "light" : "dark";
-        try {
-          const savedTheme = localStorage.getItem("theme");
-          if (savedTheme === "light" || savedTheme === "dark") {
-            nextTheme = savedTheme;
-          } else {
-            localStorage.setItem("theme", nextTheme);
+          let nextTheme = prefersLight ? "light" : "dark";
+          try {
+            const savedTheme = localStorage.getItem("theme");
+            if (savedTheme === "light" || savedTheme === "dark") {
+              nextTheme = savedTheme;
+            } else {
+              localStorage.setItem("theme", nextTheme);
+            }
+          } catch (_error) {
+            // no-op
           }
-        } catch (_error) {
-          // no-op
-        }
 
-        document.documentElement.setAttribute("data-theme", nextTheme);
-        document.documentElement.style.colorScheme = nextTheme;
+          document.documentElement.setAttribute("data-theme", nextTheme);
+          document.documentElement.style.colorScheme = nextTheme;
+        };
+
+        // ClientRouter replaces root attributes and does not rerun this script.
+        // Restore the display mode synchronously before the next page paints.
+        document.addEventListener("astro:after-swap", applyTheme);
+        applyTheme();
       })();
     </script>
     {enableAnalytics && <ApolloTracker />}
