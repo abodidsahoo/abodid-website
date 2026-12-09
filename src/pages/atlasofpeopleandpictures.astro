@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/ui/Button.astro";
+import TextLink from "../components/ui/TextLink.astro";
 import { breadcrumbJsonLd } from "../lib/seoData";
 import "../styles/atlas-of-people-and-pictures.css";
 
@@ -54,8 +56,8 @@ const methods = [
         <p class="atlas-lead">Photographs bring us together. The stories around them become a shared archive.</p>
         <p>An emerging archival initiative exploring personal histories, local cultures, rituals and everyday life through images and conversation.</p>
         <div class="atlas-actions">
-          <a class="atlas-button" href={contact}>Start a conversation <span aria-hidden="true">↗</span></a>
-          <a class="atlas-text-link" href="#people">Meet the founders <span aria-hidden="true">↓</span></a>
+          <Button class="atlas-button" href={contact} direction="external">Start a conversation</Button>
+          <TextLink class="atlas-text-link" href="#people" direction="down">Meet the founders</TextLink>
         </div>
       </div>
       <figure class="atlas-hero__image">
@@ -136,7 +138,7 @@ const methods = [
             <p class="atlas-label">Founder</p>
             <h3>Abodid Sahoo</h3>
             <p>Artist, photographer and researcher working across personal archives, writing and participatory installation. His practice connects lived experience with questions of memory, grief and belonging.</p>
-            <a class="atlas-text-link" href="/about">About Abodid <span aria-hidden="true">→</span></a>
+            <TextLink class="atlas-text-link" href="/about" direction="right">About Abodid</TextLink>
           </div>
         </article>
         <article class="atlas-person">
@@ -145,7 +147,7 @@ const methods = [
             <p class="atlas-label">Co-founder</p>
             <h3>Yashaswinee Sahoo</h3>
             <p>Co-founder of Atlas of People &amp; Pictures and Abodid’s research collaborator. They co-authored research on cloud photographic archives, memory and ownership presented at BSA 2026.</p>
-            <a class="atlas-text-link" href="https://www.britsoc.co.uk/media/27151/ac2026_poster_presentations.pdf#page=20" target="_blank" rel="noopener noreferrer">Their research abstract <span>(PDF, p. 20)</span> <span aria-hidden="true">↗</span></a>
+            <TextLink class="atlas-text-link" href="https://www.britsoc.co.uk/media/27151/ac2026_poster_presentations.pdf#page=20" target="_blank" rel="noopener noreferrer" direction="external">Their research abstract (PDF, p. 20)</TextLink>
           </div>
         </article>
       </div>
@@ -159,7 +161,7 @@ const methods = [
       <div class="atlas-reading">
         <p>We welcome photographers, researchers, artists and people who care for family or community memories. You might have a collection to discuss, an idea for a gathering, or a story a photograph brings back.</p>
         <p>We’re interested in how physical and digital archives can grow together and become accessible, collectively authored exhibitions within communities.</p>
-        <a class="atlas-button" href={contact}>Get in touch <span aria-hidden="true">↗</span></a>
+        <Button class="atlas-button" href={contact} direction="external">Get in touch</Button>
       </div>
     </section>
     <p class="atlas-colophon atlas-label">Atlas of People &amp; Pictures · An initiative in development<br />Photographs and image-text: Abodid Sahoo</p>

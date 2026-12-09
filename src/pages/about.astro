@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import TextLink from "../components/ui/TextLink.astro";
+import UiIcon from "../components/ui/UiIcon.astro";
 import { CV_DOWNLOAD_URL, CV_FILE_NAME } from "../lib/cv";
 import {
   personJsonLd,
@@ -212,7 +214,7 @@ const additionalClients = [
             rel="noopener noreferrer"
           >
             <span>Download 2026 CV (PDF)</span>
-            <b aria-hidden="true">↓</b>
+            <UiIcon name="arrow-up-right" />
           </a>
         </div>
       </div>
@@ -247,7 +249,7 @@ const additionalClients = [
         <div class="about-actions-row about-manifesto-actions">
           <a class="about-btn about-btn--primary" href="/manifesto">
             <span>Read full manifesto</span>
-            <b class="link-destination-arrow" aria-hidden="true">↗</b>
+            <UiIcon name="arrow-right" class="link-destination-arrow" />
           </a>
         </div>
       </div>
@@ -265,10 +267,9 @@ const additionalClients = [
             What I build & direct
           </h2>
         </div>
-        <a class="about-panel__link" href="/services"
-          ><span class="link-label">View services detail</span>
-          <span class="link-destination-arrow" aria-hidden="true">↗</span></a
-        >
+        <TextLink class="about-panel__link" href="/services">
+          View services detail
+        </TextLink>
       </header>
 
       <div class="about-offerings-grid">
@@ -397,7 +398,7 @@ const additionalClients = [
         <div class="about-actions-row">
           <a class="about-btn about-btn--primary" href="/#enquiry">
             <span>Start a project</span>
-            <b class="link-destination-arrow" aria-hidden="true">↗</b>
+            <UiIcon name="arrow-right" class="link-destination-arrow" />
           </a>
           <a
             class="about-btn about-btn--secondary"
@@ -407,7 +408,7 @@ const additionalClients = [
             rel="noopener noreferrer"
           >
             <span>Download Complete CV (2026)</span>
-            <b aria-hidden="true">↓</b>
+            <UiIcon name="arrow-up-right" />
           </a>
         </div>
       </div>
@@ -578,17 +579,22 @@ const additionalClients = [
       padding: 0 1.15rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 8px;
       border: 1px solid var(--color-text);
       border-radius: var(--home-next-radius-control);
       color: var(--color-text) !important;
-      text-decoration: none !important;
+      text-decoration: none;
       text-transform: uppercase;
       transition:
         transform var(--home-next-motion),
         box-shadow var(--home-next-motion);
       font: var(--type-role-ui-font) !important;
       letter-spacing: var(--type-role-ui-track) !important;
+    }
+
+    .about-btn:hover,
+    .about-btn:focus-visible {
+      text-decoration: none;
     }
 
     .about-btn:hover {
@@ -728,20 +734,13 @@ const additionalClients = [
     .about-panel__link {
       padding-bottom: 0.3rem;
       color: var(--color-text) !important;
-      text-decoration: none !important;
       text-transform: uppercase;
       font: var(--type-role-ui-font) !important;
       letter-spacing: var(--type-role-ui-track) !important;
     }
 
-    .about-panel__link > .link-label {
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.3rem;
-    }
-
     .about-panel__link:hover {
-      opacity: 0.7;
+      opacity: 0.78;
     }
 
     /* Offerings Grid */

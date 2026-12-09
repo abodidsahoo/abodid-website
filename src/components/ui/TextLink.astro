@@ -1,0 +1,57 @@
+---
+import UiIcon from "./UiIcon.astro";
+import { getTextLinkClassNames, resolveArrowIconName } from "./icons.js";
+
+interface Props {
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  variant?: "action" | "inline" | "subtle";
+  icon?: string | boolean;
+  direction?: "down" | "right" | "external" | "left" | "up";
+  iconPosition?: "start" | "end";
+  iconClass?: string;
+  labelClass?: string;
+  target?: string;
+  rel?: string;
+  class?: string;
+  [key: string]: any;
+}
+
+const {
+  href,
+  type = "button",
+  variant = "action",
+  icon = "auto",
+  direction,
+  iconPosition = "end",
+  iconClass = "",
+  labelClass = "",
+  target,
+  rel,
+  class: className = "",
+  ...rest
+} = Astro.props;
+
+const classes = getTextLinkClassNames({ variant, className });
+const defaultAuto = variant === "inline" ? false : "auto";
+const effectiveIcon = icon === "auto" && variant === "inline" && !direction ? false : icon;
+const resolvedIcon =
+  effectiveIcon === "auto"
+    ? resolveArrowIconName({ href, target, direction })
+    : resolveArrowIconName({ href, target, direction, icon: effectiveIcon });
+const resolvedRel = target === "_blank" && !rel ? "noopener noreferrer" : rel;
+---
+
+{href ? (
+  <a class={classes} href={href} target={target} rel={resolvedRel} {...rest}>
+    {resolvedIcon && iconPosition === "start" && <UiIcon name={resolvedIcon} class={iconClass} />}
+    <span class={["ui-text-link__label", labelClass].filter(Boolean).join(" ")}><slot /></span>
+    {resolvedIcon && iconPosition === "end" && <UiIcon name={resolvedIcon} class={iconClass} />}
+  </a>
+) : (
+  <button class={classes} type={type} {...rest}>
+    {resolvedIcon && iconPosition === "start" && <UiIcon name={resolvedIcon} class={iconClass} />}
+    <span class={["ui-text-link__label", labelClass].filter(Boolean).join(" ")}><slot /></span>
+    {resolvedIcon && iconPosition === "end" && <UiIcon name={resolvedIcon} class={iconClass} />}
+  </button>
+)}

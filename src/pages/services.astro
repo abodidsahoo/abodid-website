@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import InlineInquiryForm from "../components/InlineInquiryForm.astro";
+import UiIcon from "../components/ui/UiIcon.astro";
 import { breadcrumbJsonLd, personJsonLd, serviceJsonLd } from "../lib/seoData";
 import { CV_DOWNLOAD_URL } from "../lib/cv";
 import { getHomeStorytellingContent } from "../lib/homeStorytellingContent";
@@ -193,7 +194,7 @@ const structuredData = [
           from early concept to public delivery.
         </p>
         <a class="services-button" href={contactHref}>
-          Start a conversation <span class="link-destination-arrow" aria-hidden="true">↗</span>
+          <span>Start a conversation</span> <UiIcon name="arrow-right" class="link-destination-arrow" />
         </a>
       </div>
 
@@ -261,8 +262,8 @@ const structuredData = [
           <div class="services-testimonial__controls">
             <span data-testimonial-count>01 / {String(heroTestimonials.length).padStart(2, "0")}</span>
             <div>
-              <button type="button" data-testimonial-previous aria-label="Previous testimonial">←</button>
-              <button type="button" data-testimonial-next aria-label="Next testimonial">→</button>
+              <button type="button" data-testimonial-previous aria-label="Previous testimonial"><UiIcon name="arrow-left" /></button>
+              <button type="button" data-testimonial-next aria-label="Next testimonial"><UiIcon name="arrow-right" /></button>
             </div>
           </div>
         </div>
@@ -287,7 +288,7 @@ const structuredData = [
             </ul>
             <a href={engagement.href}>
               <span>{engagement.proof}</span>
-              <b class="link-destination-arrow" aria-hidden="true">↗</b>
+              <UiIcon name="arrow-right" class="link-destination-arrow" />
             </a>
           </article>
         ))}
@@ -324,11 +325,11 @@ const structuredData = [
           <span class="story-footer__index">01</span>
         </div>
         <nav aria-label="Work links">
-          <a href="/research">Research <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/photography">Photography <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/films">Filmmaking <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/blog">Writing <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/obsidian-vault">Obsidian Vault <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+          <a href="/research"><span>Research</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/photography"><span>Photography</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/films"><span>Filmmaking</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/blog"><span>Writing</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/obsidian-vault"><span>Obsidian Vault</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
         </nav>
       </div>
 
@@ -338,11 +339,11 @@ const structuredData = [
           <span class="story-footer__index">02</span>
         </div>
         <nav aria-label="Curation links">
-          <a href="/resources">Resources <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/moodboard">Moodboard <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/reading">Morning Digest <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/xr-showcase">XR Showcase <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/curated-videos">Must Watch Videos <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+          <a href="/resources"><span>Resources</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/moodboard"><span>Moodboard</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/reading"><span>Morning Digest</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/xr-showcase"><span>XR Showcase</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/curated-videos"><span>Must Watch Videos</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
         </nav>
       </div>
 
@@ -352,11 +353,11 @@ const structuredData = [
           <span class="story-footer__index">03</span>
         </div>
         <nav aria-label="Workshops links">
-          <a href="/obsidian-tutoring">Obsidian Tutoring <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/video-editing-workshop">Video Editing <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/photography-workshop">Photography <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/filmmaking-workshop">Filmmaking <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/autoethnography-workshop">Autoethnography <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+          <a href="/obsidian-tutoring"><span>Obsidian Tutoring</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/video-editing-workshop"><span>Video Editing</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/photography-workshop"><span>Photography</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/filmmaking-workshop"><span>Filmmaking</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/autoethnography-workshop"><span>Autoethnography</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
         </nav>
       </div>
 
@@ -366,26 +367,26 @@ const structuredData = [
           <span class="story-footer__index">04</span>
         </div>
         <nav aria-label="About links">
-          <a href="/about">About <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/awards">Awards <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/press">Press Mentions <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/manifesto">Manifesto <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href={CV_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">CV/Resume <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+          <a href="/about"><span>About</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/awards"><span>Awards</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/press"><span>Press Mentions</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/manifesto"><span>Manifesto</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href={CV_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer"><span>CV/Resume</span> <UiIcon name="arrow-up-right" class="link-destination-arrow" /></a>
         </nav>
       </div>
     </div>
 
     <div class="story-footer__bottom-card">
       <div class="story-footer__brand-group">
-        <a class="story-footer__brand" href="/" aria-label="Abodid Sahoo homepage">abodid.com</a>
+        <a class="story-footer__brand" href="/" aria-label="Abodid Sahoo homepage">abodid.</a>
         <span class="story-footer__copyright">© {new Date().getFullYear()} Abodid Sahoo. All rights reserved.</span>
       </div>
 
       <div class="story-footer__social">
-        <a href="https://www.instagram.com/abodid.sahoo" target="_blank" rel="noopener noreferrer">Instagram <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="https://uk.linkedin.com/in/abodidsahoo" target="_blank" rel="noopener noreferrer">LinkedIn <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="https://vimeo.com/abodidsahoo" target="_blank" rel="noopener noreferrer">Vimeo <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="https://github.com/abodidsahoo" target="_blank" rel="noopener noreferrer">GitHub <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+        <a href="https://www.instagram.com/abodid.sahoo" target="_blank" rel="noopener noreferrer"><span>Instagram</span> <UiIcon name="arrow-up-right" class="link-destination-arrow" /></a>
+        <a href="https://uk.linkedin.com/in/abodidsahoo" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span> <UiIcon name="arrow-up-right" class="link-destination-arrow" /></a>
+        <a href="https://vimeo.com/abodidsahoo" target="_blank" rel="noopener noreferrer"><span>Vimeo</span> <UiIcon name="arrow-up-right" class="link-destination-arrow" /></a>
+        <a href="https://github.com/abodidsahoo" target="_blank" rel="noopener noreferrer"><span>GitHub</span> <UiIcon name="arrow-up-right" class="link-destination-arrow" /></a>
       </div>
 
       <div class="story-footer__legal">
@@ -730,7 +731,7 @@ const structuredData = [
     padding: 0 1.05rem;
     display: inline-flex;
     align-items: center;
-    gap: .7rem;
+    gap: 8px;
     border: 1px solid var(--services-ink);
     border-radius: var(--services-radius-control);
     background: var(--services-yellow);

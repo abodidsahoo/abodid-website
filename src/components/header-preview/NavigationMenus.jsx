@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { pages, sections } from "../../lib/siteNavigation.js";
 import VisualSection, { PageList } from "../navigation/VisualSection.jsx";
+import UiIcon from "../ui/UiIcon.jsx";
 
 export function QueryFields({ selection, footerConcept, omit }) {
   const fields = { header: selection.header, menu: selection.menu, open: selection.open ? "1" : "", concept: footerConcept };
@@ -57,12 +58,15 @@ export function SectionDrawer({ context, initialSection }) {
   }
   return <nav className="nh-drawer" ref={nav} aria-label="Browse site sections">
     {group ? <>
-      <a className="nh-up" data-up href={sectionHref(context)} onClick={e => choose(e, null)}><span aria-hidden="true">←</span> All sections</a>
+      <a className="nh-up" data-up href={sectionHref(context)} onClick={e => choose(e, null)}>
+        <UiIcon name="arrow-left" />
+        <span>All sections</span>
+      </a>
       <h3>{group.name}</h3><PageList section={group} />
     </> : <ul>{sections.map(section => <li key={section.id}>
       <a className="nh-drawer__row" href={sectionHref(context, section.id)} data-group={section.id} onClick={e => choose(e, section.id)}>
         <span><strong>{section.name}</strong><small>{section.examples.map(key => pages[key].label).join(" · ")}</small></span>
-        <span aria-hidden="true">→</span>
+        <UiIcon name="arrow-right" />
       </a>
     </li>)}</ul>}
   </nav>;

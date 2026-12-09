@@ -4,8 +4,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import MoodboardGallery from "../components/MoodboardGallery.jsx";
 import { getPublishedMoodboardItems } from "../lib/services/moodboard";
 import { getMoodboardSearchSnapshotUrl } from "../lib/moodboardSearchSnapshot.js";
+import { getMoodboardSemanticSearchUrl } from "../lib/moodboardSemanticSearch.js";
 
 const searchSnapshotUrl = getMoodboardSearchSnapshotUrl(import.meta.env.PUBLIC_SUPABASE_URL);
+const semanticSearchUrl = getMoodboardSemanticSearchUrl(import.meta.env.PUBLIC_SUPABASE_URL);
 
 const title = "Mood Board — Abodid Sahoo";
 const description =
@@ -62,6 +64,8 @@ const interactiveItems = shuffledItems.map((item) => ({
               deepLinkParam="photo"
               showTitles={false}
               searchSnapshotUrl={searchSnapshotUrl}
+              semanticSearchUrl={semanticSearchUrl}
+              semanticSearchKey={import.meta.env.PUBLIC_SUPABASE_ANON_KEY}
               client:load
             />
           ) : (

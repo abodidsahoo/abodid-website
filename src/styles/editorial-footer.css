@@ -12,8 +12,8 @@
 
 .editorial-footer :is(h2, p, dl, dd, figure, ul) { margin: 0; }
 .editorial-footer :is(h2, p, a, summary, dt, dd) { color: inherit; }
-.editorial-footer a { text-decoration: none; }
-.editorial-footer a:hover { text-decoration: underline; text-underline-offset: .22em; }
+.editorial-footer a:not(.ui-button):not(.ui-text-link):not(.footer-action) { text-decoration: none; }
+.editorial-footer a:not(.ui-button):not(.ui-text-link):not(.footer-action):hover { text-decoration: underline; text-underline-offset: .22em; }
 .editorial-footer :is(a, button, summary):focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
@@ -37,23 +37,26 @@
   min-height: 2.8rem;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   font: var(--type-role-ui-font);
   letter-spacing: var(--type-role-ui-track);
 }
 .editorial-footer .footer-action {
   justify-content: space-between;
-  gap: 1.25rem;
+  gap: 8px;
   padding: .65rem 1.1rem;
   border: 1px solid transparent;
   border-radius: var(--design-radius-control);
   background: var(--site-palette-ink, var(--ui-button-bg));
   color: var(--site-palette-paper, var(--ui-button-text));
+  text-decoration: none;
 }
 .footer-action span {
   font: var(--type-role-ui-font);
   letter-spacing: var(--type-role-ui-track); }
-.editorial-footer .footer-action:hover {
+.editorial-footer .footer-action:is(:hover, :focus-visible) {
   background: var(--site-palette-ink, var(--ui-button-hover-bg));
+  text-decoration: none;
 }
 .editorial-footer .footer-action:active {
   background: var(--site-palette-ink, var(--ui-button-active-bg));
@@ -327,17 +330,9 @@
 }
 
 .editorial-footer .studio-postcard__archive {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
   margin-block-start: 1.25rem;
-  text-decoration: none;
   font: var(--type-role-ui-font);
   letter-spacing: var(--type-role-ui-track);
-}
-
-.editorial-footer .studio-postcard__archive:hover {
-  text-decoration: none;
 }
 
 .footer-colophon { border-top: var(--footer-rule); }

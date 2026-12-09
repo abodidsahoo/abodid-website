@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageSectionHeader from "../../components/PageSectionHeader.astro";
 import InlineInquiryForm from "../../components/InlineInquiryForm.astro";
 import LazyAutoplayVideo from "../../components/LazyAutoplayVideo.astro";
+import UiIcon from "../../components/ui/UiIcon.astro";
 import "../../styles/project-catalogue.css";
 import {
   cloudflareExhibitionFallbacks,
@@ -59,7 +60,7 @@ const description = "A curated portfolio of multidisciplinary projects spanning 
                 <div><dt>Role</dt><dd>{project.role}</dd></div>
                 <div><dt>Outcome</dt><dd>{project.outcome}</dd></div>
               </dl>
-              <span class="story-project__link"><span>View project</span> <b class="link-destination-arrow" aria-hidden="true">↗</b></span>
+              <span class="story-project__link"><span>View project</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></span>
             </div>
           </a>
         ))}

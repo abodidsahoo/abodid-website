@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import UiIcon from "../../components/ui/UiIcon.astro";
 import "../../styles/research-paper-detail.css";
 import { getResearchPaperBySlug } from "../../lib/api";
 import {
@@ -80,7 +81,7 @@ const structuredData = [
   <div class="paper-detail-page">
     <nav class="paper-back-nav" aria-label="Breadcrumb navigation">
       <a href="/research-papers" class="paper-back-link">
-        <span class="paper-arrow" aria-hidden="true">←</span>
+        <UiIcon name="arrow-left" class="paper-arrow" />
         <span class="paper-link-label">All curated papers</span>
       </a>
       <span class="paper-eyebrow">The reading shelf</span>
@@ -99,7 +100,7 @@ const structuredData = [
                 {paper.tags.map((tag) => (
                   <a class="paper-tag" href={`/research-papers?tag=${encodeURIComponent(tag)}`}>
                     <span class="paper-link-label">{tag}</span>
-                    <span class="paper-arrow" aria-hidden="true">↗</span>
+                    <UiIcon name="arrow-right" class="paper-arrow" />
                   </a>
                 ))}
               </nav>
@@ -126,7 +127,7 @@ const structuredData = [
 
           <a href="/research-papers" class="paper-collection-button">
             <span class="paper-link-label">View the Entire Collection</span>
-            <span class="paper-arrow" aria-hidden="true">→</span>
+            <UiIcon name="arrow-right" class="paper-arrow" />
           </a>
         </aside>
       </div>
@@ -152,7 +153,7 @@ const structuredData = [
             {paper.pdf_url && (
               <a id="paper-source" href={paper.pdf_url} target="_blank" rel="noopener noreferrer" class="paper-source-link" aria-label="View PDF (opens in a new tab)">
                 <span class="paper-link-label">View PDF</span>
-                <span class="paper-arrow" aria-hidden="true">↗</span>
+                <UiIcon name="arrow-up-right" class="paper-arrow" />
               </a>
             )}
           </div>

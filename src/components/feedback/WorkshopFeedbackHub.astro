@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WorkshopQuestion from './WorkshopQuestion.astro';
 import WorkshopSocialLinks from './WorkshopSocialLinks.astro';
+import UiIcon from '../ui/UiIcon.astro';
 import type { FeedbackForm } from '../../lib/feedback/schema';
 import { ALBUM_SLUG } from '../../lib/feedback/collections';
 import { niftWorkshop as workshop } from '../../data/niftWorkshop';
@@ -38,7 +39,7 @@ const demo = content.resources[2];
     <div class="workshop-hub" data-workshop-feedback-page data-feedback-redirect data-form-slug={form.slug}
         data-resources-unlocked={resourcesUnlocked ? 'true' : 'false'} data-success-url="/nift-workshop-resources">
         <header class="hub-bar">
-            <a class="hub-brand" href="/" aria-label="Abodid Sahoo home">abodid.com<span aria-hidden="true">↗</span></a>
+            <a class="hub-brand" href="/" aria-label="Abodid Sahoo home"><span>abodid.</span><UiIcon name="arrow-right" /></a>
             <span class="hub-bar-note">NIFT Bhubaneswar <span aria-hidden="true">/</span> 2026</span>
         </header>
 
@@ -85,7 +86,7 @@ const demo = content.resources[2];
                         </div>
                         {content.resourceEmailEnabled && <p class="hub-form-intro" id="feedback-email-help">Add your email to also receive the download links in your inbox.</p>}
                         <div class="hub-upfront-questions">{form.questions.map((question) => <WorkshopQuestion question={question} showRequired={false} />)}</div>
-                        <button class="hub-button hub-submit" type="submit"><span data-submit-label>Submit feedback</span><span class="hub-arrow" aria-hidden="true">→</span></button>
+                        <button class="hub-button hub-submit" type="submit"><span data-submit-label>Submit feedback</span><UiIcon name="arrow-right" class="hub-arrow" /></button>
                         <p class="hub-privacy">Your feedback and name may appear on the responses page. Your email stays private.</p>
                         <p class="hub-status" data-feedback-status role="status" aria-live="polite" tabindex="-1"></p>
                     </form> : <section class="hub-panel"><h2>Feedback is now closed.</h2><p>Thank you for joining the lecture.</p></section>}
@@ -145,7 +146,7 @@ const demo = content.resources[2];
 
                             <button class="hub-button" type="submit">
                                 <span data-submit-label>Send all PPTs and links to my email.</span>
-                                <span class="hub-arrow" aria-hidden="true">→</span>
+                                <UiIcon name="arrow-right" class="hub-arrow" />
                             </button>
                             <p class="hub-status" data-email-status role="status" aria-live="polite"></p>
                         </form>
@@ -153,7 +154,7 @@ const demo = content.resources[2];
                         <div class="hub-email-prompt-bar">
                             <button class="hub-button" type="button" data-open-email-dialog>
                                 <span data-submit-label>Send all PPTs and links to my email.</span>
-                                <span class="hub-arrow" aria-hidden="true">→</span>
+                                <UiIcon name="arrow-right" class="hub-arrow" />
                             </button>
                             <p class="hub-status" data-page-email-status role="status" aria-live="polite"></p>
 
@@ -167,7 +168,7 @@ const demo = content.resources[2];
                                     </label>
                                     <button class="hub-button" type="submit">
                                         <span>Send all PPTs and links to my email.</span>
-                                        <span class="hub-arrow" aria-hidden="true">→</span>
+                                        <UiIcon name="arrow-right" class="hub-arrow" />
                                     </button>
                                 </form>
                             </noscript>
@@ -183,7 +184,7 @@ const demo = content.resources[2];
                                     <span class="hub-tag">Lecture resources</span>
                                     <h2 id="dialog-email-title">Send all PPTs and links to your email</h2>
                                 </div>
-                                <button type="button" class="hub-dialog-close" data-close-dialog aria-label="Close dialog">✕</button>
+                                <button type="button" class="hub-dialog-close" data-close-dialog aria-label="Close dialog"><UiIcon name="close" size={16} /></button>
                             </header>
                             <p class="hub-dialog-desc">Enter your email address to receive both slide deck PDFs, the tessellation demo, Obsidian tutoring info, and workshop details in your inbox.</p>
                             <form class="hub-feedback-form hub-dialog-form" data-resource-email-form action="/nift-workshop-resources/email" method="POST">
@@ -195,7 +196,7 @@ const demo = content.resources[2];
                                 </label>
                                 <button class="hub-button" type="submit">
                                     <span data-submit-label>Send all PPTs and links to my email.</span>
-                                    <span class="hub-arrow" aria-hidden="true">→</span>
+                                    <UiIcon name="arrow-right" class="hub-arrow" />
                                 </button>
                                 <p class="hub-status" data-email-status role="status" aria-live="polite"></p>
                             </form>
@@ -219,9 +220,9 @@ const demo = content.resources[2];
                                     <h3 id={`session-${session.number}-title`}>Session {session.number} — {session.title}</h3>
                                     <p class="hub-file-meta">PDF · {session.pages} pages · {session.size}</p>
                                     <div class="hub-session-actions">
-                                        <a class="hub-button" href={resource.url} target="_blank" rel="noopener noreferrer"><span>View Online</span><span class="hub-arrow" aria-hidden="true">↗</span></a>
+                                        <a class="hub-button" href={resource.url} target="_blank" rel="noopener noreferrer"><span>View Online</span><UiIcon name="arrow-up-right" class="hub-arrow" /></a>
                                         {resource.url.includes('drive.google.com') && (
-                                            <a class="hub-action-download" href={`https://drive.google.com/uc?export=download&id=${resource.url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1]}`} target="_blank" rel="noopener noreferrer"><span>Download PDF</span><span class="hub-arrow" aria-hidden="true">↓</span></a>
+                                            <a class="hub-action-download" href={`https://drive.google.com/uc?export=download&id=${resource.url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1]}`} target="_blank" rel="noopener noreferrer"><span>Download PDF</span><UiIcon name="arrow-down" class="hub-arrow" /></a>
                                         )}
                                     </div>
                                 </div>
@@ -233,13 +234,13 @@ const demo = content.resources[2];
                 {demo && <section class="hub-demo" aria-labelledby="demo-title">
                     <div class="hub-demo-art" aria-hidden="true"><svg viewBox="0 0 160 128" role="presentation"><defs><pattern id="hub-tiles" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 0h40L20 20Z M0 40h40L20 20Z" fill="currentColor" /><path d="m0 0 20 20L0 40Z" fill="#ffe44f" /></pattern></defs><rect width="160" height="128" fill="url(#hub-tiles)" /></svg></div>
                     <div><h2 id="demo-title">Tessellation demo</h2><p>View the interactive demo</p></div>
-                    <a class="hub-button hub-button--outline" href={demo.url} target="_blank" rel="noopener noreferrer"><span>View Online</span><span class="hub-arrow" aria-hidden="true">↗</span></a>
+                    <a class="hub-button hub-button--outline" href={demo.url} target="_blank" rel="noopener noreferrer"><span>View Online</span><UiIcon name="arrow-up-right" class="hub-arrow" /></a>
                 </section>}
 
                 <section class="hub-photography hub-panel" id="photography" aria-labelledby="photography-title">
                     <header class="hub-photography-heading">
                         <div><h2 id="photography-title">A little gift for you all!</h2><p>I loved seeing your curiosity as you explored my photography album. Thank you!</p></div>
-                        <a class="hub-button hub-button--outline" href="/photography" data-astro-reload><span>View my photography</span><span class="hub-arrow" aria-hidden="true">↗</span></a>
+                        <a class="hub-button hub-button--outline" href="/photography" data-astro-reload><span>View my photography</span><UiIcon name="arrow-right" class="hub-arrow" /></a>
                     </header>
                     <div class="hub-gift-grid">
                         <div class="hub-gift-card">
@@ -255,7 +256,7 @@ const demo = content.resources[2];
                                     </label>
                                     <p class="hub-form-intro">If you shared your email with the feedback, I can send you the details.</p>
                                 </fieldset>
-                                <button class="hub-button" type="submit"><span data-submit-label>Send</span><span class="hub-arrow" aria-hidden="true">→</span></button>
+                                <button class="hub-button" type="submit"><span data-submit-label>Send</span><UiIcon name="arrow-right" class="hub-arrow" /></button>
                                 <p class="hub-status" data-photography-status role="status" aria-live="polite" tabindex="-1">{Astro.url.searchParams.get('interest') === 'saved' ? 'Thanks! Your interest is saved.' : ''}</p>
                             </form>
                         </div>
@@ -272,7 +273,7 @@ const demo = content.resources[2];
                                         <textarea id="album-thoughts-inline" name="album_thoughts" rows="3" maxlength="8000" placeholder="Please feel free to share..." required data-answer data-auto-grow></textarea>
                                     </label>
                                 </div>
-                                <button class="hub-button hub-button--outline" type="submit"><span data-submit-label>Send</span><span class="hub-arrow" aria-hidden="true">→</span></button>
+                                <button class="hub-button hub-button--outline" type="submit"><span data-submit-label>Send</span><UiIcon name="arrow-right" class="hub-arrow" /></button>
                                 <p class="hub-status" data-album-status role="status" aria-live="polite" tabindex="-1"></p>
                             </form>
                         </div>
@@ -283,7 +284,7 @@ const demo = content.resources[2];
 
             <footer class="hub-footer">
                 <div><strong>Abodid Sahoo</strong><span>Artist, filmmaker & researcher</span></div>
-                {submitted ? <WorkshopSocialLinks /> : <a class="hub-text-link" href="/" data-astro-reload><span>More of my work</span><span class="hub-arrow" aria-hidden="true">↗</span></a>}
+                {submitted ? <WorkshopSocialLinks /> : <a class="hub-text-link" href="/" data-astro-reload><span>More of my work</span><UiIcon name="arrow-right" class="hub-arrow" /></a>}
             </footer>
         </div>
     </div>

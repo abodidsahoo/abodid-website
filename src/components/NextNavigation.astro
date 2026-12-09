@@ -1,4 +1,5 @@
 ---
+import UiIcon from "./ui/UiIcon.astro";
 const currentPath = Astro.url.pathname;
 
 const primaryLinks = [
@@ -31,7 +32,7 @@ const isCurrent = (href) =>
 <header class="next-nav" data-next-navigation>
   <div class="next-nav__bar">
     <a class="next-nav__home t-label" href="/" aria-label="Abodid Sahoo — Return to homepage" data-astro-prefetch="viewport">
-      abodid.com
+      abodid.
     </a>
 
     <nav class="next-nav__desktop" aria-label="Primary navigation">
@@ -68,9 +69,9 @@ const isCurrent = (href) =>
   <dialog class="next-menu" id="next-site-menu" data-next-menu>
     <div class="next-menu__surface">
       <div class="next-menu__topline">
-        <a href="/" class="next-menu__home t-label" aria-label="Abodid Sahoo — Return to homepage" data-astro-prefetch="viewport">abodid.com</a>
+        <a href="/" class="next-menu__home t-label" aria-label="Abodid Sahoo — Return to homepage" data-astro-prefetch="viewport">abodid.</a>
         <button type="button" class="next-menu__close t-label" data-next-menu-close>
-          <span>Close</span><span aria-hidden="true">×</span>
+          <span>Close</span><UiIcon name="close" />
         </button>
       </div>
 
@@ -98,7 +99,10 @@ const isCurrent = (href) =>
               <a class="t-body" href={link.href} data-astro-prefetch="hover">{link.label}</a>
             ))
           }
-          <a class="next-menu__primary-action t-label" href="/#enquiry">Hire me or start a conversation</a>
+          <a class="next-menu__primary-action t-label" href="/#enquiry">
+            <span>Hire me or start a conversation</span>
+            <UiIcon name="arrow-right" />
+          </a>
         </aside>
       </div>
     </div>
@@ -382,14 +386,11 @@ const isCurrent = (href) =>
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     border-radius: 12px;
     background: var(--color-brand-red, #a30021);
     color: var(--color-primary-text);
     text-decoration: none;
-  }
-
-  .next-menu__primary-action::after {
-    content: "→";
   }
 
   .next-nav :focus-visible,

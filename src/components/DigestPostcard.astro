@@ -1,5 +1,6 @@
 ---
 import Newsletter from "./Newsletter.astro";
+import TextLink from "./ui/TextLink.astro";
 interface Props { titleTag?: "h1" | "h2" }
 const { titleTag: Title = "h2" } = Astro.props;
 ---
@@ -86,9 +87,9 @@ const { titleTag: Title = "h2" } = Astro.props;
 
       <Newsletter idPrefix="friday-evenings" variant="postcard" buttonLabel="Send me the digest" labelledBy="postcard-title" />
 
-      <a class="footer-text-link studio-postcard__archive" href="/reading#reading-archive">
-        <span>Browse past editions</span><span aria-hidden="true">↗</span>
-      </a>
+      <TextLink class="studio-postcard__archive" href="/reading#reading-archive">
+        Browse past editions
+      </TextLink>
     </div>
   </div>
 </section>

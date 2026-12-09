@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import AnimatedWandCursor from './AnimatedWandCursor.jsx';
 import { vaultTags as fallbackVaultTags } from '../utils/tags';
+import UiIcon from './ui/UiIcon.jsx';
+import { resolveArrowIconName } from './ui/icons.js';
 
 const TAG_COLOR_THEMES = [
   { bg: 'var(--color-secondary, #f78bb1)', color: 'var(--color-text, #15130f)', border: 'rgba(23, 21, 15, 0.35)' },
@@ -458,7 +460,7 @@ export default function LandingInteractiveHero({
             onClick={(e) => handleScrollClick(e, ctaHref)}
           >
             <span>{ctaText}</span>
-            <span className="landing-hero__enter-arrow" aria-hidden="true">↓</span>
+            <UiIcon name={resolveArrowIconName({ href: ctaHref }) || "arrow-down"} className="landing-hero__enter-arrow" />
           </a>}
 
           {secondaryCtaText && (
@@ -468,7 +470,7 @@ export default function LandingInteractiveHero({
               onClick={(e) => handleScrollClick(e, secondaryCtaHref)}
             >
               <span>{secondaryCtaText}</span>
-              <span className="link-destination-arrow" aria-hidden="true">↗</span>
+              <UiIcon name={resolveArrowIconName({ href: secondaryCtaHref }) || "arrow-right"} className="link-destination-arrow" />
             </a>
           )}
         </div>}
@@ -629,7 +631,7 @@ export default function LandingInteractiveHero({
           padding: 0.85rem 2.2rem;
           display: inline-flex;
           align-items: center;
-          gap: 0.75rem;
+          gap: 8px;
           border: 1.5px solid var(--color-text);
           border-radius: 999px;
           background: var(--color-button);
@@ -640,6 +642,11 @@ export default function LandingInteractiveHero({
           cursor: pointer;
           font: var(--type-role-ui-font);
           letter-spacing: var(--type-role-ui-track);
+        }
+
+        .landing-hero__enter-btn:hover,
+        .landing-hero__enter-btn:focus-visible {
+          text-decoration: none;
         }
 
         .landing-hero__enter-btn:hover {
@@ -655,8 +662,6 @@ export default function LandingInteractiveHero({
 
         .landing-hero__enter-arrow {
           display: inline-block;
-          font-weight: 800;
-          font-size: 1.1rem;
           animation: bounceArrow 2s ease-in-out infinite;
         }
 
@@ -665,7 +670,7 @@ export default function LandingInteractiveHero({
           padding: 0.85rem 1.8rem;
           display: inline-flex;
           align-items: center;
-          gap: 0.6rem;
+          gap: 8px;
           border: 1px solid color-mix(in srgb, var(--color-primary-text) 45%, transparent);
           border-radius: 999px;
           background: color-mix(in srgb, var(--color-primary-text) 12%, transparent);
@@ -677,6 +682,11 @@ export default function LandingInteractiveHero({
           cursor: pointer;
           font: var(--type-role-ui-font);
           letter-spacing: var(--type-role-ui-track);
+        }
+
+        .landing-hero__secondary-btn:hover,
+        .landing-hero__secondary-btn:focus-visible {
+          text-decoration: none;
         }
 
         .landing-hero__secondary-btn:hover {

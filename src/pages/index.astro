@@ -5,6 +5,8 @@ import LandingGreeting from "../components/LandingGreeting.astro";
 import LandingTestimonials from "../components/LandingTestimonials.astro";
 import LandingInteractiveHero from "../components/LandingInteractiveHero.jsx";
 import LazyAutoplayVideo from "../components/LazyAutoplayVideo.astro";
+import TextLink from "../components/ui/TextLink.astro";
+import UiIcon from "../components/ui/UiIcon.astro";
 import { getAllPosts } from "../lib/api";
 import {
   cloudflareExhibitionFallbacks,
@@ -328,10 +330,8 @@ const structuredData = [
                 </div>
               </dl>
               <span class="story-project__link">
-                <span>View project</span>{" "}
-                <b class="link-destination-arrow" aria-hidden="true">
-                  ↗
-                </b>
+                <span>View project</span>
+                <UiIcon name="arrow-right" class="link-destination-arrow" />
               </span>
             </div>
           </a>
@@ -351,9 +351,7 @@ const structuredData = [
           <h2 class="story-display-heading" id="story-evidence-heading">
             Trusted by
           </h2>
-          <a href="/experience">
-            <span class="link-label">View professional experience</span>
-          </a>
+          <TextLink href="/experience">View professional experience</TextLink>
         </header>
         {logoBrands.length > 0 && (
           <ul
@@ -434,7 +432,7 @@ const structuredData = [
                 )}
                 <h2 class="story-writing__feature-title">
                   <span>{featuredArticle.title}</span>
-                  <span aria-hidden="true">↗</span>
+                  <UiIcon name="arrow-right" />
                 </h2>
               </a>
             </article>
@@ -460,12 +458,10 @@ const structuredData = [
                     <span class="story-writing__article-title">
                       {article.title}
                     </span>
-                    <span
+                    <UiIcon
+                      name="arrow-right"
                       class="story-writing__article-arrow"
-                      aria-hidden="true"
-                    >
-                      →
-                    </span>
+                    />
                   </a>
                 </li>
               ))}
@@ -476,9 +472,7 @@ const structuredData = [
               data-pop-surface="cream"
             >
               <span>Browse all articles</span>
-              <span class="story-writing__blog-arrow" aria-hidden="true">
-                →
-              </span>
+              <UiIcon name="arrow-right" class="story-writing__blog-arrow" />
             </a>
           </article>
         </div>
@@ -540,18 +534,12 @@ const structuredData = [
                   >
                     {card.examples.map((example) => (
                       <li>
-                        <a
+                        <TextLink
                           class="story-services__example-link"
                           href={example.href}
                         >
-                          <span>{example.label}</span>
-                          <span
-                            class="story-services__example-arrow"
-                            aria-hidden="true"
-                          >
-                            ↗
-                          </span>
-                        </a>
+                          {example.label}
+                        </TextLink>
                       </li>
                     ))}
                   </ul>
@@ -1500,33 +1488,9 @@ const structuredData = [
     padding: 0;
     list-style: none;
   }
-  body.story-home-page .story-services__example-link,
-  body.story-home-page .story-services__example-link:hover,
-  body.story-home-page .story-services__example-link:focus-visible {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2.75rem;
-    gap: 0.55rem;
-    color: inherit;
-    text-decoration: none !important;
+  body.story-home-page .story-services__example-link {
     font: var(--type-role-ui-font);
     letter-spacing: var(--type-role-ui-track);
-  }
-  body.story-home-page .story-services__example-link > span:first-child {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.24em;
-  }
-  body.story-home-page .story-services__example-link:hover > span:first-child {
-    text-decoration-thickness: 2px;
-  }
-  body.story-home-page .story-services__example-link:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 5px;
-    border-radius: 2px;
-  }
-  .story-services__example-arrow {
-    flex: none;
   }
 
   .story-evidence {
@@ -1813,23 +1777,24 @@ const structuredData = [
   }
   .story-writing__feature-title {
     display: flex;
-    gap: 0.75rem;
-    align-items: baseline;
+    gap: 8px;
+    align-items: center;
     justify-content: space-between;
     color: inherit;
     text-wrap: pretty;
     font: var(--type-role-card-title-font);
     letter-spacing: var(--type-role-card-title-track);
   }
-  .story-writing__feature-title span:first-child {
+  .story-writing__feature-title > span:first-child {
     text-decoration: underline;
-    text-decoration-thickness: 0.05em;
-    text-underline-offset: 0.12em;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+    transition: text-decoration-color var(--home-next-motion);
   }
-  .story-writing__feature-title span[aria-hidden] {
+  .story-writing__feature-title > .ui-control-icon {
     flex: none;
     font-size: 0.75em;
-    font-weight: var(--type-weight-regular);
   }
   .story-writing__feature-link:is(:hover, :focus-visible) {
     color: inherit;
@@ -1837,8 +1802,8 @@ const structuredData = [
   }
   .story-writing__feature-link:is(:hover, :focus-visible)
     .story-writing__feature-title
-    span:first-child {
-    text-decoration-thickness: 0.085em;
+    > span:first-child {
+    text-decoration-color: currentColor;
   }
   @media (min-width: 981px) {
     .story-writing__feature-link {
@@ -1892,9 +1857,9 @@ const structuredData = [
     display: grid;
     grid-template-columns: 2.5rem minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.85rem;
+    gap: 8px 0.85rem;
     color: inherit;
-    text-decoration: none !important;
+    text-decoration: none;
     border-radius: 8px;
     transition:
       background 180ms ease,
@@ -1904,7 +1869,7 @@ const structuredData = [
   .story-writing__article-link:focus-visible {
     padding-left: 0.85rem;
     background: var(--ui-button-hover-bg);
-    text-decoration: none !important;
+    text-decoration: none;
   }
   .story-writing__feature-link:focus-visible,
   .story-writing__article-link:focus-visible,
@@ -1918,13 +1883,12 @@ const structuredData = [
   }
   .story-writing__article-title {
     margin: 0;
-    text-decoration: none !important;
+    text-decoration: none;
     font: var(--type-role-ui-font);
     letter-spacing: var(--type-role-ui-track);
   }
   .story-writing__article-arrow {
     font-size: 1.15rem;
-    line-height: 1;
     transition: transform 180ms ease;
   }
   .story-writing__article-link:hover .story-writing__article-arrow,
@@ -1939,11 +1903,11 @@ const structuredData = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 8px;
     border: 1px solid var(--ui-border-strong);
     border-radius: var(--home-next-radius-control);
     text-transform: uppercase;
-    text-decoration: none !important;
+    text-decoration: none;
     cursor: pointer;
     transition:
       background 160ms ease,
@@ -1956,11 +1920,10 @@ const structuredData = [
     background: var(--ui-surface-hover-bg);
     color: var(--surface-fg);
     transform: translateY(-2px);
-    text-decoration: none !important;
+    text-decoration: none;
   }
   .story-writing__blog-arrow {
     font-size: 1.15rem;
-    line-height: 1;
     transition: transform 160ms ease;
   }
   .story-writing__blog-link:hover .story-writing__blog-arrow,

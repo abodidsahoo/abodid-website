@@ -2,6 +2,8 @@
 import { marked } from "marked";
 import BlogBlockRenderer from "../blog/BlogBlockRenderer.jsx";
 import ShareButtons from "../ShareButtons.jsx";
+import Button from "../ui/Button.astro";
+import TextLink from "../ui/TextLink.astro";
 import "../../styles/research-case-study.css";
 
 const { project } = Astro.props;
@@ -38,8 +40,18 @@ const role = project.role || "Creative technologist and researcher";
       <h1>{project.title}</h1>
       {project.description && <p class="rcs-deck">{project.description}</p>}
       <div class="rcs-actions">
-        {experimentUrl && <a class="rcs-button" href={experimentUrl} target="_blank" rel="noopener noreferrer">Launch experiment <span aria-hidden="true">↗</span></a>}
-        <a class="rcs-text-link" href="/research">All research <span aria-hidden="true">→</span></a>
+        {experimentUrl && (
+          <Button
+            class="rcs-button"
+            variant="secondary"
+            href={experimentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Launch experiment
+          </Button>
+        )}
+        <TextLink href="/research" direction="right">All research</TextLink>
       </div>
     </div>
 
@@ -94,11 +106,19 @@ const role = project.role || "Creative technologist and researcher";
       <p class="rcs-kicker">Continue the experiment</p>
       <h2>The research is alive beyond this page.</h2>
     </div>
-    <a href={experimentUrl} target="_blank" rel="noopener noreferrer">Open project <span aria-hidden="true">↗</span></a>
+    <Button
+      class="rcs-launch-button"
+      variant="secondary"
+      href={experimentUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Open project
+    </Button>
   </section>}
 
   <footer class="rcs-footer">
     <ShareButtons client:only="react" title={project.title} url={Astro.url.href} />
-    <a href="/research">← Back to Research</a>
+    <TextLink href="/research" direction="left" iconPosition="start">Back to Research</TextLink>
   </footer>
 </article>

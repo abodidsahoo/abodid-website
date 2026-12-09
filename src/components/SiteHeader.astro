@@ -1,6 +1,7 @@
 ---
 import PwaInstallPrompt from "./PwaInstallPrompt.astro";
 import MultilingualPalette from "./MultilingualPalette.astro";
+import UiIcon from "./ui/UiIcon.astro";
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 const onHomepage = pathname === "/";
@@ -27,7 +28,7 @@ const mobileSecondaryItems = [
 
 const contactHref = onHomepage ? "#enquiry" : "/#enquiry";
 const brandHref = "/";
-const brandLabel = "abodid.com";
+const brandLabel = "abodid.";
 const contactLabel = "Hire me";
 ---
 
@@ -45,7 +46,8 @@ const contactLabel = "Hire me";
 
     <div class="site-header__actions">
       <a class="site-header__contact" href={contactHref}>
-        <span class="site-header__contact-label">{contactLabel}</span> <span class="link-destination-arrow" aria-hidden="true">↗</span>
+        <span class="site-header__contact-label">{contactLabel}</span>
+        <UiIcon name={onHomepage ? "arrow-down" : "arrow-right"} />
       </a>
 
       <details class="site-header__menu-toggle" id="site-header-menu">
@@ -60,7 +62,8 @@ const contactLabel = "Hire me";
               </a>
             ))}
             <a class="site-header__mobile-contact" href={contactHref}>
-              <span class="site-header__contact-label">{contactLabel}</span> <span class="link-destination-arrow" aria-hidden="true">↗</span>
+              <span class="site-header__contact-label">{contactLabel}</span>
+              <UiIcon name={onHomepage ? "arrow-down" : "arrow-right"} />
             </a>
           </div>
 
@@ -75,7 +78,8 @@ const contactLabel = "Hire me";
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noopener noreferrer" : undefined}
                 >
-                  {item.label} {item.external && <span class="link-destination-arrow" aria-hidden="true">↗</span>}
+                  <span>{item.label}</span>
+                  {item.external && <UiIcon name="arrow-up-right" />}
                 </a>
               ))}
             </div>
@@ -207,7 +211,7 @@ const contactLabel = "Hire me";
   .site-header__actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
   }
 
   /* Hire Me Button - Clean, separately floating button */
@@ -216,7 +220,7 @@ const contactLabel = "Hire me";
     padding: 0 1rem;
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 8px;
     border: 1px solid var(--color-text);
     border-radius: var(--home-next-radius-control);
     background: var(--ui-button-bg);
@@ -232,6 +236,7 @@ const contactLabel = "Hire me";
     transform: translateY(-2px);
     box-shadow: 0 4px 0 var(--color-text);
     background: var(--ui-button-hover-bg);
+    text-decoration: none;
   }
 
   /* Menu Toggle & Dropdown */
@@ -245,7 +250,7 @@ const contactLabel = "Hire me";
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
+    gap: 8px;
     border: 1px solid var(--color-text);
     border-radius: var(--home-next-radius-control);
     background: var(--color-button);
@@ -441,13 +446,13 @@ const contactLabel = "Hire me";
   :global(html[data-divider-navigation]) .site-header__card :is(
     .site-header__brand,
     .site-header__links a,
-    .site-header__menu-trigger,
     .site-header__mobile-primary a,
     .site-header__mobile-sublinks a
   ):hover,
   :global(html[data-divider-navigation]) :is(.site-header__contact, .site-header__mobile-contact):hover .site-header__contact-label,
+  :global(html[data-divider-navigation]) .site-header__menu-trigger:hover .site-header__menu-trigger-text,
   :global(html[data-divider-navigation]) .site-header__card [aria-current="page"],
-  :global(html[data-divider-navigation]) .site-header__menu-toggle[open] > summary {
+  :global(html[data-divider-navigation]) .site-header__menu-toggle[open] > summary .site-header__menu-trigger-text {
     text-decoration: underline;
     text-decoration-thickness: 1px;
   }

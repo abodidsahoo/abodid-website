@@ -27,14 +27,14 @@ body.academic-portfolio {
   text-wrap: pretty;
 }
 
-.academic-cv a {
+.academic-cv a:not(.ui-button):not(.ui-text-link):not(.academic-action):not(.academic-index a) {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
 }
 
-.academic-cv a:hover {
+.academic-cv a:not(.ui-button):not(.ui-text-link):not(.academic-action):not(.academic-index a):hover {
   text-decoration-thickness: 2px;
 }
 
@@ -119,7 +119,7 @@ body.academic-portfolio {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.8rem;
+  gap: 8px;
   min-height: 46px;
   padding: 0.6rem 1rem;
   border: 1px solid var(--ui-border-strong);
@@ -130,7 +130,7 @@ body.academic-portfolio {
   text-decoration: none;
 }
 
-.academic-cv .academic-action:hover { background: var(--ui-button-hover-bg); }
+.academic-cv .academic-action:is(:hover, :focus-visible) { background: var(--ui-button-hover-bg); text-decoration: none; }
 .academic-cv .academic-action:active { background: var(--ui-button-active-bg); }
 
 .academic-links a, .academic-link, .academic-feedback figcaption, .academic-qualifications a {
@@ -149,9 +149,12 @@ body.academic-portfolio {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   flex: 1 1 8rem;
+  min-height: 44px;
   padding: 0.82rem 1rem;
   border-inline-end: var(--cv-line);
+  color: inherit;
   font-weight: 670;
   text-decoration: none;
 }

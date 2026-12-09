@@ -90,14 +90,18 @@ body.press-page {
   text-decoration: none;
 }
 
+.press-page .press-topic--action:is(:hover, :focus-visible) {
+  text-decoration: none;
+}
+
 .press-page .press-topic--action .link-destination-arrow {
-  display: inline-block;
-  font-size: 0.95em;
+  display: inline-flex;
+  align-items: center;
   transition: transform 180ms ease;
 }
 
 .press-page .press-topic--action:hover .link-destination-arrow {
-  transform: translate(2px, -2px);
+  transform: translateX(3px);
 }
 
 .press-page .press-topic--yellow {
@@ -142,14 +146,23 @@ body.press-page {
 
 .press-page .press-topic,
 .press-page .press-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-height: 44px;
   border: 1px solid var(--color-text);
   color: var(--color-text);
   font: 700 0.76rem/1 var(--press-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  text-decoration: none;
   cursor: pointer;
   transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.press-page .press-topic:is(:hover, :focus-visible),
+.press-page .press-reset:is(:hover, :focus-visible) {
+  text-decoration: none;
 }
 
 .press-page .press-topic {
@@ -354,17 +367,16 @@ body.press-page {
 }
 
 .press-page .press-card-arrow {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
   color: var(--color-text);
-  font-size: 1.4rem;
-  font-weight: 800;
-  line-height: 1;
   text-decoration: none;
   transition: transform 180ms ease;
 }
 
 .press-page .press-mention-card:hover .press-card-arrow { transform: translate(3px, -3px); }
+.press-page .press-mention-card:hover .press-card-arrow--internal { transform: translateX(3px); }
 
 .press-page .press-card-footer {
   display: flex;

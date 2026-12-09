@@ -9,6 +9,8 @@ import { showOpportunityToast } from './toast';
 declare const __APP_ORIGIN__: string;
 
 const AUTH_CACHE_KEY = 'opportunity-auth-cache-v1';
+const PROFILE_REFRESH_INTERVAL_MS = 5 * 60_000;
+const PROFILE_REFRESH_RETRY_MS = 30_000;
 const CAPTURE_STATE_KEY = 'opportunity-capture-state-v1';
 const CAPTURE_NOTIFICATION_PREFIX = 'opportunity-capture:';
 const CAPTURE_STATUS_ALARM_PREFIX = 'opportunity-capture-status:';
@@ -37,26 +39,51 @@ const profileFromUser = (user: any) => {
     };
 };
 
-const cacheSignedInProfile = (profile: ReturnType<typeof profileFromUser>, userId: string, accessToken: string) => mutateCaptureStorage(async () => {
+const cacheSignedInProfile = (profile: ReturnType<typeof profileFromUser>, userId: string, accessToken: string, profileRefreshAfter?: number) => mutateCaptureStorage(async () => {
     const session = await getExtensionSession();
     if (session?.user?.id !== userId || session?.access_token !== accessToken) throw new Error('Your session changed. Reopen the extension.');
+    const cached = (await webext.storage.local.get(AUTH_CACHE_KEY))?.[AUTH_CACHE_KEY];
     const state = { signedIn: true, userId, profile, updatedAt: Date.now() };
-    await webext.storage.local.set({ [AUTH_CACHE_KEY]: state });
+    await webext.storage.local.set({ [AUTH_CACHE_KEY]: {
+        ...state,
+        profileRefreshAfter: profileRefreshAfter ?? (cached?.userId === userId ? cached.profileRefreshAfter : 0) ?? 0,
+    } });
     return state;
 });
 
-const refreshProfileCache = async (accessToken: string) => {
+const refreshProfileCache = async (userId: string, accessToken: string) => {
     try {
+        const shouldRefresh = await mutateCaptureStorage(async () => {
+            const session = await getExtensionSession();
+            if (session?.user?.id !== userId || session?.access_token !== accessToken) return false;
+            const cached = (await webext.storage.local.get(AUTH_CACHE_KEY))?.[AUTH_CACHE_KEY];
+            if (cached?.userId !== userId || cached.profileRefreshAfter > Date.now()) return false;
+            // Claim before fetching: parallel popup checks and worker restarts
+            // share the cooldown. Retry on a later session check, without a timer.
+            await webext.storage.local.set({ [AUTH_CACHE_KEY]: {
+                ...cached, profileRefreshAfter: Date.now() + PROFILE_REFRESH_RETRY_MS,
+            } });
+            return true;
+        });
+        if (!shouldRefresh) return;
         const response = await fetch(`${__APP_ORIGIN__}/api/opportunities/session`, {
             headers: { Authorization: `Bearer ${accessToken}` },
+            cache: 'no-store',
             signal: AbortSignal.timeout(8_000),
         });
-        if (!response.ok) return;
+        if (!response.ok) throw Object.assign(new Error(`Profile request returned HTTP ${response.status}`), { status: response.status });
         const payload = await response.json();
         const session = await getExtensionSession();
-        if (session?.access_token !== accessToken) return;
-        await cacheSignedInProfile(payload.profile, session.user.id, accessToken);
+        if (session?.user?.id !== userId || session?.access_token !== accessToken) return;
+        if (!payload?.profile || typeof payload.profile.display_name !== 'string') throw new Error('Profile response is missing a display name');
+        await cacheSignedInProfile(payload.profile, userId, accessToken, Date.now() + PROFILE_REFRESH_INTERVAL_MS);
     } catch (error) {
+        // This optional display update must not turn an outage into an extension
+        // error or erase the cached account. Keep diagnostics without tokens.
+        if (isTemporaryAuthFailure(error)) {
+            console.debug('Opportunity profile refresh deferred; keeping cached profile', error instanceof Error ? error.message : 'Service temporarily unavailable');
+            return;
+        }
         console.warn('Opportunity profile refresh failed', error instanceof Error ? error.message : error);
     }
 };
@@ -80,7 +107,7 @@ const getSessionState = async () => {
     const cached = await webext.storage.local.get(AUTH_CACHE_KEY);
     const profile = (cached?.[AUTH_CACHE_KEY]?.userId === session.user.id ? cached[AUTH_CACHE_KEY].profile : null) || profileFromUser(session.user);
     const state = await cacheSignedInProfile(profile, session.user.id, session.access_token);
-    void refreshProfileCache(session.access_token);
+    void refreshProfileCache(session.user.id, session.access_token);
     return state;
 };
 

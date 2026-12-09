@@ -75,17 +75,15 @@ body.archival-bootcamp-page {
 .archive-page .archive-text-link {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.6rem;
+  gap: 8px;
   min-block-size: 44px;
   inline-size: fit-content;
   font: var(--type-role-ui-font);
   letter-spacing: var(--type-role-ui-track);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  text-decoration: none;
 }
 
-.archive-text-link:hover { text-decoration-thickness: 2px; }
+.archive-page .archive-text-link:is(:hover, :focus-visible) { text-decoration: none; }
 .archive-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: var(--archive-line); margin-block: 2.5rem; }
 .archive-facts p { padding: 1.2rem; border-inline-end: var(--archive-line); }
 .archive-facts p:first-child { padding-inline-start: 0; }
@@ -116,9 +114,10 @@ body.archival-bootcamp-page {
 .archive-folder__mark { fill: none; }
 .archive-folder__copy { display: grid; gap: 0.5rem; }
 .archive-page .archive-folder h2 { font: var(--type-role-card-title-font); letter-spacing: var(--type-role-card-title-track); }
-.archive-folder__action { font: var(--type-role-ui-font); letter-spacing: var(--type-role-ui-track); }
-.archive-folder__new-tab { display: block; margin-block-start: 0.35rem; font: var(--type-role-label-font); letter-spacing: var(--type-role-label-track); }
-.archive-folder:hover .archive-folder__action { text-decoration: underline; text-underline-offset: 0.25em; }
+.archive-folder__action { display: grid; gap: 0.35rem; font: var(--type-role-ui-font); letter-spacing: var(--type-role-ui-track); }
+.archive-folder__action-row { display: inline-flex; align-items: center; gap: 8px; }
+.archive-folder__new-tab { display: block; font: var(--type-role-label-font); letter-spacing: var(--type-role-label-track); }
+.archive-folder:hover .archive-folder__action-label { text-decoration: underline; text-underline-offset: 0.25em; }
 
 .archive-section { margin-block-start: clamp(4rem, 8vw, 7rem); scroll-margin-block-start: 6rem; }
 .archive-section__intro > div:first-child, .archive-next > div:first-child { display: grid; align-content: start; gap: 1rem; }

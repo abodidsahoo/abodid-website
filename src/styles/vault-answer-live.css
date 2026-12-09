@@ -1,0 +1,143 @@
+/* The answer keeps its reading width until a source is explicitly opened. */
+.vault-ask-section .vault-result__layout {
+  --vault-evidence-mode: inline;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+}
+.vault-ask-section .vault-context-space {
+  position: sticky;
+  inset-block-start: 7rem;
+  align-self: start;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+}
+.vault-ask-section .vault-context-space[hidden],
+.vault-ask-section .vault-source-inspector[hidden] { display: none; }
+.vault-ask-section .vault-source-inspector {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-inline-size: 0;
+  max-inline-size: none;
+  max-block-size: min(42rem, calc(100dvh - 9rem));
+  margin: 0;
+  border: 1px solid var(--ui-border-strong);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+.vault-source-inspector__topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1.25rem;
+  border-block-end: 1px solid var(--ui-border);
+}
+.vault-ask-section .vault-source-inspector__label {
+  margin: 0;
+  font: var(--type-role-label-font);
+  letter-spacing: var(--type-role-label-track);
+  text-transform: uppercase;
+}
+.vault-source-inspector__close {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--type-role-body-font);
+  cursor: pointer;
+}
+.vault-source-inspector__close:hover { background: var(--ui-surface-hover-bg); }
+.vault-source-inspector__body {
+  min-block-size: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.vault-ask-section .vault-source-inspector h3 {
+  margin: 0;
+  font: var(--type-role-card-title-font);
+  letter-spacing: var(--type-role-card-title-track);
+  overflow-wrap: anywhere;
+}
+.vault-source-inspector__meta {
+  margin-block: 0.75rem 0;
+  font: var(--type-role-label-font);
+  letter-spacing: var(--type-role-label-track);
+  color: var(--ui-text-muted);
+  overflow-wrap: anywhere;
+}
+.vault-ask-section .vault-source-inspector blockquote {
+  display: block;
+  margin: 1.25rem 0 0;
+  padding: 0 0 0 1rem;
+  border-inline-start: 2px solid var(--ui-border-strong);
+  font: var(--type-role-body-font);
+  letter-spacing: var(--type-role-body-track);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.vault-source-inspector__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 48px;
+  padding: 0.75rem 1.25rem;
+  border-block-start: 1px solid var(--ui-border);
+  font: var(--type-role-label-font);
+  letter-spacing: var(--type-role-label-track);
+  color: inherit;
+  text-decoration: none;
+}
+.vault-source-inspector__link:hover { background: var(--ui-surface-hover-bg); text-decoration: none; }
+.vault-source-inspector__link:is(:hover, :focus-visible) > span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.vault-source-inspector:focus-visible,
+.vault-source-inspector__close:focus-visible,
+.vault-source-inspector__link:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 3px;
+}
+.vault-source-inspector__body:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -4px;
+}
+.vault-ask-section .vault-answer-text > .vault-source-inspector {
+  position: static;
+  max-block-size: min(36rem, 75dvh);
+  margin-block: 1.25rem 1.5rem;
+}
+@container vault-result (min-width: 60rem) {
+  .vault-ask-section .vault-result__layout { --vault-evidence-mode: margin; }
+  .vault-ask-section .vault-result__layout.has-source {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3cqi, 3rem);
+  }
+}
+.vault-ask-section .vault-source-title {
+  font: var(--type-role-body-font);
+  letter-spacing: var(--type-role-body-track);
+}
+.vault-ask-section .vault-source-index,
+.vault-ask-section .vault-source-reference {
+  font: var(--type-role-label-font);
+  letter-spacing: var(--type-role-label-track);
+}
+.vault-ask-section .vault-ask-status__dots span,
+.vault-ask-section .vault-ask-status__icon { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .vault-answer-text.is-streaming:not(:focus-within) {
+    mask-image: linear-gradient(to bottom, black calc(100% - 0.4em), transparent);
+  }
+}

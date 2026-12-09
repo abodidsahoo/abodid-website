@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PortfolioFilter from "../../components/PortfolioFilter.jsx";
 import InlineInquiryForm from "../../components/InlineInquiryForm.astro";
+import UiIcon from "../../components/ui/UiIcon.astro";
 import { getAllPhotography } from "../../lib/api";
 import { featuredPhotography as mockPhotography } from "../../utils/mockData";
 import photographyPortfolios from "../../data/photographyPortfolios.generated.json";
@@ -128,7 +129,7 @@ const structuredData = [
                 aria-controls="agency-pdf-dialog"
               >
                 <span>PDF portfolio for agencies</span>
-                <b aria-hidden="true">↓</b>
+                <UiIcon name="arrow-down" />
               </button>
             </div>
           </div>
@@ -181,7 +182,7 @@ const structuredData = [
             id="close-pdf-dialog-btn"
             aria-label="Close dialog"
           >
-            <span aria-hidden="true">✕</span>
+            <UiIcon name="close" size={16} />
           </button>
         </header>
 
@@ -226,9 +227,10 @@ const structuredData = [
                             ? "View Full Archive (PDF)"
                             : `Download PDF (${collection.imageCount} Images)`}
                         </span>
-                        <b class="link-destination-arrow" aria-hidden="true">
-                          {isExternal ? "↗" : "↓"}
-                        </b>
+                        <UiIcon
+                          name={isExternal ? "arrow-up-right" : "arrow-down"}
+                          class="link-destination-arrow"
+                        />
                       </a>
                     </div>
                   </article>
@@ -526,6 +528,7 @@ const structuredData = [
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     width: 100%;
     box-sizing: border-box;
     border: 2px solid var(--color-text, #15130f);
@@ -543,14 +546,16 @@ const structuredData = [
       background 160ms ease;
   }
 
-  .agency-pdf-card__btn:hover {
+  .agency-pdf-card__btn:is(:hover, :focus-visible) {
     background: #ffffff;
     transform: translateY(-2px);
     box-shadow: 0 5px 0 var(--color-text, #15130f);
+    text-decoration: none;
   }
 
   .agency-pdf-card__btn .link-destination-arrow {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     transition: transform 160ms ease;
   }
 

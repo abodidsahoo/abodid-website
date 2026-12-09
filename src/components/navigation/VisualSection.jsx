@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { pages, pageImages } from "../../lib/siteNavigation.js";
+import UiIcon from "../ui/UiIcon.jsx";
 
 export function PageList({ section, onPreview }) {
   return <ul className="nh-links">{section.links.map(key => (
@@ -33,11 +34,14 @@ export default function VisualSection({ section }) {
 
   return (
     <div className="nh-visual__spread" ref={spread}>
+      <nav className="nh-visual__nav" aria-label={section.name}>
+        <h3>{section.name}</h3>
+        <PageList section={section} onPreview={setPreviewKey} />
+      </nav>
       <a className="nh-visual__feature" href={feature.href}>
-        <img src={feature.image} alt="" width="480" height="270" decoding="async" loading="lazy" />
-        <span>{feature.title}<span aria-hidden="true">→</span></span>
+        <img src={feature.image} alt="" width="640" height="400" decoding="async" loading="lazy" />
+        <span><span>{feature.title}</span><UiIcon name="arrow-right" /></span>
       </a>
-      <nav aria-label={section.name}><h3>{section.name}</h3><PageList section={section} onPreview={setPreviewKey} /></nav>
     </div>
   );
 }

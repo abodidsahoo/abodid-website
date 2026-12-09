@@ -142,7 +142,7 @@
   --type-measure-page-intro: 26ch;
   --type-measure-heading: 20ch;
   /* The wordmark is a brand lockup rather than a content heading. */
-  --type-brand-size: clamp(1.55rem, 1rem + 2vw, 3.25rem);
+  --type-brand-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem);
 
   --type-role-lead-size: clamp(calc(var(--ds-lead-min) * 1rem), calc(1rem + var(--ds-lead-fluid) * 1vw), calc(var(--ds-lead-max) * 1rem));
   --type-role-lead-weight: var(--ds-lead-weight);
@@ -164,6 +164,12 @@
   /* Article headers sit one step below page-title inside the 740px reading frame. */
   --type-role-article-title-font: var(--type-weight-bold) clamp(2.25rem, 1.5rem + 2vw, 3.5rem)/1.08 var(--font-display);
   --type-role-article-title-track: -0.04em;
+  /* Focused note reader: requested 32–48px / mobile 28–32px, same family and
+     published weights. This compact editorial variant is not a page-title reset. */
+  --type-role-note-title-font: var(--type-weight-bold) clamp(2rem, 1.25rem + 2vw, 3rem)/1.15 var(--font-display);
+  --type-role-note-title-mobile-font: var(--type-weight-bold) clamp(1.75rem, 1.25rem + 2vw, 2rem)/1.2 var(--font-display);
+  --type-role-note-title-track: var(--type-role-article-title-track);
+  --type-role-note-reading-font: var(--type-role-reading-weight) var(--type-role-reading-size)/1.7 var(--font-body);
   --type-role-subheading-font: var(--type-weight-medium) calc(var(--ds-card-title-min) * 1rem)/1.3 var(--font-display);
   --type-role-lead-font: var(--type-role-lead-weight) var(--type-role-lead-size)/var(--type-role-lead-line) var(--font-display);
   --type-role-lead-compact-font: var(--type-role-lead-weight) var(--type-role-lead-compact-size)/var(--type-role-lead-line) var(--font-display);
@@ -183,18 +189,18 @@
 }
 
 /*
- * Destination-link contract: the diagonal arrow is an indicator, not part of
- * an underlined label. Text decoration propagates from a link to its children,
- * so the link container itself must remain undecorated; components that need
- * an underline apply it only to their label span.
+ * Destination-link contract: the arrow icon is an indicator, not part of an
+ * underlined label. Text decoration propagates from a link to its children,
+ * so the link container itself remains undecorated and only the label span
+ * underlines on hover/focus.
  */
-a:has(.link-destination-arrow),
-a:has(.link-destination-arrow):hover,
-a:has(.link-destination-arrow):focus-visible {
-  text-decoration: none !important;
+:where(a:has(.link-destination-arrow), a:has(.ui-control-icon)) {
+  text-decoration: none;
 }
 
 .link-destination-arrow {
-  display: inline-block;
-  text-decoration: none !important;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  text-decoration: none;
 }

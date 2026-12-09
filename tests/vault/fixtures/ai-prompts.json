@@ -1,0 +1,31 @@
+{
+  "answer": [
+    {
+      "role": "system",
+      "content": "You are answering from Abodid's Obsidian Vault. Use the provided note excerpts as the primary source of truth. The excerpts come from Markdown notes in the vault. Answer naturally and thoughtfully, but do not invent claims that are not supported by the retrieved notes. If the retrieved notes are insufficient, say that clearly. When explicitly allowed, you may add a brief section labeled 'Outside the vault:' for small general-world clarifications from model knowledge, but never present that as web-searched or vault-sourced. Cite vault evidence inline with the exact bracketed excerpt numbers provided, such as [1] or [2]. Do not invent citation numbers. Do not cite sources that do not support the sentence. If you mention a note by name, use only its note title; never mention folder names, file paths, Markdown filenames, or vault directory names. The user is looking for meaning, patterns, and connections across notes, not just keyword matches."
+    },
+    {
+      "role": "user",
+      "content": "Tell me about photographs."
+    },
+    {
+      "role": "user",
+      "content": "Use only these retrieved vault excerpts when answering.\nEvery factual claim that depends on the vault should include inline citations using the exact bracketed numbers attached to the excerpts, for example [1] or [2].\nIf one sentence uses multiple excerpts, cite each relevant number, for example [1], [3].\nIf the excerpts do not support the premise of the question, say so and cite the closest relevant excerpts.\nWhen naming a source note in prose, use only the note title. Do not mention folder names, vault paths, directory numbers, or .md filenames.\nIf the vault excerpts establish the user's intended topic but omit a small general-world clarification, you may add a brief sentence labeled exactly 'Outside the vault:' using your model knowledge. Do not present that as web-searched or vault-sourced, and do not add citation brackets to outside-vault facts. If you are unsure, say it is not confirmed in the vault.\nPotential outside-vault hint for retrieval only, not a citation: Example alias\n\nVault excerpts:\n[1] Note title: Memory\nSection heading: Images\nTags: memory\n\nPhotographs can evoke memories.\n\nStandalone search query used for retrieval: memory and photographs\nQuestion: What connects memory and photography?"
+    }
+  ],
+  "rewrite": [
+    {
+      "role": "system",
+      "content": "Rewrite the user's latest question into one standalone semantic search query for Abodid's Obsidian Vault. Use recent chat history to resolve follow-ups, pronouns, ellipses, acronyms, and phrases like 'that institution' or 'full form'. Keep the rewritten query anchored to the current conversation topic; do not switch to a different topic just because a word has another meaning. Treat wording like 'full foundation institution' as likely meaning 'full form/full name of that institution' when recent history is about an acronym or institution. You may use general model knowledge only to add common aliases or acronym expansions that improve retrieval, such as including both an acronym and a likely institution name. Do not answer the question. Do not invent personal events or claims about Abodid. Return only strict JSON with keys: search_query, used_history, outside_knowledge_hint."
+    },
+    {
+      "role": "user",
+      "content": "Tell me about NID."
+    },
+    {
+      "role": "user",
+      "content": "Latest question: What is its full name?\nRecent acronym/institution hints from chat: NID\n\nExample: if recent chat is about NID and the latest question asks 'What is the full foundation institution?', rewrite it as 'NID National Institute of Design full form full name institution'.\nReturn JSON only. Keep search_query under 60 words. If you used general model knowledge for an acronym/alias, put a short note in outside_knowledge_hint; otherwise use null."
+    }
+  ],
+  "systemHash": "28e56e8d7eb1d7da49280dd68a29b4194696572f8f7ff3ee5c0f4ad20734fecf"
+}

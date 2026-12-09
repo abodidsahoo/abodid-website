@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import UiIcon from './ui/UiIcon.jsx';
 
 const slugify = (value) => String(value || '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -82,7 +83,7 @@ const BlogFilter = ({ posts = [], initialTag = 'All' }) => {
                         {filteredPosts.length} {filteredPosts.length === 1 ? 'article' : 'articles'}
                     </p>
                     {normalizedActiveTag !== 'All' && (
-                        <button type="button" onClick={() => selectTag('All')} className="blog-reset">Reset filters <span aria-hidden="true">✕</span></button>
+                        <button type="button" onClick={() => selectTag('All')} className="blog-reset"><span>Reset filters</span> <UiIcon name="close" /></button>
                     )}
                 </div>
             </div>
@@ -113,7 +114,7 @@ const BlogFilter = ({ posts = [], initialTag = 'All' }) => {
                                     <div className="blog-card-copy">
                                         <div className="blog-card-title-row">
                                             <h3 id={`blog-title-${index}`} className="blog-card-title"><span>{post.title}</span></h3>
-                                            <span className="blog-card-arrow" aria-hidden="true">↗</span>
+                                            <UiIcon name="arrow-right" className="blog-card-arrow" />
                                         </div>
                                         <div className="blog-card-footer">
                                             <div className="blog-card-category" aria-label="Article categories">
@@ -138,7 +139,7 @@ const BlogFilter = ({ posts = [], initialTag = 'All' }) => {
                 <div className="blog-empty">
                     <h3>{posts.length ? 'No articles in this topic yet.' : 'New writing is on its way.'}</h3>
                     <p>{posts.length ? 'Explore another topic or return to all writing.' : 'Check back soon for notes, stories, and reflections.'}</p>
-                    {normalizedActiveTag !== 'All' && <button type="button" className="blog-topic" onClick={() => selectTag('All')}>Show all articles <span aria-hidden="true">→</span></button>}
+                    {normalizedActiveTag !== 'All' && <button type="button" className="blog-topic" onClick={() => selectTag('All')}><span>Show all articles</span> <UiIcon name="arrow-right" /></button>}
                 </div>
             )}
         </section>

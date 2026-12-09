@@ -1,0 +1,47 @@
+---
+import UiIcon from "./UiIcon.astro";
+import { getIconButtonClassNames } from "./icons.js";
+
+interface Props {
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  variant?: "outline" | "filled" | "ghost";
+  size?: "sm" | "md" | "lg";
+  shape?: "rounded" | "circle";
+  icon: string;
+  ariaLabel: string;
+  iconClass?: string;
+  target?: string;
+  rel?: string;
+  class?: string;
+  [key: string]: any;
+}
+
+const {
+  href,
+  type = "button",
+  variant = "outline",
+  size = "md",
+  shape = "rounded",
+  icon,
+  ariaLabel,
+  iconClass = "",
+  target,
+  rel,
+  class: className = "",
+  ...rest
+} = Astro.props;
+
+const classes = getIconButtonClassNames({ variant, size, shape, className });
+const resolvedRel = target === "_blank" && !rel ? "noopener noreferrer" : rel;
+---
+
+{href ? (
+  <a class={classes} href={href} target={target} rel={resolvedRel} aria-label={ariaLabel} {...rest}>
+    <UiIcon name={icon} class={iconClass} />
+  </a>
+) : (
+  <button class={classes} type={type} aria-label={ariaLabel} {...rest}>
+    <UiIcon name={icon} class={iconClass} />
+  </button>
+)}

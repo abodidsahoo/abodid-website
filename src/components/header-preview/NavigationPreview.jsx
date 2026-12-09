@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { headers, menus } from "./navigation.js";
 import { pages, thumbnails } from "../../lib/siteNavigation.js";
 import { Directory, PageFinder, QueryFields, SectionDrawer, VisualIndex } from "./NavigationMenus.jsx";
+import UiIcon from "../ui/UiIcon.jsx";
 
 function DesignChooser({ kind, context, update }) {
   const choices = kind === "header" ? headers : menus;
@@ -26,8 +27,8 @@ function DesignChooser({ kind, context, update }) {
           if (value) { event.preventDefault(); update({ [kind]: value }); }
         }}>
         <QueryFields {...context} omit={kind} />
-        <button name={kind} value={previous.id} aria-label={`Previous ${kind} design`}>←</button>
-        <button name={kind} value={next.id} aria-label={`Next ${kind} design`}>→</button>
+        <button name={kind} value={previous.id} aria-label={`Previous ${kind} design`}><UiIcon name="arrow-left" /></button>
+        <button name={kind} value={next.id} aria-label={`Next ${kind} design`}><UiIcon name="arrow-right" /></button>
       </form>
     </div>
   </div>;
@@ -62,11 +63,11 @@ function HeaderBar({ design, context, compact, opened = false, update, toggleRef
         if (target) { target.tabIndex = -1; target.focus({ preventScroll: true }); }
       });
     }}>
-    {design.action.label}<span aria-hidden="true">{design.action.href.startsWith("#") ? "↓" : "→"}</span>
+    <span>{design.action.label}</span><UiIcon name={design.action.href.startsWith("#") ? "arrow-down" : "arrow-right"} />
   </a>;
-  const brand = <a className="nh-brand" href="/" aria-label={isGallery ? "abodid.com homepage" : "Abodid Sahoo homepage"}>
+  const brand = <a className="nh-brand" href="/" aria-label={isGallery ? "Abodid Sahoo homepage" : "Abodid Sahoo homepage"}>
     {design.id === "studio" && <span className="nh-studio-mark" aria-hidden="true"></span>}
-    {isGallery ? <span>abodid.com</span>
+    {isGallery ? <span>abodid.</span>
       : <span>Abodid <span className="nh-surname">Sahoo</span></span>}
   </a>;
   const links = <nav key="links" className="nh-mainlinks" aria-label="Primary navigation">
@@ -159,7 +160,7 @@ export default function NavigationPreview({ initial, path, footerConcept, initia
             <div className="nh-panel__content">
               <div className="nh-panel__top">
                 <h2 id="nh-panel-title" tabIndex={-1}>{menu.title}</h2>
-                <a href="/sitemap">Sitemap<span aria-hidden="true">→</span></a>
+                <a href="/sitemap"><span>Sitemap</span><UiIcon name="arrow-right" /></a>
               </div>
               {selection.open && <>
                 {menu.id === "directory" && <Directory enhanced={enhanced} />}

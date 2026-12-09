@@ -61,7 +61,7 @@
   .pwa-install-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     padding: 6px 14px;
     font-size: 0.8rem;
     font-weight: 600;
@@ -79,6 +79,7 @@
   .pwa-install-btn:hover:not(:disabled):not([aria-disabled="true"]) {
     transform: translateY(-1px);
     background: var(--ui-button-hover-bg);
+    text-decoration: none;
   }
 
   .pwa-install-btn:active {
@@ -93,9 +94,15 @@
     background: transparent;
     color: var(--color-text);
     transform: none;
+    text-decoration: none;
   }
 
-  :global(html[data-divider-navigation] :is(.site-header, .story-footer)) .pwa-install-btn:hover {
+  :global(html[data-divider-navigation] :is(.site-header, .story-footer)) .pwa-install-btn:hover,
+  :global(html[data-divider-navigation] :is(.site-header, .story-footer)) .pwa-install-btn:focus-visible {
+    text-decoration: none;
+  }
+
+  :global(html[data-divider-navigation] :is(.site-header, .story-footer)) .pwa-install-btn:is(:hover, :focus-visible) .pwa-install-btn__text {
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }

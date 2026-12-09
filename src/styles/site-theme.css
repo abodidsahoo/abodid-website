@@ -37,9 +37,8 @@ html[data-site-palette] :where(button, .btn, [role="button"], input, select, tex
   border-color: var(--site-palette-ink);
 }
 
-html[data-site-palette] :where(button, .btn, [role="button"]):where(:hover, :active):not(:disabled) {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+html[data-site-palette] :where(.ui-button, .ui-icon-button, .btn, .btn-primary, .btn-secondary):where(:hover, :active, :focus-visible) {
+  text-decoration: none;
 }
 
 html[data-site-palette] :where(input, textarea)::placeholder {

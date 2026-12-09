@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageSectionHeader from "../components/PageSectionHeader.astro";
+import UiIcon from "../components/ui/UiIcon.astro";
 import { getResearchProjects } from "../lib/api";
 import { computeTitleWeightedSpans } from "../lib/cardLayout";
 import { breadcrumbJsonLd, personJsonLd } from "../lib/seoData";
@@ -99,7 +100,7 @@ const structuredData = [
                   </dl>
                   <span class="rp-card__destination">
                     <span>Open case study</span>
-                    <b class="link-destination-arrow" aria-hidden="true">↗</b>
+                    <UiIcon name="arrow-right" class="link-destination-arrow" />
                   </span>
                 </div>
               </a>
@@ -192,9 +193,9 @@ const structuredData = [
         culture, visual practice and technology.
       </p>
       <div class="rp-hero__actions">
-        <a class="rp-button" data-pop-surface="cream" href="/academic-portfolio">Academic portfolio →</a>
-        <a class="rp-button" data-pop-surface="lime" href="/#enquiry">Start a conversation ↗</a>
-        <a class="rp-button" data-pop-surface="lime" href="/lab">Visit the Lab →</a>
+        <a class="rp-button" data-pop-surface="cream" href="/academic-portfolio"><span>Academic portfolio</span> <UiIcon name="arrow-right" /></a>
+        <a class="rp-button" data-pop-surface="lime" href="/#enquiry"><span>Start a conversation</span> <UiIcon name="arrow-right" /></a>
+        <a class="rp-button" data-pop-surface="lime" href="/lab"><span>Visit the Lab</span> <UiIcon name="arrow-right" /></a>
       </div>
     </section>
   </main>

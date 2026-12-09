@@ -126,6 +126,16 @@ tracking -0.04em), stepping down from the 48–80px page-title role so multi-wor
 headlines break cleanly inside the 740px reading frame while staying distinct
 from the 24–32px excerpt lead below them.
 
+The focused Obsidian coaching note reader uses the requested compact editorial
+variant `--type-role-note-title-font`: 32–48px on desktop and
+`--type-role-note-title-mobile-font`: 28–32px below 768px. Both retain the shared
+display family, bold weight and article tracking. Its
+`--type-role-note-reading-font` retains the shared 18px regular reading role
+with the requested unitless 1.7 line height, within a 720px maximum column.
+This variant is specific to individual note reading; the archive and other
+ordinary pages retain their existing role scale. Authored emphasis in this
+reader preserves Markdown italics through a scoped typography-layer exception.
+
 Cap reading columns with `--type-measure-body` (62ch), introductory text with
 `--type-measure-lead` (32ch), and headings where appropriate with
 `--type-measure-heading` (20ch). Narrow containers can shrink below these caps.

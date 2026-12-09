@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import TextLink from "../components/ui/TextLink.astro";
+import UiIcon from "../components/ui/UiIcon.astro";
 import { breadcrumbJsonLd } from "../lib/seoData";
 import "../styles/archival-bootcamp.css";
 
@@ -54,7 +56,7 @@ const questions = [
         <h1>What do we keep when we keep everything?</h1>
         <p class="archive-lead">A personal iCloud archive became a way to ask questions about memory, forgetting and who gets to choose what returns.</p>
         <p>I’m Abodid Sahoo, an artist and researcher working with photography, writing and installation. This is a short introduction to my archive-based practice and the questions I’d like to explore further.</p>
-        <a class="archive-text-link" href="#curiosities">Start with my questions <span aria-hidden="true">↓</span></a>
+        <TextLink class="archive-text-link" href="#curiosities" direction="down">Start with my questions</TextLink>
       </div>
       <figure class="archive-hero__image">
         <img
@@ -95,7 +97,13 @@ const questions = [
         <h2>Open the archive folder</h2>
         <p>Browse the files I’ve shared alongside this portfolio.</p>
       </div>
-      <span class="archive-folder__action">Explore files <span aria-hidden="true">↗</span><span class="archive-folder__new-tab">Opens in a new tab</span></span>
+      <span class="archive-folder__action">
+        <span class="archive-folder__action-row">
+          <span class="archive-folder__action-label">Explore files</span>
+          <UiIcon name="arrow-up-right" />
+        </span>
+        <span class="archive-folder__new-tab">Opens in a new tab</span>
+      </span>
     </a>
 
     <section class="archive-section" id="selected-work" aria-labelledby="work-heading">
@@ -151,7 +159,7 @@ const questions = [
           <p>The inquiry also became <cite>Cloud Memories and Algorithmic Recall: iCloud, AI Sorting, and Ownership</cite>, co-authored with Yashaswinee Sahoo. I presented it as a poster at the British Sociological Association Annual Conference 2026 at the University of Manchester.</p>
           <p>The research draws on my personal archive of more than 180,000 images and conversations while viewing other people’s phone and iCloud archives. It asks how photographic excess and automated sorting affect remembering, attachment and ownership.</p>
           <p class="archive-note">The 80,000+ images in the installation are a selection from the larger personal archive.</p>
-          <a class="archive-text-link" href={abstractUrl} target="_blank" rel="noopener noreferrer">Read the official BSA abstract <span>(PDF, p. 20)</span> <span aria-hidden="true">↗</span></a>
+          <TextLink class="archive-text-link" href={abstractUrl} target="_blank" rel="noopener noreferrer" direction="external">Read the official BSA abstract (PDF, p. 20)</TextLink>
         </div>
       </div>
       <div class="archive-conference__record" data-pop-surface="blue">
@@ -167,7 +175,7 @@ const questions = [
           <p class="archive-label">Science, Technology &amp; Digital Studies</p>
           <h3>Cloud Memories and Algorithmic Recall</h3>
           <p>Looking at what people keep, delete, hide or share helps me connect the intimate experience of a photograph with the systems that organise it.</p>
-          <a class="archive-text-link" href="/uk2026#the-conference-in-manchester">Read my conference account <span aria-hidden="true">→</span></a>
+          <TextLink class="archive-text-link" href="/uk2026#the-conference-in-manchester" direction="right">Read my conference account</TextLink>
         </div>
       </div>
     </section>
@@ -181,8 +189,8 @@ const questions = [
         <p>I’d like to develop a more careful archival method: how to select and describe images without losing their context, how to work with other people’s memories with consent, and how to make an archive accessible without making everything public.</p>
         <p>I bring an artistic practice that moves between images, text and physical space. I hope to put that practice in conversation with people who approach archives differently, and to test how these questions can become a thoughtful way of working.</p>
         <div class="archive-closing-links">
-          <a class="archive-text-link" href={folderUrl} target="_blank" rel="noopener noreferrer">Browse the project folder <span aria-hidden="true">↗</span></a>
-          <a class="archive-text-link" href="/academic-portfolio">More about my practice <span aria-hidden="true">→</span></a>
+          <TextLink class="archive-text-link" href={folderUrl} target="_blank" rel="noopener noreferrer" direction="external">Browse the project folder</TextLink>
+          <TextLink class="archive-text-link" href="/academic-portfolio" direction="right">More about my practice</TextLink>
         </div>
       </div>
     </section>

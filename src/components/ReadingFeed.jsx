@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import UiIcon from './ui/UiIcon.jsx';
 
 const labelDate = (value) => {
     if (!value) return '';
@@ -36,7 +37,7 @@ function ReadingCard({ reading, index = 0 }) {
                     <p className="reading-card-source">{reading.source_name}</p>
                     <div className="blog-card-title-row">
                         <h3 className="blog-card-title"><span>{reading.title}</span></h3>
-                        <span className="blog-card-arrow" aria-hidden="true">↗</span>
+                        <UiIcon name="arrow-up-right" className="blog-card-arrow" />
                     </div>
                     {note && <p className="reading-card-note">{note}</p>}
                     <div className="blog-card-footer">
@@ -78,12 +79,12 @@ function EditorPanel({ days, onAction, busy }) {
                                     const ids = sorted.map((item) => item.id);
                                     [ids[index - 1], ids[index]] = [ids[index], ids[index - 1]];
                                     onAction({ action: 'reorder', date, ids });
-                                }} aria-label={`Move ${reading.title} up`}>↑</button>
+                                }} aria-label={`Move ${reading.title} up`}><UiIcon name="arrow-up" /></button>
                                 <button type="button" disabled={busy || index === sorted.length - 1} onClick={() => {
                                     const ids = sorted.map((item) => item.id);
                                     [ids[index + 1], ids[index]] = [ids[index], ids[index + 1]];
                                     onAction({ action: 'reorder', date, ids });
-                                }} aria-label={`Move ${reading.title} down`}>↓</button>
+                                }} aria-label={`Move ${reading.title} down`}><UiIcon name="arrow-down" /></button>
                                 <button type="button" disabled={busy} onClick={() => onAction({ action: 'visibility', id: reading.id, published: !reading.published })}>{reading.published ? 'Hide' : 'Publish'}</button>
                             </div>
                             <form className="reading-editor-row__note" onSubmit={(event) => {
@@ -252,7 +253,7 @@ export default function ReadingFeed({ initialFeed, initialTag = '', initialError
         <div className="blog-results-heading reading-section-heading">
             <div><p className="blog-eyebrow">{labelDate(feed.todayDate)}</p><h2>Today’s readings</h2></div>
             <div className="blog-results-heading__meta"><p role="status" aria-live="polite">{loading ? 'Loading…' : `${feed.today.length} ${feed.today.length === 1 ? 'reading' : 'readings'}`}</p>
-                {activeTag && <button type="button" className="blog-reset" onClick={() => chooseTag('')}>Reset filters <span aria-hidden="true">✕</span></button>}
+                {activeTag && <button type="button" className="blog-reset" onClick={() => chooseTag('')}><span>Reset filters</span> <UiIcon name="close" /></button>}
             </div>
         </div>
         {hasToday && <ul className="blog-list-grid reading-today-grid" aria-label="Today’s readings">
@@ -267,7 +268,7 @@ export default function ReadingFeed({ initialFeed, initialTag = '', initialError
         </section>)}
         {!feed.archive.length && <p className="reading-archive-empty">{loading ? 'Loading earlier readings…' : 'No earlier readings in this topic yet.'}</p>}
         {feed.nextCursor && <button type="button" className="reading-load-more" onClick={loadMore} disabled={loadingMore}>
-            {loadingMore ? 'Loading…' : 'Earlier readings'} <span aria-hidden="true">↓</span>
+            <span>{loadingMore ? 'Loading…' : 'Earlier readings'}</span> <UiIcon name="arrow-down" />
         </button>}
     </section>;
 }

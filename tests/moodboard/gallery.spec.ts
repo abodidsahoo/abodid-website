@@ -61,6 +61,123 @@ test('new tags are loaded once from the static file and filtering stays local', 
     expect(reads).toBe(1);
 });
 
+const semanticImage = (id = 'photo-1') => ({
+    id, title: 'A quiet reference', artistName: 'Mira', tags: ['stillness'],
+    imageUrl: '/semantic-fixture.svg', thumbnailUrl: '/semantic-fixture.svg',
+});
+
+test('other collections retain keyword-only search and cannot import moodboard results', async ({ page }) => {
+    let requests = 0;
+    page.on('request', (request) => { if (request.url().endsWith('/api/moodboard-search')) requests += 1; });
+    await page.goto('/moodboard-regression?keyword-only');
+    await page.getByRole('searchbox').fill('portrait');
+    await expect(page.locator('[data-photo-id]')).toHaveCount(720);
+    await page.getByRole('searchbox').press('Enter');
+    await expect(page.getByRole('button', { name: 'Search by meaning', exact: true })).toHaveCount(0);
+    await expect(page.locator('[data-photo-id]')).toHaveCount(720);
+    expect(requests).toBe(0);
+});
+
+test('typing stays local; Enter and the arrow explicitly search by meaning', async ({ page }) => {
+    let requests = 0;
+    await page.route('**/api/moodboard-search', async (route) => {
+        requests += 1;
+        expect(route.request().postDataJSON()).toEqual({ query: 'quiet longing' });
+        await route.fulfill({ json: { items: [semanticImage()] } });
+    });
+    await page.goto('/moodboard-regression');
+    const input = page.getByRole('searchbox');
+    await input.fill('portrait');
+    await expect(page.locator('[data-photo-id]')).toHaveCount(720);
+    expect(requests).toBe(0);
+    await input.fill('quiet longing');
+    await input.press('Enter');
+    await expect(page.locator('[data-photo-id]')).toHaveCount(1);
+    await expect(page.locator('[data-photo-id="photo-1"]')).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('1 match by meaning.');
+    await input.fill('architecture');
+    await expect(page.locator('[data-photo-id]')).toHaveCount(720);
+    await input.fill('quiet longing');
+    await page.getByRole('button', { name: 'Search by meaning', exact: true }).click();
+    await expect(page.getByRole('status')).toHaveText('1 match by meaning.');
+    expect(requests).toBe(2);
+});
+
+test('semantic results can render and open an image absent from the static build', async ({ page }) => {
+    await page.route('**/semantic-fixture.svg', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="100"/>' }));
+    await page.route('**/api/moodboard-search', (route) => route.fulfill({ json: { items: [semanticImage('new-semantic')] } }));
+    await page.goto('/moodboard-regression');
+    await page.getByRole('searchbox').fill('quiet longing');
+    await page.getByRole('searchbox').press('Enter');
+    await expect(page.locator('[data-photo-id="new-semantic"]')).toBeVisible();
+    await page.locator('[data-photo-id="new-semantic"]').click();
+    await expect(page.locator('.moodboard-polaroid-overlay')).toBeVisible();
+    await expect(page).toHaveURL(/photo=new-semantic/);
+});
+
+test('a newer catalogue withdraws deleted images from active semantic results', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-06T08:00:00Z') });
+    let reads = 0;
+    await page.route('**/moodboard-search-snapshot.json', (route) => {
+        reads += 1;
+        return route.fulfill({ json: {
+            schemaVersion: 1, revision: reads,
+            generatedAt: reads === 1 ? '2026-12-06T07:59:00Z' : '2026-12-06T08:01:00Z',
+            items: [],
+        } });
+    });
+    await page.route('**/api/moodboard-search', (route) => route.fulfill({ json: {
+        items: [semanticImage('new-semantic')], generatedAt: '2026-12-06T08:00:00Z',
+    } }));
+    await page.goto('/moodboard-regression?snapshot');
+    await expect.poll(() => reads).toBe(1);
+    await page.getByRole('searchbox').fill('quiet longing');
+    await page.getByRole('searchbox').press('Enter');
+    await expect(page.locator('[data-photo-id="new-semantic"]')).toBeVisible();
+    await page.clock.fastForward(60_000);
+    await expect.poll(() => reads).toBe(2);
+    await expect(page.locator('[data-photo-id]')).toHaveCount(0);
+});
+
+test('editing an in-flight question cancels it and prevents stale results', async ({ page }) => {
+    let release!: () => void;
+    const wait = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('**/api/moodboard-search', async (route) => {
+        await wait;
+        await route.fulfill({ json: { items: [semanticImage()] } }).catch(() => {});
+    });
+    await page.goto('/moodboard-regression');
+    await page.getByRole('searchbox').fill('quiet longing');
+    const sent = page.waitForRequest('**/api/moodboard-search');
+    await page.getByRole('searchbox').press('Enter');
+    await sent;
+    await expect(page.getByRole('status')).toHaveText('Exploring…');
+    await page.getByRole('searchbox').fill('portrait');
+    release();
+    await expect(page.locator('[data-photo-id]')).toHaveCount(720);
+    await expect(page.getByRole('status')).toHaveText('Search results updated.');
+});
+
+test('failed semantic requests keep keyword matches and IME Enter does not submit', async ({ page }) => {
+    let requests = 0;
+    await page.route('**/api/moodboard-search', (route) => {
+        requests += 1;
+        return route.fulfill({ status: 503, json: { error: 'Try again.' } });
+    });
+    await page.goto('/moodboard-regression');
+    await page.getByRole('searchbox').fill('portrait');
+    const prevented = await page.getByRole('searchbox').evaluate((input) => {
+        const event = new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, keyCode: 229, bubbles: true, cancelable: true });
+        input.dispatchEvent(event);
+        return event.defaultPrevented;
+    });
+    expect(prevented).toBe(true);
+    expect(requests).toBe(0);
+    await page.getByRole('searchbox').press('Enter');
+    await expect(page.getByRole('status')).toHaveText('Try again.');
+    await expect(page.locator('[data-photo-id]')).toHaveCount(720);
+});
+
 test('unavailable or malformed metadata preserves the built gallery and its search', async ({ page }) => {
     for (const response of [{ status: 503, body: 'Unavailable' }, { status: 200, json: { items: [] } }]) {
         await page.route('**/moodboard-search-snapshot.json', (route) => route.fulfill(response));

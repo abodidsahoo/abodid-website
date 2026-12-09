@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import UiIcon from "../components/ui/UiIcon.astro";
 import { getWorkExperience } from "../lib/services/content";
 import photographyPortfolios from "../data/photographyPortfolios.generated.json";
 
@@ -62,9 +63,9 @@ const description = "Selected experience across cultural photography, exhibition
         <h1 id="experience-next-heading">A cross-disciplinary practice built between culture, images, spaces and systems.</h1>
         <p>I work across photography, cultural documentation, exhibition production, research and creative technology—bringing together the people and practical details required to make ambitious work visible.</p>
         <div class="experience-actions">
-          <a href="/#enquiry">Start a conversation <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/resume">View full resume / CV <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/research">View research practice <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+          <a href="/#enquiry"><span>Start a conversation</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/resume"><span>View full resume / CV</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/research"><span>View research practice</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
         </div>
       </div>
       <div class="experience-next__hero-mosaic">
@@ -140,7 +141,7 @@ const description = "Selected experience across cultural photography, exhibition
               <span class="experience-eyebrow">{String(index + 1).padStart(2, "0")} · {context.eyebrow}</span>
               <h3>{context.title}</h3>
               <p>{context.role}</p>
-              <strong>View the work <span class="link-destination-arrow" aria-hidden="true">↗</span></strong>
+              <strong><span>View the work</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></strong>
             </div>
           </a>
         ))}
@@ -170,9 +171,9 @@ const description = "Selected experience across cultural photography, exhibition
         <h2 id="future-heading">A full-time creative technology role in London with space to keep making cultural experiments.</h2>
         <p>I am especially interested in teams shaping how technology participates in media, culture and public imagination. I can contribute across research, visual direction, prototyping and the translation of complex ideas into experiences.</p>
         <div class="experience-actions">
-          <a href="/research">Explore research and experiments <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/resume">View full resume / CV <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-          <a href="/#enquiry">Hire me <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+          <a href="/research"><span>Explore research and experiments</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/resume"><span>View full resume / CV</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
+          <a href="/#enquiry"><span>Hire me</span> <UiIcon name="arrow-right" class="link-destination-arrow" /></a>
         </div>
       </div>
     </section>
@@ -367,7 +368,7 @@ const description = "Selected experience across cultural photography, exhibition
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 8px;
     border: 1px solid currentColor;
     border-radius: 14px;
     color: inherit;
@@ -375,6 +376,9 @@ const description = "Selected experience across cultural photography, exhibition
     font-family: var(--experience-font-action-family);
     font: var(--type-role-ui-font);
     letter-spacing: var(--type-role-ui-track);
+  }
+  .experience-actions a:is(:hover, :focus-visible) {
+    text-decoration: none;
   }
   .experience-actions a:first-child { background: var(--experience-cream); }
 
@@ -456,7 +460,7 @@ const description = "Selected experience across cultural photography, exhibition
     letter-spacing: var(--type-role-card-title-track);
   }
   .experience-next__context p { line-height: 1.5; }
-  .experience-next__context strong { display: block; margin-top: auto; padding-top: 1.5rem; font: var(--type-role-ui-font); letter-spacing: var(--type-role-ui-track); }
+  .experience-next__context strong { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 1.5rem; font: var(--type-role-ui-font); letter-spacing: var(--type-role-ui-track); }
 
   .experience-next__timeline { margin-top: var(--experience-gap); padding: var(--experience-panel-padding); border: 1px solid color-mix(in srgb, var(--color-text) 30%, transparent); border-radius: var(--experience-panel-radius); background: var(--experience-cyan); }
   .experience-next__timeline-list { display: grid; }

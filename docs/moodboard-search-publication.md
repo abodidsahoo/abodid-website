@@ -2,22 +2,26 @@
 
 `/moodboard` stays prerendered. It loads one public JSON file directly from
 Supabase Storage: `moodboard-search/search-v1.json`. No Vercel Function, public
-database query, timer polling, signed URL, or per-keystroke request is added.
+database query, signed URL, or per-keystroke request is needed for keyword search.
 The browser keeps the deployed gallery if the file is unavailable or invalid.
 
 The file has schema version, revision, generation time and **published** image
-IDs, titles, artist names and tag arrays only. It contains no credentials,
-private tagging analysis, draft records, image bodies or palettes. Existing
-image URLs/order stay intact. Withdrawn images are removed after hydration.
-New image references still enter the static HTML through the next deployment;
-this mechanism refreshes search metadata for existing references.
+IDs, titles, artist names, tag arrays, public media URLs, source credits,
+dimensions, dates and palettes. It contains no credentials, private tagging
+analysis, draft records, embeddings or image bodies. Existing image order stays
+intact; newly published references join the gallery without a rebuild, newest
+first. Withdrawn images are removed after hydration. Older v1 files without
+media fields remain readable. The gallery reads on load, revalidates once a
+minute while visible, and checks on returning to the tab (at least 30 seconds
+between checks). Unchanged revisions retain the existing gallery objects.
 
 ## Publication and cost
 
 A database trigger increments one private counter after a relevant published
 row changes. It covers admin edits, AI tagging, external batch scripts and
-direct database writes. Unchanged saves, palette-only writes and draft-only
-changes do not request publication. There is no AI reanalysis or tag rewriting.
+direct database writes. Public media, source, dimension and palette edits also
+request publication. Unchanged saves and draft-only changes do not. There is no
+AI reanalysis or tag rewriting.
 
 Supabase Cron checks that single row once a minute. Only pending changes with
 an available lease invoke `moodboard-search-publisher`. Idle checks do not make
@@ -35,7 +39,9 @@ invalidates overwritten files within roughly 60 seconds. Allow approximately
 1–3 minutes after a save under normal operation, then reload the moodboard.
 Storage egress and publisher Edge Function invocations use Supabase allowances;
 visitor tag delivery adds **zero Vercel Fluid CPU**. Existing analytics and
-palette-proxy usage are separate. Image cache headers are unaffected.
+palette-proxy usage are separate. Explicit semantic searches call a small
+Supabase Edge Function, described in [Moodboard semantic search](moodboard-semantic-search.md).
+Image cache headers are unaffected.
 
 ## Deployment and recovery
 

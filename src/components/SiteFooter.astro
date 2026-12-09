@@ -1,5 +1,6 @@
 ---
 import PwaInstallPrompt from "./PwaInstallPrompt.astro";
+import UiIcon from "./ui/UiIcon.astro";
 import { CV_DOWNLOAD_URL } from "../lib/cv";
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 const { showNavigation = true } = Astro.props;
 
 const brandHref = "/";
-const brandLabel = "abodid.com";
+const brandLabel = "abodid.";
 const privacyHref = "/privacy";
 const sitemapHref = "/sitemap";
 const architectureHref = "/architecture";
@@ -27,11 +28,11 @@ const architectureHref = "/architecture";
         <span class="story-footer__index">01</span>
       </div>
       <nav aria-label="Work links">
-        <a href="/research">Research <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/photography">Photography <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/films">Filmmaking <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/blog">Writing <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/obsidian-vault">Obsidian Vault <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+        <a href="/research"><span class="story-footer__link-label">Research</span> <UiIcon name="arrow-right" /></a>
+        <a href="/photography"><span class="story-footer__link-label">Photography</span> <UiIcon name="arrow-right" /></a>
+        <a href="/films"><span class="story-footer__link-label">Filmmaking</span> <UiIcon name="arrow-right" /></a>
+        <a href="/blog"><span class="story-footer__link-label">Writing</span> <UiIcon name="arrow-right" /></a>
+        <a href="/obsidian-vault"><span class="story-footer__link-label">Obsidian Vault</span> <UiIcon name="arrow-right" /></a>
       </nav>
     </div>
 
@@ -41,12 +42,12 @@ const architectureHref = "/architecture";
         <span class="story-footer__index">02</span>
       </div>
       <nav aria-label="Curation links">
-        <a href="/resources">Resources <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/tools">Tools <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/moodboard">Moodboard <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/reading">Morning Digest <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/xr-showcase">XR Showcase <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/curated-videos">Must Watch Videos <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+        <a href="/resources"><span class="story-footer__link-label">Resources</span> <UiIcon name="arrow-right" /></a>
+        <a href="/tools"><span class="story-footer__link-label">Tools</span> <UiIcon name="arrow-right" /></a>
+        <a href="/moodboard"><span class="story-footer__link-label">Moodboard</span> <UiIcon name="arrow-right" /></a>
+        <a href="/reading"><span class="story-footer__link-label">Morning Digest</span> <UiIcon name="arrow-right" /></a>
+        <a href="/xr-showcase"><span class="story-footer__link-label">XR Showcase</span> <UiIcon name="arrow-right" /></a>
+        <a href="/curated-videos"><span class="story-footer__link-label">Must Watch Videos</span> <UiIcon name="arrow-right" /></a>
       </nav>
     </div>
 
@@ -56,11 +57,11 @@ const architectureHref = "/architecture";
         <span class="story-footer__index">03</span>
       </div>
       <nav aria-label="Workshops links">
-        <a href="/obsidian-tutoring">Obsidian Tutoring <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/video-editing-workshop">Video Editing <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/photography-workshop">Photography <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/filmmaking-workshop">Filmmaking <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/autoethnography-workshop">Autoethnography <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+        <a href="/obsidian-tutoring"><span class="story-footer__link-label">Obsidian Tutoring</span> <UiIcon name="arrow-right" /></a>
+        <a href="/video-editing-workshop"><span class="story-footer__link-label">Video Editing</span> <UiIcon name="arrow-right" /></a>
+        <a href="/photography-workshop"><span class="story-footer__link-label">Photography</span> <UiIcon name="arrow-right" /></a>
+        <a href="/filmmaking-workshop"><span class="story-footer__link-label">Filmmaking</span> <UiIcon name="arrow-right" /></a>
+        <a href="/autoethnography-workshop"><span class="story-footer__link-label">Autoethnography</span> <UiIcon name="arrow-right" /></a>
       </nav>
     </div>
 
@@ -70,11 +71,11 @@ const architectureHref = "/architecture";
         <span class="story-footer__index">04</span>
       </div>
       <nav aria-label="About links">
-        <a href="/about">About <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/awards">Awards <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/press">Press Mentions <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href="/manifesto">Manifesto <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-        <a href={CV_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">CV/Resume <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+        <a href="/about"><span class="story-footer__link-label">About</span> <UiIcon name="arrow-right" /></a>
+        <a href="/awards"><span class="story-footer__link-label">Awards</span> <UiIcon name="arrow-right" /></a>
+        <a href="/press"><span class="story-footer__link-label">Press Mentions</span> <UiIcon name="arrow-right" /></a>
+        <a href="/manifesto"><span class="story-footer__link-label">Manifesto</span> <UiIcon name="arrow-right" /></a>
+        <a href={CV_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer"><span class="story-footer__link-label">CV/Resume</span> <UiIcon name="arrow-up-right" /></a>
       </nav>
     </div>
   </div>}
@@ -86,10 +87,10 @@ const architectureHref = "/architecture";
     </div>
 
     <div class="story-footer__social">
-      <a href="https://www.instagram.com/abodid.sahoo" target="_blank" rel="noopener noreferrer"><span class="story-footer__link-label">Instagram</span> <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-      <a href="https://uk.linkedin.com/in/abodidsahoo" target="_blank" rel="noopener noreferrer"><span class="story-footer__link-label">LinkedIn</span> <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-      <a href="https://vimeo.com/abodidsahoo" target="_blank" rel="noopener noreferrer"><span class="story-footer__link-label">Vimeo</span> <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
-      <a href="https://github.com/abodid.sahoo" target="_blank" rel="noopener noreferrer"><span class="story-footer__link-label">GitHub</span> <span class="link-destination-arrow" aria-hidden="true">↗</span></a>
+      <a href="https://www.instagram.com/abodid.sahoo" target="_blank" rel="noopener noreferrer"><span class="story-footer__link-label">Instagram</span> <UiIcon name="arrow-up-right" /></a>
+      <a href="https://uk.linkedin.com/in/abodidsahoo" target="_blank" rel="noopener noreferrer"><span class="story-footer__link-label">LinkedIn</span> <UiIcon name="arrow-up-right" /></a>
+      <a href="https://vimeo.com/abodidsahoo" target="_blank" rel="noopener noreferrer"><span class="story-footer__link-label">Vimeo</span> <UiIcon name="arrow-up-right" /></a>
+      <a href="https://github.com/abodid.sahoo" target="_blank" rel="noopener noreferrer"><span class="story-footer__link-label">GitHub</span> <UiIcon name="arrow-up-right" /></a>
     </div>
 
     <div class="story-footer__legal">
@@ -200,6 +201,7 @@ const architectureHref = "/architecture";
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     border-bottom: 1px solid color-mix(in srgb, var(--color-text) 22%, transparent);
     color: var(--footer-card-text);
     font: 750 clamp(0.75rem, 0.88vw, 0.84rem)/1.35 var(--font-mono, monospace);
@@ -217,15 +219,14 @@ const architectureHref = "/architecture";
   .story-footer__card nav a:hover { transform: translateX(4px); }
   .story-footer__card--curation nav a:hover { color: var(--color-button); }
 
-  .story-footer__card nav a span {
+  .story-footer__card nav a .ui-control-icon {
     opacity: 0.75;
-    font-size: 0.88rem;
     transition: transform var(--home-next-motion), opacity var(--home-next-motion);
   }
 
-  .story-footer__card nav a:hover span {
+  .story-footer__card nav a:hover .ui-control-icon {
     opacity: 1;
-    transform: translate(2px, -2px);
+    transform: translateX(2px);
   }
 
   .story-footer__bottom-card {
@@ -282,6 +283,7 @@ const architectureHref = "/architecture";
     padding: 0 0.75rem;
     display: inline-flex;
     align-items: center;
+    gap: 8px;
     border: 1px solid var(--color-text);
     border-radius: var(--home-next-radius-control);
     background: var(--color-surface);
@@ -289,12 +291,14 @@ const architectureHref = "/architecture";
     font: 700 0.68rem/1 var(--font-mono, monospace);
     letter-spacing: 0.05em;
     text-transform: uppercase;
+    text-decoration: none;
     transition: background-color var(--home-next-motion), transform var(--home-next-motion);
   }
 
   .story-footer__social a:hover {
     transform: translateY(-2px);
     background: var(--color-secondary);
+    text-decoration: none;
   }
 
   .story-footer__legal {
@@ -399,7 +403,7 @@ const architectureHref = "/architecture";
 
   :global(html[data-divider-navigation]) .story-footer__card nav a {
     justify-content: flex-start;
-    gap: 0.55rem;
+    gap: 8px;
     min-block-size: 2.1rem;
     padding-block: 0.28rem;
     border: 0;
@@ -407,6 +411,11 @@ const architectureHref = "/architecture";
     letter-spacing: 0.01em;
     text-transform: none;
     transform: none;
+  }
+
+  :global(html[data-divider-navigation]) .story-footer__card nav a:is(:hover, :focus-visible) .story-footer__link-label {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
 
   :global(html[data-divider-navigation]) .story-footer__bottom-card {
@@ -431,7 +440,7 @@ const architectureHref = "/architecture";
   :global(html[data-divider-navigation]) :is(.story-footer__brand, .story-footer__social a) {
     min-block-size: 2.75rem;
     padding-inline: 0;
-    gap: 0.22rem;
+    gap: 8px;
     border: 0;
     border-radius: 0;
     background: transparent;

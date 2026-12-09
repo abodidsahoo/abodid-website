@@ -1,4 +1,6 @@
 ---
+import UiIcon from "./ui/UiIcon.astro";
+
 interface Props {
     showName?: boolean;
     nameRequired?: boolean;
@@ -77,7 +79,7 @@ const postcard = variant === "postcard";
         <button type="submit" aria-label={buttonLabel || "Subscribe"} disabled>
             {
                 buttonLabel ? (
-                    <><span>{buttonLabel}</span>{postcard && <span aria-hidden="true">→</span>}</>
+                    <><span>{buttonLabel}</span>{postcard && <UiIcon name="arrow-right" />}</>
                 ) : (
                     <svg
                         class="arrow-icon"
@@ -234,7 +236,7 @@ const postcard = variant === "postcard";
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: .65rem;
+        gap: 8px;
         padding: .75rem 1.25rem;
         border: 1px solid transparent;
         border-radius: var(--design-radius-control, 4px);
@@ -245,6 +247,10 @@ const postcard = variant === "postcard";
         transition: background-color 0.2s ease, transform 0.15s ease;
         font: var(--type-role-ui-font);
         letter-spacing: var(--type-role-ui-track);
+    }
+
+    .newsletter-form-wrapper--postcard button:is(:hover, :focus-visible) {
+        text-decoration: none;
     }
 
     .newsletter-form-wrapper--postcard button:hover:enabled {

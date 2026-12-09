@@ -3,6 +3,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import HeroVaultTagsCard from "../HeroVaultTagsCard.jsx";
 import InlineInquiryForm from "../InlineInquiryForm.astro";
 import ObsidianPaymentDialog from "./ObsidianPaymentDialog.astro";
+import UiIcon from "../ui/UiIcon.astro";
+import { resolveArrowIconName } from "../ui/icons.js";
 import {
   breadcrumbJsonLd,
   personJsonLd,
@@ -334,7 +336,7 @@ const headingParts = headingLines.map((line) => {
             <div class="obsidian-hub__grid">
               {hubLinks.map((link) => (
                 <a href={link.href}>
-                  <strong>{link.title} <span aria-hidden="true">→</span></strong>
+                  <strong><span>{link.title}</span><UiIcon name={resolveArrowIconName({ href: link.href }) || "arrow-right"} /></strong>
                   <span>{link.body}</span>
                 </a>
               ))}
@@ -363,7 +365,7 @@ const headingParts = headingLines.map((line) => {
           <div class="obsidian-cross-link-wrap">
             <p class="obsidian-cross-link">
               <span>{crossLink.label}</span>
-              <a href={crossLink.href}>{crossLink.title} <span aria-hidden="true">→</span></a>
+              <a href={crossLink.href}><span class="ui-text-link__label">{crossLink.title}</span><UiIcon name={resolveArrowIconName({ href: crossLink.href }) || "arrow-right"} /></a>
             </p>
           </div>
         )
@@ -912,6 +914,9 @@ const headingParts = headingLines.map((line) => {
   }
 
   .obsidian-hub__grid strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-size: 1.08rem;
     line-height: 1.15;
   }
@@ -944,7 +949,19 @@ const headingParts = headingLines.map((line) => {
   }
 
   .obsidian-cross-link span { font-size: 0.78rem; }
-  .obsidian-cross-link a { color: var(--text-primary); }
+  .obsidian-cross-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .obsidian-cross-link a:is(:hover, :focus-visible) { text-decoration: none; }
+  .obsidian-cross-link a:is(:hover, :focus-visible) .ui-text-link__label {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 
   @media (max-width: 980px) {
     .obsidian-hero,
@@ -1460,6 +1477,9 @@ const headingParts = headingLines.map((line) => {
   }
 
   .obsidian-hub__grid strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font: 680 clamp(1.35rem, 2vw, 1.85rem)/1.1 var(--font-display);
     letter-spacing: -0.035em;
     text-wrap: balance;
@@ -1575,15 +1595,24 @@ const headingParts = headingLines.map((line) => {
   }
 
   .obsidian-cross-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
     color: var(--color-text);
     font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: none;
     transition: color 0.15s ease;
   }
 
-  .obsidian-cross-link a:hover {
+  .obsidian-cross-link a:is(:hover, :focus-visible) {
     color: var(--pop-red, #dc2626);
+    text-decoration: none;
+  }
+
+  .obsidian-cross-link a:is(:hover, :focus-visible) .ui-text-link__label {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   @media (max-width: 980px) {

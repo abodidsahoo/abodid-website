@@ -2,6 +2,7 @@
 import HeroVaultTagsCard from "../HeroVaultTagsCard";
 import PageSectionHeader from "../PageSectionHeader.astro";
 import LazyAutoplayVideo from "../LazyAutoplayVideo.astro";
+import UiIcon from "../ui/UiIcon.astro";
 import { getLabExperiments } from "../../data/labExperiments";
 import { computeTitleWeightedSpans } from "../../lib/cardLayout";
 import { labUrl } from "../../lib/labRoutes.js";
@@ -96,7 +97,7 @@ const labSpans = computeTitleWeightedSpans(labExperiments);
                 )}
                 <span class="lab-card__destination">
                   <span>{experiment.destinationLabel}</span>
-                  <b class="link-destination-arrow" aria-hidden="true">↗</b>
+                  <UiIcon name={/^https?:/i.test(href) ? "arrow-up-right" : "arrow-right"} class="link-destination-arrow" />
                 </span>
               </div>
             </a>

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import UiIcon from './ui/UiIcon.jsx';
 import {
     getOptimizedImageSrcSet,
     getOptimizedImageUrl,
@@ -130,7 +131,8 @@ const FilmsFilter = ({ items }) => {
                             onClick={() => handleTagClick('All')}
                             className="resource-clear"
                         >
-                            Reset filters ✕
+                            <span>Reset filters</span>
+                            <UiIcon name="close" size={14} />
                         </button>
                     )}
                 </div>
@@ -200,7 +202,7 @@ const FilmsFilter = ({ items }) => {
                                     <h3 className="title">
                                         <span>{film.title}</span>
                                     </h3>
-                                    <span className="resource-card-arrow" aria-hidden="true">↗</span>
+                                    <UiIcon name="arrow-right" size={18} className="resource-card-arrow" />
                                 </a>
 
                                 <div className="meta">
@@ -308,7 +310,10 @@ const FilmsFilter = ({ items }) => {
                 }
 
                 .resource-clear {
-                    min-height: 40px;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                    min-height: 44px;
                     padding: 6px 14px;
                     border: 1px solid var(--color-text);
                     border-radius: 12px;
@@ -317,8 +322,14 @@ const FilmsFilter = ({ items }) => {
                     font: 700 0.7rem/1 var(--resources-mono, monospace);
                     letter-spacing: 0.06em;
                     text-transform: uppercase;
+                    text-decoration: none;
                     cursor: pointer;
                     transition: transform 180ms ease, background 180ms ease;
+                }
+
+                .resource-clear:is(:hover, :focus-visible),
+                .filter-chip:is(:hover, :focus-visible) {
+                    text-decoration: none;
                 }
 
                 .resource-clear:hover {
@@ -466,16 +477,14 @@ const FilmsFilter = ({ items }) => {
 
                 .resource-card-arrow {
                     flex-shrink: 0;
-                    display: inline-block;
-                    font-size: 1.4rem;
-                    font-weight: 800;
-                    line-height: 1;
+                    display: inline-flex;
+                    align-items: center;
                     color: var(--color-text);
                     transition: transform 180ms ease;
                 }
 
                 .resource-card-react:hover .resource-card-arrow {
-                    transform: translate(3px, -3px);
+                    transform: translateX(3px);
                 }
 
                 .meta {

@@ -1,4 +1,6 @@
 ---
+import TextLink from "../ui/TextLink.astro";
+
 const essayHref = "/blog/from-an-abandoned-garage-into-the-hottest-exhibition-spot-in-london-in-just-two-days";
 const imageBase = "https://assets.abodid.com/photos/variants/exhibition-photos";
 const frame = "into-the-flux-iba-london32-9358ff9710.webp";
@@ -11,7 +13,7 @@ const frame = "into-the-flux-iba-london32-9358ff9710.webp";
       <h2 id="reading-room-title">Inside <em>Into the Flux</em></h2>
       <p class="footer-deck">We turned an abandoned London garage into an exhibition in two days. I helped build it, then photographed it.</p>
       <div class="reading-room__links">
-        <a class="footer-action" href={essayHref}>Read the essay <span aria-hidden="true">→</span></a>
+        <TextLink class="footer-action" href={essayHref} direction="right">Read the essay</TextLink>
         <a class="footer-text-link" href="/blog">All writing</a>
       </div>
     </div>

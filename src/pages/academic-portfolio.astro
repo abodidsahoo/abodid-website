@@ -1,5 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/ui/Button.astro";
+import TextLink from "../components/ui/TextLink.astro";
+import UiIcon from "../components/ui/UiIcon.astro";
 import { CV_DOWNLOAD_URL } from "../lib/cv";
 import { breadcrumbJsonLd, externalProfiles, personJsonLd, profilePageJsonLd } from "../lib/seoData";
 import "../styles/academic-portfolio.css";
@@ -36,8 +39,8 @@ const structuredData = [
         <h1>Abodid Sahoo</h1>
         <p class="academic-cover__statement">I teach with photographs, films and personal archives. My workshops connect visual research to the decisions we make behind a camera, in an edit or on the exhibition floor.</p>
         <div class="academic-actions">
-          <a class="academic-action" data-pop-surface="yellow" href={invitation}>Invite me to speak <span aria-hidden="true">↗</span></a>
-          <a class="academic-link" href={CV_DOWNLOAD_URL}>Full CV (PDF)</a>
+          <Button class="academic-action" data-pop-surface="yellow" href={invitation} direction="external">Invite me to speak</Button>
+          <TextLink class="academic-link" href={CV_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" direction="external">Full CV (PDF)</TextLink>
         </div>
       </div>
       <figure class="academic-cover__photo">
@@ -50,7 +53,7 @@ const structuredData = [
     </header>
 
     <nav class="academic-index" aria-label="Academic portfolio sections">
-      {sections.map(({ id, label }) => <a href={`#${id}`}>{label}<span aria-hidden="true">↓</span></a>)}
+      {sections.map(({ id, label }) => <a href={`#${id}`}><span>{label}</span><UiIcon name="arrow-down" /></a>)}
     </nav>
 
     <section class="academic-section" id="teaching">

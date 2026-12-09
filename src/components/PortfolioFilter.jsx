@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import UiIcon from './ui/UiIcon.jsx';
 import {
     getOptimizedImageSrcSet,
     getOptimizedImageUrl,
@@ -150,7 +151,8 @@ const PortfolioFilter = ({ items = [] }) => {
                             onClick={() => handleCategoryClick('All')}
                             className="press-reset"
                         >
-                            Reset filters <span aria-hidden="true">✕</span>
+                            <span>Reset filters</span>
+                            <UiIcon name="close" size={14} />
                         </button>
                     )}
                 </div>
@@ -167,7 +169,8 @@ const PortfolioFilter = ({ items = [] }) => {
                         className="press-reset"
                         style={{ marginTop: '12px' }}
                     >
-                        View all series <span aria-hidden="true">→</span>
+                        <span>View all series</span>
+                        <UiIcon name="arrow-right" />
                     </button>
                 </div>
             ) : (
@@ -209,9 +212,11 @@ const PortfolioFilter = ({ items = [] }) => {
                                                 <h3 className="press-card-title" id={titleId}>
                                                     <span>{item.title}</span>
                                                 </h3>
-                                                <span className="press-card-arrow" aria-hidden="true">
-                                                    ↗
-                                                </span>
+                                                <UiIcon
+                                                    name="arrow-right"
+                                                    size={18}
+                                                    className="press-card-arrow press-card-arrow--internal"
+                                                />
                                             </div>
 
                                             <div className="press-card-footer">

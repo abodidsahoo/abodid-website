@@ -21,4 +21,5 @@ await Promise.all(imageUrls.map(async (url) => {
     await cachedImage.decode();
 }));
 const searchSnapshotUrl = new URLSearchParams(location.search).has('snapshot') ? '/moodboard-search-snapshot.json' : '';
-createRoot(document.getElementById('root')).render(<MoodboardGallery items={items} searchSnapshotUrl={searchSnapshotUrl} />);
+const semanticSearchUrl = new URLSearchParams(location.search).has('keyword-only') ? '' : '/api/moodboard-search';
+createRoot(document.getElementById('root')).render(<MoodboardGallery items={items} searchSnapshotUrl={searchSnapshotUrl} semanticSearchUrl={semanticSearchUrl} />);

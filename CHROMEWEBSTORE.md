@@ -1,6 +1,6 @@
 # Chrome Web Store — Save Opportunity
 
-Last updated: 2026-10-30. First Store candidate: **1.0.0**. Status: **website/API deployed; final local ZIP rebuilt; not ready to submit** until the remaining Store gates below are closed. No Store upload or publication has been performed.
+Last updated: 2026-12-06. First Store candidate: **1.0.0**. Status: **website/API deployed; final local ZIP rebuilt; not ready to submit** until the remaining Store gates below are closed. No Store upload or publication has been performed.
 
 This is the authoritative current listing, permission, privacy and readiness record. The earlier 2.x numbers were unpacked development candidates, not Store releases. Their original notes are preserved in [pre-Store history](docs/releases/save-opportunity-pre-store-history.md). The existing Opportunity Tracker popup and website branding/workflows are preserved; the Store product name is Save Opportunity.
 
@@ -174,6 +174,7 @@ Use [reviewer test steps](docs/releases/save-opportunity-release.md#reviewer-ins
 
 | Version | Date | Changes | Status |
 |---|---|---|---|
+| 1.0.0 candidate update | 2026-12-06 | Optional account-profile refresh preserves cached identity through network outages, shares a stored 30-second retry cooldown across session checks/worker restarts, and refreshes successful profiles after five minutes. Temporary transport failures use debug diagnostics; unexpected responses retain warnings. | Local build; not uploaded |
 | 1.0.0 | 2026-10-30 | First Store candidate; guarded production build, exact OAuth callbacks, dedicated extraction key, five monthly AI attempts, 100 saved items, consent/onboarding, confirmed admin allowance updates, first-install welcome, right-click sign-in-and-save, and refreshed package. | Website deployed; ZIP local; not uploaded |
 | 2.1.13 and earlier | Before first Store submission | Historical unpacked development versions, not published releases. See archived notes. | Development only |
 
@@ -219,3 +220,10 @@ Popup refinement (30 October 2026): in the queued/processing state, the top-left
 - [ ] Manual installed-Chrome check: signed out → right-click page and link → Google sign-in → one saved opportunity; repeat with cancellation and confirm no capture. This remains part of the existing real-OAuth/Store-identity release gate.
 
 Reference: https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle (Chrome 116+ interactive `identity.launchWebAuthFlow` lifetime support).
+
+## Optional profile refresh recovery — 6 December 2026
+
+- Session checks return the existing account-bound display identity immediately. Optional profile requests have an eight-second timeout and bypass the response cache. Successful profiles are reused for five minutes; failed or interrupted attempts permit another request on the first session check after the stored 30-second cooldown. Parallel checks share that cooldown, including after service-worker restarts; there is no new periodic alarm or automatic capture.
+- Offline/fetch/timeout and temporary service failures retain the profile and sign-in and emit debug diagnostics rather than extension warnings. Unexpected HTTP responses and malformed profiles retain warnings. A late response cannot restore a signed-out account or overwrite another account's profile. This is resilience handling; it does not establish the cause of the reported browser network failure.
+- The only additional persisted value is an account-bound profile-refresh timestamp in the existing local display cache. Logout removes it with that cache. There are no new recipients, permissions, host permissions, OAuth scopes, page access, analytics or retention changes. Store metadata, privacy declarations, assets and screenshot requirements remain applicable; the unpublished manifest stays at 1.0.0.
+- Verification: opportunity regression tests and the local Chrome package audit cover the changed behavior. The production session endpoint was reachable and returned the expected unauthenticated HTTP 401 on 6 December 2026. Actual authenticated recovery in the installed browser remains unverified; the existing manual Store/OAuth gates remain open.

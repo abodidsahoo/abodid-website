@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isExternalPortfolioHref, normalizePortfolioHref, serializeFilters } from "../../lib/portfolio/schema";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../../lib/imageOptimization.js";
 import { computeFloatingLayout, getFloatingImageSizePreset, getFloatingStageSize, hashString } from "../../lib/moodboardLayout.js";
+import UiIcon from "../ui/UiIcon.jsx";
+import { resolveArrowIconName } from "../ui/icons.js";
 import "../../styles/portfolio.css";
 import "../../styles/portfolio-pop-editorial.css";
 
@@ -242,8 +244,9 @@ function RichText({ text = "" }) {
 
 function ExternalProjectLink({ href, label, className = "" }) {
   if (!href) return null;
+  const iconName = resolveArrowIconName({ href });
   return <a className={`portfolio-external-link ${className}`.trim()} href={href} {...externalLinkProps(href)}>
-    <span>{label || "Open link"}</span><b className="link-destination-arrow" aria-hidden="true">↗</b>
+    <span>{label || "Open link"}</span><UiIcon name={iconName} className="link-destination-arrow" />
   </a>;
 }
 
@@ -664,7 +667,7 @@ function Block({ block }) {
               if (item.type === "heading" && item.text) return <h3 key={item.id || itemIndex}>{item.text}</h3>;
               if (item.type === "text" && item.text) return <div className="portfolio-rich-text" key={item.id || itemIndex}><RichText text={item.text} /></div>;
               if (item.type === "image" && href) return <ImageFigure key={item.id || itemIndex} media={{ url: href, alt: item.alt, caption: item.caption }} fit="cover" />;
-              if (item.type === "button" && href) return <a className="portfolio-cta portfolio-column-button" key={item.id || itemIndex} href={href} {...externalLinkProps(href)}>{item.label || "Open link"}<span className="link-destination-arrow" aria-hidden="true">↗</span></a>;
+              if (item.type === "button" && href) return <a className="portfolio-cta portfolio-column-button" key={item.id || itemIndex} href={href} {...externalLinkProps(href)}><span>{item.label || "Open link"}</span><UiIcon name={resolveArrowIconName({ href })} className="link-destination-arrow" /></a>;
               if (["link", "external_link"].includes(item.type) && href && item.text) return <ExternalProjectLink className="is-column-link" key={item.id || itemIndex} href={href} label={item.text} />;
               return null;
             })}
@@ -769,7 +772,7 @@ function Block({ block }) {
       const href = safeHref(content.url);
       const text = String(content.text || content.label || "").trim();
       if (!href || !text) return null;
-      body = <a className="portfolio-text-link" href={href} {...externalLinkProps(href)}>{text}<span className="link-destination-arrow" aria-hidden="true">↗</span></a>;
+      body = <a className="portfolio-text-link" href={href} {...externalLinkProps(href)}><span className="ui-text-link__label">{text}</span><UiIcon name={resolveArrowIconName({ href })} className="link-destination-arrow" /></a>;
       break;
     }
     case "divider": body = <hr className="portfolio-divider" />; break;
@@ -993,7 +996,10 @@ function PopEditorialProject({ p, nextProject }) {
         {/* Hero Section */}
         <header className="rp-case__hero" data-pop-surface={accent}>
           <div className="rp-case__topline">
-            <a className="rp-case__back" href={p.backHref || "/work"}>{p.backLabel || "← All Work"}</a>
+            <a className="rp-case__back" href={p.backHref || "/work"}>
+              <UiIcon name="arrow-left" />
+              <span className="ui-text-link__label">{String(p.backLabel || "All Work").replace(/^←\s*/, "")}</span>
+            </a>
           </div>
           <div>
             <h1>{p.title}</h1>
@@ -1054,12 +1060,13 @@ function PopEditorialProject({ p, nextProject }) {
                     {experimentUrl && (
                       <a href={experimentUrl} className="rp-case__experiment-btn" data-pop-surface="yellow">
                         <span>Go to the experiment</span>
-                        <span aria-hidden="true">↗</span>
+                        <UiIcon name={resolveArrowIconName({ href: experimentUrl })} />
                       </a>
                     )}
                     {p.related && (
                       <a className="rp-case__related" href={p.related.href}>
-                        {p.related.label} →
+                        <span className="ui-text-link__label">{p.related.label}</span>
+                        <UiIcon name={resolveArrowIconName({ href: p.related.href })} />
                       </a>
                     )}
                   </div>
@@ -1107,12 +1114,13 @@ function PopEditorialProject({ p, nextProject }) {
                     {experimentUrl && (
                       <a href={experimentUrl} className="rp-case__experiment-btn" data-pop-surface="yellow">
                         <span>Go to the experiment</span>
-                        <span aria-hidden="true">↗</span>
+                        <UiIcon name={resolveArrowIconName({ href: experimentUrl })} />
                       </a>
                     )}
                     {p.related && (
                       <a className="rp-case__related" href={p.related.href}>
-                        {p.related.label} →
+                        <span className="ui-text-link__label">{p.related.label}</span>
+                        <UiIcon name={resolveArrowIconName({ href: p.related.href })} />
                       </a>
                     )}
                   </div>
@@ -1228,7 +1236,7 @@ function PopEditorialProject({ p, nextProject }) {
                 <div className="rp-case__reading-action">
                   <a href={p.reading.href} className="rp-case__experiment-btn" data-pop-surface="yellow">
                     <span>{p.reading.buttonText || "Read the Prelude"}</span>
-                    <span aria-hidden="true">→</span>
+                    <UiIcon name={resolveArrowIconName({ href: p.reading.href })} />
                   </a>
                 </div>
               </div>
@@ -1262,7 +1270,7 @@ function PopEditorialProject({ p, nextProject }) {
               <div className="rp-case__next-action">
                 <span className="rp-case__next-button" data-pop-surface="yellow">
                   <span>{isResearch ? "Next Research" : "Next Project"}</span>
-                  <span className="rp-case__next-arrow" aria-hidden="true">→</span>
+                  <UiIcon name="arrow-right" className="rp-case__next-arrow" />
                 </span>
               </div>
             </a>

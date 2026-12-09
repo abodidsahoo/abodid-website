@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Breadcrumbs from "./Breadcrumbs";
 import ThemeToggle from "./ThemeToggle.jsx";
+import UiIcon from "./ui/UiIcon.jsx";
 import { NAVIGATION_LAYOUTS } from "../config/siteVariants.js";
 import { externalProfiles } from "../lib/seoData";
 import { CV_DOWNLOAD_URL } from "../lib/cv";
@@ -254,16 +255,11 @@ const sharedMobileMenuStyles = `
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .side-menu-mobile-cta::after {
-      content: "→";
-      font-size: 1rem;
-      line-height: 1;
-    }
-
     .side-menu-mobile-cta:hover,
     .side-menu-mobile-cta:focus-visible {
       background: #ffffff;
       color: var(--color-brand-red);
+      text-decoration: none;
     }
 
     .side-menu-mobile-connect {
@@ -542,7 +538,8 @@ const SideMenuRail = ({
           )
         }
       >
-        {mobileCtaLink.label}
+        <span>{mobileCtaLink.label}</span>
+        <UiIcon name="arrow-right" />
       </motion.a>
 
       <motion.div

@@ -4,10 +4,12 @@ import { setMaxListeners } from "node:events";
 import { setImmediate } from "node:timers/promises";
 import vm from "node:vm";
 import test from "node:test";
+import { readSSE, remapVisibleCitations } from '../../src/lib/vault-stream.js';
 
 const component = readFileSync(new URL("../../src/components/VaultAskSection.astro", import.meta.url), "utf8");
 const script = component.match(/<script>([\s\S]*?)<\/script>/)[1]
-  .replace(/import \{ marked \} from "marked";/, "");
+  .replace(/import \{ marked \} from "marked";/, "")
+  .replace(/import \{ readSSE, remapVisibleCitations \} from .*?;/, "");
 
 // Exercise the real component script with a small DOM adapter. Rendering is
 // checked in the browser; these tests isolate navigation and request lifecycle.
@@ -28,6 +30,7 @@ class Element extends EventTarget {
     this.classList = {
       add: (...names) => names.forEach((name) => classes.add(name)),
       remove: (...names) => names.forEach((name) => classes.delete(name)),
+      contains: (name) => classes.has(name),
       toggle: (name, force = !classes.has(name)) => {
         if (force) classes.add(name);
         else classes.delete(name);
@@ -90,6 +93,7 @@ function setup({ url = "http://localhost/obsidian-vault", fetchImpl, blockStorag
     Error,
     setInterval: () => 1,
     clearInterval: () => {},
+    setTimeout, clearTimeout, readSSE, remapVisibleCitations,
     NodeFilter: { SHOW_TEXT: 4 },
     marked: { parse: (text) => text },
     sessionStorage: {
@@ -201,4 +205,46 @@ test("returning to a saved search restores the answer without repeating the API 
   assert.equal(app.root.get("input").value, "Tell me more about grief.");
   assert.equal(app.root.get("result").hidden, false);
   assert.equal(app.calls.length, 1);
+});
+
+test("returning via a plain Vault link restores the latest answer and question", async () => {
+  const app = setup();
+  app.submit();
+  await setImmediate();
+  app.navigate(null, "http://localhost/about");
+  app.navigate(createRoot(), "http://localhost/obsidian-vault");
+  assert.equal(app.root.get("result").hidden, false);
+  assert.equal(app.root.get("input").value, "Tell me more about grief.");
+  assert.equal(app.calls.length, 1);
+  assert.equal(app.window.location.searchParams.get('vaultSearch'), 'test-search-id');
+});
+
+test("blocked storage still preserves the latest completed answer across SPA returns", async () => {
+  const app = setup({ blockStorage: true });
+  app.submit();
+  await setImmediate();
+  app.navigate(null, "http://localhost/about");
+  app.navigate(createRoot(), "http://localhost/obsidian-vault");
+  assert.equal(app.root.get("result").hidden, false);
+  assert.equal(app.calls.length, 1);
+});
+
+test("back navigation cancels an unfinished follow-up without clearing the restored answer", async () => {
+  let finish;
+  let requests = 0;
+  const app = setup({ fetchImpl: async () => {
+    if (++requests === 1) return { ok: true, json: async () => ({ answer: 'First answer', sources: [] }) };
+    return new Promise(resolve => { finish = resolve; });
+  } });
+  app.submit('First question');
+  await setImmediate();
+  app.submit('An unfinished follow-up');
+  app.window.dispatchEvent(new Event('popstate'));
+  assert.equal(app.calls[1][1].signal.aborted, true);
+  finish({ ok: true, json: async () => ({ answer: 'Late follow-up', sources: [] }) });
+  await setImmediate();
+  assert.equal(app.root.get('result').hidden, false);
+  assert.equal(app.root.get('input').value, 'First question');
+  assert.equal(app.root.get('error').hidden, true);
+  assert.equal(app.root.get('submit').disabled, false);
 });

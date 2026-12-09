@@ -24,9 +24,9 @@ body.workshop-hub-route {
     max-width: 1320px; min-height: 72px; padding: 12px 24px; margin-inline: auto;
     color: var(--hub-white);
 }
-.hub-brand { display: inline-flex; gap: 10px; align-items: center; min-height: 48px; color: var(--hub-white); font-size: 1.4rem; font-weight: 850; letter-spacing: -.04em; text-decoration: none; }
-.hub-brand:hover { color: var(--hub-white); }
-.hub-brand span { color: var(--hub-yellow); font-size: 1rem; }
+.hub-brand { display: inline-flex; gap: 8px; align-items: center; min-height: 48px; color: var(--hub-white); font-size: 1.4rem; font-weight: 850; letter-spacing: -.04em; text-decoration: none; }
+.hub-brand:is(:hover, :focus-visible) { color: var(--hub-white); text-decoration: none; }
+.hub-brand > .ui-control-icon { color: var(--hub-yellow); }
 .hub-bar .hub-brand:focus-visible { outline-color: var(--hub-yellow); }
 .hub-bar-note { font-size: .75rem; text-transform: uppercase; font-weight: 750; letter-spacing: .06em; }
 .hub-bar-note span { margin-inline: 12px; color: var(--hub-yellow); }
@@ -97,11 +97,11 @@ body.workshop-hub-route {
 .hub-status { color: var(--hub-blue); font-weight: 650; line-height: 1.5; }
 .hub-status:empty { display: none; }
 .hub-status[data-state="error"] { padding: 12px 16px; border-left: 4px solid var(--hub-blue); background: #eef1ff; }
-.hub-button { display: inline-flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 52px; padding: 14px 20px; border: 1px solid var(--hub-blue); border-radius: 12px; background: var(--hub-blue); color: var(--hub-white); font: 750 1rem/1.35 var(--font-ui); text-decoration: none; cursor: pointer; transition: transform 180ms ease; }
-.hub-button:hover { transform: translateY(-2px); color: var(--hub-white); text-decoration: none; }
+.hub-button { display: inline-flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 52px; padding: 14px 20px; border: 1px solid var(--hub-blue); border-radius: 12px; background: var(--hub-blue); color: var(--hub-white); font: 750 1rem/1.35 var(--font-ui); text-decoration: none; cursor: pointer; transition: transform 180ms ease; }
+.hub-button:is(:hover, :focus-visible) { transform: translateY(-2px); color: var(--hub-white); text-decoration: none; }
 .hub-button:disabled { opacity: .7; cursor: wait; transform: none; }
 .hub-button > span:first-child { min-width: 0; }
-.hub-arrow { display: inline-block; flex-shrink: 0; text-decoration: none; font-size: 1.25rem; line-height: 1; }
+.hub-arrow { display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none; }
 .hub-submit { width: 100%; }
 .hub-preview-panel { padding: 32px; color: var(--hub-white); background: var(--hub-blue); }
 .hub-preview-panel > .hub-eyebrow { color: var(--hub-yellow); }
@@ -157,12 +157,12 @@ body.workshop-hub-route {
 .hub-file-meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--hub-muted); font-size: .8rem; line-height: 1.5; }
 .hub-session-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }
 .hub-action-download {
-    display: inline-flex; justify-content: space-between; align-items: center; gap: 14px;
+    display: inline-flex; justify-content: space-between; align-items: center; gap: 8px;
     min-height: 52px; padding: 14px 20px; border: 1px solid var(--hub-blue); border-radius: 12px;
     background: var(--hub-white); color: var(--hub-blue); font: 750 1rem/1.35 var(--font-ui);
     text-decoration: none; cursor: pointer; transition: transform 180ms ease;
 }
-.hub-action-download:hover { transform: translateY(-2px); text-decoration: none; color: var(--hub-blue); }
+.hub-action-download:is(:hover, :focus-visible) { transform: translateY(-2px); text-decoration: none; color: var(--hub-blue); }
 .hub-action-download:focus-visible { outline: 3px solid var(--hub-blue); outline-offset: 4px; }
 .hub-session-details { margin-top: 4px; }
 .hub-session-details summary { min-height: 48px; font-size: .87rem; padding-block: 12px; }
@@ -187,7 +187,7 @@ body.workshop-hub-route {
 .hub-footer .hub-social-links { margin: 0; padding: 0; border: 0; }
 .hub-footer strong { font-size: 1rem; }
 .hub-footer > div > span { font-size: .8rem; }
-.hub-text-link { display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; color: var(--hub-white); font-size: .9rem; font-weight: 700; text-decoration: none; }
+.hub-text-link { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; color: var(--hub-white); font-size: .9rem; font-weight: 700; text-decoration: none; }
 .hub-text-link:hover { color: var(--hub-white); text-decoration: none; }
 .hub-text-link:hover > span:first-child { text-decoration: underline; text-underline-offset: 4px; }
 .hub-footer .hub-text-link:focus-visible { outline-color: var(--hub-yellow); }
@@ -371,8 +371,8 @@ dialog.hub-dialog::backdrop {
     flex-shrink: 0;
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     background: #f4f6fd;
     border: 1px solid var(--hub-line);
     border-radius: 8px;
@@ -380,10 +380,12 @@ dialog.hub-dialog::backdrop {
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
+    text-decoration: none;
 }
-.hub-dialog-close:hover {
+.hub-dialog-close:is(:hover, :focus-visible) {
     background: var(--hub-yellow);
     border-color: var(--hub-ink);
+    text-decoration: none;
 }
 .hub-dialog-desc {
     color: #414754;

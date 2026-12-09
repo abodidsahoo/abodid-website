@@ -3,6 +3,8 @@ import MoodboardPolaroidViewer from './MoodboardPolaroidViewer.jsx';
 import { getClosestNamedColor } from '../lib/colorNaming.js';
 import { matchesMoodboardQuery } from '../lib/moodboardDiscovery.js';
 import { applyMoodboardSearchSnapshot, fetchMoodboardSearchSnapshot } from '../lib/moodboardSearchSnapshot.js';
+import { fetchMoodboardSemanticSearch } from '../lib/moodboardSemanticSearch.js';
+import '../styles/moodboard-search.css';
 
 // --- COLOR SPACE MATH & CONVERSIONS ---
 function parseColorToRgb(str) {
@@ -396,31 +398,63 @@ function MoodboardGalleryContent({
     deepLinkParam = 'photo',
     showTitles = true,
     searchSnapshotUrl = '',
+    semanticSearchUrl = '',
+    semanticSearchKey = '',
 }) {
     const [searchSnapshot, setSearchSnapshot] = useState(null);
+    const [semanticResult, setSemanticResult] = useState(null);
+    const [semanticBusy, setSemanticBusy] = useState(false);
+    const [semanticError, setSemanticError] = useState('');
+    const semanticRequestRef = useRef(null);
+    useEffect(() => () => semanticRequestRef.current?.abort(), []);
     useEffect(() => {
         if (!searchSnapshotUrl) return undefined;
-        const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 10_000);
-        fetchMoodboardSearchSnapshot(searchSnapshotUrl, controller.signal)
-            .then((snapshot) => {
-                if (!controller.signal.aborted) setSearchSnapshot(snapshot);
-            })
-            .catch((error) => {
-                if (!controller.signal.aborted) console.warn('Using the saved moodboard search data:', error);
-            })
-            .finally(() => window.clearTimeout(timer));
+        let controller = null;
+        let lastCheck = 0;
+        const refresh = () => {
+            if (controller || document.visibilityState === 'hidden' || Date.now() - lastCheck < 30_000) return;
+            lastCheck = Date.now();
+            const current = new AbortController();
+            controller = current;
+            const timeout = window.setTimeout(() => current.abort(), 10_000);
+            fetchMoodboardSearchSnapshot(searchSnapshotUrl, current.signal)
+                .then((snapshot) => {
+                    if (!current.signal.aborted) setSearchSnapshot((previous) => previous?.revision === snapshot.revision ? previous : snapshot);
+                })
+                .catch((error) => {
+                    if (!current.signal.aborted) console.warn('Using the saved moodboard search data:', error);
+                })
+                .finally(() => { window.clearTimeout(timeout); controller = null; });
+        };
+        refresh();
+        // Normal HTTP caching can revalidate the CDN file without downloading it
+        // again when unchanged. No requests are made per keystroke.
+        const interval = window.setInterval(refresh, 60_000);
+        window.addEventListener('focus', refresh);
+        document.addEventListener('visibilitychange', refresh);
         return () => {
-            controller.abort();
-            window.clearTimeout(timer);
+            controller?.abort();
+            window.clearInterval(interval);
+            window.removeEventListener('focus', refresh);
+            document.removeEventListener('visibilitychange', refresh);
         };
     }, [searchSnapshotUrl]);
 
     const photos = useMemo(
-        () => applyMoodboardSearchSnapshot(Array.isArray(items) ? items : [], searchSnapshot).filter(
-            (item) => item?.id && item?.imageUrl && item?.thumbnailUrl,
-        ),
-        [items, searchSnapshot],
+        () => {
+            const base = applyMoodboardSearchSnapshot(Array.isArray(items) ? items : [], searchSnapshot);
+            if (!semanticResult) return base.filter((item) => item?.id && item?.imageUrl && item?.thumbnailUrl);
+            const byId = new Map(base.map((item) => [item.id, item]));
+            const catalogueIsNewer = searchSnapshot && searchSnapshot.generatedAt >= semanticResult.generatedAt;
+            for (const item of semanticResult.items) {
+                // A newer publication must be able to withdraw a result. An older
+                // catalogue must still allow genuinely new API arrivals through.
+                if (catalogueIsNewer) continue;
+                byId.set(item.id, { ...byId.get(item.id), ...item });
+            }
+            return [...byId.values()].filter((item) => item?.id && item?.imageUrl && item?.thumbnailUrl);
+        },
+        [items, searchSnapshot, semanticResult],
     );
 
     const [activeId, setActiveId] = useState(null);
@@ -451,6 +485,39 @@ function MoodboardGalleryContent({
     const pendingColorRef = useRef(null);
     const gridStageRef = useRef(null);
     const deferredSearchQuery = useDeferredValue(searchQuery);
+
+    const changeSearchQuery = useCallback((value) => {
+        semanticRequestRef.current?.abort();
+        setSemanticBusy(false);
+        setSemanticError('');
+        setSemanticResult(null);
+        setSearchQuery(value);
+    }, []);
+
+    const submitSemanticSearch = async (event) => {
+        event.preventDefault();
+        if (!semanticSearchUrl || semanticBusy || searchQuery.trim().length < 2) return;
+        semanticRequestRef.current?.abort();
+        const controller = new AbortController();
+        semanticRequestRef.current = controller;
+        const timer = window.setTimeout(() => controller.abort('timeout'), 35_000);
+        setSemanticBusy(true);
+        setSemanticError('');
+        try {
+            const result = await fetchMoodboardSemanticSearch(searchQuery.trim(), controller.signal, semanticSearchUrl, semanticSearchKey);
+            if (!controller.signal.aborted) setSemanticResult({ query: searchQuery, ...result });
+        } catch (error) {
+            if (!controller.signal.aborted || controller.signal.reason === 'timeout') {
+                setSemanticError(controller.signal.reason === 'timeout' ? 'Search took too long. Try again.' : error.message);
+            }
+        } finally {
+            window.clearTimeout(timer);
+            if (semanticRequestRef.current === controller) {
+                semanticRequestRef.current = null;
+                setSemanticBusy(false);
+            }
+        }
+    };
 
     const PLACEHOLDER_PHRASES = [
         'moody love',
@@ -571,9 +638,9 @@ function MoodboardGalleryContent({
     }, []);
 
     const clearDiscoveryFilters = useCallback(() => {
-        setSearchQuery('');
+        changeSearchQuery('');
         clearColorFilter();
-    }, [clearColorFilter]);
+    }, [clearColorFilter, changeSearchQuery]);
 
     // Sync thumb position only when selectedSwatch is changed externally (e.g. Polaroid card swatch click)
     useEffect(() => {
@@ -725,16 +792,18 @@ function MoodboardGalleryContent({
 
     // Search and colour filtering form one intersection.
     // Preserve the colour-similarity order when a swatch is active.
-    const filteredPhotos = useMemo(
-        () => colorFilteredPhotos.filter(
-            (item) => matchesMoodboardQuery(item, deferredSearchQuery),
-        ),
-        [colorFilteredPhotos, deferredSearchQuery],
-    );
+    const semanticActive = semanticResult?.query === searchQuery;
+    const filteredPhotos = useMemo(() => {
+        if (!semanticActive) return colorFilteredPhotos.filter((item) => matchesMoodboardQuery(item, deferredSearchQuery));
+        const rank = new Map(semanticResult.items.map((item, index) => [item.id, index]));
+        const matches = colorFilteredPhotos.filter((item) => rank.has(item.id));
+        return selectedSwatch ? matches : matches.sort((a, b) => rank.get(a.id) - rank.get(b.id));
+    }, [colorFilteredPhotos, deferredSearchQuery, semanticActive, semanticResult, selectedSwatch]);
 
     const filterSignature = [
         deferredSearchQuery.trim().toLocaleLowerCase(),
         selectedSwatch?.hex || '',
+        semanticActive ? 'semantic' : 'keyword',
     ].join('|');
 
     useEffect(() => {
@@ -792,7 +861,10 @@ function MoodboardGalleryContent({
                 <form
                     className="moodboard-search"
                     role="search"
-                    onSubmit={(event) => event.preventDefault()}
+                    onSubmit={submitSemanticSearch}
+                    action="/moodboard"
+                    method="get"
+                    aria-label="Search the moodboard"
                 >
                     <div className="moodboard-search-field">
                         <label className="visually-hidden" htmlFor="moodboard-search">
@@ -818,13 +890,20 @@ function MoodboardGalleryContent({
                                 name="q"
                                 type="search"
                                 value={searchQuery}
-                                onChange={(event) => setSearchQuery(event.target.value)}
+                                onChange={(event) => changeSearchQuery(event.target.value)}
                                 placeholder=""
                                 autoComplete="off"
                                 autoCorrect="off"
                                 autoCapitalize="off"
                                 spellCheck="false"
-                                aria-describedby="moodboard-search-status"
+                                enterKeyHint="search"
+                                maxLength={500}
+                                aria-describedby={semanticSearchUrl ? 'moodboard-search-hint moodboard-search-status' : 'moodboard-search-status'}
+                                onKeyDown={(event) => {
+                                    // Native form submission handles Enter. Suppress only
+                                    // IME confirmation, including Safari's event ordering.
+                                    if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
+                                }}
                             />
                             {/* Animated placeholder: visible only when input is empty */}
                             {!searchQuery && (
@@ -843,21 +922,38 @@ function MoodboardGalleryContent({
                             <button
                                 type="button"
                                 className="moodboard-search-clear"
-                                onClick={() => setSearchQuery('')}
+                                onClick={() => changeSearchQuery('')}
                                 aria-label="Clear search"
                             >
                                 <span aria-hidden="true">×</span>
                             </button>
                         )}
+                        {semanticSearchUrl && <button
+                            type="submit"
+                            className="moodboard-search-submit"
+                            disabled={semanticBusy}
+                            aria-label="Search by meaning"
+                            title="Press Enter to search by meaning"
+                        >
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M19 5v7a3 3 0 0 1-3 3H5m5-5-5 5 5 5" />
+                            </svg>
+                        </button>}
                     </div>
+                    {semanticSearchUrl && <p id="moodboard-search-hint" className="moodboard-search-hint">
+                        Type to match. Enter for meaning.
+                    </p>}
                     <p
                         id="moodboard-search-status"
-                        className="visually-hidden"
+                        className={semanticBusy || semanticError || semanticActive ? 'moodboard-search-feedback' : 'visually-hidden'}
                         role="status"
                         aria-live="polite"
                         aria-atomic="true"
                     >
-                        {searchQuery !== deferredSearchQuery
+                        {semanticBusy ? 'Exploring…'
+                            : semanticError ? semanticError
+                            : semanticActive ? `${filteredPhotos.length} ${filteredPhotos.length === 1 ? 'match' : 'matches'} by meaning.`
+                            : searchQuery !== deferredSearchQuery
                             ? 'Searching the mood board.'
                             : searchQuery.trim()
                                 ? 'Search results updated.'
@@ -926,7 +1022,7 @@ function MoodboardGalleryContent({
             <div
                 className="boudoir-grid-stage"
                 ref={gridStageRef}
-                aria-busy={searchQuery !== deferredSearchQuery}
+                aria-busy={semanticBusy || searchQuery !== deferredSearchQuery}
             >
                 {/* --- MASONRY GRID --- */}
                 <div className="boudoir-static-grid">
@@ -1075,7 +1171,7 @@ function MoodboardGalleryContent({
                     display: grid;
                     grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
                     gap: 1.25rem;
-                    align-items: center;
+                    align-items: start;
                     margin-bottom: 2rem;
                 }
 
@@ -1139,8 +1235,8 @@ function MoodboardGalleryContent({
                     outline: 0;
                     background: transparent;
                     color: var(--color-text);
-                    font: 560 1rem/1.2 var(--font-display, sans-serif);
-                    letter-spacing: -0.01em;
+                    font: var(--type-role-body-font);
+                    letter-spacing: var(--type-role-body-track);
                     position: relative;
                     z-index: 1;
                     -webkit-appearance: none;

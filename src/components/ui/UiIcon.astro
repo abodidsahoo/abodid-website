@@ -1,0 +1,35 @@
+---
+import { UI_ICONS, cx } from "./icons.js";
+
+interface Props {
+  name: keyof typeof UI_ICONS;
+  class?: string;
+  size?: number | string;
+}
+
+const { name, class: className = "", size = "1em" } = Astro.props;
+const elements = UI_ICONS[name] || [];
+---
+
+<svg
+  class={cx("ui-control-icon", `ui-control-icon--${name}`, className)}
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {elements.map((item) => {
+    if (item.tag === "path") return <path {...item.attrs} />;
+    if (item.tag === "circle") return <circle {...item.attrs} />;
+    if (item.tag === "rect") return <rect {...item.attrs} />;
+    if (item.tag === "polyline") return <polyline {...item.attrs} />;
+    if (item.tag === "line") return <line {...item.attrs} />;
+    return null;
+  })}
+</svg>

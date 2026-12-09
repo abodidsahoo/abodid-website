@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BlogFilter from "../../components/BlogFilter.jsx";
+import UiIcon from "../../components/ui/UiIcon.astro";
 import { getAllPosts } from "../../lib/api";
 import { breadcrumbJsonLd, personJsonLd } from "../../lib/seoData";
 import "../../styles/blog-editorial.css";
@@ -59,7 +60,7 @@ const structuredData = [
                 class="blog-topic blog-topic--action blog-topic--yellow"
               >
                 <span>Read my latest memoir</span>
-                <b class="link-destination-arrow" aria-hidden="true">↗</b>
+                <UiIcon name="arrow-right" class="link-destination-arrow" />
               </a>
             </div>
           </div>

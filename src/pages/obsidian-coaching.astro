@@ -1,0 +1,122 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TextLink from '../components/ui/TextLink.astro';
+import UiIcon from '../components/ui/UiIcon.astro';
+import { coachingBooking, coachingFaqs, coachingOutcomes, coachingServices } from '../data/obsidianCoaching.js';
+import '../styles/obsidian-coaching.css';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Obsidian coaching for executives, directors and founders',
+  serviceType: 'Personal knowledge management consulting',
+  url: 'https://abodid.com/obsidian-coaching',
+  provider: { '@type': 'Person', name: 'Abodid Sahoo', url: 'https://abodid.com' },
+  description: 'One-to-one Obsidian coaching and private knowledge architecture for executives, directors, founders and senior researchers.',
+  areaServed: 'Worldwide',
+};
+---
+<BaseLayout
+  title="Obsidian Coaching for Founders, Directors & Executives | Abodid Sahoo"
+  description="One-to-one Obsidian coaching for executives, directors and founders. Turn scattered decisions, meetings and research into one clear thinking system. Book a free 30-minute introduction."
+  canonicalUrl="https://abodid.com/obsidian-coaching"
+  structuredData={structuredData}
+  fullWidth={true}
+  bodyClass="obsidian-coaching-page"
+>
+  <meta slot="head" name="color-scheme" content="light dark" />
+  <div class="oc-page" data-coaching-page>
+    <section class="oc-coaching-hero" aria-labelledby="oc-coaching-hero-title">
+      <p class="oc-kicker">1:1 Obsidian coaching · Executives, directors &amp; founders</p>
+      <h1 id="oc-coaching-hero-title">A place for your notes.<br />More room for decisions.</h1>
+      <div class="oc-coaching-hero-grid">
+        <p class="oc-coaching-lead">Strategic context, meeting threads, and research get scattered across docs, chats, and tabs—making recall slow when it matters.</p>
+        <div>
+          <p>I work 1-on-1 with executives, directors, founders, and senior leads to turn Obsidian into a quiet, local-first system built around how you think and decide. No plugin bloat, and no Obsidian experience required.</p>
+          <div class="oc-hero-actions">
+            <a class="oc-primary-button" href="#book-a-session">
+              <span>Book a free session</span>
+              <UiIcon name="arrow-down" />
+            </a>
+            <TextLink class="oc-inline-link" href="/notes" direction="right">Explore my public notes</TextLink>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="oc-coaching" id="coaching" aria-labelledby="oc-coaching-title">
+      <div class="oc-practice oc-practice--top">
+        <p class="oc-kicker">What changes</p>
+        <h2 id="oc-coaching-title">The problem solved, and what you gain.</h2>
+        <div>
+          {coachingOutcomes.map(item => (
+            <p>
+              <span class="oc-outcome-label">{item.label}</span>
+              <strong>{item.title}</strong>
+              {item.description}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <div class="oc-service-list">
+        {coachingServices.map(service => (
+          <article class="oc-service">
+            <span class="oc-service-number" aria-hidden="true">{service.number}</span>
+            <div>
+              <p class="oc-kicker">{service.name}</p>
+              <h3>{service.title}</h3>
+            </div>
+            <p>{service.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="oc-booking" id="book-a-session" aria-labelledby="oc-booking-title">
+      <p class="oc-kicker">Let’s start with a conversation</p>
+      <h2 id="oc-booking-title">Your next good idea<br />needs a place to begin.</h2>
+      <p>A free 30-minute introduction. Tell me what you’re working on,<br class="oc-desktop-break" /> bring your questions, and we’ll work out what would help.</p>
+      <a class="oc-primary-button" href={coachingBooking.url} target="_blank" rel="noopener noreferrer" data-coaching-booking>
+        <span>Book a free session</span>
+        <UiIcon name="arrow-up-right" />
+        <span class="sr-only"> (opens Cal.com in a new tab)</span>
+      </a>
+      <p class="oc-small">No package to choose. No commitment.</p>
+      <p class="oc-small" data-coaching-timezone data-start-hour={coachingBooking.proposedStartHour} data-end-hour={coachingBooking.proposedEndHour}>Proposed hours: 09:00–21:00 IST. Available days and times are shown in the booking calendar.</p>
+      <p class="oc-small">Prefer email? <a href={`mailto:${coachingBooking.email}?subject=Obsidian%20coaching%20intro`}>{coachingBooking.email}</a></p>
+    </section>
+
+    <section class="oc-faq" aria-labelledby="oc-faq-title">
+      <h2 id="oc-faq-title">FAQs</h2>
+      {coachingFaqs.map(item => (
+        <details>
+          <summary>
+            <svg class="oc-faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span>{item.question}</span>
+          </summary>
+          <p>{item.answer}</p>
+        </details>
+      ))}
+    </section>
+
+    <section class="oc-notes-bridge" aria-labelledby="oc-notes-bridge-title">
+      <div class="oc-notes-bridge-intro">
+        <p class="oc-kicker">Public knowledge base</p>
+        <h2 id="oc-notes-bridge-title">See how the system works in practice.</h2>
+      </div>
+      <div class="oc-notes-bridge-grid">
+        <a class="oc-bridge-card" href="/notes">
+          <span class="oc-bridge-title"><span>Explore notes</span><UiIcon name="arrow-right" /></span>
+          <span class="oc-bridge-desc">Search thoughts, questions, and published research across Abodid’s notes with source-grounded AI synthesis.</span>
+        </a>
+        <a class="oc-bridge-card" href="/obsidian-vault">
+          <span class="oc-bridge-title"><span>Public vault</span><UiIcon name="arrow-right" /></span>
+          <span class="oc-bridge-desc">Browse the full topic index, tag directory, and complete original Markdown archive.</span>
+        </a>
+      </div>
+    </section>
+  </div>
+  <script src="../scripts/obsidian-coaching.js"></script>
+</BaseLayout>

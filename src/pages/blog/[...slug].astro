@@ -9,6 +9,7 @@ import {
 import { marked } from "marked";
 import ShareButtons from "../../components/ShareButtons.jsx";
 import BlogBlockRenderer from "../../components/blog/BlogBlockRenderer.jsx";
+import UiIcon from "../../components/ui/UiIcon.astro";
 import { breadcrumbJsonLd, personJsonLd, seoIdentity } from "../../lib/seoData";
 
 export const prerender = false;
@@ -133,7 +134,7 @@ const structuredData = [
 
           <div class="blog-post-utility-row">
             <a href="/blog" class="blog-back-pill" data-astro-prefetch="hover">
-              <span aria-hidden="true">←</span>
+              <UiIcon name="arrow-left" />
               <span>Back to Blog</span>
             </a>
 
@@ -181,7 +182,7 @@ const structuredData = [
 
                     <div class="blog-related-action">
                       <span>Read Article</span>
-                      <span class="arrow" aria-hidden="true">→</span>
+                      <UiIcon name="arrow-right" class="arrow" />
                     </div>
                   </div>
                 </a>
@@ -191,14 +192,14 @@ const structuredData = [
 
           <nav class="blog-post-nav" aria-label="Article navigation">
             <a href="/blog" class="blog-nav-link blog-nav-link--back" data-astro-prefetch="hover">
-              <span aria-hidden="true">←</span>
+              <UiIcon name="arrow-left" />
               <span>Back to Index</span>
             </a>
             {
               nextPost && (
                 <a href={nextPost.href} class="blog-nav-link blog-nav-link--next" data-astro-prefetch="hover">
                   <span>Next Article</span>
-                  <span aria-hidden="true">→</span>
+                  <UiIcon name="arrow-right" />
                 </a>
               )
             }
@@ -565,7 +566,7 @@ const structuredData = [
     display: inline-flex;
     min-height: 48px;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
     padding: 0.75rem 1.15rem;
     border: 1px solid var(--pop-border);
     border-radius: 14px;
@@ -577,6 +578,11 @@ const structuredData = [
     transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
     font: var(--type-role-ui-font);
     letter-spacing: var(--type-role-ui-track);
+  }
+
+  .blog-back-pill:hover,
+  .blog-back-pill:focus-visible {
+    text-decoration: none;
   }
 
   .blog-back-pill:hover {

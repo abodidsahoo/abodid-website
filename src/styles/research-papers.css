@@ -261,15 +261,18 @@
   min-height: 44px;
   padding: 0;
   color: var(--color-text);
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 4px;
   white-space: nowrap;
   flex-shrink: 0;
   font: var(--type-role-ui-font);
   letter-spacing: var(--type-role-ui-track);
 }
-.paper-entry__pdf:hover {
+.paper-entry__pdf:is(:hover, :focus-visible) {
   color: var(--color-additional-2);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
 .paper-browser__scroll-footer {
   display: flex;
@@ -286,6 +289,9 @@
   letter-spacing: var(--type-role-body-track);
 }
 .paper-browser__scroll-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
   border: 1px solid var(--pop-border);
@@ -295,6 +301,11 @@
   flex-shrink: 0;
   font: var(--type-role-ui-font);
   letter-spacing: var(--type-role-ui-track);
+  text-decoration: none;
+}
+.paper-browser__scroll-footer button:is(:hover, :focus-visible),
+.paper-browser__all:is(:hover, :focus-visible) {
+  text-decoration: none;
 }
 .paper-browser__scroll-footer button:disabled {
   opacity: 0.35;
@@ -302,9 +313,10 @@
   background: transparent;
 }
 .paper-browser__all {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
+  width: 100%;
   min-height: 52px;
   margin-top: 24px;
   padding: 12px 16px;
@@ -315,6 +327,7 @@
   text-align: left;
   font: var(--type-role-ui-font);
   letter-spacing: var(--type-role-ui-track);
+  text-decoration: none;
 }
 .paper-browser__all span:first-child {
   flex: 1;
@@ -351,7 +364,7 @@
   padding: 4px 4px 16px;
 }
 .paper-browser__tag-scroll-hint {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   align-self: flex-start;
@@ -363,8 +376,9 @@
   color: var(--color-text);
   font: var(--type-role-label-font);
   letter-spacing: var(--type-role-label-track);
+  text-decoration: none;
 }
-.paper-browser__tag-scroll-hint:hover:not(:disabled) {
+.paper-browser__tag-scroll-hint:hover:not(:disabled) > span {
   text-decoration: underline;
   text-underline-offset: 3px;
 }

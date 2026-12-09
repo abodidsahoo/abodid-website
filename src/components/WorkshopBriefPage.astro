@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import InlineInquiryForm from "./InlineInquiryForm.astro";
+import UiIcon from "./ui/UiIcon.astro";
+import { resolveArrowIconName } from "./ui/icons.js";
 import { breadcrumbJsonLd, personJsonLd, seoIdentity, serviceJsonLd } from "../lib/seoData";
 
 interface WorkflowStep {
@@ -80,11 +82,12 @@ const structuredData = [
 
         <div class="workshop-hero__actions">
           <a class="workshop-btn workshop-btn--primary" href="#discovery-call">
-            Book a free 15-minute discovery call
+            <span>Book a free 15-minute discovery call</span>
+            <UiIcon name="arrow-down" />
           </a>
           <a class="workshop-btn workshop-btn--secondary" href={emailHref}>
             <span>Book one-on-one tutoring</span>
-            <span aria-hidden="true">→</span>
+            <UiIcon name="arrow-up-right" />
           </a>
         </div>
 
@@ -142,7 +145,7 @@ const structuredData = [
         {modulesHref && (
           <a class="workshop-resource-link" href={modulesHref}>
             <span>View the existing class modules</span>
-            <span aria-hidden="true">↗</span>
+            <UiIcon name={resolveArrowIconName({ href: modulesHref }) || "arrow-right"} />
           </a>
         )}
       </div>
@@ -185,7 +188,7 @@ const structuredData = [
         {otherWorkshops.map((workshop) => (
           <a href={workshop.href}>
             <span>{workshop.title}</span>
-            <span aria-hidden="true">→</span>
+            <UiIcon name="arrow-right" />
           </a>
         ))}
       </div>
@@ -313,7 +316,7 @@ const structuredData = [
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
+    gap: 8px;
     border: 1.5px solid var(--workshop-ink);
     border-radius: 14px;
     color: var(--workshop-ink);
@@ -332,6 +335,7 @@ const structuredData = [
   .workshop-btn:focus-visible {
     transform: translateY(-2px);
     box-shadow: 0 4px 0 var(--workshop-ink);
+    text-decoration: none;
   }
 
   .workshop-btn:focus-visible,
@@ -515,12 +519,17 @@ const structuredData = [
     margin-top: 1.25rem;
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 8px;
     color: var(--workshop-ink);
     font-weight: 750;
+    text-decoration: none;
   }
 
-  .workshop-resource-link:hover span:first-child {
+  .workshop-resource-link:is(:hover, :focus-visible) {
+    text-decoration: none;
+  }
+
+  .workshop-resource-link:is(:hover, :focus-visible) > span:first-child {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
@@ -597,9 +606,10 @@ const structuredData = [
     transition: transform 180ms ease, background 180ms ease;
   }
 
-  .workshop-related a:hover {
+  .workshop-related a:is(:hover, :focus-visible) {
     transform: translateX(4px);
     background: var(--workshop-pink);
+    text-decoration: none;
   }
 
   @media (max-width: 1100px) {

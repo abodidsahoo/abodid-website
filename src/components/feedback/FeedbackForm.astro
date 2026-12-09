@@ -15,12 +15,12 @@ const submitted = Astro.url.searchParams.get('submitted') === '1';
     image={content.image} useDynamicOgImage={!content.image}
     fullWidth={true} hideSideMenuRail={true} hideThemeToggle={true}
     showNewsletterPopup={false} showGlobalGrid={false} showCursorFollower={false}
-    altTextLogo="abodid.com" bodyClass="du-feedback-route">
+    altTextLogo="abodid." bodyClass="du-feedback-route">
     <section class:list={['du-feedback-page', { 'is-submitted': submitted }]}
         data-feedback-page data-form-slug={form.slug} data-legacy-storage-key={content.legacyStorageKey}>
         <div class="du-feedback-shell">
             <aside class="du-feedback-intro" aria-label="Session note">
-                <a class="du-site-mark" href="/">abodid.com</a>
+                <a class="du-site-mark" href="/">abodid.</a>
                 <p class="du-kicker">{content.kicker}</p>
                 <h1>{content.heading}</h1>
                 <p class="du-intro-copy">{content.note}</p>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FilmsFilter from "../components/FilmsFilter.jsx";
+import UiIcon from "../components/ui/UiIcon.astro";
 import { getFilms } from "../lib/api";
 
 const pageTitle = "Films";
@@ -38,7 +39,7 @@ const films = await getFilms();
                 href="/premiere-pro-masterclass"
               >
                 <span>Join my video editing workshop</span>
-                <b class="link-destination-arrow" aria-hidden="true">↗</b>
+                <UiIcon name="arrow-right" class="link-destination-arrow" />
               </a>
             </div>
           </div>
@@ -356,7 +357,7 @@ const films = await getFilms();
     transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
   }
 
-  .films-action-btn:hover {
+  .films-action-btn:is(:hover, :focus-visible) {
     background: var(--color-secondary);
     transform: translateY(-2px);
     box-shadow: 0 3px 0 var(--color-text);
@@ -369,13 +370,13 @@ const films = await getFilms();
   }
 
   .films-action-btn .link-destination-arrow {
-    display: inline-block;
-    font-size: 0.95em;
+    display: inline-flex;
+    align-items: center;
     transition: transform 180ms ease;
   }
 
   .films-action-btn:hover .link-destination-arrow {
-    transform: translate(2px, -2px);
+    transform: translateX(3px);
   }
 
   .films-break {

@@ -1,0 +1,118 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TextLink from '../components/ui/TextLink.astro';
+import UiIcon from '../components/ui/UiIcon.astro';
+import '../styles/obsidian-coaching.css';
+import { getCoachingSearchSnapshot } from '../lib/obsidian-coaching-server.js';
+
+const publicNotes = await getCoachingSearchSnapshot();
+const snapshotJson = JSON.stringify(publicNotes).replace(/</g, '\\u003c');
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Public Notes | Abodid Sahoo',
+  url: 'https://abodid.com/notes',
+  author: { '@type': 'Person', name: 'Abodid Sahoo', url: 'https://abodid.com' },
+  description: 'Explore public notes, thoughts, questions and research on photography, memory, culture, technology and everyday life.',
+};
+---
+<BaseLayout
+  title="Explore My Notes | Abodid Sahoo"
+  description="Explore my public notes: thoughts, questions and research on photography, memory, culture, technology and everyday life."
+  canonicalUrl="https://abodid.com/notes"
+  structuredData={structuredData}
+  fullWidth={true}
+  bodyClass="obsidian-coaching-page oc-notes-page"
+>
+  <meta slot="head" name="color-scheme" content="light dark" />
+  <div class="oc-page oc-notes-shell" data-coaching-page data-notes-state="idle">
+    <script type="application/json" id="oc-public-notes" is:inline set:html={snapshotJson} />
+    <div class="oc-archive-view oc-notes-view" data-coaching-archive-view>
+      <section class="oc-hero oc-notes-hero" aria-labelledby="oc-title">
+        <div class="oc-hero-content">
+          <div class="oc-hero-intro" data-coaching-hero-intro>
+            <h1 id="oc-title">Explore my notes.</h1>
+            <p class="oc-intro">Thoughts, questions and research on photography,<br class="oc-desktop-break" /> memory, culture, technology and everyday life.</p>
+          </div>
+          <div class="oc-search-area">
+            <div class="oc-search-box">
+              <search>
+                <form class="oc-search" action="/obsidian-vault/directory" method="get" data-coaching-search>
+                  <label class="sr-only" for="oc-query">Ask a question or search my notes</label>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+                  <input id="oc-query" type="search" name="q" placeholder="Ask a question or search my notes" autocomplete="off" minlength="2" maxlength="800" required aria-describedby="oc-search-hint" aria-controls="oc-suggestions" data-coaching-query />
+                  <button class="oc-search-clear" type="button" aria-label="Clear search" hidden data-coaching-clear><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                  <button type="submit" aria-label="Ask AI using public notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+                </form>
+              </search>
+              <div class="oc-suggestions" id="oc-suggestions" hidden data-coaching-suggestions></div>
+            </div>
+            <p id="oc-search-hint" class="oc-search-hint">Type to find matching notes. Press Enter to ask AI.</p>
+            <p class="sr-only" role="status" data-coaching-quick-status></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="oc-explorer" id="oc-explorer" hidden data-coaching-explorer aria-labelledby="oc-explorer-title">
+        <div class="oc-explorer-bar" data-coaching-explorer-bar>
+          <p class="oc-kicker" data-coaching-context>Inside the archive</p>
+          <TextLink type="button" class="oc-text-button" direction="up" data-coaching-close>Back to exploring</TextLink>
+        </div>
+
+        <div class="oc-loading" hidden data-coaching-loading aria-live="polite">
+          <div class="oc-loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="oc-loading-title" data-coaching-loading-title>Exploring your query…</p>
+          <p class="oc-loading-sub" data-coaching-loading-sub>Searching public notes for relevant passages.</p>
+        </div>
+
+        <p class="oc-explorer-status" role="status" data-coaching-status></p>
+
+        <div class="oc-answer" hidden data-coaching-answer-panel>
+          <h2 id="oc-explorer-title" class="oc-answer-heading" tabindex="-1" data-coaching-answer-heading></h2>
+          <div class="oc-reading oc-answer-prose" data-coaching-answer-text></div>
+          <div class="oc-sources-block">
+            <h3 class="oc-sources-heading">Original source notes</h3>
+            <ol class="oc-sources-list" data-coaching-sources></ol>
+            <p class="oc-ai-disclaimer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <span>AI-generated interpretation, not Abodid’s original writing.</span>
+            </p>
+          </div>
+        </div>
+
+        <div data-coaching-results></div>
+
+        <div class="oc-ai-invitation" hidden data-coaching-ai-invitation>
+          <p>Want to connect the ideas across these keyword matches?</p>
+          <button type="button" class="oc-secondary-button" data-coaching-answer><span>Ask AI to connect these notes</span><UiIcon name="arrow-right" /></button>
+          <small>AI synthesis grounded strictly in Abodid’s public notes.</small>
+        </div>
+      </section>
+
+      <nav class="oc-notes-bar" aria-label="Discover the archive">
+        <a href="/obsidian-vault/directory" data-coaching-discover="all">Browse all notes</a>
+        <a href="/obsidian-vault#vault-tags-title" data-coaching-discover="topics">Explore topics</a>
+        <a href="/obsidian-vault/directory" data-coaching-discover="surprise">Surprise me</a>
+        <TextLink variant="subtle" href="/obsidian-vault" direction="right">Public vault</TextLink>
+        <TextLink variant="subtle" href="/obsidian-coaching" direction="right">Obsidian coaching</TextLink>
+      </nav>
+    </div>
+
+    <article class="oc-reader" hidden data-coaching-reader aria-labelledby="oc-note-title">
+      <button class="oc-note-action oc-note-back" type="button" data-coaching-note-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to notes</button>
+      <header class="oc-note-header">
+        <p class="oc-note-archive">From the knowledge archive</p>
+        <h1 id="oc-note-title" tabindex="-1" data-coaching-note-title></h1>
+        <p class="oc-note-meta"><span>Abodid Sahoo</span><span aria-hidden="true">·</span><span data-coaching-note-time></span></p>
+      </header>
+      <div class="oc-reading oc-note-prose" data-coaching-note-content></div>
+      <footer class="oc-note-footer">
+        <a class="oc-note-action" data-coaching-canonical href="/obsidian-vault" target="_blank" rel="noopener noreferrer"><span>Read the original note</span><UiIcon name="arrow-up-right" size={18} /><span class="sr-only"> (opens in a new tab)</span></a>
+        <button class="oc-note-action" type="button" data-coaching-another-note><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 6h4c6 0 6 12 12 12h4m-4-4 4 4-4 4M2 18h4c6 0 6-12 12-12h4m-4-4 4 4-4 4"/></svg>Another note</button>
+      </footer>
+    </article>
+  </div>
+  <script src="../scripts/obsidian-coaching.js"></script>
+</BaseLayout>

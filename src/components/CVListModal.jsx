@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import UiIcon from './ui/UiIcon.jsx';
 
 const CVListModal = ({ title, icon, cvs }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -43,7 +44,7 @@ const CVListModal = ({ title, icon, cvs }) => {
             <a href="/cv" className="hub-card" onClick={openModal}>
                 <div className="card-content">
                     <div className="card-left">
-                        <span style={{ fontSize: '1.25rem', display: 'flex' }}>↓</span>
+                        <UiIcon name="arrow-down" size={18} />
                         <h3>{title}</h3>
                     </div>
                     <span className="icon">{icon}</span>
@@ -53,7 +54,7 @@ const CVListModal = ({ title, icon, cvs }) => {
             {mounted && isOpen && createPortal(
                 <div className="modal-overlay" onClick={closeModal}>
                     <div className="modal-content" onClick={e => e.stopPropagation()}>
-                        <button className="modal-close" onClick={closeModal}>×</button>
+                        <button className="modal-close" onClick={closeModal} aria-label="Close"><UiIcon name="close" size={18} /></button>
                         <h2>Download {title}</h2>
                         <div className="cv-list">
                             {cvs && cvs.length > 0 ? (
@@ -61,7 +62,7 @@ const CVListModal = ({ title, icon, cvs }) => {
                                     <a key={index} href={cv.url} target="_blank" rel="noopener noreferrer" className="cv-item">
                                         <span className="file-icon">📄</span>
                                         <span className="file-name">{formatName(cv.name)}</span>
-                                        <span className="download-arrow">↓</span>
+                                        <UiIcon name="arrow-up-right" className="download-arrow" />
                                     </a>
                                 ))
                             ) : (
@@ -95,7 +96,7 @@ const CVListModal = ({ title, icon, cvs }) => {
                         .card-left {
                             display: flex;
                             align-items: center;
-                            gap: 1rem;
+                            gap: 8px;
                         }
                         .hub-card h3 {
                             margin: 0;

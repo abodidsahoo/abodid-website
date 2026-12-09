@@ -1,4 +1,12 @@
-<section class="vault-ask-section" data-vault-ask>
+---
+import UiIcon from './ui/UiIcon.astro';
+import '../styles/vault-answer-live.css';
+const vaultAnswerUrl = import.meta.env.PUBLIC_SUPABASE_URL
+    ? `${import.meta.env.PUBLIC_SUPABASE_URL.replace(/\/$/, '')}/functions/v1/vault-answer?forceFunctionRegion=ap-south-1`
+    : '';
+---
+
+<section class="vault-ask-section" data-vault-ask data-vault-endpoint={vaultAnswerUrl} data-vault-key={import.meta.env.PUBLIC_SUPABASE_ANON_KEY}>
     <form class="vault-ask-box" data-vault-form aria-describedby="vault-search-status vault-search-error">
         <textarea
             data-vault-input
@@ -20,7 +28,7 @@
     <div id="vault-search-status" class="vault-ask-status" data-vault-status role="status" aria-live="polite" hidden>
         <div class="vault-ask-status__inner">
             <span class="vault-ask-status__icon" aria-hidden="true">✦</span>
-            <span class="vault-ask-status__text" data-vault-status-text>Browsing through Abodid's personal notes & journals</span>
+            <span class="vault-ask-status__text" data-vault-status-text>Finding connections in your notes…</span>
             <span class="vault-ask-status__dots" aria-hidden="true">
                 <span class="dot dot-1">.</span><span class="dot dot-2">.</span><span class="dot dot-3">.</span>
             </span>
@@ -43,11 +51,11 @@
                     hidden
                 >
                     <span data-vault-answer-toggle-label>Continue reading</span>
-                    <span aria-hidden="true">↓</span>
+                    <UiIcon name="arrow-down" class="vault-answer-toggle__arrow" />
                 </button>
             </section>
 
-            <aside class="vault-context-space" data-vault-context-space aria-label="Citation context">
+            <aside class="vault-context-space" data-vault-context-space aria-label="Citation context" hidden>
                 <section
                     id="vault-source-inspector"
                     class="vault-source-inspector"
@@ -63,13 +71,15 @@
                             data-inspector-close
                             type="button"
                             aria-label="Close source preview"
-                        >×</button>
+                        ><UiIcon name="close" size={16} /></button>
                     </div>
-                    <h3 data-inspector-title></h3>
-                    <p class="vault-source-inspector__meta" data-inspector-meta></p>
-                    <blockquote data-inspector-excerpt></blockquote>
+                    <div class="vault-source-inspector__body" role="region" aria-label="Source excerpt" tabindex="0">
+                        <h3 data-inspector-title></h3>
+                        <p class="vault-source-inspector__meta" data-inspector-meta></p>
+                        <blockquote data-inspector-excerpt></blockquote>
+                    </div>
                     <a class="vault-source-inspector__link" data-inspector-link href="#">
-                        <span>Open note</span><span aria-hidden="true">↗</span>
+                        <span>Open full note</span><UiIcon name="arrow-right" />
                     </a>
                 </section>
             </aside>
@@ -79,7 +89,7 @@
             <summary>
                 <span data-vault-sources-label>Sources</span>
                 <span class="vault-bibliography__count" data-vault-sources-count aria-hidden="true">00</span>
-                <span class="vault-bibliography__arrow" aria-hidden="true">↓</span>
+                <UiIcon name="arrow-down" class="vault-bibliography__arrow" />
             </summary>
             <ol class="vault-source-list" data-vault-source-list></ol>
         </details>
@@ -88,10 +98,13 @@
 
 <script>
     import { marked } from "marked";
+    import { readSSE, remapVisibleCitations } from '../lib/vault-stream.js';
 
     (() => {
         const STORAGE_PREFIX = "vault-chat-state:";
         const ACTIVE_SEARCH_KEY = "vault-chat-active-search";
+        const memoryStates = new Map();
+        let latestSearchId = '';
         const SAFE_MARKDOWN_TAGS = new Set([
             "A", "BLOCKQUOTE", "BR", "CODE", "DEL", "EM", "H1", "H2", "H3",
             "H4", "H5", "H6", "HR", "LI", "OL", "P", "PRE", "STRONG",
@@ -150,7 +163,10 @@
 
         const getSearchIdFromUrl = () => {
             const params = new URLSearchParams(window.location.search);
-            return params.get("vaultSearch") || "";
+            if (params.has('vaultSearch')) return params.get('vaultSearch') || '';
+            if (params.has('question')) return '';
+            try { return sessionStorage.getItem(ACTIVE_SEARCH_KEY) || latestSearchId; }
+            catch { return latestSearchId; }
         };
 
         const updateSearchUrl = (searchId, replace = false) => {
@@ -163,6 +179,7 @@
 
         const loadStoredState = (searchId) => {
             if (!searchId) return null;
+            if (memoryStates.has(searchId)) return memoryStates.get(searchId);
             try {
                 return JSON.parse(
                     sessionStorage.getItem(`${STORAGE_PREFIX}${searchId}`) || "null",
@@ -174,16 +191,12 @@
 
         const saveStoredState = (searchId, state) => {
             if (!searchId || !state) return;
+            const snapshot = { ...state, history: (state.history || []).map(message => ({ ...message })),
+                searchId, savedAt: Date.now(), scrollY: window.scrollY };
+            memoryStates.set(searchId,snapshot);
+            latestSearchId = searchId;
             try {
-                sessionStorage.setItem(
-                    `${STORAGE_PREFIX}${searchId}`,
-                    JSON.stringify({
-                        ...state,
-                        searchId,
-                        savedAt: Date.now(),
-                        scrollY: window.scrollY,
-                    }),
-                );
+                sessionStorage.setItem(`${STORAGE_PREFIX}${searchId}`,JSON.stringify(snapshot));
                 sessionStorage.setItem(ACTIVE_SEARCH_KEY, searchId);
             } catch {
                 // A full or blocked browser store must not turn a valid answer into an error.
@@ -220,58 +233,26 @@
             if (!form || !input || !submitButton) return;
             root.dataset.initialized = "true";
 
-            const SEARCH_STATUS_MESSAGES = [
-                "Browsing through Abodid's personal notes & journals",
-                "Connecting related thoughts, essays, and ideas",
-                "Distilling insights from the second brain",
-                "Synthesizing references and citations for you",
-            ];
-            let statusInterval = null;
-            let statusMessageIndex = 0;
-
+            let streamRenderTimer = null;
             const updateStatusText = (text) => {
-                if (!statusTextNode) return;
-                statusTextNode.classList.add("is-switching");
-                setTimeout(() => {
-                    if (statusTextNode) {
-                        statusTextNode.textContent = text;
-                        statusTextNode.classList.remove("is-switching");
-                    }
-                }, 220);
-            };
-
-            const startStatusRotation = () => {
-                stopStatusRotation();
-                statusMessageIndex = 0;
-                if (statusTextNode) {
-                    statusTextNode.textContent = SEARCH_STATUS_MESSAGES[0];
-                    statusTextNode.classList.remove("is-switching");
-                }
-                statusInterval = setInterval(() => {
-                    statusMessageIndex = (statusMessageIndex + 1) % SEARCH_STATUS_MESSAGES.length;
-                    updateStatusText(SEARCH_STATUS_MESSAGES[statusMessageIndex]);
-                }, 2600);
-            };
-
-            const stopStatusRotation = () => {
-                if (statusInterval) {
-                    clearInterval(statusInterval);
-                    statusInterval = null;
-                }
+                if (statusTextNode) statusTextNode.textContent = text;
             };
 
             const lifecycle = new AbortController();
             const listenerOptions = { signal: lifecycle.signal };
             let pendingRequest = null;
             const history = [];
+            let sessionId = createSearchId();
+            try {
+                sessionId = sessionStorage.getItem('vault-chat-session') || sessionId;
+                sessionStorage.setItem('vault-chat-session',sessionId);
+            } catch { /* Session-scoped caching is optional when storage is blocked. */ }
             let activePayload = null;
             let activeQuestion = "";
             let activeSearchId = getSearchIdFromUrl();
             let citedCitationNumbers = new Set();
             let activeCitationButton = null;
             let pinnedCitationButton = null;
-            let suppressNextCitationFocusPreview = false;
-            let inspectorPositionFrame = 0;
 
             const sourceByCitation = new Map();
 
@@ -280,9 +261,7 @@
                 if (input) input.disabled = isLoading;
                 if (statusNode) statusNode.hidden = !isLoading;
                 if (isLoading) {
-                    startStatusRotation();
-                } else {
-                    stopStatusRotation();
+                    updateStatusText('Finding connections in your notes…');
                 }
                 root.setAttribute("aria-busy", String(isLoading));
                 root.classList.toggle("is-loading", isLoading);
@@ -324,23 +303,19 @@
                 }
                 activeCitationButton = null;
                 sourceInspector.hidden = true;
-                sourceInspector.classList.remove("is-fixed");
-                sourceInspector.style.removeProperty("--vault-inspector-top");
-                sourceInspector.style.removeProperty("--vault-inspector-left");
-                sourceInspector.style.removeProperty("--vault-inspector-width");
+                resultLayout?.classList.remove('has-source');
+                if (contextSpace) contextSpace.hidden = true;
                 if (contextSpace && sourceInspector.parentElement !== contextSpace) {
                     contextSpace.appendChild(sourceInspector);
                 }
                 if (restoreFocus && previousButton) {
-                    suppressNextCitationFocusPreview = true;
                     previousButton.focus();
-                    window.requestAnimationFrame(() => {
-                        suppressNextCitationFocusPreview = false;
-                    });
                 }
             };
 
             const clearResult = () => {
+                if (streamRenderTimer) clearTimeout(streamRenderTimer);
+                answerText?.classList.remove('is-streaming');
                 closeSourceInspector();
                 if (answerText) answerText.replaceChildren();
                 if (answerPanel) {
@@ -350,8 +325,6 @@
                     answerToggle.hidden = true;
                     answerToggle.setAttribute("aria-expanded", "false");
                     if (answerToggleLabel) answerToggleLabel.textContent = "Continue reading";
-                    const arrow = answerToggle.querySelector("[aria-hidden='true']");
-                    if (arrow) arrow.textContent = "↓";
                 }
                 clearSources();
                 if (resultPanel) resultPanel.hidden = true;
@@ -364,8 +337,6 @@
                 answerToggle.hidden = true;
                 answerToggle.setAttribute("aria-expanded", "false");
                 if (answerToggleLabel) answerToggleLabel.textContent = "Continue reading";
-                const disclosureArrow = answerToggle.querySelector("[aria-hidden='true']");
-                if (disclosureArrow) disclosureArrow.textContent = "↓";
 
                 const meaningfulTags = new Set(["P", "UL", "OL", "BLOCKQUOTE", "TABLE", "PRE"]);
                 const blocks = Array.from(answerText.children).filter((element) =>
@@ -409,14 +380,7 @@
             const attachSourceLinkHandler = (link) => {
                 if (!link || link.dataset.searchHandlerAttached === "true") return;
                 link.dataset.searchHandlerAttached = "true";
-                link.addEventListener("click", () => {
-                    if (!activeSearchId || !activePayload) return;
-                    saveStoredState(activeSearchId, {
-                        question: activeQuestion,
-                        payload: activePayload,
-                        history,
-                    });
-                });
+                link.addEventListener('click',() => saveCurrentAnswer());
             };
 
             const renderCitationPill = (citationNumber) => {
@@ -428,33 +392,7 @@
                 button.setAttribute("aria-controls", "vault-source-inspector");
                 button.setAttribute("aria-expanded", "false");
                 button.dataset.citation = String(citationNumber);
-                button.addEventListener("pointerenter", () => {
-                    if (getEvidenceMode() !== "margin") return;
-                    showSourceInspector(button);
-                });
-                button.addEventListener("pointerleave", () => {
-                    if (getEvidenceMode() !== "margin" || pinnedCitationButton === button) return;
-                    if (pinnedCitationButton) {
-                        showSourceInspector(pinnedCitationButton, { pin: true });
-                    } else if (activeCitationButton === button) {
-                        closeSourceInspector({ clearPinned: false });
-                    }
-                });
-                button.addEventListener("focus", () => {
-                    if (suppressNextCitationFocusPreview) {
-                        suppressNextCitationFocusPreview = false;
-                        return;
-                    }
-                    if (getEvidenceMode() === "margin") showSourceInspector(button);
-                });
-                button.addEventListener("blur", () => {
-                    if (getEvidenceMode() !== "margin" || pinnedCitationButton === button) return;
-                    if (pinnedCitationButton) {
-                        showSourceInspector(pinnedCitationButton, { pin: true });
-                    } else if (activeCitationButton === button) {
-                        closeSourceInspector({ clearPinned: false });
-                    }
-                });
+                button.disabled = answerText?.classList.contains('is-streaming') || false;
                 button.addEventListener("click", (event) => {
                     event.preventDefault();
                     showSourceInspector(button, {
@@ -608,6 +546,9 @@
             };
 
             const renderAnswer = (payload, question = activeQuestion) => {
+                answerText?.classList.remove('is-streaming');
+                resultPanel?.setAttribute('aria-live','polite');
+                closeSourceInspector();
                 activePayload = payload;
                 activeQuestion = question;
                 renderAnswerText(payload.answer || "", payload.sources || []);
@@ -633,62 +574,19 @@
                 return block?.parentElement === answerText ? block : null;
             };
 
-            const clearInspectorPositioning = () => {
-                if (!sourceInspector) return;
-                sourceInspector.classList.remove("is-fixed");
-                sourceInspector.style.removeProperty("--vault-inspector-top");
-                sourceInspector.style.removeProperty("--vault-inspector-left");
-                sourceInspector.style.removeProperty("--vault-inspector-width");
-            };
-
-            const updateMarginInspectorPosition = () => {
-                if (
-                    !sourceInspector ||
-                    !contextSpace ||
-                    sourceInspector.hidden ||
-                    getEvidenceMode() !== "margin"
-                ) {
-                    clearInspectorPositioning();
-                    return;
-                }
-
-                const contextRect = contextSpace.getBoundingClientRect();
-                const contextStyle = getComputedStyle(contextSpace);
-                const paddingLeft = Number.parseFloat(contextStyle.paddingLeft) || 0;
-                const paddingRight = Number.parseFloat(contextStyle.paddingRight) || 0;
-                const inspectorHeight = sourceInspector.offsetHeight;
-                const stickyTop = Math.min(112, Math.max(88, window.innerHeight * 0.09));
-                const endBound = contextRect.bottom - inspectorHeight;
-                const top = Math.max(contextRect.top, Math.min(stickyTop, endBound));
-                const width = Math.min(480, contextRect.width - paddingLeft - paddingRight);
-
-                sourceInspector.style.setProperty("--vault-inspector-top", `${Math.round(top)}px`);
-                sourceInspector.style.setProperty("--vault-inspector-left", `${Math.round(contextRect.left + paddingLeft)}px`);
-                sourceInspector.style.setProperty("--vault-inspector-width", `${Math.max(0, Math.round(width))}px`);
-                sourceInspector.classList.add("is-fixed");
-            };
-
-            const requestInspectorPositionUpdate = () => {
-                if (inspectorPositionFrame) return;
-                inspectorPositionFrame = window.requestAnimationFrame(() => {
-                    inspectorPositionFrame = 0;
-                    updateMarginInspectorPosition();
-                });
-            };
-
             const placeSourceInspector = (anchor = activeCitationButton) => {
                 if (!sourceInspector || !contextSpace) return;
-                if (getEvidenceMode() === "margin") {
-                    if (sourceInspector.parentElement !== contextSpace) {
-                        contextSpace.appendChild(sourceInspector);
+                const inMargin = getEvidenceMode() === 'margin';
+                resultLayout?.classList.toggle('has-source',!sourceInspector.hidden && inMargin);
+                contextSpace.hidden = sourceInspector.hidden || !inMargin;
+                if (inMargin || sourceInspector.hidden) {
+                    if (sourceInspector.parentElement !== contextSpace) contextSpace.appendChild(sourceInspector);
+                } else {
+                    const block = anchor ? getTopLevelAnswerBlock(anchor) : null;
+                    if (block && block.nextElementSibling !== sourceInspector) {
+                        block.insertAdjacentElement('afterend',sourceInspector);
                     }
-                    requestInspectorPositionUpdate();
-                    return;
                 }
-
-                clearInspectorPositioning();
-                const block = anchor ? getTopLevelAnswerBlock(anchor) : null;
-                if (block) block.insertAdjacentElement("afterend", sourceInspector);
             };
 
             const showSourceInspector = (anchor, { moveFocus = false, pin = false } = {}) => {
@@ -728,34 +626,83 @@
                     attachSourceLinkHandler(inspectorLink);
                 }
 
-                placeSourceInspector(anchor);
                 sourceInspector.hidden = false;
-                requestInspectorPositionUpdate();
+                placeSourceInspector(anchor);
+                const excerptRegion = sourceInspector.querySelector('.vault-source-inspector__body');
+                if (excerptRegion) excerptRegion.scrollTop = 0;
                 if (moveFocus) window.requestAnimationFrame(() => sourceInspector.focus());
             };
 
             const submitQuestion = async (question) => {
                 if (pendingRequest || lifecycle.signal.aborted) return;
-                pendingRequest = new AbortController();
+                const request = new AbortController();
+                pendingRequest = request;
                 setLoading(true);
                 setError("");
                 clearResult();
 
                 try {
-                    const response = await fetch("/api/vault-chat", {
+                    const endpoint = root.dataset.vaultEndpoint || '/api/vault-chat';
+                    const publicKey = root.dataset.vaultKey;
+                    const options = {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
+                            Accept: 'text/event-stream',
                         },
                         body: JSON.stringify({
                             question,
                             history,
+                            sessionId,
                         }),
-                        signal: pendingRequest.signal,
-                    });
-
-                    const payload = await response.json().catch(() => ({}));
-                    if (lifecycle.signal.aborted) return;
+                        signal: request.signal,
+                    };
+                    let response;
+                    try {
+                        response = await fetch(endpoint,{
+                            ...options,
+                            headers:{...options.headers,...(publicKey && endpoint!=='/api/vault-chat'
+                                ? {apikey:publicKey,Authorization:`Bearer ${publicKey}`} : {})},
+                        });
+                        if (!response.ok && endpoint!=='/api/vault-chat' && [401,404,502,503].includes(response.status)) {
+                            response = await fetch('/api/vault-chat',options);
+                        }
+                    } catch (error) {
+                        if (request.signal.aborted || endpoint==='/api/vault-chat') throw error;
+                        response = await fetch('/api/vault-chat',options);
+                    }
+                    let payload;
+                    if (response.headers?.get('content-type')?.includes('text/event-stream')) {
+                        let text = '';
+                        let sources = [];
+                        const flushText = () => {
+                            streamRenderTimer = null;
+                            if (lifecycle.signal.aborted || request.signal.aborted) return;
+                            const visible = remapVisibleCitations(text.replace(/\[\d*$/,''),sources);
+                            renderAnswerText(visible.answer,visible.sources);
+                        };
+                        await readSSE(response.body,({event,data})=>{
+                            if (lifecycle.signal.aborted || request.signal.aborted) return;
+                            const message = JSON.parse(data);
+                            if (event==='status') updateStatusText(message.text);
+                            if (event==='notes') sources = message.sources || [];
+                            if (event==='text' && typeof message.text==='string') {
+                                if (!text) {
+                                    updateStatusText('Writing your answer…');
+                                    if (resultPanel) { resultPanel.hidden = false; resultPanel.setAttribute('aria-live','off'); }
+                                    answerText?.classList.add('is-streaming');
+                                }
+                                text += message.text;
+                                if (!streamRenderTimer) streamRenderTimer = setTimeout(flushText,60);
+                            }
+                            if (event==='done') payload = message;
+                            if (event==='error') throw new Error(message.error || 'The answer was interrupted. Please try again.');
+                        },request.signal);
+                        if (streamRenderTimer) clearTimeout(streamRenderTimer);
+                        streamRenderTimer = null;
+                        if (!payload) throw new Error('The answer was interrupted. Please try again.');
+                    } else payload = await response.json().catch(() => ({}));
+                    if (lifecycle.signal.aborted || request.signal.aborted) return;
                     if (!response.ok) {
                         throw new Error(payload.error || "Vault search failed.");
                     }
@@ -775,16 +722,19 @@
                     });
                     updateSearchUrl(activeSearchId);
                 } catch (error) {
-                    if (lifecycle.signal.aborted) return;
+                    if (lifecycle.signal.aborted || request.signal.aborted) return;
+                    clearResult();
                     const message = error instanceof Error
                         ? error.message
                         : "Vault search failed.";
                     setError(message);
                 } finally {
-                    pendingRequest = null;
-                    if (!lifecycle.signal.aborted) {
-                        setLoading(false);
-                        input.focus();
+                    if (pendingRequest === request) {
+                        pendingRequest = null;
+                        if (!lifecycle.signal.aborted) {
+                            setLoading(false);
+                            input.focus();
+                        }
                     }
                 }
             };
@@ -801,6 +751,10 @@
                 }
                 history.splice(0, history.length, ...(stored.history || []));
                 renderAnswer(stored.payload, stored.question || "");
+                if (stored.answerExpanded && answerToggle && !answerToggle.hidden) answerToggle.click();
+                if (sourcesPanel) sourcesPanel.open = Boolean(stored.sourcesOpen);
+                latestSearchId = searchId;
+                try { sessionStorage.setItem(ACTIVE_SEARCH_KEY,searchId); } catch { /* Memory preserves SPA returns. */ }
                 updateSearchUrl(searchId, true);
 
                 if (Number.isFinite(stored.scrollY)) {
@@ -823,46 +777,54 @@
                 closeSourceInspector({ restoreFocus: true });
             }, listenerOptions);
 
-            window.addEventListener("scroll", requestInspectorPositionUpdate, {
-                ...listenerOptions,
-                passive: true,
-            });
-            window.addEventListener("resize", requestInspectorPositionUpdate, listenerOptions);
+            window.addEventListener('resize',() => placeSourceInspector(),listenerOptions);
+            sourceInspector?.addEventListener('keydown',event => {
+                if (event.key === 'Escape') { event.preventDefault(); closeSourceInspector({restoreFocus:true}); }
+            },listenerOptions);
 
-            window.addEventListener("beforeunload", () => {
+            const saveCurrentAnswer = () => {
                 if (!activeSearchId || !activePayload) return;
                 saveStoredState(activeSearchId, {
                     question: activeQuestion,
                     payload: activePayload,
                     history,
+                    answerExpanded: answerPanel?.classList.contains('is-expanded') || false,
+                    sourcesOpen: Boolean(sourcesPanel?.open),
                 });
-            }, listenerOptions);
+            };
+            window.addEventListener('beforeunload',saveCurrentAnswer,listenerOptions);
+            window.addEventListener('pagehide',saveCurrentAnswer,listenerOptions);
+            document.addEventListener('visibilitychange',() => {
+                if (document.visibilityState === 'hidden') saveCurrentAnswer();
+            },listenerOptions);
 
             window.addEventListener("popstate", () => {
+                saveCurrentAnswer();
+                pendingRequest?.abort();
+                pendingRequest = null;
+                setLoading(false);
+                setError('');
+                clearResult();
+                activePayload = null;
+                activeQuestion = '';
+                history.splice(0);
                 activeSearchId = getSearchIdFromUrl();
                 restoreSearchState();
             }, listenerOptions);
 
             document.addEventListener("astro:before-swap", () => {
-                if (activeSearchId && activePayload) {
-                    saveStoredState(activeSearchId, {
-                        question: activeQuestion,
-                        payload: activePayload,
-                        history,
-                    });
-                }
+                saveCurrentAnswer();
                 pendingRequest?.abort();
+                if (streamRenderTimer) clearTimeout(streamRenderTimer);
                 resultResizeObserver?.disconnect();
-                if (inspectorPositionFrame) window.cancelAnimationFrame(inspectorPositionFrame);
                 lifecycle.abort();
-                stopStatusRotation();
                 submitButton.disabled = true;
                 delete root.dataset.initialized;
             }, { once: true, signal: lifecycle.signal });
 
             input.addEventListener("input", resizeQuestionInput, listenerOptions);
             input.addEventListener("keydown", (event) => {
-                if (event.isComposing) return;
+                if (event.isComposing || event.keyCode===229) return;
                 if (event.key !== "Enter" || event.shiftKey) return;
                 event.preventDefault();
                 form.requestSubmit();
@@ -888,8 +850,6 @@
                 if (answerToggleLabel) {
                     answerToggleLabel.textContent = isExpanded ? "Show less" : "Continue reading";
                 }
-                const arrow = answerToggle.querySelector("[aria-hidden='true']");
-                if (arrow) arrow.textContent = isExpanded ? "↑" : "↓";
             }, listenerOptions);
 
             // Recover the question from URLs produced by the old native GET submission.
@@ -1148,10 +1108,10 @@
 
     .vault-answer-toggle {
         display: inline-flex;
-        min-height: 42px;
+        min-height: 44px;
         align-items: center;
         justify-content: center;
-        gap: 0.45rem;
+        gap: 8px;
         margin-top: 1.15rem;
         padding: 0.6rem 0.9rem;
         border: 1px solid var(--color-text);
@@ -1162,8 +1122,17 @@
         font-size: 0.8rem;
         font-weight: 720;
         line-height: 1;
+        text-decoration: none;
         cursor: pointer;
         transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .vault-answer-toggle__arrow {
+        transition: transform 180ms ease;
+    }
+
+    .vault-answer-toggle[aria-expanded="true"] .vault-answer-toggle__arrow {
+        transform: rotate(180deg);
     }
 
     .vault-answer-toggle[hidden] {
@@ -1507,7 +1476,6 @@
         margin-top: 1.35rem;
         padding: 0.45rem 0;
         border: 0;
-        border-bottom: 1px solid currentColor;
         border-radius: 0;
         background: transparent;
         font-size: 0.88rem;
@@ -1519,145 +1487,18 @@
         transform: none;
         background: transparent;
         box-shadow: none;
+        text-decoration: none;
+    }
+
+    .vault-answer-toggle:hover > [data-vault-answer-toggle-label],
+    .vault-answer-toggle:focus-visible > [data-vault-answer-toggle-label] {
+        text-decoration: underline;
+        text-underline-offset: 0.22em;
+    }
+
+    .vault-answer-toggle:focus-visible {
         outline: 2px solid var(--color-additional-2);
         outline-offset: 4px;
-    }
-
-    .vault-context-space {
-        position: relative;
-        align-self: stretch;
-        min-width: 0;
-        min-height: 18rem;
-        padding-left: clamp(1.5rem, 3vw, 3rem);
-        border-left: 1px solid var(--pop-line, color-mix(in srgb, var(--color-text) 24%, transparent));
-    }
-
-    .vault-source-inspector {
-        position: sticky;
-        top: clamp(5.5rem, 9vh, 7rem);
-        align-self: start;
-        width: 100%;
-        max-width: 30rem;
-        padding: 0;
-        color: var(--color-text);
-        outline: none;
-    }
-
-    .vault-source-inspector[hidden] {
-        display: none;
-    }
-
-    .vault-source-inspector.is-fixed {
-        position: fixed;
-        z-index: 3;
-        top: var(--vault-inspector-top);
-        left: var(--vault-inspector-left);
-        width: var(--vault-inspector-width);
-    }
-
-    .vault-source-inspector:focus-visible {
-        outline: 2px solid var(--color-additional-2);
-        outline-offset: 8px;
-    }
-
-    .vault-source-inspector__topline {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding-bottom: 0.8rem;
-        border-bottom: 1px solid var(--color-text);
-    }
-
-    .vault-source-inspector__label {
-        margin: 0;
-    }
-
-    .vault-source-inspector__close {
-        display: inline-grid;
-        width: 44px;
-        height: 44px;
-        margin: -0.7rem -0.7rem -0.7rem 0;
-        padding: 0;
-        place-items: center;
-        border: 0;
-        background: transparent;
-        color: inherit;
-        font: 500 1.45rem/1 "Satoshi-Variable", "Satoshi-Regular", sans-serif;
-        cursor: pointer;
-    }
-
-    .vault-source-inspector__close:hover,
-    .vault-source-inspector__close:focus-visible {
-        background: var(--color-button);
-        outline: 2px solid var(--color-additional-2);
-        outline-offset: 2px;
-    }
-
-    .vault-source-inspector h3 {
-        margin: 1.35rem 0 0;
-        color: var(--color-text);
-        font: 620 clamp(1.45rem, 2vw, 2.15rem)/1.02 "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
-        letter-spacing: -0.045em;
-        overflow-wrap: anywhere;
-        text-wrap: balance;
-    }
-
-    .vault-source-inspector__meta {
-        margin: 0.65rem 0 0;
-        color: color-mix(in srgb, var(--color-text) 68%, transparent);
-        font-size: 0.78rem;
-        line-height: 1.45;
-        overflow-wrap: anywhere;
-    }
-
-    .vault-source-inspector blockquote {
-        display: -webkit-box;
-        margin: 1.4rem 0 0;
-        padding: 0 0 0 1rem;
-        border-left: 2px solid var(--color-text);
-        color: color-mix(in srgb, var(--color-text) 82%, transparent);
-        font-size: clamp(0.92rem, 1vw, 1rem);
-        font-style: normal;
-        line-height: 1.62;
-        overflow-wrap: anywhere;
-        overflow: hidden;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 12;
-    }
-
-    .vault-source-inspector__link {
-        display: inline-flex;
-        min-height: 44px;
-        align-items: center;
-        gap: 0.45rem;
-        margin-top: 1.15rem;
-        color: inherit;
-        font-size: 0.86rem;
-        font-weight: 720;
-        text-decoration: none;
-    }
-
-    .vault-source-inspector__link > span:first-child {
-        text-decoration: underline;
-        text-decoration-thickness: 1.5px;
-        text-underline-offset: 4px;
-    }
-
-    .vault-source-inspector__link > span:last-child {
-        display: inline-block;
-        text-decoration: none;
-        transition: transform 180ms ease;
-    }
-
-    .vault-source-inspector__link:hover > span:last-child,
-    .vault-source-inspector__link:focus-visible > span:last-child {
-        transform: translate(2px, -2px);
-    }
-
-    .vault-source-inspector__link:focus-visible {
-        outline: 2px solid var(--color-additional-2);
-        outline-offset: 3px;
     }
 
     .vault-citation {
@@ -1755,7 +1596,8 @@
     }
 
     .vault-bibliography__arrow {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
         transition: transform 180ms ease;
     }
 
@@ -1829,31 +1671,6 @@
         color: color-mix(in srgb, var(--color-text) 62%, transparent);
         font-size: 0.74rem;
         line-height: 1.4;
-    }
-
-    @container vault-result (max-width: 68rem) {
-        .vault-result__layout {
-            --vault-evidence-mode: inline;
-            grid-template-columns: minmax(0, 70ch);
-            gap: 0;
-        }
-
-        .vault-context-space {
-            display: none;
-        }
-
-        .vault-answer-text > .vault-source-inspector {
-            position: static;
-            max-width: none;
-            margin: 1.25rem 0 1.5rem;
-            padding: 1.1rem 0 1.25rem;
-            border-top: 1px solid var(--color-text);
-            border-bottom: 1px solid var(--color-text);
-        }
-
-        .vault-answer-text > .vault-source-inspector blockquote {
-            -webkit-line-clamp: 8;
-        }
     }
 
     @media (max-width: 700px) {

@@ -1,5 +1,19 @@
 project_id = "personal-site"
 
+[functions.vault-answer]
+# Public anon JWT is validated by the gateway; published-only retrieval and
+# durable per-client limits are enforced inside the function.
+verify_jwt = true
+
+[functions.moodboard-embed]
+# Verifies a single-use private database dispatch token before any paid work.
+verify_jwt = false
+
+[functions.moodboard-search]
+# The gateway validates the site's public anon JWT. The function also checks
+# allowed origins and a durable per-client limit before paid work.
+verify_jwt = true
+
 [functions.moodboard-search-publisher]
 # Authenticates a one-use private database dispatch token before reading/uploading.
 verify_jwt = false

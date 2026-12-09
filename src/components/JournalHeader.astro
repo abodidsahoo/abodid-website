@@ -3,6 +3,8 @@ import { pages, sections } from "../lib/siteNavigation.js";
 import VisualSection from "./navigation/VisualSection.jsx";
 import InstallAction from "./navigation/InstallAction.astro";
 import MultilingualPalette from "./MultilingualPalette.astro";
+import TextLink from "./ui/TextLink.astro";
+import UiIcon from "./ui/UiIcon.astro";
 import "../styles/journal-header.css";
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
@@ -19,36 +21,84 @@ const matchedSection = sections.find(section =>
 const currentSection = matchedSection || sections[0];
 const currentPrimary = primary.find(item => onRoute(item.href))?.href
   ?? primary.find(item => item.href === "/" + matchedSection?.id)?.href;
-const enquiryHref = pathname === "/" ? "#enquiry" : "/#enquiry";
 ---
 
 <header class="site-header journal-header nav-study">
   <journal-navigation>
     <div class="journal-bar">
-      <a class="journal-brand" href="/" aria-label="abodid.com homepage">abodid.com</a>
+      <a class="journal-brand" href="/" aria-label="Abodid Sahoo homepage">abodid.</a>
       <nav class="journal-links" aria-label="Primary navigation">
-        {primary.map(({ label, href }, index) => <>
-          {index > 0 && <span class="journal-dot" aria-hidden="true">·</span>}
+        {primary.map(({ label, href }) => (
           <a href={href} aria-current={pathname === href ? "page" : href === currentPrimary ? "location" : undefined}>{label}</a>
-        </>)}
+        ))}
       </nav>
       <div class="journal-actions">
-        <a class="journal-collaborate" href={enquiryHref}>
-          <span class="journal-collaborate-label">Collaborate</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <button class="journal-toggle" type="button" popovertarget="site-visual-index" aria-controls="site-visual-index">
+        <button
+          class="journal-icon-btn journal-search-toggle"
+          type="button"
+          popovertarget="site-global-search"
+          aria-controls="site-global-search"
+          aria-expanded="false"
+          aria-label="Search site"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5" />
+            <path d="m16.5 16.5 4.5 4.5" />
+          </svg>
+        </button>
+        <button
+          class="journal-icon-btn journal-toggle"
+          type="button"
+          popovertarget="site-visual-index"
+          aria-controls="site-visual-index"
+          aria-expanded="false"
+          aria-label="Open menu"
+        >
           <span class="journal-bars" aria-hidden="true"></span>
-          <span class="journal-toggle-label"><span>Menu</span><span>Close</span></span>
         </button>
         <a class="journal-menu-fallback" href="/sitemap">Menu</a>
       </div>
     </div>
+
+    <div class="journal-search" id="site-global-search" popover="auto" role="dialog" aria-modal="false" aria-label="Global site search" data-global-search>
+      <div class="gs-container">
+        <div class="gs-search-row">
+          <form class="gs-form" role="search" aria-label="Search abodid." data-global-search-form>
+            <UiIcon name="search" size={20} class="gs-search-icon" />
+            <label class="sr-only" for="global-search-input">Search projects, research, writing, tools, services and notes</label>
+            <input
+              id="global-search-input"
+              class="gs-input"
+              type="search"
+              name="q"
+              placeholder="Search projects, research, tools, notes…"
+              autocomplete="off"
+              data-global-search-input
+            />
+            <button class="gs-clear-btn" type="button" aria-label="Clear search" hidden data-global-search-clear>
+              <UiIcon name="close" size={18} />
+            </button>
+          </form>
+          <button
+            class="gs-close-btn"
+            type="button"
+            popovertarget="site-global-search"
+            popovertargetaction="hide"
+            aria-label="Close search"
+            data-global-search-close
+          >
+            <span>Close</span>
+          </button>
+        </div>
+        <div class="gs-body" data-global-search-body></div>
+      </div>
+    </div>
+
     <div class="journal-menu nh-panel" id="site-visual-index" data-menu="visual" popover="auto" role="region" aria-labelledby="site-index-heading">
       <div class="nh-panel__content">
         <div class="nh-panel__top">
           <h2 id="site-index-heading">Visual <strong>Index</strong></h2>
-          <a href="/sitemap">Sitemap <span aria-hidden="true">→</span></a>
+          <TextLink href="/sitemap">Sitemap</TextLink>
         </div>
         <fieldset class="journal-categories">
           <legend class="sr-only">Browse site sections</legend>
@@ -72,38 +122,427 @@ const enquiryHref = pathname === "/" ? "#enquiry" : "/#enquiry";
 </header>
 
 <script>
+  import {
+    SUGGESTED_SEARCHES,
+    addRecentSearch,
+    clearRecentSearches,
+    getRecentSearches,
+    searchSiteItems,
+  } from "../lib/globalSiteSearchClient.js";
+
+  if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+    // Manual fallback when the native Popover API is unavailable.
+    document.addEventListener("click", event => {
+      const trigger = (event.target as HTMLElement).closest<HTMLElement>("[popovertarget]");
+      if (!trigger) return;
+      const target = document.getElementById(trigger.getAttribute("popovertarget") || "");
+      if (!target) return;
+      const action = trigger.getAttribute("popovertargetaction");
+      const open = action === "hide" ? false : !target.classList.contains(":popover-open");
+      document.querySelectorAll("[popover].\\:popover-open").forEach(el => {
+        if (el !== target) el.classList.remove(":popover-open");
+      });
+      target.classList.toggle(":popover-open", open);
+    });
+  }
+
+  let cachedSearchItems: any[] | null = null;
+  let searchLoadPromise: Promise<any[]> | null = null;
+
+  function loadGlobalSearchItems() {
+    if (cachedSearchItems) return Promise.resolve(cachedSearchItems);
+    if (!searchLoadPromise) {
+      searchLoadPromise = fetch("/api/site-search.json")
+        .then(res => (res.ok ? res.json() : { items: [] }))
+        .then(payload => {
+          cachedSearchItems = Array.isArray(payload?.items) ? payload.items : [];
+          return cachedSearchItems;
+        })
+        .catch(() => {
+          searchLoadPromise = null;
+          return [];
+        });
+    }
+    return searchLoadPromise;
+  }
+
+  function svgIcon(kind: "clock" | "search" | "arrow-right") {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "18");
+    svg.setAttribute("height", "18");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.75");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    if (kind === "clock") {
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", "12"); circle.setAttribute("cy", "12"); circle.setAttribute("r", "9");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M12 7v5l3 2");
+      svg.append(circle, path);
+    } else if (kind === "arrow-right") {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("d", "M5 12h14");
+      const head = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      head.setAttribute("d", "m12 5 7 7-7 7");
+      svg.append(line, head);
+    } else {
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", "11"); circle.setAttribute("cy", "11"); circle.setAttribute("r", "7.5");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "m16.5 16.5 4.5 4.5");
+      svg.append(circle, path);
+    }
+    return svg;
+  }
+
   class JournalNavigation extends HTMLElement {
     private resize?: ResizeObserver;
     private events?: AbortController;
+
     connectedCallback() {
-      const bar = this.querySelector<HTMLElement>(".journal-bar")!;
-      const panel = this.querySelector<HTMLElement>("[popover]")!;
-      if (!("showPopover" in panel)) return;
+      const bar = this.querySelector<HTMLElement>(".journal-bar");
+      const visualPanel = this.querySelector<HTMLElement>("#site-visual-index");
+      const searchPanel = this.querySelector<HTMLElement>("#site-global-search");
+      const menuBtn = this.querySelector<HTMLButtonElement>(".journal-toggle");
+      const searchBtn = this.querySelector<HTMLButtonElement>(".journal-search-toggle");
+      const searchForm = this.querySelector<HTMLFormElement>("[data-global-search-form]");
+      const searchInput = this.querySelector<HTMLInputElement>("[data-global-search-input]");
+      const clearBtn = this.querySelector<HTMLButtonElement>("[data-global-search-clear]");
+      const searchBody = this.querySelector<HTMLElement>("[data-global-search-body]");
+
+      if (!bar || !visualPanel || !searchPanel) return;
       this.events = new AbortController();
       const options = { signal: this.events.signal };
+
       const placePanel = () => {
-        this.style.setProperty("--index-top", bar.getBoundingClientRect().bottom + "px");
-        document.documentElement.style.setProperty("--journal-header-height", this.parentElement!.offsetHeight + "px");
+        const headerHeight = this.parentElement?.offsetHeight || bar.getBoundingClientRect().height || 68;
+        this.style.setProperty("--index-top", headerHeight + "px");
+        document.documentElement.style.setProperty("--journal-header-height", headerHeight + "px");
       };
       this.resize = new ResizeObserver(placePanel);
       this.resize.observe(bar);
-      panel.addEventListener("beforetoggle", placePanel, options);
+      placePanel();
+
+      visualPanel.addEventListener("beforetoggle", placePanel, options);
+      searchPanel.addEventListener("beforetoggle", placePanel, options);
+
       this.querySelectorAll<HTMLLabelElement>(".journal-choice > label").forEach(label => {
         label.addEventListener("mouseenter", () => {
-          // Keep a keyboard user's focused page visible while the pointer moves.
           if (this.querySelector(".journal-section :focus")) return;
           const input = label.control as HTMLInputElement;
           input.checked = true;
         }, options);
       });
+
       document.addEventListener("focusin", event => {
-        if (!this.contains(event.target as Node) && panel.matches(":popover-open")) panel.hidePopover();
+        if (!this.contains(event.target as Node) && visualPanel.matches(":popover-open")) {
+          visualPanel.hidePopover?.();
+        }
       }, options);
-      this.addEventListener("click", event => {
-        if ((event.target as HTMLElement).closest("a") && panel.matches(":popover-open")) panel.hidePopover();
+
+      visualPanel.addEventListener("click", event => {
+        if ((event.target as HTMLElement).closest("a") && visualPanel.matches(":popover-open")) {
+          visualPanel.hidePopover?.();
+        }
+      }, options);
+
+      visualPanel.addEventListener("toggle", (event: any) => {
+        const open = event.newState === "open";
+        menuBtn?.setAttribute("aria-expanded", String(open));
+        menuBtn?.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        if (!open && this.contains(document.activeElement) && !searchPanel.matches(":popover-open")) {
+          menuBtn?.focus({ preventScroll: true });
+        }
+      }, options);
+
+      // Global Search state and rendering
+      let mode: "idle" | "live" | "results" = "idle";
+      let activeIndex = -1;
+      let navigatedFromSearch = false;
+
+      const getNavigable = () => [...(searchBody?.querySelectorAll<HTMLElement>("[data-gs-item]") || [])];
+      const setActive = (index: number) => {
+        const rows = getNavigable();
+        rows.forEach((row, i) => row.classList.toggle("is-active", i === index));
+        activeIndex = index;
+      };
+
+      const render = async () => {
+        if (!searchBody || !searchInput || !clearBtn) return;
+        const raw = searchInput.value;
+        const query = raw.trim();
+        clearBtn.hidden = !raw;
+
+        if (!query) {
+          mode = "idle";
+          activeIndex = -1;
+          searchBody.replaceChildren();
+          const recent = getRecentSearches();
+          if (recent.length) {
+            const section = document.createElement("section");
+            const header = document.createElement("div");
+            header.className = "gs-group-header";
+            const heading = document.createElement("p");
+            heading.className = "gs-group-heading";
+            heading.textContent = "Recent searches";
+            const clearHistory = document.createElement("button");
+            clearHistory.type = "button";
+            clearHistory.className = "gs-text-action";
+            clearHistory.textContent = "Clear history";
+            clearHistory.addEventListener("click", () => {
+              clearRecentSearches();
+              render();
+              searchInput.focus();
+            }, options);
+            header.append(heading, clearHistory);
+
+            const list = document.createElement("div");
+            list.className = "gs-list";
+            for (const term of recent) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "gs-suggestion-row";
+              btn.setAttribute("data-gs-item", "");
+              btn.append(svgIcon("clock"), document.createTextNode(term));
+              btn.addEventListener("click", () => {
+                searchInput.value = term;
+                mode = "results";
+                addRecentSearch(term);
+                render();
+                searchInput.focus();
+              }, options);
+              list.append(btn);
+            }
+            section.append(header, list);
+            searchBody.append(section);
+          }
+
+          const suggestedSection = document.createElement("section");
+          const suggestedHeader = document.createElement("div");
+          suggestedHeader.className = "gs-group-header";
+          const suggestedHeading = document.createElement("p");
+          suggestedHeading.className = "gs-group-heading";
+          suggestedHeading.textContent = "Suggested";
+          suggestedHeader.append(suggestedHeading);
+
+          const suggestedList = document.createElement("div");
+          suggestedList.className = "gs-list";
+          for (const term of SUGGESTED_SEARCHES) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "gs-suggestion-row";
+            btn.setAttribute("data-gs-item", "");
+            btn.append(svgIcon("search"), document.createTextNode(term));
+            btn.addEventListener("click", () => {
+              searchInput.value = term;
+              mode = "live";
+              render();
+              searchInput.focus();
+            }, options);
+            suggestedList.append(btn);
+          }
+          suggestedSection.append(suggestedHeader, suggestedList);
+          searchBody.append(suggestedSection);
+          return;
+        }
+
+        const items = await loadGlobalSearchItems();
+        if (this.events?.signal.aborted || searchInput.value.trim() !== query) return;
+
+        const isFullResults = mode === "results";
+        const allMatches = searchSiteItems(items, query);
+        const visibleMatches = isFullResults ? allMatches : allMatches.slice(0, 5);
+        activeIndex = -1;
+
+        searchBody.replaceChildren();
+
+        if (isFullResults) {
+          const barRow = document.createElement("div");
+          barRow.className = "gs-results-bar";
+          const status = document.createElement("p");
+          status.className = "gs-status";
+          status.setAttribute("role", "status");
+          status.textContent = allMatches.length
+            ? `${allMatches.length} ${allMatches.length === 1 ? "result" : "results"} for “${query}”`
+            : `No public matches for “${query}”`;
+          barRow.append(status);
+          searchBody.append(barRow);
+        } else {
+          const liveHeader = document.createElement("div");
+          liveHeader.className = "gs-group-header";
+          const liveHeading = document.createElement("p");
+          liveHeading.className = "gs-group-heading";
+          liveHeading.setAttribute("role", "status");
+          liveHeading.textContent = allMatches.length
+            ? `Top matches · ${allMatches.length} public ${allMatches.length === 1 ? "result" : "results"}`
+            : "No public matches";
+          liveHeader.append(liveHeading);
+          searchBody.append(liveHeader);
+        }
+
+        if (!visibleMatches.length) {
+          const empty = document.createElement("p");
+          empty.className = "gs-empty";
+          empty.textContent = "Try searching for a project, research topic, tool, service or published note.";
+          searchBody.append(empty);
+          return;
+        }
+
+        const list = document.createElement("div");
+        list.className = "gs-list";
+        for (const match of visibleMatches) {
+          const row = document.createElement("a");
+          row.className = "gs-result-row";
+          row.href = match.href;
+          row.setAttribute("data-gs-item", "");
+
+          const content = document.createElement("span");
+          content.className = "gs-result-content";
+
+          const title = document.createElement("span");
+          title.className = "gs-result-title";
+          title.textContent = match.title;
+          content.append(title);
+
+          if (match.excerpt) {
+            const excerpt = document.createElement("span");
+            excerpt.className = "gs-result-excerpt";
+            excerpt.textContent = match.excerpt;
+            content.append(excerpt);
+          }
+
+          const meta = document.createElement("span");
+          meta.className = "gs-result-meta";
+
+          const type = document.createElement("span");
+          type.className = "gs-result-type";
+          type.textContent = match.type;
+
+          const arrow = svgIcon("arrow-right");
+          arrow.classList.add("ui-control-icon", "ui-control-icon--arrow-right", "gs-result-arrow");
+          meta.append(type, arrow);
+
+          row.append(content, meta);
+          row.addEventListener("click", () => {
+            navigatedFromSearch = true;
+            addRecentSearch(query);
+            searchPanel.hidePopover?.();
+          }, options);
+          list.append(row);
+        }
+        searchBody.append(list);
+
+        if (!isFullResults && allMatches.length > visibleMatches.length) {
+          const allBtn = document.createElement("button");
+          allBtn.type = "button";
+          allBtn.className = "gs-all-btn";
+          allBtn.setAttribute("data-gs-item", "");
+          const label = document.createElement("span");
+          label.className = "gs-all-btn__label";
+          label.textContent = `View all ${allMatches.length} results`;
+          const arrow = svgIcon("arrow-right");
+          arrow.classList.add("ui-control-icon", "ui-control-icon--arrow-right");
+          allBtn.append(label, arrow);
+          allBtn.addEventListener("click", () => {
+            mode = "results";
+            addRecentSearch(query);
+            render();
+            searchInput.focus();
+          }, options);
+          searchBody.append(allBtn);
+        }
+      };
+
+      searchPanel.addEventListener("pointerdown", () => {
+        delete searchPanel.dataset.gsKeyboard;
+      }, options);
+
+      searchBtn?.addEventListener("pointerdown", () => {
+        delete searchPanel.dataset.gsKeyboard;
+      }, options);
+
+      searchBtn?.addEventListener("pointerenter", () => { void loadGlobalSearchItems(); }, options);
+      searchBtn?.addEventListener("focus", () => { void loadGlobalSearchItems(); }, options);
+
+      searchPanel.addEventListener("toggle", (event: any) => {
+        const open = event.newState === "open";
+        searchBtn?.setAttribute("aria-expanded", String(open));
+        if (open) {
+          navigatedFromSearch = false;
+          void loadGlobalSearchItems();
+          render();
+          requestAnimationFrame(() => searchInput?.focus());
+        } else {
+          delete searchPanel.dataset.gsKeyboard;
+          if (searchInput) searchInput.value = "";
+          mode = "idle";
+          activeIndex = -1;
+          if (!navigatedFromSearch && !visualPanel.matches(":popover-open")) {
+            searchBtn?.focus({ preventScroll: true });
+          }
+        }
+      }, options);
+
+      searchInput?.addEventListener("input", () => {
+        mode = searchInput.value.trim() ? "live" : "idle";
+        render();
+      }, options);
+
+      clearBtn?.addEventListener("click", () => {
+        if (!searchInput) return;
+        searchInput.value = "";
+        mode = "idle";
+        render();
+        searchInput.focus();
+      }, options);
+
+      searchForm?.addEventListener("submit", event => {
+        event.preventDefault();
+        const query = searchInput?.value.trim() || "";
+        if (!query) return;
+        mode = "results";
+        addRecentSearch(query);
+        render();
+      }, options);
+
+      searchPanel.addEventListener("keydown", event => {
+        if (event.key === "Tab" || event.key === "ArrowDown" || event.key === "ArrowUp") {
+          searchPanel.dataset.gsKeyboard = "true";
+        }
+        const rows = getNavigable();
+        if (event.key === "ArrowDown") {
+          if (!rows.length) return;
+          event.preventDefault();
+          const next = activeIndex + 1 < rows.length ? activeIndex + 1 : 0;
+          setActive(next);
+          rows[next]?.focus();
+        } else if (event.key === "ArrowUp") {
+          if (!rows.length) return;
+          event.preventDefault();
+          if (document.activeElement === searchInput || activeIndex <= 0) {
+            setActive(-1);
+            searchInput?.focus();
+          } else {
+            const prev = activeIndex - 1;
+            setActive(prev);
+            rows[prev]?.focus();
+          }
+        }
       }, options);
     }
-    disconnectedCallback() { this.resize?.disconnect(); this.events?.abort(); }
+
+    disconnectedCallback() {
+      this.resize?.disconnect();
+      this.events?.abort();
+    }
   }
-  if (!customElements.get("journal-navigation")) customElements.define("journal-navigation", JournalNavigation);
+
+  if (!customElements.get("journal-navigation")) {
+    customElements.define("journal-navigation", JournalNavigation);
+  }
 </script>

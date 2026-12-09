@@ -52,6 +52,90 @@ beforeEach(async () => {
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('Extension store release regressions', () => {
+    it.each([
+        new TypeError('Failed to fetch'),
+        new DOMException('The operation timed out', 'TimeoutError'),
+    ])('keeps the cached profile and retries after a transport outage: %s', async (error) => {
+        const authKey = 'opportunity-auth-cache-v1';
+        const profile = { display_name: 'Saved name', username: 'saved-handle' };
+        harness.data[authKey] = { signedIn: true, userId: 'account-a', profile };
+        const provider = vi.fn().mockRejectedValueOnce(error).mockImplementation(async () => Response.json({
+            profile: { display_name: 'Updated name', username: 'updated-handle' },
+        }));
+        vi.stubGlobal('fetch', provider);
+        const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+        try {
+            const results = await Promise.all([message({ type: 'AUTH_STATE' }), message({ type: 'AUTH_STATE' })]);
+            await flush();
+            for (const result of results) expect(result).toMatchObject({ ok: true, data: { signedIn: true, profile } });
+            expect(harness.data[authKey].profile).toEqual(profile);
+            expect(provider).toHaveBeenCalledTimes(1);
+            expect(warning).not.toHaveBeenCalled();
+            expect(debug).toHaveBeenCalledTimes(1);
+            // The cooldown is stored, so a new worker also avoids another fetch.
+            vi.resetModules();
+            await import('../../extension/src/background');
+            await message({ type: 'AUTH_STATE' });
+            await flush();
+            expect(provider).toHaveBeenCalledTimes(1);
+            await vi.advanceTimersByTimeAsync(30_000);
+            await message({ type: 'AUTH_STATE' });
+            await flush();
+            expect(provider).toHaveBeenCalledTimes(2);
+            expect(harness.data[authKey].profile.username).toBe('updated-handle');
+            await message({ type: 'AUTH_STATE' });
+            await flush();
+            expect(provider).toHaveBeenCalledTimes(2);
+            await vi.advanceTimersByTimeAsync(5 * 60_000);
+            await message({ type: 'AUTH_STATE' });
+            await flush();
+            expect(provider).toHaveBeenCalledTimes(3);
+            expect(warning).not.toHaveBeenCalled();
+        } finally { warning.mockRestore(); debug.mockRestore(); }
+    });
+    it('does not restore a profile when an in-flight refresh finishes after logout', async () => {
+        let finish!: (response: Response) => void;
+        vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => { finish = resolve; })));
+        await message({ type: 'AUTH_STATE' });
+        await flush();
+        await message({ type: 'AUTH_LOGOUT' });
+        finish(Response.json({ profile: { display_name: 'Old account', username: 'old-user' } }));
+        await flush();
+        expect(harness.data['opportunity-auth-cache-v1']).toBeUndefined();
+    });
+    it('refreshes a new account immediately without reusing the previous account cooldown', async () => {
+        const provider = vi.fn(async (_url: any, _options: any) => Response.json({ profile: { display_name: 'Current name', username: 'current-user' } }));
+        vi.stubGlobal('fetch', provider);
+        await message({ type: 'AUTH_STATE' });
+        await flush();
+        harness.session = { access_token: 'other-token', user: { id: 'account-b' } };
+        await message({ type: 'AUTH_STATE' });
+        await flush();
+        expect(provider).toHaveBeenCalledTimes(2);
+        expect(provider.mock.calls[1]).toEqual([
+            'https://abodid.com/api/opportunities/session',
+            expect.objectContaining({ headers: { Authorization: 'Bearer other-token' }, cache: 'no-store' }),
+        ]);
+        expect(harness.data['opportunity-auth-cache-v1'].userId).toBe('account-b');
+    });
+    it.each([401, 503])('retains the account and backs off an HTTP %s profile response', async (status) => {
+        const provider = vi.fn(async () => Response.json({ error: 'Unavailable' }, { status }));
+        vi.stubGlobal('fetch', provider);
+        const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+        try {
+            expect(await message({ type: 'AUTH_STATE' })).toMatchObject({ ok: true, data: { signedIn: true, userId: 'account-a' } });
+            await flush();
+            await message({ type: 'AUTH_STATE' });
+            await flush();
+            expect(provider).toHaveBeenCalledTimes(1);
+            expect(harness.data['opportunity-auth-cache-v1']).toMatchObject({ signedIn: true, userId: 'account-a' });
+            if (status === 401) expect(warning).toHaveBeenCalledWith('Opportunity profile refresh failed', 'Profile request returned HTTP 401');
+            else expect(warning).not.toHaveBeenCalled();
+        } finally { warning.mockRestore(); debug.mockRestore(); }
+    });
+
     it.each(['save-opportunity-page', 'save-opportunity-link'])('opens Google sign-in and resumes the original %s only after success', async (menuItemId) => {
         harness.session = null;
         harness.data['opportunity-auth-cache-v1'] = { signedIn: true, userId: 'expired-account', profile: { username: 'old-user' } };

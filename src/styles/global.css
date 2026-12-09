@@ -2,6 +2,7 @@
 @import url("./design-system.css");
 @import url("./ui-colors.css");
 @import url("./site-theme.css");
+@import url("./ui-controls.css");
 
 /* Core Design System */
 *,
@@ -886,7 +887,7 @@ button.btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 8px;
   border-radius: var(--radius-base);
   border: 1px solid;
   padding: 0.7rem 1rem;
@@ -902,6 +903,15 @@ button.btn-secondary {
     border-color 0.2s ease,
     background-color 0.2s ease,
     color 0.2s ease;
+}
+
+a.btn:is(:hover, :active, :focus-visible),
+button.btn:is(:hover, :active, :focus-visible),
+a.btn-primary:is(:hover, :active, :focus-visible),
+button.btn-primary:is(:hover, :active, :focus-visible),
+a.btn-secondary:is(:hover, :active, :focus-visible),
+button.btn-secondary:is(:hover, :active, :focus-visible) {
+  text-decoration: none;
 }
 
 a.btn,

@@ -88,7 +88,7 @@
   padding: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -106,7 +106,7 @@
   text-decoration-thickness: 1.5px;
 }
 
-:is(.story-project__link, .rp-card__destination, .lab-card__destination) > .link-destination-arrow {
+:is(.story-project__link, .rp-card__destination, .lab-card__destination) > :is(.link-destination-arrow, .ui-control-icon) {
   flex: 0 0 auto;
   color: inherit;
   font: inherit;
@@ -129,7 +129,12 @@ a.story-project:is(:hover, :focus-visible) {
 }
 
 :is(a.story-project, a.rp-card__shell, a.lab-card__shell):is(:hover, :focus-visible)
-  :is(.story-project__link, .rp-card__destination, .lab-card__destination) > .link-destination-arrow {
+  :is(.story-project__link, .rp-card__destination, .lab-card__destination) > .ui-control-icon--arrow-right {
+  transform: translateX(3px);
+}
+
+:is(a.story-project, a.rp-card__shell, a.lab-card__shell):is(:hover, :focus-visible)
+  :is(.story-project__link, .rp-card__destination, .lab-card__destination) > :is(.link-destination-arrow:not(.ui-control-icon--arrow-right), .ui-control-icon--arrow-up-right) {
   transform: translate(2px, -2px);
 }
 
@@ -149,13 +154,13 @@ a.story-project:is(:hover, :focus-visible) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.story-project__link, .rp-card__destination, .lab-card__destination) > .link-destination-arrow {
+  :is(.story-project__link, .rp-card__destination, .lab-card__destination) > :is(.link-destination-arrow, .ui-control-icon) {
     transition: none;
     transform: none;
   }
 
   :is(a.story-project, a.rp-card__shell, a.lab-card__shell):is(:hover, :focus-visible)
-    :is(.story-project__link, .rp-card__destination, .lab-card__destination) > .link-destination-arrow {
+    :is(.story-project__link, .rp-card__destination, .lab-card__destination) > :is(.link-destination-arrow, .ui-control-icon) {
     transform: none;
   }
 }

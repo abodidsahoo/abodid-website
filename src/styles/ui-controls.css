@@ -1,0 +1,314 @@
+/*
+ * Shared Button, TextLink, IconButton, and Icon control primitives.
+ * Uses semantic theme tokens from design-system.css and ui-colors.css.
+ */
+
+@layer ui-controls {
+  :where(.ui-button, .ui-text-link, .ui-icon-button) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 44px;
+    color: inherit;
+    font: var(--type-role-ui-font);
+    letter-spacing: var(--type-role-ui-track);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--pop-motion, 180ms ease),
+      border-color var(--pop-motion, 180ms ease),
+      color var(--pop-motion, 180ms ease),
+      box-shadow var(--pop-motion, 180ms ease),
+      transform var(--pop-motion, 180ms ease);
+  }
+
+  :where(.ui-button, .ui-text-link, .ui-icon-button):focus-visible {
+    outline: 2px solid var(--ui-focus-ring, currentColor);
+    outline-offset: 3px;
+  }
+
+  /* ------------------------------------------------------------------------
+     Shared SVG control icons (never underlined)
+     ------------------------------------------------------------------------ */
+  .ui-control-icon {
+    flex: 0 0 auto;
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    color: currentColor;
+    text-decoration: none;
+    pointer-events: none;
+    transition: transform var(--pop-motion, 180ms ease);
+  }
+
+  /* ------------------------------------------------------------------------
+     Button (filled, outlined, ghost) — NEVER underlined in any state
+     ------------------------------------------------------------------------ */
+  .ui-button,
+  .ui-button:hover,
+  .ui-button:active,
+  .ui-button:focus-visible,
+  .ui-icon-button,
+  .ui-icon-button:hover,
+  .ui-icon-button:active,
+  .ui-icon-button:focus-visible {
+    text-decoration: none;
+  }
+
+  .ui-button {
+    justify-content: center;
+    padding: 0.65rem 1.15rem;
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--design-radius-control, 14px);
+    white-space: normal;
+    text-align: center;
+  }
+
+  .ui-button--sm {
+    min-block-size: 44px;
+    padding: 0.5rem 0.9rem;
+  }
+
+  .ui-button--lg {
+    min-block-size: 52px;
+    padding: 0.85rem 1.65rem;
+  }
+
+  .ui-button--pill {
+    border-radius: 999px;
+  }
+
+  .ui-button--full {
+    inline-size: 100%;
+    justify-content: space-between;
+  }
+
+  .ui-button--primary {
+    background-color: var(--ui-button-bg);
+    color: var(--ui-button-text);
+    border-color: var(--ui-border-strong);
+  }
+
+  .ui-button--primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-button-hover-bg);
+    color: var(--ui-button-text);
+    transform: translateY(-2px);
+  }
+
+  .ui-button--primary:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-button-active-bg);
+    transform: translateY(0);
+  }
+
+  .ui-button--secondary {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    border-color: var(--ui-border-strong);
+  }
+
+  .ui-button--secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-surface-hover-bg);
+    color: var(--color-text);
+    transform: translateY(-2px);
+  }
+
+  .ui-button--secondary:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(0);
+  }
+
+  .ui-button--outline {
+    background-color: transparent;
+    color: inherit;
+    border-color: var(--ui-border-strong);
+  }
+
+  .ui-button--outline:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .ui-button--outline:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+    transform: translateY(0);
+  }
+
+  .ui-button--ghost {
+    background-color: transparent;
+    color: inherit;
+    border-color: transparent;
+  }
+
+  .ui-button--ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+  }
+
+  .ui-button:disabled,
+  .ui-button[aria-disabled="true"],
+  .ui-icon-button:disabled,
+  .ui-icon-button[aria-disabled="true"] {
+    opacity: var(--ui-disabled-opacity, 0.55);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ------------------------------------------------------------------------
+     TextLink (action, inline, subtle)
+     - Standalone action links: no default underline; underline label only on hover/focus
+     - Inline editorial links: persistent underline on text
+     ------------------------------------------------------------------------ */
+  .ui-text-link {
+    width: fit-content;
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .ui-text-link--action,
+  .ui-text-link--action:hover,
+  .ui-text-link--action:focus-visible,
+  .ui-text-link--subtle,
+  .ui-text-link--subtle:hover,
+  .ui-text-link--subtle:focus-visible {
+    text-decoration: none;
+  }
+
+  .ui-text-link--action > .ui-text-link__label,
+  .ui-text-link--subtle > .ui-text-link__label {
+    text-decoration-line: none;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.24em;
+    transition: text-decoration-color var(--pop-motion, 180ms ease);
+  }
+
+  .ui-text-link--action:is(:hover, :focus-visible) > .ui-text-link__label,
+  .ui-text-link--subtle:is(:hover, :focus-visible) > .ui-text-link__label {
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+  }
+
+  .ui-text-link--inline {
+    display: inline;
+    min-block-size: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .ui-text-link--inline:has(> .ui-control-icon) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .ui-text-link--inline:has(> .ui-control-icon) > .ui-text-link__label {
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .ui-text-link--inline:is(:hover, :focus-visible),
+  .ui-text-link--inline:has(> .ui-control-icon):is(:hover, :focus-visible) > .ui-text-link__label {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Directional icon feedback on hover/focus */
+  :is(.ui-button, .ui-text-link):is(:hover, :focus-visible) > .ui-control-icon--arrow-right {
+    transform: translateX(2px);
+  }
+  :is(.ui-button, .ui-text-link):is(:hover, :focus-visible) > .ui-control-icon--arrow-left {
+    transform: translateX(-2px);
+  }
+  :is(.ui-button, .ui-text-link):is(:hover, :focus-visible) > .ui-control-icon--arrow-up-right {
+    transform: translate(2px, -2px);
+  }
+  :is(.ui-button, .ui-text-link):is(:hover, :focus-visible) > .ui-control-icon--arrow-down {
+    transform: translateY(2px);
+  }
+  :is(.ui-button, .ui-text-link):is(:hover, :focus-visible) > .ui-control-icon--arrow-up {
+    transform: translateY(-2px);
+  }
+
+  /* ------------------------------------------------------------------------
+     IconButton (outline, filled, ghost)
+     ------------------------------------------------------------------------ */
+  .ui-icon-button {
+    justify-content: center;
+    inline-size: 44px;
+    block-size: 44px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--design-radius-control, 14px);
+    background-color: transparent;
+  }
+
+  .ui-icon-button--sm {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .ui-icon-button--lg {
+    inline-size: 52px;
+    block-size: 52px;
+    min-inline-size: 52px;
+    min-block-size: 52px;
+  }
+
+  .ui-icon-button--circle {
+    border-radius: 999px;
+  }
+
+  .ui-icon-button--filled {
+    background-color: var(--ui-button-bg);
+    color: var(--ui-button-text);
+    border-color: var(--ui-border-strong);
+  }
+
+  .ui-icon-button--filled:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-button-hover-bg);
+    transform: translateY(-1px);
+  }
+
+  .ui-icon-button--outline:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .ui-icon-button--ghost {
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  .ui-icon-button--ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.ui-button, .ui-text-link, .ui-icon-button),
+    .ui-control-icon {
+      transition: none;
+    }
+
+    :is(.ui-button, .ui-text-link, .ui-icon-button):hover,
+    :is(.ui-button, .ui-text-link):is(:hover, :focus-visible) > .ui-control-icon {
+      transform: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.ui-button, .ui-icon-button) {
+      border-color: ButtonText;
+    }
+
+    :where(.ui-button, .ui-text-link, .ui-icon-button):focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { Fragment, useState, useEffect, useRef } from 'react';
 import { vaultTags as fallbackVaultTags } from '../utils/tags';
+import UiIcon from './ui/UiIcon.jsx';
 
 // Vivid palette popping against the blue background (pink, yellow, cream, lime)
 const TAG_COLOR_THEMES = [
@@ -287,21 +288,13 @@ export default function HeroVaultTagsCard({
           ) : null}
           {isCardLink || embedded ? (
             <span className="hero-vault-tags-card__cta">
-              {cta.split("↗").map((text, index) => (
-                <Fragment key={index}>
-                  {index > 0 && <span className="link-destination-arrow" aria-hidden="true">↗</span>}
-                  {text}
-                </Fragment>
-              ))}
+              <span>{cta.replace(/\s*↗\s*/g, "")}</span>
+              <UiIcon name={/^https?:/i.test(href) ? "arrow-up-right" : "arrow-right"} className="link-destination-arrow" />
             </span>
           ) : (
             <a href={href} className="hero-vault-tags-card__cta">
-              {cta.split("↗").map((text, index) => (
-                <Fragment key={index}>
-                  {index > 0 && <span className="link-destination-arrow" aria-hidden="true">↗</span>}
-                  {text}
-                </Fragment>
-              ))}
+              <span>{cta.replace(/\s*↗\s*/g, "")}</span>
+              <UiIcon name={/^https?:/i.test(href) ? "arrow-up-right" : "arrow-right"} className="link-destination-arrow" />
             </a>
           )}
           {Array.isArray(details) && details.length > 0 ? (
@@ -497,7 +490,7 @@ export default function HeroVaultTagsCard({
           padding: 0 0.9rem;
           display: inline-flex;
           align-items: center;
-          gap: 0.3rem;
+          gap: 8px;
           border: 1px solid var(--color-text, #17150f);
           border-radius: 999px;
           background: var(--color-background, #fdfbf7);
@@ -536,6 +529,7 @@ export default function HeroVaultTagsCard({
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          gap: 8px;
           border: 1px solid var(--color-text, #17150f);
           border-radius: 14px;
           background: var(--color-background, #fdfbf7);

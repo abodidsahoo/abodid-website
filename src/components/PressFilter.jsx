@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import UiIcon from './ui/UiIcon.jsx';
 
 const slugify = (value) => String(value || '')
     .toLowerCase()
@@ -116,7 +117,8 @@ const PressFilter = ({ items = [], initialTag = 'All' }) => {
                     </p>
                     {normalizedActiveTag !== 'All' && (
                         <button type="button" onClick={() => selectTag('All')} className="press-reset">
-                            Reset filters <span aria-hidden="true">✕</span>
+                            <span>Reset filters</span>
+                            <UiIcon name="close" size={14} />
                         </button>
                     )}
                 </div>
@@ -160,7 +162,7 @@ const PressFilter = ({ items = [], initialTag = 'All' }) => {
                                         )}
                                         <div className="press-card-title-row">
                                             <h3 id={titleId} className="press-card-title"><span>{item.title}</span></h3>
-                                            <span className="press-card-arrow" aria-hidden="true">↗</span>
+                                            <UiIcon name="arrow-up-right" size={18} className="press-card-arrow" />
                                         </div>
                                         <div className="press-card-footer">
                                             <div className="press-card-categories" aria-label="Mention categories">
@@ -184,7 +186,8 @@ const PressFilter = ({ items = [], initialTag = 'All' }) => {
                     <p>{items.length ? 'Choose another filter or return to the complete archive.' : 'New mentions will appear here as soon as they are published.'}</p>
                     {normalizedActiveTag !== 'All' && (
                         <button type="button" className="press-topic" onClick={() => selectTag('All')}>
-                            Show all mentions <span aria-hidden="true">→</span>
+                            <span>Show all mentions</span>
+                            <UiIcon name="arrow-right" />
                         </button>
                     )}
                 </div>

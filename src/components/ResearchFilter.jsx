@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useId } from "react";
 import "../styles/research-papers.css";
+import UiIcon from "./ui/UiIcon.jsx";
 
 export const slugifyPaperTag = (value) =>
   String(value || "")
@@ -265,7 +266,8 @@ const ResearchFilter = ({ papers = [], initialTag = "All" }) => {
                   </p>
                   {papers.length > 0 && (
                     <button type="button" onClick={() => handleTagClick("All")}>
-                      Show all papers <span aria-hidden="true">→</span>
+                      <span>Show all papers</span>
+                      <UiIcon name="arrow-right" />
                     </button>
                   )}
                 </li>
@@ -294,7 +296,7 @@ const ResearchFilter = ({ papers = [], initialTag = "All" }) => {
             disabled={!scrollEdges.below}
             aria-label="Scroll to more papers"
           >
-            ↓
+            <UiIcon name="arrow-down" />
           </button>
         </footer>
       </section>
@@ -319,9 +321,7 @@ const ResearchFilter = ({ papers = [], initialTag = "All" }) => {
         >
           <span>All papers</span>
           <span>{papers.length}</span>
-          <span aria-hidden="true">
-            {normalizedActiveTag === "All" ? "✓" : "↗"}
-          </span>
+          <UiIcon name={normalizedActiveTag === "All" ? "check" : "arrow-right"} />
         </button>
         <div
           className="paper-browser__tag-scroll-shell"
@@ -344,7 +344,7 @@ const ResearchFilter = ({ papers = [], initialTag = "All" }) => {
                   onClick={() => handleTagClick(tag)}
                 >
                   {normalizedActiveTag === tag && (
-                    <span aria-hidden="true">✓ </span>
+                    <UiIcon name="check" size={13} />
                   )}
                   <span>{tag}</span>
                   <span className="paper-browser__tag-count">{count}</span>
@@ -368,7 +368,8 @@ const ResearchFilter = ({ papers = [], initialTag = "All" }) => {
           >
             {tagScrollEdges.below ? (
               <>
-                Scroll for more tags <span aria-hidden="true">↓</span>
+                <span>Scroll for more tags</span>
+                <UiIcon name="arrow-down" />
               </>
             ) : (
               "All tags shown"

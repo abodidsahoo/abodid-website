@@ -19,6 +19,7 @@ const files = [
   'src/components/blog/BlogBlockRenderer.jsx',
   'src/styles/journal-header.css',
   'src/styles/editorial-footer.css',
+  'src/styles/ui-controls.css',
   'src/styles/blog-editorial.css',
   'src/styles/reading-editorial.css',
   'src/styles/research-portfolio.css',
@@ -29,6 +30,9 @@ const files = [
   'src/styles/portfolio-pop-editorial.css',
   'src/styles/archival-bootcamp.css',
   'src/styles/atlas-of-people-and-pictures.css',
+  'src/styles/moodboard-search.css',
+  'src/styles/vault-answer-live.css',
+  'src/styles/obsidian-coaching.css',
 ];
 const failures = [];
 for (const file of files) {

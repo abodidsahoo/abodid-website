@@ -66,15 +66,17 @@ body.research-portfolio-page .page-content-full { padding: 0; }
   padding: 0 1rem;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   border: 1px solid var(--rp-ink);
   border-radius: var(--design-radius-control);
   background: white;
   box-shadow: 0 3px 0 var(--rp-ink);
+  text-decoration: none;
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
 .rp-button:hover,
-.rp-button:focus-visible { transform: translateY(-2px); box-shadow: 0 5px 0 var(--rp-ink); }
+.rp-button:focus-visible { transform: translateY(-2px); box-shadow: 0 5px 0 var(--rp-ink); text-decoration: none; }
 
 .rp-projects {
   --rp-card-border: color-mix(in srgb, var(--color-text) 78%, transparent);

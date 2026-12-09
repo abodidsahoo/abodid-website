@@ -30,14 +30,17 @@
 .reading-page .reading-day-heading > span { text-transform: uppercase; font: var(--type-role-label-font); letter-spacing: var(--type-role-label-track); }
 .reading-page .reading-archive-heading { margin-top: 18px; }
 .reading-page .reading-load-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   width: fit-content; min-height: 50px; padding: 12px 24px; border: 1.5px solid var(--color-text);
   border-radius: 14px; background: var(--color-button); color: var(--color-text);
-  box-shadow: 0 4px 0 var(--color-text); cursor: pointer; text-transform: uppercase;
+  box-shadow: 0 4px 0 var(--color-text); cursor: pointer; text-transform: uppercase; text-decoration: none;
   transition: transform 180ms ease, box-shadow 180ms ease;
   font: var(--type-role-ui-font);
   letter-spacing: var(--type-role-ui-track);
 }
-.reading-page .reading-load-more:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--color-text); }
+.reading-page .reading-load-more:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--color-text); text-decoration: none; }
 .reading-page .reading-load-more:disabled { opacity: .6; cursor: wait; }
 .reading-page .reading-empty { background: white; }
 .reading-page .reading-archive-empty { margin: 0; font: var(--type-role-body-font); letter-spacing: var(--type-role-body-track); }

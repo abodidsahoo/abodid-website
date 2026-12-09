@@ -29,7 +29,7 @@ export default function LandLogin() {
 
   return (
     <section className="land-login-shell" aria-labelledby="land-login-title">
-      <a className="land-back-to-site" href="/">← Back to abodid.com</a>
+      <a className="land-back-to-site" href="/">← Back to abodid.</a>
       <div className="land-login-card" data-pop-surface="cream">
         <p className="land-kicker">ABODID · PRIVATE FAMILY RECORD</p>
         <h1 id="land-login-title">ପରିବାର ଜମି ରେକର୍ଡ</h1>

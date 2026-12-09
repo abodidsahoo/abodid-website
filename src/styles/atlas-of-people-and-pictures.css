@@ -32,12 +32,12 @@ body.atlas-initiative-page { background: var(--color-background); }
 .atlas-hero__image img { aspect-ratio: 800 / 533; border-radius: var(--design-radius-card); }
 .atlas-page figcaption { padding-block-start: 0.8rem; }
 .atlas-actions { display: flex; flex-wrap: wrap; flex-wrap: balance; align-items: center; gap: 0.75rem 1.5rem; }
-.atlas-page .atlas-button, .atlas-page .atlas-text-link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.65rem; min-block-size: 44px; inline-size: fit-content; font: var(--type-role-ui-font, var(--type-role-label-weight) var(--type-role-body-size)/var(--type-role-body-line) var(--font-ui)); letter-spacing: var(--type-role-ui-track, var(--type-role-body-track)); }
+.atlas-page .atlas-button, .atlas-page .atlas-text-link { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; inline-size: fit-content; font: var(--type-role-ui-font, var(--type-role-label-weight) var(--type-role-body-size)/var(--type-role-body-line) var(--font-ui)); letter-spacing: var(--type-role-ui-track, var(--type-role-body-track)); }
 .atlas-page .atlas-button { padding: 0.75rem 1.15rem; border: 1px solid var(--ui-border-strong); border-radius: var(--design-radius-control); background: var(--ui-button-bg); color: var(--ui-button-text); text-decoration: none; }
-.atlas-page .atlas-button:hover { background: var(--ui-button-hover-bg); }
+.atlas-page .atlas-button:is(:hover, :focus-visible) { background: var(--ui-button-hover-bg); text-decoration: none; }
 .atlas-page .atlas-button:active { background: var(--ui-button-active-bg); }
-.atlas-text-link { text-decoration: underline; text-underline-offset: 0.25em; }
-.atlas-text-link:hover { text-decoration-thickness: 2px; }
+.atlas-page .atlas-text-link { text-decoration: none; }
+.atlas-page .atlas-text-link:is(:hover, :focus-visible) { text-decoration: none; }
 .atlas-section { margin-block-start: clamp(3.5rem, 7vw, 6rem); scroll-margin-block-start: 6rem; }
 .atlas-section__header, .atlas-intro > div:first-child, .atlas-invitation > div:first-child { display: grid; align-content: start; gap: 1rem; }
 .atlas-page > .atlas-intro { border-block-start: var(--atlas-line); padding-block-start: 2.5rem; }
@@ -73,14 +73,4 @@ body.atlas-initiative-page { background: var(--color-background); }
   .atlas-page .atlas-methods, .atlas-care, .atlas-founders { grid-template-columns: minmax(0, 1fr); }
   .atlas-methods li:nth-child(n) { padding: 1.5rem 0; border-inline-end: 0; border-block-end: var(--atlas-line); }
   .atlas-methods li:last-child { border-block-end: 0; }
-}
-
-@media (max-width: 25rem) {
-  /* Keep every shared header action readable at the smallest viewport. */
-  body.atlas-initiative-page .journal-bar {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "brand" "actions" "navigation";
-    gap: 0.4rem;
-  }
-  body.atlas-initiative-page .journal-actions { justify-self: start; flex-wrap: wrap; }
 }
