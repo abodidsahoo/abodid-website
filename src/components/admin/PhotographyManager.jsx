@@ -817,6 +817,7 @@ export default function PhotographyManager() {
       <PortfolioMediaPicker
         open={Boolean(mediaPickerTarget)}
         multiple={mediaPickerTarget === "gallery"}
+        allowUncatalogued
         onClose={() => setMediaPickerTarget(null)}
         onSelect={chooseLibraryMedia}
       />

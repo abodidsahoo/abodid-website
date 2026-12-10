@@ -622,13 +622,14 @@ const mapBrowserAsset = (asset) => ({
   variants: asset.variants || {},
 });
 
-export async function browsePortfolioMediaFolder(folder = "") {
+export async function browsePortfolioMediaFolder(folder = "", { signal } = {}) {
   const session = await requirePortfolioAdmin();
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ view: "picker" });
   if (folder) params.set("folder", folder);
   const query = params.toString();
   const response = await fetch(`/api/admin/media${query ? `?${query}` : ""}`, {
     headers: { Authorization: `Bearer ${session.access_token}` },
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30_000)]) : AbortSignal.timeout(30_000),
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error || "Could not browse the Media Library.");

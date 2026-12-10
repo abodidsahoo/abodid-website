@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronRight, FolderOpen, Image as ImageIcon, LoaderCircle, Search, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, FolderOpen, Image as ImageIcon, LoaderCircle, RefreshCw, Search, X } from "lucide-react";
 import { browsePortfolioMediaFolder } from "../../../lib/portfolio/services";
 
 const ROOT_FOLDER = "";
@@ -21,6 +21,7 @@ export default function PortfolioMediaPicker({ open, multiple = false, gifOnly =
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [truncated, setTruncated] = useState(false);
+  const [refreshIndex, setRefreshIndex] = useState(0);
   const wasOpen = useRef(false);
 
   useEffect(() => {
@@ -35,23 +36,38 @@ export default function PortfolioMediaPicker({ open, multiple = false, gifOnly =
   useEffect(() => {
     if (!open) return undefined;
     let active = true;
+    let refreshTimer;
+    const controller = new AbortController();
     setLoading(true);
     setError("");
-    browsePortfolioMediaFolder(currentFolder)
-      .then((result) => {
+    const load = async () => {
+      try {
+        const result = await browsePortfolioMediaFolder(currentFolder, { signal: controller.signal });
         if (!active) return;
         setAssets(result.files);
         setFolders(result.folders);
         setTruncated(result.truncated);
-      })
-      .catch((loadError) => { if (active) setError(loadError.message || "Could not load the Media Library."); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [currentFolder, open]);
+        const latest = new Map(result.files.map((asset) => [asset.objectKey, asset]));
+        setSelectedAssets((current) => current.map((asset) => latest.get(asset.objectKey) || asset));
+        if (result.files.some((asset) => !asset.catalogued || ["uploaded", "processing"].includes(asset.processingStatus))) {
+          refreshTimer = window.setTimeout(load, 5_000);
+        }
+      } catch (loadError) {
+        if (active) setError(loadError.message || "Could not load the Media Library.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+      controller.abort();
+      window.clearTimeout(refreshTimer);
+    };
+  }, [currentFolder, open, refreshIndex]);
 
   useEffect(() => {
     if (!open) return undefined;
-    setSelectedAssets([]);
     const onKeyDown = (event) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -111,6 +127,7 @@ export default function PortfolioMediaPicker({ open, multiple = false, gifOnly =
         <div className="portfolio-media-picker-browserbar">
           <div className="portfolio-media-picker-navigation">
             <button type="button" className="quiet-button" disabled={!canGoBack || loading} onClick={() => setCurrentFolder(parentFolder)} aria-label="Go to parent folder"><ArrowLeft size={17} /></button>
+            <button type="button" className="quiet-button" disabled={loading} onClick={() => setRefreshIndex((current) => current + 1)} aria-label="Refresh Media Library"><RefreshCw size={17} /></button>
             <nav aria-label="Current media folder">
               <button type="button" onClick={() => setCurrentFolder(ROOT_FOLDER)} disabled={!currentFolder}>All media</button>
               {breadcrumbs.map((crumb) => (
@@ -166,7 +183,7 @@ export default function PortfolioMediaPicker({ open, multiple = false, gifOnly =
                   </span>
                   <strong title={asset.originalFilename}>{asset.originalFilename}</strong>
                   <small title={asset.objectKey}>{asset.objectKey.replace(`${currentFolder}/`, "")}</small>
-                  <em className={`media-state-${asset.processingStatus}`}>{isVideo ? "Video" : asset.processingStatus === "ready" ? "Optimized" : asset.catalogued ? "Processing" : allowUncatalogued ? "Stored file" : "Indexing"}</em>
+                  <em className={`media-state-${asset.processingStatus}`}>{isVideo ? "Video" : asset.processingStatus === "ready" ? "Optimized" : asset.processingStatus === "failed" ? "Optimization failed" : asset.catalogued && ["uploaded", "processing"].includes(asset.processingStatus) ? "Processing" : asset.catalogued || allowUncatalogued ? "Stored file" : "Not catalogued"}</em>
                 </button>
               );
             })}
