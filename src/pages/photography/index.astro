@@ -9,6 +9,13 @@ import photographyPortfolios from "../../data/photographyPortfolios.generated.js
 import { breadcrumbJsonLd, personJsonLd } from "../../lib/seoData";
 import "../../styles/press-editorial.css";
 
+export const prerender = false;
+
+// Project reordering saves directly to the database. Read that order on each
+// visit instead of serving the build snapshot or a cached public response.
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("Vercel-CDN-Cache-Control", "no-store");
+
 const safeFetch = async (fn: () => Promise<any>, fallback: any) => {
   try {
     return await fn();
