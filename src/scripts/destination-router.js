@@ -44,7 +44,10 @@ document.addEventListener("astro:before-preparation", event => {
 document.addEventListener("astro:before-swap", event => {
   if (!active) return;
   event.viewTransition.skipTransition();
-  if (active.stage !== "shell" || event.signal !== active.request.signal) return;
+  if (active.stage !== "shell" || event.signal !== active.request.signal) {
+    destination.prepare(event.newDocument);
+    return;
+  }
 
   const { view } = active;
   event.swap = () => { document.title = view.title; };

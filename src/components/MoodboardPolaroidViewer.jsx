@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import PaletteExtractor, { analyzeImage } from './PaletteExtractor.jsx';
+import { contrastRatio, DEFAULT_DESIGN_TOKENS, MINIMUM_TEXT_CONTRAST } from '../lib/designTokens.js';
 import { getViewerIndex } from '../lib/moodboardViewerState.js';
 
 function resolveImageUrl(item) {
@@ -170,6 +171,7 @@ export default function MoodboardPolaroidViewer({
     const [overlayColor, setOverlayColor] = useState('rgba(10,10,10,0.95)');
     const [hoveredSwatch, setHoveredSwatch] = useState(null); // { color, name }
     const imgRef = useRef(null);
+    const overlayRef = useRef(null);
     const closeButtonRef = useRef(null);
     const localAssetCacheRef = useRef({});
     const assetCacheRef = sharedAssetCacheRef || localAssetCacheRef;
@@ -200,6 +202,29 @@ export default function MoodboardPolaroidViewer({
             window.cancelAnimationFrame(focusFrame);
             document.body.style.overflow = previousOverflow;
         };
+    }, [mounted]);
+
+    // Studio can preview an unpublishable pair while the viewer is open.
+    useEffect(() => {
+        const overlay = overlayRef.current;
+        if (!overlay) return;
+        const root = document.documentElement;
+        const checkPalette = () => {
+            const styles = getComputedStyle(root);
+            const paper = styles.getPropertyValue('--color-background').trim();
+            const ink = styles.getPropertyValue('--color-text').trim();
+            if (contrastRatio(paper, ink) >= MINIMUM_TEXT_CONTRAST) {
+                overlay.style.removeProperty('--viewer-paper');
+                overlay.style.removeProperty('--viewer-ink');
+            } else {
+                overlay.style.setProperty('--viewer-paper', DEFAULT_DESIGN_TOKENS['--color-background']);
+                overlay.style.setProperty('--viewer-ink', DEFAULT_DESIGN_TOKENS['--color-text']);
+            }
+        };
+        checkPalette();
+        const observer = new MutationObserver(checkPalette);
+        observer.observe(root, { attributes: true, attributeFilter: ['style', 'data-site-palette', 'data-theme'] });
+        return () => observer.disconnect();
     }, [mounted]);
 
     // activeId is the source of truth. Filter changes can reorder or expand the
@@ -422,6 +447,7 @@ export default function MoodboardPolaroidViewer({
     return createPortal(
         <AnimatePresence>
             <motion.div
+                ref={overlayRef}
                 className="moodboard-polaroid-overlay"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1, backgroundColor: overlayColor }}
@@ -526,16 +552,12 @@ export default function MoodboardPolaroidViewer({
                             />
                         </motion.div>
 
-                        <div
-                            className="lightbox-caption"
-                            style={{
-                                width: layoutWidth !== 'auto' ? layoutWidth : '100%',
-                            }}
-                        >
+                        <div className="lightbox-caption">
                             <div className="caption-copy">
                                 {hoveredSwatch ? (
                                     <div className="lightbox-hovered-swatch">
                                         <span className="hovered-swatch-name">{hoveredSwatch.name}</span>
+                                        {onSelectColorFilter && <span className="swatch-instruction-hint">Filter by colour</span>}
                                     </div>
                                 ) : showTitles ? (
                                     <h3 className="lightbox-title" title={currentItem.title}>
@@ -565,32 +587,27 @@ export default function MoodboardPolaroidViewer({
                                         }
                                     }}
                                 />
-                                <div className={`swatch-instruction-hint ${hoveredSwatch ? 'is-visible' : ''}`}>
-                                    <span>Click to filter by color</span>
-                                </div>
                             </div>
-
                         </div>
                     </div>
 
-                    {(currentItem.sourceUrl || currentItem.projectHref) && (
-                        <a
-                            className="palette-source-link"
-                            href={currentItem.sourceUrl || currentItem.projectHref}
-                            target={currentItem.sourceUrl ? '_blank' : undefined}
-                            rel={currentItem.sourceUrl ? 'noopener noreferrer' : undefined}
-                            title="Source"
-                        >
-                            Source <span className="source-arrow" aria-hidden="true">↗</span>
-                        </a>
-                    )}
+                    <div className="viewer-footer">
+                        <span className="viewer-count">
+                            {currentIndex + 1} / {normalizedItems.length}
+                        </span>
+                        {(currentItem.sourceUrl || currentItem.projectHref) && (
+                            <a
+                                className="palette-source-link"
+                                href={currentItem.sourceUrl || currentItem.projectHref}
+                                target={currentItem.sourceUrl ? '_blank' : undefined}
+                                rel={currentItem.sourceUrl ? 'noopener noreferrer' : undefined}
+                                title="Source"
+                            >
+                                Source <span className="source-arrow" aria-hidden="true">↗</span>
+                            </a>
+                        )}
+                    </div>
                 </motion.div>
-
-                <div className="global-counter-external">
-                    <span className="current">{currentIndex + 1}</span>
-                    <span className="separator">/</span>
-                    <span className="total">{normalizedItems.length}</span>
-                </div>
 
                 <style>{`
                     .moodboard-polaroid-overlay {
@@ -600,7 +617,9 @@ export default function MoodboardPolaroidViewer({
                         width: 100vw;
                         height: 100dvh;
                         z-index: 10050;
-                        background: rgba(10, 10, 10, 0.95);
+                        --viewer-paper: var(--site-palette-paper, var(--color-background));
+                        --viewer-ink: var(--site-palette-ink, var(--color-text));
+                        background: var(--ui-overlay);
                         display: flex;
                         align-items: center;
                         justify-content: center;
@@ -609,17 +628,18 @@ export default function MoodboardPolaroidViewer({
 
                     .lightbox-polaroid {
                         position: relative;
-                        background: #fdfdfd;
-                        padding: 24px;
-                        padding-bottom: 64px;
+                        background: var(--viewer-paper);
+                        color: var(--viewer-ink);
+                        padding: clamp(12px, 3vw, 24px);
+                        overflow: auto;
                         width: fit-content;
                         min-width: min(90vw, 360px);
                         max-width: 90vw;
-                        max-height: 90vh;
+                        max-height: 90dvh;
                         display: flex;
                         flex-direction: column;
                         border-radius: 2px;
-                        box-shadow: 0 50px 100px color-mix(in srgb, var(--ui-shadow-color) 50%, transparent);
+                        border: 1px solid currentColor;
                         margin: auto;
                         box-sizing: border-box;
                     }
@@ -634,9 +654,10 @@ export default function MoodboardPolaroidViewer({
                     }
 
                     .lightbox-image-area {
-                        background: #eee;
-                        max-height: 65vh;
-                        min-height: 220px;
+                        background: var(--viewer-paper);
+                        max-width: 100%;
+                        max-height: min(65dvh, max(120px, 90dvh - 13rem));
+                        min-height: 0;
                         min-width: min(100%, 320px);
                         width: 100%;
                         overflow: hidden;
@@ -648,7 +669,7 @@ export default function MoodboardPolaroidViewer({
                     .lightbox-image-area img {
                         width: 100%;
                         height: 100%;
-                        max-height: 65vh;
+                        max-height: min(65dvh, max(120px, 90dvh - 13rem));
                         max-width: 100%;
                         min-width: 0;
                         min-height: 0;
@@ -658,194 +679,93 @@ export default function MoodboardPolaroidViewer({
 
                     .lightbox-caption {
                         width: 100%;
-                        min-width: 100%;
-                        color: #222;
-                        margin-top: 1.5rem;
+                        container-type: inline-size;
+                        flex-wrap: wrap;
                         display: flex;
+                        align-items: center;
                         justify-content: space-between;
-                        align-items: flex-start;
-                        gap: 1.5rem;
-                        overflow: visible;
-                        box-sizing: border-box;
-                    }
-
-                    .lightbox-caption--palette-only {
-                        justify-content: flex-end;
+                        gap: 1rem;
+                        margin-block: 1rem;
                     }
 
                     .caption-copy {
                         min-width: 0;
                         flex: 1;
-                        height: 56px;
-                        display: flex;
+                        display: grid;
                         align-items: center;
-                        justify-content: flex-start;
-                        text-align: left;
+                        min-height: 4.25rem;
                     }
 
                     .lightbox-hovered-swatch {
-                        display: flex;
-                        align-items: center;
-                        justify-content: flex-start;
-                        padding: 0;
-                        margin: 0;
-                        background: transparent;
-                        border: none;
-                        animation: fadeInHoveredText 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-                        max-width: 100%;
+                        display: grid;
+                        overflow-wrap: anywhere;
                     }
 
-                    @keyframes fadeInHoveredText {
-                        from {
-                            opacity: 0;
-                            transform: translateY(2px);
-                        }
-                        to {
-                            opacity: 1;
-                            transform: translateY(0);
-                        }
-                    }
-
-                    .hovered-swatch-name {
-                        font-family: var(--font-ui, "Satoshi", sans-serif);
-                        font-size: clamp(0.85rem, 1.2vw, 1.02rem);
-                        font-weight: 750;
-                        color: var(--color-text);
-                        letter-spacing: 0.06em;
-                        text-transform: uppercase;
-                        line-height: 1;
-                        margin: 0;
-                        padding: 0;
-                        white-space: nowrap;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                    }
-
-                    .lightbox-palette-container {
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        flex-shrink: 0;
-                        position: relative;
-                    }
-
-                    .swatch-instruction-hint {
-                        margin-top: 6px;
-                        padding: 0;
-                        width: 100%;
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                        text-align: center;
-                        font-family: var(--font-mono, "Space Mono", monospace);
-                        font-size: 0.62rem;
-                        font-weight: 600;
-                        color: #7a756b;
-                        letter-spacing: 0.04em;
-                        text-transform: uppercase;
-                        line-height: 1;
-                        white-space: nowrap;
-                        opacity: 0;
-                        transform: translateY(-2px);
-                        transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-                        pointer-events: none;
-                    }
-
-                    .swatch-instruction-hint.is-visible {
-                        opacity: 1;
-                        transform: translateY(0);
+                    .hovered-swatch-name,
+                    .lightbox-title,
+                    .viewer-count {
+                        font: var(--type-role-ui-font);
+                        letter-spacing: var(--type-role-ui-track);
                     }
 
                     .lightbox-title {
-                        font-family: var(--font-ui);
-                        font-size: 0.86rem;
-                        font-weight: 700;
+                        color: inherit;
                         margin: 0;
-                        color: #2a2a2a;
-                        line-height: 1;
-                        letter-spacing: 0.08em;
-                        text-transform: uppercase;
-                        white-space: nowrap;
                         overflow: hidden;
+                        white-space: nowrap;
                         text-overflow: ellipsis;
                     }
 
-                    .lightbox-title a {
-                        color: inherit;
-                        text-decoration: none;
-                        border-bottom: 1px solid rgba(42, 42, 42, 0.4);
-                    }
-
-                    .lightbox-title a:hover,
-                    .lightbox-title a:focus-visible {
-                        border-bottom-color: currentColor;
-                    }
-
+                    .lightbox-title a,
                     .palette-source-link {
-                        position: absolute;
-                        bottom: 18px;
-                        right: 24px;
-                        font-family: var(--font-mono, "Space Mono", monospace);
-                        font-size: 0.62rem;
-                        font-weight: 500;
-                        color: rgba(30, 30, 30, 0.35);
-                        letter-spacing: 0.04em;
-                        text-decoration: none;
-                        border-bottom: 0.75px solid rgba(30, 30, 30, 0.25);
-                        padding-bottom: 1px;
-                        line-height: 1;
-                        white-space: nowrap;
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 3px;
-                        transition: color 150ms ease, border-color 150ms ease;
-                        z-index: 5;
+                        color: inherit;
+                        text-underline-offset: 0.2em;
                     }
 
-                    .palette-source-link .source-arrow {
-                        font-size: 0.65rem;
-                        line-height: 1;
-                        display: inline-block;
-                        transition: transform 150ms ease;
+                    .swatch-instruction-hint,
+                    .palette-source-link {
+                        font: var(--type-role-label-font);
+                        letter-spacing: var(--type-role-label-track);
                     }
 
-                    .palette-source-link:hover {
-                        color: rgba(30, 30, 30, 0.85);
-                        border-bottom-color: rgba(30, 30, 30, 0.75);
-                    }
-
-                    .palette-source-link:hover .source-arrow {
-                        transform: translate(1px, -1px);
-                    }
-
-                    .global-counter-external {
-                        position: absolute;
-                        bottom: max(20px, env(safe-area-inset-bottom));
-                        left: 50%;
-                        transform: translateX(-50%);
-                        font-family: var(--font-ui);
-                        font-size: 0.72rem;
-                        font-weight: 700;
-                        color: color-mix(in srgb, var(--color-surface) 68%, transparent);
-                        letter-spacing: 0.14em;
+                    .viewer-footer {
                         display: flex;
-                        gap: 0.4rem;
                         align-items: center;
-                        padding: 0.55rem 0.8rem;
-                        border: 1px solid color-mix(in srgb, var(--color-surface) 22%, transparent);
-                        border-radius: 999px;
-                        background: rgba(10, 10, 10, 0.76);
-                        backdrop-filter: blur(10px);
-                        pointer-events: none;
+                        justify-content: space-between;
+                        border-top: 1px solid currentColor;
+                        padding-top: 0.75rem;
                     }
 
-                    .global-counter-external .current {
-                        color: white;
-                        font-weight: bold;
+                    .viewer-count {
+                        font-variant-numeric: tabular-nums;
                     }
 
-                    .global-counter-external .separator {
-                        opacity: 0.4;
+                    .moodboard-polaroid-overlay .palette-extractor-swatch {
+                        border: 1px solid var(--viewer-ink);
+                        transition: none;
+                    }
+
+                    .moodboard-polaroid-overlay .palette-extractor-swatch:is(:hover, :focus-visible) {
+                        border-radius: 0;
+                        box-shadow: none;
+                        outline: 2px solid var(--viewer-ink);
+                        outline-offset: 2px;
+                    }
+
+                    .moodboard-polaroid-overlay a:focus-visible {
+                        outline: 2px solid var(--viewer-ink);
+                        outline-offset: 2px;
+                    }
+
+                    @container (max-width: 23rem) {
+                        .caption-copy {
+                            flex: 1 0 100%;
+                            min-height: 3rem;
+                            text-align: center;
+                        }
+                        .lightbox-palette-container {
+                            margin-inline: auto;
+                        }
                     }
 
                     .global-nav-btn {
@@ -855,18 +775,17 @@ export default function MoodboardPolaroidViewer({
                         width: 52px;
                         height: 52px;
                         padding: 0;
-                        border: 2px solid #111111;
+                        border: 2px solid currentColor;
                         border-radius: 999px;
-                        background: color-mix(in srgb, var(--color-surface) 96%, transparent);
-                        color: #111111;
-                        box-shadow: 0 4px 0 rgba(17, 17, 17, 0.95);
+                        background: var(--viewer-paper);
+                        color: var(--viewer-ink);
                         display: flex;
                         align-items: center;
                         justify-content: center;
                         cursor: pointer;
                         touch-action: manipulation;
                         -webkit-tap-highlight-color: transparent;
-                        transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+                        transition: transform 150ms ease;
                         z-index: 10060;
                     }
 
@@ -884,19 +803,19 @@ export default function MoodboardPolaroidViewer({
 
                     .global-nav-btn:hover:not(:disabled),
                     .close-viewer-btn:hover {
-                        background: var(--color-surface);
+                        background: var(--viewer-ink);
+                        color: var(--viewer-paper);
                         transform: translateY(-50%) translateY(-2px);
-                        box-shadow: 0 6px 0 rgba(17, 17, 17, 0.95);
                     }
 
                     .global-nav-btn:active:not(:disabled) {
                         transform: translateY(-50%) translateY(2px);
-                        box-shadow: 0 2px 0 rgba(17, 17, 17, 0.95);
                     }
 
                     .global-nav-btn:focus-visible,
                     .close-viewer-btn:focus-visible {
-                        outline: 3px solid var(--color-primary-text);
+                        outline: 3px solid var(--viewer-ink);
+                        box-shadow: 0 0 0 7px var(--viewer-paper);
                         outline-offset: 4px;
                     }
 
@@ -920,18 +839,17 @@ export default function MoodboardPolaroidViewer({
                         width: 52px;
                         height: 52px;
                         padding: 0;
-                        border: 2px solid #111111;
+                        border: 2px solid currentColor;
                         border-radius: 999px;
-                        background: color-mix(in srgb, var(--color-surface) 96%, transparent);
-                        color: #111111;
-                        box-shadow: 0 4px 0 rgba(17, 17, 17, 0.95);
+                        background: var(--viewer-paper);
+                        color: var(--viewer-ink);
                         display: flex;
                         align-items: center;
                         justify-content: center;
                         cursor: pointer;
                         touch-action: manipulation;
                         -webkit-tap-highlight-color: transparent;
-                        transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+                        transition: transform 150ms ease;
                         z-index: 10060;
                     }
 
@@ -941,7 +859,6 @@ export default function MoodboardPolaroidViewer({
 
                     .close-viewer-btn:active {
                         transform: translateY(2px);
-                        box-shadow: 0 2px 0 rgba(17, 17, 17, 0.95);
                     }
 
                     @media (max-width: 900px) {
@@ -958,20 +875,6 @@ export default function MoodboardPolaroidViewer({
                             top: max(12px, env(safe-area-inset-top));
                         }
 
-                        .lightbox-caption {
-                            flex-direction: row;
-                            justify-content: space-between;
-                            align-items: center;
-                            gap: 0.75rem;
-                        }
-
-                        .hovered-swatch-name {
-                            font-size: 0.82rem;
-                        }
-
-                        .lightbox-title {
-                            font-size: 0.78rem;
-                        }
                     }
 
                     @media (max-width: 560px) {

@@ -58,3 +58,49 @@ test("system light mode survives navigation when site storage is blocked", async
   expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe("light");
   expect(await headerBackground(page)).toBe(background);
 });
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 834, height: 1112 },
+  { width: 1440, height: 1000 },
+]) {
+  test(`About keeps its published canvas on every transition frame at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const publication = {
+      tokens: {}, version: 1,
+      theme: { background: '#2d0674', foreground: '#85ffd6', corners: { style: 'rounded', radii: {} } },
+    };
+    await page.addInitScript(value => localStorage.setItem('abodid-published-design-tokens-v1', JSON.stringify(value)), publication);
+    await page.goto('/work', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => typeof history.state?.index === 'number');
+    await page.evaluate(() => {
+      const samples: Array<{ phase: string; canvas: string; body: string; main: string }> = [];
+      (window as any).aboutCanvasSamples = samples;
+      const sample = (phase: string) => {
+        if (document.body?.dataset.pagePath !== '/about') return;
+        samples.push({
+          phase,
+          canvas: getComputedStyle(document.documentElement).backgroundColor,
+          body: getComputedStyle(document.body).backgroundColor,
+          main: getComputedStyle(document.querySelector('.story-about-main')!).backgroundColor,
+        });
+      };
+      // The route loader reads layout in its capture listener. Read immediately
+      // afterward too, to catch a transition already started by unthemed paint.
+      document.addEventListener('astro:after-swap', () => sample('after-swap'), true);
+      let frames = 0;
+      const observe = () => {
+        sample('frame');
+        if (++frames < 90) requestAnimationFrame(observe);
+        else (window as any).aboutCanvasSamplesDone = true;
+      };
+      requestAnimationFrame(observe);
+    });
+    await page.locator('a[href="/about"]').first().evaluate((link: HTMLAnchorElement) => link.click());
+    await expect(page.locator('#about-name')).toBeVisible();
+    await page.waitForFunction(() => (window as any).aboutCanvasSamplesDone);
+    const samples = await page.evaluate(() => (window as any).aboutCanvasSamples as Array<{ phase: string; canvas: string; body: string; main: string }>);
+    expect(samples.length).toBeGreaterThan(5);
+    expect(samples.filter(sample => sample.body !== 'rgb(45, 6, 116)' || sample.canvas !== sample.body || sample.main !== sample.body)).toEqual([]);
+  });
+}

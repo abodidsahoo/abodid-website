@@ -38,3 +38,20 @@
         justify-self: end;
     }
 }
+
+.moodboard-load-more {
+    display: block;
+    min-height: 44px;
+    margin: 1rem auto;
+    padding: 0.5rem 1rem;
+    border: 1px solid currentColor;
+    background: var(--site-palette-paper, var(--ui-field-bg));
+    color: var(--site-palette-ink, var(--ui-field-text));
+    font: var(--type-role-ui-font);
+    letter-spacing: var(--type-role-ui-track);
+    cursor: pointer;
+}
+.moodboard-load-more:focus-visible {
+    outline: 3px solid var(--ui-focus-ring);
+    outline-offset: 3px;
+}

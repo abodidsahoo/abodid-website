@@ -46,15 +46,15 @@ const cornerFields = SITE_CORNER_FIELDS.map(({ name, min, max }) => ({ name, min
       return isColour(text) || /^-?\d+(\.\d+)?$/.test(text);
     };
 
-    const applyPublication = () => {
-      const root = document.documentElement;
+    const applyPublication = (root = document.documentElement) => {
+      const isLiveRoot = root === document.documentElement;
       const theme = previewTheme === undefined ? publication?.theme : previewTheme;
       const useTheme = root.hasAttribute("data-site-theme-enabled") && hasPalette(theme);
       root.toggleAttribute("data-sharp-corners", theme?.corners?.style === "sharp");
       root.toggleAttribute("data-site-palette", useTheme);
       root.toggleAttribute("data-divider-navigation", !cornersOnly && theme?.header_footer_style === "lines");
       for (const name of appliedNames) root.style.removeProperty(name);
-      appliedNames = [];
+      if (isLiveRoot) appliedNames = [];
 
       const tokens = publication?.tokens;
       const radii = theme?.corners?.radii;
@@ -85,8 +85,10 @@ const cornerFields = SITE_CORNER_FIELDS.map(({ name, min, max }) => ({ name, min
         }
       }
 
-      appliedNames = Object.keys(properties);
-      for (const name of appliedNames) root.style.setProperty(name, String(properties[name]));
+      const names = Object.keys(properties);
+      for (const name of names) root.style.setProperty(name, String(properties[name]));
+      if (!isLiveRoot) return;
+      appliedNames = names;
       if (cornersOnly) return;
       const styles = getComputedStyle(root);
       const cursorSvg = editorialCursorSvg.replace(/\{(background|secondary|text|button)\}/g, (_match, role) => {
@@ -170,6 +172,13 @@ const cornerFields = SITE_CORNER_FIELDS.map(({ name, min, max }) => ({ name, min
       }
     };
 
+    document.addEventListener("astro:before-swap", (event) => {
+      // Astro replaces root attributes, including inline palette tokens. Prepare
+      // the incoming root before it is attached: loading cleanup reads layout
+      // immediately after the swap and could otherwise start a transition from
+      // the bundled palette to the publication, flashing the page's outer gutters.
+      applyPublication(event.newDocument.documentElement);
+    });
     document.addEventListener("astro:after-swap", () => {
       applyPublication();
       void refresh();

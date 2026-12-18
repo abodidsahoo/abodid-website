@@ -11,13 +11,15 @@
     // Also covers server-rendered pages and links added by a client-side filter.
     fetch(config.catalog, { priority: "low" }).then(response => response.ok ? response.json() : {}).then(addHeadings).catch(() => {});
   }
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const handoffKey = "site-destination-handoff";
   const siteHosts = new Set(["abodid.com", "www.abodid.com", "lab.abodid.com", "curation.abodid.com", "photos.abodid.com", "podcast.abodid.com"]);
   let active;
-  let frame;
   let slowTimer;
   let hydration;
+  let repaint;
+  let shapeId = 0;
+  const masked = new Map();
+  const shapeSelector = "figure,picture,img,video,canvas,iframe,h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,button,input,select,textarea";
   let nativeSource;
 
   const pathKey = url => url.origin + (url.pathname.replace(/\/+$/, "") || "/") + url.search;
@@ -29,18 +31,98 @@
     return !/\.(?:pdf|zip|gz|dmg|exe|docx?|xlsx?|pptx?|csv|tsv|ics|vcf|epub|json|xml|rss|txt|md|css|m?js|wasm|woff2?|ttf|otf|svg|jpe?g|png|webp|avif|gif|ico|heic|mp[34]|webm|mov|wav|m4a|glb|gltf)$/i.test(to.pathname);
   }
 
-  function titleFor(url, link) {
+  // Titles are browser metadata only. Never lift a clicked card's copy into the loader.
+  function titleFor(url) {
     const path = url.pathname.replace(/\/+$/, "") || "/";
-    const local = headings.get(pathKey(url)) || headings.get(path);
-    const card = link?.querySelector("h1,h2,h3,h4,[data-destination-heading]");
-    const title = clean(link?.dataset.destinationTitle) || local || clean(card?.textContent);
-    if (title) return title;
-    const label = clean(link?.getAttribute("aria-label") || link?.textContent)?.replace(/^[←↗→\s]+|[↗→\s]+$/gu, "");
-    if (label && label.length < 100 && !/^(?:read|view|see|open|explore|learn|go|visit|back|next|previous|more|here|continue|return|book)\b/i.test(label)) return label;
-    let slug = path.split("/").pop() || "Home";
-    try { slug = decodeURIComponent(slug); } catch { /* Keep the original path segment. */ }
-    return slug.replace(/\.html?$/i, "").replace(/[-_]+/g, " ").replace(/^./u, char => char.toLocaleUpperCase());
+    return headings.get(pathKey(url)) || headings.get(path) || "Loading page…";
   }
+
+  const mainFor = doc => doc.querySelector("main, [role=main], .admin-wrapper");
+
+  // Use the actual DOM and its styles. There are no route presets, viewport
+  // guesses, cloned documents, or cached coordinates to become out of date.
+  function prepare(doc, stage = "incoming") {
+    const main = mainFor(doc);
+    if (!main || masked.has(main)) return main;
+    const record = { attributes: {}, targets: new Map() };
+    for (const name of ["aria-busy", "aria-hidden", "inert", "data-destination-stage"]) record.attributes[name] = main.getAttribute(name);
+    masked.set(main, record);
+    main.setAttribute("aria-busy", "true");
+    main.setAttribute("aria-hidden", "true");
+    main.setAttribute("inert", "");
+    main.dataset.destinationStage = stage;
+    coverTargets(main);
+    return main;
+  }
+
+  function coverTargets(main) {
+    const record = masked.get(main);
+    if (!record) return [];
+    for (const target of main.querySelectorAll(shapeSelector)) {
+      if (target.closest("template,[hidden],#destination-view") || target.parentElement?.closest("[data-destination-covered]")) continue;
+      if (!record.targets.has(target)) {
+        record.targets.set(target, target.style.getPropertyValue("--destination-delay"));
+        target.dataset.destinationCovered = String(++shapeId);
+      }
+    }
+    return [...record.targets.keys()].filter(target => target.isConnected);
+  }
+
+  function rectangles(target) {
+    const bounds = target.getBoundingClientRect();
+    if (bounds.width < 1 || bounds.height < 1 || bounds.bottom <= 0 || bounds.top >= innerHeight) return [];
+    if (!target.matches("h1,h2,h3,h4,h5,h6,p,li,dt,dd,label") || target.querySelector("input,select,textarea")) return [bounds];
+    // Text-node ranges preserve the real font, wrapping, indentation and final
+    // line length. Selecting an inline wrapper would also return its whole box.
+    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+    const lines = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (rect.width < 1 || rect.height < 1 || rect.bottom <= 0 || rect.top >= innerHeight) continue;
+        const line = lines.find(line => Math.abs(line.y - rect.y) < 2 && Math.abs(line.height - rect.height) < 2);
+        if (line) {
+          const right = Math.max(line.x + line.width, rect.right);
+          line.x = Math.min(line.x, rect.x);
+          line.width = right - line.x;
+        } else lines.push({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+      }
+    }
+    return lines;
+  }
+
+  function paint(view) {
+    if (active !== view || !view.main?.isConnected || !view.dialog.isConnected) return;
+    const content = view.dialog.querySelector(".destination-content");
+    const fragment = document.createDocumentFragment();
+    for (const target of coverTargets(view.main)) {
+      const rects = rectangles(target);
+      if (!rects.length) continue;
+      const delay = Math.round(Math.max(0, Math.min(1, rects[0].y / innerHeight)) * 60);
+      target.style.setProperty("--destination-delay", delay + "ms");
+      target.setAttribute("data-destination-visible", "");
+      const radius = getComputedStyle(target).borderRadius;
+      for (const rect of rects) {
+        const shape = document.createElement("i");
+        shape.className = "destination-shape";
+        shape.dataset.destinationFor = target.dataset.destinationCovered;
+        shape.style.cssText = `left:${rect.x}px;top:${rect.y}px;width:${rect.width}px;height:${rect.height}px;border-radius:${radius};--destination-delay:${delay}ms`;
+        fragment.append(shape);
+      }
+    }
+    content.replaceChildren(fragment);
+  }
+
+  function schedulePaint() {
+    cancelAnimationFrame(repaint);
+    const view = active;
+    if (view && view.phase !== "revealing") repaint = requestAnimationFrame(() => paint(view));
+  }
+  window.addEventListener("resize", schedulePaint, { passive: true });
+  window.addEventListener("scroll", schedulePaint, { passive: true });
 
   function remember() {
     const heading = document.querySelector("main h1, [role=main] h1") || document.querySelector("body h1");
@@ -63,87 +145,116 @@
   }, true);
 
   function clear() {
-    cancelAnimationFrame(frame);
     clearTimeout(slowTimer);
+    cancelAnimationFrame(repaint);
     hydration?.abort();
     hydration = undefined;
+    active?.observer?.disconnect();
+    active?.resize?.disconnect();
     if (active?.dialog.open) active.dialog.close();
     active?.dialog.remove();
     active = undefined;
+    for (const [main, record] of masked) {
+      for (const [name, value] of Object.entries(record.attributes)) {
+        if (value === null) main.removeAttribute(name);
+        else main.setAttribute(name, value);
+      }
+      for (const [target, delay] of record.targets) {
+        target.removeAttribute("data-destination-covered");
+        target.removeAttribute("data-destination-visible");
+        if (delay) target.style.setProperty("--destination-delay", delay);
+        else target.style.removeProperty("--destination-delay");
+      }
+    }
+    masked.clear();
     document.documentElement.removeAttribute("data-destination-pending");
   }
 
-  function show(url, source, title = titleFor(url, source?.closest?.("a[href], area[href]")), startedAt = Date.now()) {
-    if (active?.url.href === url.href && active.dialog.isConnected) return active;
-    clear();
+  function mountDialog(view) {
     const dialog = document.createElement("dialog");
     dialog.id = "destination-view";
-    dialog.setAttribute("aria-labelledby", "destination-view-title");
-    dialog.setAttribute("aria-describedby", "destination-view-status");
-    dialog.dataset.layout = /\/(?:blog|obsidian-vault|system-manual|research-papers)\/.+/.test(url.pathname) ? "article" : "grid";
-    dialog.innerHTML = '<div class="destination-line" aria-hidden="true"><i></i></div><div class="destination-content"><h1 id="destination-view-title" tabindex="-1" autofocus></h1><div class="destination-status"><span id="destination-view-status">Loading page…</span><a data-destination-retry hidden>Reload page</a></div><div class="destination-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>';
-    dialog.querySelector("h1").textContent = title;
+    dialog.setAttribute("aria-label", "Loading page");
+    dialog.dataset.phase = view.phase;
+    dialog.innerHTML = '<span class="destination-sr-only" tabindex="-1" autofocus>Loading page…</span><div class="destination-content" aria-busy="true" aria-hidden="true" inert></div><div class="destination-status" hidden><span>This page is taking a little longer.</span><a data-destination-retry>Reload page</a></div>';
     const retry = dialog.querySelector("a");
-    retry.href = url.href;
+    retry.href = view.url.href;
     retry.addEventListener("click", event => {
       event.preventDefault();
-      if (location.href === url.href) location.reload();
-      else location.assign(url.href);
+      if (location.href === view.url.href) location.reload();
+      else location.assign(view.url.href);
     });
-    dialog.addEventListener("cancel", event => {
-      event.preventDefault();
-      history.back();
-    });
+    dialog.addEventListener("cancel", event => { event.preventDefault(); history.back(); });
     (document.body || document.documentElement).append(dialog);
-    document.documentElement.setAttribute("data-destination-pending", "");
     dialog.showModal();
-    const view = { url, title, dialog, startedAt, fraction: .07 };
+    view.dialog = dialog;
+    clearTimeout(slowTimer);
+    slowTimer = setTimeout(() => { dialog.querySelector(".destination-status").hidden = false; }, Math.max(0, 8000 - (Date.now() - view.startedAt)));
+  }
+
+  function show(url, source, title = titleFor(url), startedAt = Date.now()) {
+    if (active?.url.href === url.href && active.dialog.isConnected) return active;
+    clear();
+    const view = { url, title, startedAt, phase: "outgoing", main: prepare(document, "outgoing") };
     active = view;
-    const bar = dialog.querySelector(".destination-line i");
-    const start = performance.now() - Math.max(0, Date.now() - startedAt);
-    // Continuous elapsed-time curve. It has a fast first response and no timed steps or reset.
-    function advance(now) {
-      if (active !== view || reducedMotion.matches) return;
-      const distance = 1 - .93 / (1 + Math.log1p(Math.max(0, now - start) / 340));
-      bar.style.transform = "scaleX(" + distance + ")";
-      view.fraction = distance;
-      frame = requestAnimationFrame(advance);
-    }
-    if (!reducedMotion.matches) frame = requestAnimationFrame(advance);
-    slowTimer = setTimeout(() => { retry.hidden = false; }, Math.max(0, 8000 - (Date.now() - startedAt)));
+    document.documentElement.setAttribute("data-destination-pending", "");
+    mountDialog(view);
+    paint(view);
     return view;
   }
 
-  function arrived() {
-    const main = document.querySelector("main, [role=main], .admin-wrapper") || document.body;
-    const islands = main?.querySelectorAll('astro-island[client="only"][ssr]') || [];
-    // Keep a title on screen for pages whose entire main area is a client-only app.
-    const readable = !islands.length || [...main.querySelectorAll("h1,h2,p,article,form,canvas,img,video,astro-island:not([ssr])")]
-      .some(node => !node.closest("template, [hidden], #destination-view") && node.getClientRects().length > 0);
-    if (readable) {
-      const view = active;
-      clear();
+  async function arrived() {
+    const main = mainFor(document) || document.body;
+    const view = active;
+    if (!view) {
       remember();
-      if (main) markPendingImages(main);
-      if (view && !reducedMotion.matches) {
-        const line = document.createElement("div");
-        line.className = "destination-finish";
-        line.setAttribute("aria-hidden", "true");
-        document.body.append(line);
-        const motion = line.animate([
-          { transform: "scaleX(" + view.fraction + ")", opacity: 1 },
-          { transform: "scaleX(1)", opacity: 1, offset: .68 },
-          { transform: "scaleX(1)", opacity: 0 },
-        ], { duration: 190, easing: "ease-out" });
-        motion.finished.then(() => line.remove(), () => line.remove());
-      }
+      markPendingImages(main);
       return;
     }
-    const pending = active;
-    if (!pending || !pending.dialog.isConnected) show(new URL(location.href), null, pending?.title || clean(document.title), pending?.startedAt);
+    if (view.settling === main) return;
+    view.settling = main;
+    view.main = prepare(document) || main;
+    view.phase = "incoming";
+    if (!view.dialog.isConnected) mountDialog(view);
+    else view.dialog.dataset.phase = "incoming";
+    // Remove the old page's strips before measuring the new page. Wait for its
+    // real typography and visible apps so a fallback layout is never advertised.
+    view.dialog.querySelector(".destination-content").replaceChildren();
     hydration?.abort();
     hydration = new AbortController();
-    for (const island of islands) island.addEventListener("astro:hydrate", arrived, { once: true, signal: hydration.signal });
+    const { signal } = hydration;
+    view.observer = new MutationObserver(() => { coverTargets(main); schedulePaint(); });
+    view.observer.observe(main, { childList: true, subtree: true });
+    const pending = [...main.querySelectorAll("astro-island[ssr]")].filter(island => {
+      if (!/^(?:load|only|visible)$/.test(island.getAttribute("client") || "")) return false;
+      const range = document.createRange();
+      range.selectNodeContents(island);
+      const rect = range.getBoundingClientRect();
+      return island.getAttribute("client") === "only" || (rect.bottom > 0 && rect.top < innerHeight);
+    });
+    const hydrated = pending.map(island => new Promise(resolve => {
+      island.addEventListener("astro:hydrate", resolve, { once: true, signal });
+      signal.addEventListener("abort", resolve, { once: true });
+    }));
+    await Promise.all([document.fonts?.ready, ...hydrated]);
+    if (signal.aborted || active !== view || !main.isConnected) return;
+    // Both layers use the same measured elements: the short crossfade changes
+    // opacity only. No skeleton width, height, grid or typography can move them.
+    paint(view);
+    markPendingImages(main);
+    view.phase = "revealing";
+    main.dataset.destinationStage = "revealing";
+    view.dialog.dataset.phase = "revealing";
+    const animations = [...main.querySelectorAll("[data-destination-visible]")].flatMap(target => target.getAnimations());
+    await Promise.allSettled(animations.map(animation => animation.finished));
+    if (signal.aborted || active !== view) return;
+    clear();
+    remember();
+    const focus = main.querySelector("h1") || main;
+    if (!focus.hasAttribute("tabindex")) {
+      focus.setAttribute("tabindex", "-1");
+      focus.focus({ preventScroll: true });
+      focus.removeAttribute("tabindex");
+    } else focus.focus({ preventScroll: true });
   }
 
   // A new document can take over a native navigation before its app or body is ready.
@@ -158,7 +269,7 @@
     }
   } catch { /* An ordinary direct visit needs no handoff. */ }
 
-  window.siteDestination = { isPage, show, clear, arrived, carry, remember };
+  window.siteDestination = { isPage, show, clear, arrived, carry, remember, prepare };
   document.addEventListener("DOMContentLoaded", arrived, { once: true });
   window.addEventListener("pageshow", event => { if (event.persisted) { clear(); remember(); } });
   window.addEventListener("pagehide", () => {

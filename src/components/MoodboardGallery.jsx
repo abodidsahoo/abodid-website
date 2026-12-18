@@ -247,7 +247,9 @@ const DISCOVERY_PALETTES = [
 
 // Balanced middle-ground similarity cutoff (strict enough to prevent cross-hue bleed, wide enough for rich galleries)
 const MOOD_SIMILARITY_CUTOFF = 21;
-const FUZZY_COLOR_RESULT_FLOOR = 24;
+const FUZZY_COLOR_RESULT_FLOOR = 100;
+const GALLERY_BATCH_SIZE = 100;
+const DRAG_PREVIEW_SIZE = 50;
 const MIN_DISPLAY_ASPECT_RATIO = 0.35;
 const MAX_DISPLAY_ASPECT_RATIO = 3.5;
 
@@ -336,8 +338,8 @@ function MoodboardImage({ item, index, isLoaded, aspectRatio, onReady }) {
             src={item.thumbnailUrl}
             alt={item.title}
             loading={index < 8 ? 'eager' : 'lazy'}
-            fetchpriority={index < 4 ? 'high' : 'low'}
-            decoding={index < 8 ? 'sync' : 'async'}
+            fetchpriority={index < 2 ? 'high' : undefined}
+            decoding="async"
             onLoad={(event) => onReady(item, event.currentTarget)}
             className={`boudoir-photo-img ${isLoaded ? 'is-loaded' : ''}`}
             style={aspectRatio ? { aspectRatio: String(aspectRatio) } : undefined}
@@ -461,6 +463,7 @@ function MoodboardGalleryContent({
     const [selectedSwatch, setSelectedSwatch] = useState(null); // { hex, name, lab, hsl }
     const [searchQuery, setSearchQuery] = useState('');
     const [scrubbingColor, setScrubbingColor] = useState(null); // live preview during drag
+    const [galleryWindow, setGalleryWindow] = useState({ key: '', count: GALLERY_BATCH_SIZE });
     const [loadedImages, setLoadedImages] = useState(() => new Set());
     const [resolvedAspectRatios, setResolvedAspectRatios] = useState(() => ({}));
     const [thumbPos, setThumbPos] = useState(null); // float 0..1
@@ -482,9 +485,39 @@ function MoodboardGalleryContent({
     const interactionSourceRef = useRef('none');
     const bounceTimerRef = useRef(null);
     const lastPosRef = useRef(0.5);
+    const lastCommittedPositionRef = useRef(0.5);
     const pendingColorRef = useRef(null);
     const gridStageRef = useRef(null);
+    const loadMoreRef = useRef(null);
+    const previewFrameRef = useRef(null);
+    const previewTimeRef = useRef(0);
+    const skipFilterAnimationRef = useRef(false);
     const deferredSearchQuery = useDeferredValue(searchQuery);
+    const previewSwatch = useMemo(() => scrubbingColor
+        ? { ...scrubbingColor, lab: rgbToLab(...parseColorToRgb(scrubbingColor.hex)) }
+        : selectedSwatch, [scrubbingColor, selectedSwatch]);
+    const deferredSelectedSwatch = useDeferredValue(previewSwatch);
+
+    // Keep the thumb and name immediate. Coalesce rapid pointer movement and
+    // cap catalogue updates at roughly 12 per second while dragging.
+    const scheduleColorPreview = (sampled) => {
+        pendingColorRef.current = sampled;
+        if (previewFrameRef.current !== null) return;
+        const update = (now) => {
+            if (now - previewTimeRef.current < 80) {
+                previewFrameRef.current = requestAnimationFrame(update);
+                return;
+            }
+            previewFrameRef.current = null;
+            previewTimeRef.current = now;
+            setScrubbingColor(pendingColorRef.current);
+        };
+        previewFrameRef.current = requestAnimationFrame(update);
+    };
+
+    useEffect(() => () => {
+        if (previewFrameRef.current !== null) cancelAnimationFrame(previewFrameRef.current);
+    }, []);
 
     const changeSearchQuery = useCallback((value) => {
         semanticRequestRef.current?.abort();
@@ -618,6 +651,7 @@ function MoodboardGalleryContent({
                 (p) => p.hex.toLowerCase() === hex.toLowerCase(),
             );
             const name = customName || matchedPreset?.name || getClosestNamedColor(r, g, b);
+            setGalleryWindow({ key: '', count: GALLERY_BATCH_SIZE });
             setSelectedSwatch({ hex, name, lab, hsl });
             setScrubbingColor(null);
             setActiveId(null);
@@ -631,10 +665,18 @@ function MoodboardGalleryContent({
     }, [scrollToTop, syncUrl]);
 
     const clearColorFilter = useCallback(() => {
+        skipFilterAnimationRef.current = true;
         setSelectedSwatch(null);
         setScrubbingColor(null);
         setThumbPos(null);
         interactionSourceRef.current = 'none';
+        if (previewFrameRef.current !== null) cancelAnimationFrame(previewFrameRef.current);
+        previewFrameRef.current = null;
+        lastPosRef.current = 0.5;
+        pendingColorRef.current = null;
+        setHoverInfo(null);
+        setIsBouncing(false);
+        if (bounceTimerRef.current) clearTimeout(bounceTimerRef.current);
     }, []);
 
     const clearDiscoveryFilters = useCallback(() => {
@@ -649,6 +691,7 @@ function MoodboardGalleryContent({
                 const pos = findClosestGradientPos(selectedSwatch.lab);
                 const dir = pos >= (lastPosRef.current ?? 0.5) ? 'right' : 'left';
                 lastPosRef.current = pos;
+                lastCommittedPositionRef.current = pos;
                 setThumbPos(pos);
                 triggerElasticBounce(dir);
             }
@@ -670,13 +713,15 @@ function MoodboardGalleryContent({
         startXRef.current = e.clientX;
         isDraggingRef.current = false;
         setIsDragging(false);
-        setHoverInfo(null);
+        setHoverInfo({ pos: t, hex: sampled.hex, name: sampled.name });
 
         lastPosRef.current = t;
         pendingColorRef.current = sampled;
         interactionSourceRef.current = 'gradient';
 
         setThumbPos(t);
+        setScrubbingColor(sampled);
+        setGalleryWindow({ key: '', count: GALLERY_BATCH_SIZE });
         setBounceDirection(dir);
 
         try {
@@ -689,6 +734,7 @@ function MoodboardGalleryContent({
         const rect = trackRectRef.current || gradientRef.current.getBoundingClientRect();
         const t = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
         const sampled = sampleGradientColor(t);
+        setHoverInfo({ pos: t, hex: sampled.hex, name: sampled.name });
 
         if (isPointerDownRef.current) {
             const dist = Math.abs(e.clientX - startXRef.current);
@@ -705,13 +751,14 @@ function MoodboardGalleryContent({
             pendingColorRef.current = sampled;
             interactionSourceRef.current = 'gradient';
             setThumbPos(t);
-        } else {
-            setHoverInfo({ pos: t, hex: sampled.hex, name: sampled.name });
+            scheduleColorPreview(sampled);
         }
     };
 
     const handlePointerUp = (e) => {
         if (isPointerDownRef.current) {
+            if (previewFrameRef.current !== null) cancelAnimationFrame(previewFrameRef.current);
+            previewFrameRef.current = null;
             const wasDragging = isDraggingRef.current;
             isPointerDownRef.current = false;
             isDraggingRef.current = false;
@@ -722,12 +769,27 @@ function MoodboardGalleryContent({
             } catch (err) { }
 
             if (pendingColorRef.current) {
+                lastCommittedPositionRef.current = lastPosRef.current;
                 handleSelectColorFilter(pendingColorRef.current.hex, pendingColorRef.current.name, true);
             }
             if (wasDragging) {
                 triggerElasticBounce();
             }
         }
+    };
+
+    const handlePointerCancel = () => {
+        if (previewFrameRef.current !== null) cancelAnimationFrame(previewFrameRef.current);
+        previewFrameRef.current = null;
+        isPointerDownRef.current = false;
+        isDraggingRef.current = false;
+        trackRectRef.current = null;
+        pendingColorRef.current = null;
+        setIsDragging(false);
+        setScrubbingColor(null);
+        setHoverInfo(null);
+        setThumbPos(selectedSwatch ? lastCommittedPositionRef.current : null);
+        lastPosRef.current = selectedSwatch ? lastCommittedPositionRef.current : 0.5;
     };
 
     const handlePointerLeave = () => {
@@ -757,6 +819,7 @@ function MoodboardGalleryContent({
 
         e.preventDefault();
         lastPosRef.current = nextPos;
+        lastCommittedPositionRef.current = nextPos;
         interactionSourceRef.current = 'gradient';
         const sampled = sampleGradientColor(nextPos);
         setThumbPos(nextPos);
@@ -766,9 +829,9 @@ function MoodboardGalleryContent({
 
     // Filter by expanded similarity and sort sequentially: closest match at the top.
     const colorFilteredPhotos = useMemo(() => {
-        if (!selectedSwatch) return photos;
+        if (!deferredSelectedSwatch) return photos;
 
-        const targetLab = selectedSwatch.lab;
+        const targetLab = deferredSelectedSwatch.lab;
         const rankedMatches = [];
 
         for (const item of photos) {
@@ -788,7 +851,7 @@ function MoodboardGalleryContent({
             : rankedMatches.slice(0, FUZZY_COLOR_RESULT_FLOOR);
 
         return matches.map((m) => m.item);
-    }, [photos, selectedSwatch, getPhotoPalette]);
+    }, [photos, deferredSelectedSwatch, getPhotoPalette]);
 
     // Search and colour filtering form one intersection.
     // Preserve the colour-similarity order when a swatch is active.
@@ -797,8 +860,34 @@ function MoodboardGalleryContent({
         if (!semanticActive) return colorFilteredPhotos.filter((item) => matchesMoodboardQuery(item, deferredSearchQuery));
         const rank = new Map(semanticResult.items.map((item, index) => [item.id, index]));
         const matches = colorFilteredPhotos.filter((item) => rank.has(item.id));
-        return selectedSwatch ? matches : matches.sort((a, b) => rank.get(a.id) - rank.get(b.id));
-    }, [colorFilteredPhotos, deferredSearchQuery, semanticActive, semanticResult, selectedSwatch]);
+        return deferredSelectedSwatch ? matches : matches.sort((a, b) => rank.get(a.id) - rank.get(b.id));
+    }, [colorFilteredPhotos, deferredSearchQuery, semanticActive, semanticResult, deferredSelectedSwatch]);
+
+    const galleryKey = [
+        deferredSearchQuery, deferredSelectedSwatch?.hex || '',
+        semanticActive ? semanticResult.generatedAt : '',
+    ].join('|');
+    const visibleCount = scrubbingColor ? DRAG_PREVIEW_SIZE
+        : galleryWindow.key === galleryKey ? galleryWindow.count : GALLERY_BATCH_SIZE;
+    const visiblePhotos = useMemo(() => filteredPhotos.slice(0, visibleCount), [filteredPhotos, visibleCount]);
+    const hasMorePhotos = !scrubbingColor && visibleCount < filteredPhotos.length;
+    const loadMorePhotos = useCallback(() => {
+        setGalleryWindow(previous => ({
+            key: galleryKey,
+            count: Math.min(filteredPhotos.length,
+                (previous.key === galleryKey ? previous.count : GALLERY_BATCH_SIZE) + GALLERY_BATCH_SIZE),
+        }));
+    }, [galleryKey, filteredPhotos.length]);
+
+    useEffect(() => {
+        const sentinel = loadMoreRef.current;
+        if (!hasMorePhotos || !sentinel || !('IntersectionObserver' in window)) return undefined;
+        const observer = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) loadMorePhotos();
+        }, { rootMargin: '1500px 0px' });
+        observer.observe(sentinel);
+        return () => observer.disconnect();
+    }, [hasMorePhotos, loadMorePhotos]);
 
     const filterSignature = [
         deferredSearchQuery.trim().toLocaleLowerCase(),
@@ -807,6 +896,11 @@ function MoodboardGalleryContent({
     ].join('|');
 
     useEffect(() => {
+        if (skipFilterAnimationRef.current) {
+            skipFilterAnimationRef.current = false;
+            return undefined;
+        }
+        if (isPointerDownRef.current) return undefined;
         const stage = gridStageRef.current;
         if (!stage || typeof window === 'undefined') return undefined;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -852,7 +946,59 @@ function MoodboardGalleryContent({
         }
     }, [deepLinkParam, photos]);
 
-    const displayColor = scrubbingColor || selectedSwatch;
+    // Reuse the photo tree during urgent control updates. Restoring the full
+    // catalogue can then render at lower priority without holding up the reset.
+    const photoCards = useMemo(() => visiblePhotos.map((item, index) => {
+                        const palette = getPhotoPalette(item);
+                        const dominantBg = palette?.dominantHex || '#eadfce';
+                        const aspectRatio = resolvedAspectRatios[item.id] || getItemAspectRatio(item);
+                        const isLoaded = loadedImages.has(item.id);
+
+                        return (
+                            <figure
+                                className="boudoir-static-card"
+                                key={item.id}
+                                style={{
+                                    backgroundColor: dominantBg,
+                                    ...(aspectRatio ? { aspectRatio: String(aspectRatio) } : {}),
+                                }}
+                            >
+                                <div
+                                    className="card-image-wrap"
+                                    style={aspectRatio ? { aspectRatio: String(aspectRatio) } : undefined}
+                                >
+                                    <button
+                                        type="button"
+                                        data-photo-id={item.id}
+                                        className="boudoir-photo-button"
+                                        onClick={() => openPhoto(item)}
+                                        onPointerEnter={() => preloadViewerImage(item)}
+                                        onFocus={() => preloadViewerImage(item)}
+                                        aria-label={`Open ${item.title}`}
+                                    >
+                                        <MoodboardImage
+                                            item={item}
+                                            index={index}
+                                            isLoaded={isLoaded}
+                                            aspectRatio={aspectRatio}
+                                            onReady={handleImageReady}
+                                        />
+                                    </button>
+                                </div>
+                            </figure>
+                        );
+                    }), [
+        visiblePhotos, getPhotoPalette, resolvedAspectRatios, loadedImages,
+        openPhoto, preloadViewerImage, handleImageReady,
+    ]);
+
+    const photoBatches = useMemo(() => {
+        const batches = [];
+        for (let i = 0; i < photoCards.length; i += GALLERY_BATCH_SIZE) {
+            batches.push(photoCards.slice(i, i + GALLERY_BATCH_SIZE));
+        }
+        return batches;
+    }, [photoCards]);
 
     return (
         <div className="boudoir-moodboard-wrapper">
@@ -966,7 +1112,7 @@ function MoodboardGalleryContent({
                         onPointerDown={handlePointerDown}
                         onPointerMove={handlePointerMove}
                         onPointerUp={handlePointerUp}
-                        onPointerCancel={handlePointerUp}
+                        onPointerCancel={handlePointerCancel}
                         onPointerLeave={handlePointerLeave}
                         role="slider"
                         aria-label="Color Palette Gradient Slider"
@@ -990,7 +1136,7 @@ function MoodboardGalleryContent({
                                 />
                             );
                         })()}
-                        {!isDragging && hoverInfo && (
+                        {hoverInfo && (
                             <div
                                 className="pop-gradient-hover-badge"
                                 style={{
@@ -1010,7 +1156,9 @@ function MoodboardGalleryContent({
                             title="Reset color filter"
                             aria-label="Reset color filter"
                         >
-                            ✕
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round">
+                                <path d="M6 6l12 12M18 6L6 18" />
+                            </svg>
                         </button>
                     )}
                 </div>
@@ -1019,14 +1167,14 @@ function MoodboardGalleryContent({
             <div
                 className="boudoir-grid-stage"
                 ref={gridStageRef}
-                aria-busy={semanticBusy || searchQuery !== deferredSearchQuery}
+                aria-busy={semanticBusy || searchQuery !== deferredSearchQuery || previewSwatch !== deferredSelectedSwatch}
             >
                 {/* --- MASONRY GRID --- */}
                 <div className="boudoir-static-grid">
                     {/* 1. FIRST ITEM: COLOR SWATCH HERO CARD (WHEN ACTIVE) */}
-                    {selectedSwatch && (() => {
-                        const textColor = getContrastTextColor(selectedSwatch.hex);
-                        const words = (selectedSwatch.name || 'Color Mood').trim().split(/\s+/);
+                    {previewSwatch && (() => {
+                        const textColor = getContrastTextColor(previewSwatch.hex);
+                        const words = (previewSwatch.name || 'Color Mood').trim().split(/\s+/);
                         const maxWordLen = Math.max(...words.map((w) => w.length));
 
                         let fontSizeClamp = 'clamp(1.6rem, 3.8vw, 3.2rem)';
@@ -1037,7 +1185,7 @@ function MoodboardGalleryContent({
                         return (
                             <figure
                                 className="boudoir-static-card pop-swatch-hero-card"
-                                style={{ backgroundColor: selectedSwatch.hex }}
+                                style={{ backgroundColor: previewSwatch.hex }}
                             >
                                 <div className="swatch-hero-canvas">
                                     <button
@@ -1069,7 +1217,7 @@ function MoodboardGalleryContent({
                                         className="swatch-hero-hex-tag"
                                         style={{ color: textColor }}
                                     >
-                                        {selectedSwatch.hex.toLowerCase()}
+                                        {previewSwatch.hex.toLowerCase()}
                                     </span>
                                 </div>
                             </figure>
@@ -1077,47 +1225,17 @@ function MoodboardGalleryContent({
                     })()}
 
                     {/* 2. MATCHING PHOTOS WITH PRE-RESERVED ASPECT RATIO & SMOOTH FADE */}
-                    {filteredPhotos.map((item, index) => {
-                        const palette = getPhotoPalette(item);
-                        const dominantBg = palette?.dominantHex || '#eadfce';
-                        const aspectRatio = resolvedAspectRatios[item.id] || getItemAspectRatio(item);
-                        const isLoaded = loadedImages.has(item.id);
-
-                        return (
-                            <figure
-                                className="boudoir-static-card"
-                                key={item.id}
-                                style={{
-                                    backgroundColor: dominantBg,
-                                    ...(aspectRatio ? { aspectRatio: String(aspectRatio) } : {}),
-                                }}
-                            >
-                                <div
-                                    className="card-image-wrap"
-                                    style={aspectRatio ? { aspectRatio: String(aspectRatio) } : undefined}
-                                >
-                                    <button
-                                        type="button"
-                                        data-photo-id={item.id}
-                                        className="boudoir-photo-button"
-                                        onClick={() => openPhoto(item)}
-                                        onPointerEnter={() => preloadViewerImage(item)}
-                                        onFocus={() => preloadViewerImage(item)}
-                                        aria-label={`Open ${item.title}`}
-                                    >
-                                        <MoodboardImage
-                                            item={item}
-                                            index={index}
-                                            isLoaded={isLoaded}
-                                            aspectRatio={aspectRatio}
-                                            onReady={handleImageReady}
-                                        />
-                                    </button>
-                                </div>
-                            </figure>
-                        );
-                    })}
+                    {photoBatches[0]}
                 </div>
+
+                {photoBatches.slice(1).map((batch, index) => (
+                    <div className="boudoir-static-grid" key={index + 1}>{batch}</div>
+                ))}
+                {hasMorePhotos && (
+                    <button ref={loadMoreRef} type="button" className="moodboard-load-more" onClick={loadMorePhotos}>
+                        Load more images
+                    </button>
+                )}
 
                 {filteredPhotos.length === 0 && (
                     <div className="boudoir-empty-state">
@@ -1420,6 +1538,7 @@ function MoodboardGalleryContent({
                 }
 
                 .pop-gradient-thumb.is-idle {
+                    transition: none;
                     opacity: 0.7;
                 }
 
@@ -1482,26 +1601,33 @@ function MoodboardGalleryContent({
                     width: 44px;
                     height: 44px;
                     border-radius: 14px;
-                    border: 1.5px solid var(--color-text);
-                    background: #ffffff;
-                    color: var(--color-text);
-                    font-family: var(--font-mono, "Space Mono", monospace);
-                    font-size: 0.85rem;
-                    font-weight: 700;
+                    border: 1.5px solid var(--site-palette-ink, var(--ui-button-text));
+                    background: var(--site-palette-ink, var(--ui-button-bg));
+                    color: var(--site-palette-paper, var(--ui-button-text));
                     cursor: pointer;
                     display: inline-grid;
                     place-items: center;
-                    box-shadow: 1.5px 1.5px 0px var(--color-text);
-                    transition: transform 0.1s ease, background 0.1s ease;
+                    transition: transform 0.1s ease;
+                }
+
+                .pop-strip-clear svg {
+                    width: 24px;
+                    height: 24px;
+                    pointer-events: none;
                 }
 
                 .pop-strip-clear:hover {
-                    background: var(--color-secondary);
+                    background: var(--site-palette-ink, var(--ui-button-hover-bg));
                     transform: translateY(-1px);
                 }
 
+                .pop-strip-clear:active {
+                    background: var(--site-palette-ink, var(--ui-button-active-bg));
+                    transform: translateY(1px);
+                }
+
                 .pop-strip-clear:focus-visible {
-                    outline: 3px solid var(--color-additional-2);
+                    outline: 3px solid var(--site-palette-ink, var(--ui-focus-ring));
                     outline-offset: 2px;
                 }
 

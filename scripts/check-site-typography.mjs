@@ -24,6 +24,7 @@ const files = [
   'src/styles/reading-editorial.css',
   'src/styles/research-portfolio.css',
   'src/styles/project-catalogue.css',
+  'podcast/src/assets/destination-navigation.css',
   'src/styles/research-papers.css',
   'src/styles/research-paper-detail.css',
   'src/styles/resources-editorial.css',
@@ -31,6 +32,7 @@ const files = [
   'src/styles/archival-bootcamp.css',
   'src/styles/atlas-of-people-and-pictures.css',
   'src/styles/moodboard-search.css',
+  'src/components/MoodboardPolaroidViewer.jsx',
   'src/styles/vault-answer-live.css',
   'src/styles/obsidian-coaching.css',
 ];

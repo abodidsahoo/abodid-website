@@ -1,9 +1,9 @@
-/* The waiting view inherits the published palette, including the standalone studio. */
+/* Strips are measured from the real page; this sheet owns no page geometry. */
 #destination-view {
   --destination-paper: var(--site-palette-paper, var(--color-background, var(--cream, Canvas)));
   --destination-ink: var(--site-palette-ink, var(--color-text, var(--ink, CanvasText)));
-  --destination-block: color-mix(in srgb, var(--destination-ink) 10%, var(--destination-paper));
-  --destination-glint: color-mix(in srgb, var(--destination-ink) 3%, var(--destination-paper));
+  --destination-block: color-mix(in oklab, var(--destination-ink) 8%, var(--destination-paper));
+  --destination-glint: color-mix(in oklab, var(--destination-ink) 3%, var(--destination-paper));
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -15,103 +15,77 @@
   padding: 0;
   border: 0;
   border-radius: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  background: var(--destination-paper);
+  overflow: hidden;
+  background: transparent;
   color: var(--destination-ink);
-  font-family: var(--font-sans, system-ui, sans-serif);
   text-align: start;
 }
 #destination-view:not([open]), #destination-view [hidden],
 html[data-destination-pending] .astro-route-announcer { display: none; }
 #destination-view::backdrop { background: transparent; }
-#destination-view .destination-line {
+#destination-view .destination-sr-only {
   position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--destination-block);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
-#destination-view .destination-line i {
+#destination-view .destination-content { position: absolute; inset: 0; pointer-events: none; }
+#destination-view .destination-shape {
+  position: absolute;
   display: block;
-  height: 100%;
-  background: var(--destination-ink);
-  transform: scaleX(.07);
-  transform-origin: left;
+  overflow: hidden;
+  margin: 0;
+  background-color: var(--destination-block);
 }
-.destination-finish {
+/* Opacity leaves the source elements, line wrapping and media frames intact. */
+[data-destination-stage] [data-destination-covered] { opacity: 0; }
+[data-destination-stage="revealing"] [data-destination-covered] { opacity: 1; }
+#destination-view[data-phase="incoming"] .destination-shape { visibility: hidden; }
+#destination-view[data-phase="revealing"] .destination-shape { opacity: 0; }
+#destination-view .destination-status {
   position: fixed;
-  inset: 0 0 auto;
-  height: 3px;
-  z-index: 2147483647;
-  pointer-events: none;
-  transform-origin: left;
-  background: var(--site-palette-ink, var(--color-text, var(--ink, CanvasText)));
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem 1rem;
+  padding: 1rem var(--design-page-gutter, 1rem);
+  background: var(--destination-paper);
+  color: var(--destination-ink);
+  font: var(--type-role-ui-font, inherit);
+  letter-spacing: var(--type-role-ui-track, normal);
 }
+#destination-view .destination-status[hidden] { display: none; }
+#destination-view .destination-status a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; }
+#destination-view .destination-status a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 img[data-destination-image] {
   --image-paper: var(--site-palette-paper, var(--color-background, var(--cream, Canvas)));
   --image-ink: var(--site-palette-ink, var(--color-text, var(--ink, CanvasText)));
-  background-color: color-mix(in srgb, var(--image-ink) 9%, var(--image-paper));
-}
-#destination-view .destination-content {
-  box-sizing: border-box;
-  max-width: 82rem;
-  margin-inline: auto;
-  padding: clamp(3.5rem, 9vh, 7rem) clamp(1.25rem, 6vw, 6rem) 3rem;
-}
-#destination-view h1 {
-  margin: 0;
-  max-width: 25ch;
-  color: inherit;
-  font: 650 clamp(2.65rem, 7vw, 6rem)/1.04 var(--font-sans, system-ui, sans-serif);
-  letter-spacing: -.045em;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-/* Keep the static heading focused for announcements without a browser focus ring. */
-#destination-view #destination-view-title:focus { outline: none; }
-#destination-view .destination-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .5rem 1rem;
-  margin-block: 1rem clamp(1.5rem, 4vw, 3rem);
-  color: inherit;
-  font: 500 1rem/1.5 var(--font-sans, system-ui, sans-serif);
-}
-#destination-view .destination-status a { color: inherit; text-decoration: underline; }
-#destination-view .destination-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.75rem, 2vw, 1.5rem);
-  padding-top: clamp(1rem, 2vw, 2rem);
-  border-top: 1px solid color-mix(in srgb, var(--destination-ink) 28%, transparent);
-}
-#destination-view .destination-grid i {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 4 / 3;
-  background: var(--destination-block);
-}
-#destination-view[data-layout="article"] .destination-grid { grid-template-columns: 1fr; max-width: 48rem; }
-#destination-view[data-layout="article"] .destination-grid i { aspect-ratio: auto; height: 1rem; }
-#destination-view[data-layout="article"] .destination-grid i:first-child { height: clamp(5rem, 15vw, 11rem); }
-#destination-view[data-layout="article"] .destination-grid i:last-child { width: 65%; }
-@media (max-width: 42rem) {
-  #destination-view .destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  background-color: color-mix(in oklab, var(--image-ink) 8%, var(--image-paper));
 }
 @media (prefers-reduced-motion: no-preference) {
-  #destination-view .destination-grid i::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 12%, var(--destination-glint) 50%, transparent 88%);
-    animation: destination-light 2.2s ease-in-out infinite;
+  #destination-view .destination-shape,
+  img[data-destination-image] {
+    background-image: linear-gradient(110deg, transparent 25%, var(--destination-glint, var(--image-paper)) 50%, transparent 75%);
+    background-size: 200vw 100%;
+    background-attachment: fixed;
+    animation: destination-light 1.8s linear infinite;
   }
-  @keyframes destination-light {
-    from { transform: translateX(-105%); }
-    to { transform: translateX(105%); }
-  }
+  [data-destination-stage="outgoing"] [data-destination-visible] { animation: destination-content-out 70ms ease-out both; animation-delay: var(--destination-delay, 0ms); }
+  [data-destination-stage="revealing"] [data-destination-visible] { animation: destination-content-in 90ms ease-out both; animation-delay: var(--destination-delay, 0ms); }
+  #destination-view[data-phase="outgoing"] .destination-shape { animation: destination-light 1.8s linear infinite, destination-content-in 70ms ease-out both; animation-delay: 0ms, var(--destination-delay, 0ms); }
+  #destination-view[data-phase="revealing"] .destination-shape { animation: destination-light 1.8s linear infinite, destination-content-out 90ms ease-out both; animation-delay: 0ms, var(--destination-delay, 0ms); }
+  @keyframes destination-light { to { background-position: -200vw 0; } }
+  @keyframes destination-content-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes destination-content-out { from { opacity: 1; } to { opacity: 0; } }
 }
 @media (forced-colors: active) {
-  #destination-view .destination-grid i { border: 1px solid GrayText; }
+  #destination-view { --destination-paper: Canvas; --destination-ink: CanvasText; --destination-block: GrayText; --destination-glint: GrayText; }
+  #destination-view .destination-shape { forced-color-adjust: none; background-image: none; }
 }
