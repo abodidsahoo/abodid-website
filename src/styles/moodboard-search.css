@@ -1,29 +1,40 @@
 .moodboard-search-submit {
-    display: inline-grid;
-    place-items: center;
-    flex: 0 0 48px;
-    width: 48px;
-    height: 48px;
-    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex: none;
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    font: var(--type-role-label-font);
+    letter-spacing: var(--type-role-label-track);
     border: 0;
     border-radius: 10px;
     background: var(--ui-button-bg);
     color: var(--ui-button-text);
     cursor: pointer;
 }
-.moodboard-search-submit svg { width: 24px; height: 24px; }
+.moodboard-search-submit svg { width: 20px; height: 20px; }
 .moodboard-search-submit:hover:not(:disabled) { background: var(--ui-button-hover-bg); }
 .moodboard-search-submit:active:not(:disabled) { background: var(--ui-button-active-bg); }
 .moodboard-search-submit:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: 3px; }
 .moodboard-search-submit:disabled { cursor: progress; }
-.moodboard-search-hint,
 .moodboard-search-feedback {
     margin: 0.5rem 0 0;
-    color: var(--ui-text-muted);
+    color: var(--color-text);
     font: var(--type-role-label-font);
     letter-spacing: var(--type-role-label-track);
 }
-.moodboard-search-feedback { color: var(--color-text); }
-@media (max-width: 480px) {
-    .moodboard-search-field { gap: 0.25rem; padding-inline: 0.5rem; }
+
+@container (max-width: 27rem) {
+    .moodboard-search .moodboard-search-field:has(.moodboard-search-submit) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        row-gap: 0;
+        padding-bottom: 0.375rem;
+    }
+    .moodboard-search-submit {
+        grid-column: 1 / -1;
+        justify-self: end;
+    }
 }

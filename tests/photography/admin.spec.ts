@@ -35,6 +35,7 @@ for (const publish of [false, true]) {
       }
     });
     await page.route('**/api/**', route => route.fulfill({ status: 503, json: { error: 'Disabled in photography test' } }));
+    await page.route('**/api/admin/photography/revalidate', route => route.fulfill({ json: { refreshed: true } }));
     await page.addInitScript(({ storageKey, session }) => {
       localStorage.setItem(storageKey, JSON.stringify(session));
     }, { storageKey, session });
@@ -65,5 +66,73 @@ for (const publish of [false, true]) {
     await page.reload();
     await expect(slug).toHaveValue('cafe-funeral-photo-series');
     await expect(title).toHaveValue('Funeral - A Photo Series');
+  });
+}
+
+for (const refreshFails of [false, true]) {
+  test(`project order auto-saves before ${refreshFails ? 'reporting a cache refresh failure' : 'refreshing the public listing'}`, async ({ page }) => {
+    const user = { id: 'photography-admin-test', email: 'admin@example.test', aud: 'authenticated', role: 'authenticated' };
+    const session = {
+      access_token: 'photography-test-token', refresh_token: 'photography-test-refresh',
+      token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user,
+    };
+    const projects = ['First project', 'Second project', 'Third project'].map((title, index) => ({
+      id: `project-${index}`, title, slug: `project-${index}`, gallery_images: [], published: true, sort_order: index,
+    }));
+    const updates: Array<{ id: string; sort_order: number }> = [];
+    let completedWrites = 0;
+    let refreshCount = 0;
+    let finishRefresh!: () => void;
+    const refreshGate = new Promise<void>(resolve => { finishRefresh = resolve; });
+    await page.route('https://**', route => route.abort());
+    await page.route(`${supabaseUrl.origin}/rest/v1/**`, async route => {
+      const url = new URL(route.request().url());
+      if (url.pathname.endsWith('/profiles')) return route.fulfill({ json: { role: 'admin' } });
+      if (url.pathname.endsWith('/photography')) {
+        if (route.request().method() === 'PATCH') {
+          updates.push({ id: url.searchParams.get('id')!.replace('eq.', ''), ...route.request().postDataJSON() });
+          completedWrites += 1;
+          return route.fulfill({ json: null });
+        }
+        return route.fulfill({ json: projects });
+      }
+      return route.fulfill({ json: [] });
+    });
+    await page.route('**/api/**', route => route.fulfill({ status: 503, json: { error: 'Disabled in photography test' } }));
+    await page.route('**/api/admin/photography/revalidate', async route => {
+      expect(route.request().method()).toBe('POST');
+      expect(route.request().headers().authorization).toBe('Bearer photography-test-token');
+      expect(completedWrites).toBe(3);
+      refreshCount += 1;
+      await refreshGate;
+      await route.fulfill(refreshFails
+        ? { status: 502, json: { error: 'Cache unavailable' } }
+        : { json: { refreshed: true } });
+    });
+    await page.addInitScript(({ storageKey, session }) => {
+      localStorage.setItem(storageKey, JSON.stringify(session));
+    }, { storageKey, session });
+
+    await page.goto('/admin/dashboard?section=photography');
+    const handle = page.getByRole('button', { name: 'Reorder First project', exact: true });
+    await handle.focus();
+    await handle.press('Space');
+    await handle.press('ArrowDown');
+    await handle.press('Space');
+    await expect.poll(() => refreshCount).toBe(1);
+    expect(updates).toEqual([
+      { id: 'project-1', sort_order: 0 },
+      { id: 'project-0', sort_order: 1 },
+      { id: 'project-2', sort_order: 2 },
+    ]);
+    await expect(page.getByText('Saving order…', { exact: true })).toBeVisible();
+    await expect(page.getByText('Series order saved.', { exact: true })).toHaveCount(0);
+    await expect(handle).toBeDisabled();
+    finishRefresh();
+    await expect(page.getByText('Saving order…', { exact: true })).toHaveCount(0);
+    await expect(page.getByText(refreshFails
+      ? 'Changes saved, but the public listing could not be refreshed. Save again to retry.'
+      : 'Series order saved.', { exact: true })).toBeVisible();
+    await expect(handle).toBeEnabled();
   });
 }

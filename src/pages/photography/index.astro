@@ -8,13 +8,15 @@ import { featuredPhotography as mockPhotography } from "../../utils/mockData";
 import photographyPortfolios from "../../data/photographyPortfolios.generated.json";
 import { breadcrumbJsonLd, personJsonLd } from "../../lib/seoData";
 import "../../styles/press-editorial.css";
+import { PHOTOGRAPHY_INDEX_CACHE_TAG } from "../../lib/photography/cache";
 
 export const prerender = false;
 
-// Project reordering saves directly to the database. Read that order on each
-// visit instead of serving the build snapshot or a cached public response.
-Astro.response.headers.set("Cache-Control", "no-store");
-Astro.response.headers.set("Vercel-CDN-Cache-Control", "no-store");
+// Render on cache misses, then reuse the response until the admin publishes
+// a change. Browsers revalidate so a reload can see the newly published order.
+Astro.response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+Astro.response.headers.set("Vercel-CDN-Cache-Control", "s-maxage=31536000");
+Astro.response.headers.set("Vercel-Cache-Tag", PHOTOGRAPHY_INDEX_CACHE_TAG);
 
 const safeFetch = async (fn: () => Promise<any>, fallback: any) => {
   try {

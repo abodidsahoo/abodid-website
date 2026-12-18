@@ -151,8 +151,8 @@ function TagEditor({ label, values, onChange, placeholder }) {
   );
 }
 
-function SortableSeriesItem({ item, selected, onEdit }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
+function SortableSeriesItem({ item, selected, onEdit, disabled }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id, disabled });
   const cover = item.cover_image || item.gallery_images?.[0]?.url;
 
   return (
@@ -166,6 +166,7 @@ function SortableSeriesItem({ item, selected, onEdit }) {
         className="photography-series-drag"
         aria-label={`Reorder ${item.title || "untitled series"}`}
         title="Drag to reorder this series"
+        disabled={disabled}
         {...attributes}
         {...listeners}
       >
@@ -345,6 +346,23 @@ export default function PhotographyManager() {
     sort_order: Number.isFinite(Number(form.sort_order)) ? Number(form.sort_order) : items.length,
   });
 
+  const refreshPublicListing = async () => {
+    try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session?.access_token) throw new Error("Your admin session has expired.");
+      const response = await fetch("/api/admin/photography/revalidate", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (!response.ok) throw new Error("The public listing could not be refreshed.");
+      return true;
+    } catch {
+      setNotice("");
+      setError("Changes saved, but the public listing could not be refreshed. Save again to retry.");
+      return false;
+    }
+  };
+
   const saveProject = async ({ publish = form.published } = {}) => {
     const payload = buildPayload(publish);
     if (!payload.title) {
@@ -375,9 +393,11 @@ export default function PhotographyManager() {
     setForm(saved);
     setDirty(false);
     setVisibility((current) => ({ ...current, [publish ? "published" : "archived"]: true }));
-    setNotice(form.id ? "Photo series saved." : "Photo series created.");
     updateUrl({ id: saved.id });
     await loadItems({ selectId: saved.id });
+    if (await refreshPublicListing()) {
+      setNotice(form.id ? "Photo series saved." : "Photo series created.");
+    }
     setSaving(false);
   };
 
@@ -403,9 +423,11 @@ export default function PhotographyManager() {
     }
 
     setVisibility((current) => ({ ...current, [nextPublished ? "published" : "archived"]: true }));
-    setNotice(nextPublished ? "Photo series is live again." : "Photo series archived and removed from the photography page.");
     setDirty(false);
     await loadItems({ selectId: data.id });
+    if (await refreshPublicListing()) {
+      setNotice(nextPublished ? "Photo series is live again." : "Photo series archived and removed from the photography page.");
+    }
     setSaving(false);
   };
 
@@ -419,15 +441,15 @@ export default function PhotographyManager() {
       setSaving(false);
       return;
     }
-    setNotice("Photo series permanently deleted.");
     setForm(EMPTY_PROJECT);
     updateUrl();
     await loadItems();
+    if (await refreshPublicListing()) setNotice("Photo series permanently deleted.");
     setSaving(false);
   };
 
   const handleSeriesDragEnd = async ({ active, over }) => {
-    if (!over || active.id === over.id) return;
+    if (savingOrder || saving || !over || active.id === over.id) return;
     const oldIndex = visibleItems.findIndex((item) => item.id === active.id);
     const newIndex = visibleItems.findIndex((item) => item.id === over.id);
     if (oldIndex < 0 || newIndex < 0) return;
@@ -441,17 +463,26 @@ export default function PhotographyManager() {
       setForm((current) => ({ ...current, sort_order: orderById.get(form.id) }));
     }
     setSavingOrder(true);
-    const results = await Promise.all(reordered.map((item, index) => (
-      supabase.from("photography").update({ sort_order: index }).eq("id", item.id)
-    )));
-    const failed = results.find((result) => result.error);
-    if (failed?.error) {
-      setError(`Could not save the series order: ${failed.error.message}`);
+    setError("");
+    setNotice("");
+    try {
+      const results = await Promise.all(reordered.map((item, index) => (
+        supabase.from("photography").update({ sort_order: index }).eq("id", item.id)
+      )));
+      const failed = results.find((result) => result.error);
+      if (failed?.error) {
+        await loadItems({ selectId: form.id });
+        await refreshPublicListing();
+        setError(`Could not save the series order: ${failed.error.message}`);
+      } else if (await refreshPublicListing()) {
+        setNotice("Series order saved.");
+      }
+    } catch {
       await loadItems({ selectId: form.id });
-    } else {
-      setNotice("Series order saved.");
+      setError("Could not save the series order. Please try again.");
+    } finally {
+      setSavingOrder(false);
     }
-    setSavingOrder(false);
   };
 
   const handlePhotoDragEnd = ({ active, over }) => {
@@ -627,6 +658,7 @@ export default function PhotographyManager() {
                       item={item}
                       selected={form.id === item.id}
                       onEdit={selectProject}
+                      disabled={savingOrder || saving}
                     />
                   ))}
                 </div>
@@ -662,18 +694,18 @@ export default function PhotographyManager() {
                   type="button"
                   className={`archive ${form.published ? "" : "restore"}`}
                   onClick={toggleArchive}
-                  disabled={saving || uploadingMedia}
+                  disabled={saving || savingOrder || uploadingMedia}
                 >
                   {form.published ? <Archive size={16} /> : <ArchiveRestore size={16} />}
                   {form.published ? "Archive" : "Publish again"}
                 </button>
               )}
-              <button type="submit" disabled={saving || uploadingMedia}>
+              <button type="submit" disabled={saving || savingOrder || uploadingMedia}>
                 {saving ? <LoaderCircle size={16} className="spin" /> : <Save size={16} />}
                 {form.id ? "Save changes" : "Create draft"}
               </button>
               {!form.id && (
-                <button type="button" className="publish" onClick={() => saveProject({ publish: true })} disabled={saving || uploadingMedia}>
+                <button type="button" className="publish" onClick={() => saveProject({ publish: true })} disabled={saving || savingOrder || uploadingMedia}>
                   Publish
                 </button>
               )}
@@ -808,7 +840,7 @@ export default function PhotographyManager() {
           {form.id && (
             <section className="photography-admin-danger">
               <span><strong>Permanent deletion</strong><small>Archive is the recommended reversible way to remove a series from the public page.</small></span>
-              <button type="button" onClick={deleteProject} disabled={saving || uploadingMedia}><Trash2 size={15} /> Delete series</button>
+              <button type="button" onClick={deleteProject} disabled={saving || savingOrder || uploadingMedia}><Trash2 size={15} /> Delete series</button>
             </section>
           )}
         </form>

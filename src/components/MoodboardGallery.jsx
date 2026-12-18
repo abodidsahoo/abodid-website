@@ -898,7 +898,7 @@ function MoodboardGalleryContent({
                                 spellCheck="false"
                                 enterKeyHint="search"
                                 maxLength={500}
-                                aria-describedby={semanticSearchUrl ? 'moodboard-search-hint moodboard-search-status' : 'moodboard-search-status'}
+                                aria-describedby="moodboard-search-status"
                                 onKeyDown={(event) => {
                                     // Native form submission handles Enter. Suppress only
                                     // IME confirmation, including Safari's event ordering.
@@ -932,17 +932,14 @@ function MoodboardGalleryContent({
                             type="submit"
                             className="moodboard-search-submit"
                             disabled={semanticBusy}
-                            aria-label="Search by meaning"
                             title="Press Enter to search by meaning"
                         >
+                            Search by meaning
                             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M19 5v7a3 3 0 0 1-3 3H5m5-5-5 5 5 5" />
                             </svg>
                         </button>}
                     </div>
-                    {semanticSearchUrl && <p id="moodboard-search-hint" className="moodboard-search-hint">
-                        Type to match. Enter for meaning.
-                    </p>}
                     <p
                         id="moodboard-search-status"
                         className={semanticBusy || semanticError || semanticActive ? 'moodboard-search-feedback' : 'visually-hidden'}
@@ -997,7 +994,7 @@ function MoodboardGalleryContent({
                             <div
                                 className="pop-gradient-hover-badge"
                                 style={{
-                                    left: `${hoverInfo.pos * 100}%`,
+                                    '--hover-position': `${hoverInfo.pos * 100}%`,
                                 }}
                             >
                                 <span className="pop-hover-dot" style={{ backgroundColor: hoverInfo.hex }} />
@@ -1176,6 +1173,7 @@ function MoodboardGalleryContent({
                 }
 
                 .moodboard-search {
+                    container-type: inline-size;
                     width: 100%;
                     max-width: none;
                     margin: 0;
@@ -1191,8 +1189,8 @@ function MoodboardGalleryContent({
                     padding-inline: 1rem;
                     border: 1.5px solid var(--color-text);
                     border-radius: 14px;
-                    background: var(--color-background);
-                    color: var(--color-text);
+                    background: var(--site-palette-paper, var(--ui-field-bg));
+                    color: var(--site-palette-ink, var(--ui-field-text));
                     outline: 2.5px solid transparent;
                     outline-offset: 3px;
                     transition: border-color 150ms ease, outline-color 150ms ease;
@@ -1207,14 +1205,14 @@ function MoodboardGalleryContent({
                     width: 20px;
                     height: 20px;
                     flex-shrink: 0;
-                    color: rgba(21, 19, 15, 0.52);
+                    color: var(--site-palette-ink, var(--ui-field-placeholder));
                     /* Optical centering: shift slightly up so circle reads centred against cap-height */
                     transform: translateY(-0.5px);
                     transition: color 150ms ease;
                 }
 
                 .moodboard-search-field:focus-within .moodboard-search-icon {
-                    color: var(--color-text);
+                    color: inherit;
                 }
 
                 /* Wrapper that stacks the real input and animated placeholder */
@@ -1234,7 +1232,7 @@ function MoodboardGalleryContent({
                     border: 0;
                     outline: 0;
                     background: transparent;
-                    color: var(--color-text);
+                    color: inherit;
                     font: var(--type-role-body-font);
                     letter-spacing: var(--type-role-body-track);
                     position: relative;
@@ -1266,11 +1264,12 @@ function MoodboardGalleryContent({
                     overflow: visible;
                     z-index: 0;
                     user-select: none;
+                    color: var(--site-palette-ink, var(--ui-field-placeholder));
                 }
 
                 .map-lead {
                     font: 450 0.95rem/1.35 var(--font-display, sans-serif);
-                    color: rgba(21, 19, 15, 0.44);
+                    color: inherit;
                     letter-spacing: -0.01em;
                     flex-shrink: 0;
                 }
@@ -1282,17 +1281,19 @@ function MoodboardGalleryContent({
                     letter-spacing: -0.01em;
                     display: inline-block;
                     white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
                     padding-bottom: 0.28em;
                     margin-bottom: -0.28em;
-                    color: rgba(21, 19, 15, 0.44);
+                    color: inherit;
                     background: linear-gradient(
                         90deg,
-                        rgba(21, 19, 15, 0.44) 0%,
-                        rgba(21, 19, 15, 0.44) 28%,
-                        rgba(12, 16, 56, 0.96) 48%,
-                        rgba(8, 10, 44, 1) 52%,
-                        rgba(21, 19, 15, 0.44) 72%,
-                        rgba(21, 19, 15, 0.44) 100%
+                        currentColor 0%,
+                        currentColor 28%,
+                        var(--site-palette-ink, var(--ui-field-text)) 48%,
+                        var(--site-palette-ink, var(--ui-field-text)) 52%,
+                        currentColor 72%,
+                        currentColor 100%
                     );
                     background-size: 260% 100%;
                     -webkit-background-clip: text;
@@ -1322,11 +1323,19 @@ function MoodboardGalleryContent({
                                moonSweep 5.6s cubic-bezier(0.35, 0, 0.25, 1) infinite;
                 }
 
-                /* Moonlight sweep: dark spotlight drifts softly from left to right across the text */
+                /* Theme-coloured emphasis drifts softly across the text. */
                 @keyframes moonSweep {
                     0%   { background-position: 160% 0; }
                     68%  { background-position: -50% 0; }
                     100% { background-position: -50% 0; }
+                }
+
+                @media (forced-colors: active) {
+                    .moodboard-animated-placeholder { color: CanvasText; }
+                    .map-phrase {
+                        background: none;
+                        -webkit-text-fill-color: currentColor;
+                    }
                 }
 
                 .moodboard-search-clear {
@@ -1338,7 +1347,7 @@ function MoodboardGalleryContent({
                     border: 0;
                     border-radius: 50%;
                     background: transparent;
-                    color: var(--color-text);
+                    color: inherit;
                     cursor: pointer;
                     font: 400 1.75rem/1 var(--font-display, sans-serif);
                     transition: background-color 150ms ease;
@@ -1426,25 +1435,25 @@ function MoodboardGalleryContent({
                 }
 
                 .pop-gradient-hover-badge {
+                    --badge-bg: var(--site-palette-ink, var(--color-text));
                     position: absolute;
                     bottom: calc(100% + 8px);
-                    transform: translateX(-50%);
+                    left: var(--hover-position);
+                    transform: translateX(calc(-1 * var(--hover-position)));
+                    width: max-content;
                     display: inline-flex;
                     align-items: center;
                     gap: 5px;
                     padding: 3px 8px;
-                    background: var(--color-text);
-                    color: #ffffff;
+                    background: var(--badge-bg);
+                    color: var(--site-palette-paper, var(--color-background));
                     border-radius: 4px;
-                    font-family: var(--font-mono, "Space Mono", monospace);
-                    font-size: 0.64rem;
-                    font-weight: 700;
-                    letter-spacing: 0.04em;
-                    text-transform: uppercase;
+                    font: var(--type-role-label-font);
+                    letter-spacing: var(--type-role-label-track);
                     white-space: nowrap;
                     pointer-events: none;
                     z-index: 10;
-                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+                    box-shadow: 0 4px 10px color-mix(in srgb, var(--ui-shadow-color) 25%, transparent);
                     animation: fadeInBadge 0.12s ease-out;
                 }
 
@@ -1452,18 +1461,18 @@ function MoodboardGalleryContent({
                     content: '';
                     position: absolute;
                     top: 100%;
-                    left: 50%;
+                    left: clamp(6px, var(--hover-position), 100% - 6px);
                     transform: translateX(-50%);
                     border-width: 4px;
                     border-style: solid;
-                    border-color: var(--color-text) transparent transparent transparent;
+                    border-color: var(--badge-bg) transparent transparent transparent;
                 }
 
                 .pop-hover-dot {
-                    width: 7px;
-                    height: 7px;
+                    width: 12px;
+                    height: 12px;
                     border-radius: 50%;
-                    border: 1px solid #ffffff;
+                    border: 1px solid currentColor;
                     flex-shrink: 0;
                 }
 
