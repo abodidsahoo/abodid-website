@@ -11,6 +11,7 @@ import {
 
 interface TelegramConnectionPreparation {
     status?: string;
+    username?: string | null;
     connect_url?: string;
     expires_at?: string;
 }
@@ -51,8 +52,8 @@ export const OpportunitySettingsMenu: React.FC<OpportunitySettingsMenuProps> = (
     const [isRadarOpen, setIsRadarOpen] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const [isSavingVisibility, setIsSavingVisibility] = useState(false);
-    const [telegramStatus, setTelegramStatus] = useState<'loading' | 'active' | 'pending' | 'disconnected' | 'unavailable'>('loading');
-    const [telegramMissingConfiguration, setTelegramMissingConfiguration] = useState<string[]>([]);
+    const [telegramStatus, setTelegramStatus] = useState<'loading' | 'active' | 'pending' | 'disconnected' | 'not_configured' | 'unavailable'>('loading');
+    const [telegramUsername, setTelegramUsername] = useState<string | null>(null);
     const [isUpdatingTelegram, setIsUpdatingTelegram] = useState(false);
     const [position, setPosition] = useState<OpportunityMenuPosition | null>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -63,6 +64,15 @@ export const OpportunitySettingsMenu: React.FC<OpportunitySettingsMenuProps> = (
     const preparedTelegramRef = useRef<{ connect_url: string; expires_at: string } | null>(null);
     const telegramRequestRef = useRef<Promise<TelegramConnectionPreparation> | null>(null);
     const initialFocusRef = useRef<'first' | 'last'>('first');
+    const telegramCopy = {
+        loading: { status: 'Checking connection', description: '', action: 'Connect' },
+        disconnected: { status: 'Save from Telegram', description: 'Send links or voice notes to your radar.', action: 'Connect' },
+        pending: { status: 'Finish connecting', description: 'Tap Start in Telegram to finish.', action: 'Open Telegram' },
+        active: { status: 'Connected', description: `${telegramUsername ? `@${telegramUsername} · ` : ''}For @${username}`, action: 'Disconnect' },
+        not_configured: { status: 'Not ready yet', description: 'Telegram isn’t set up on this site yet.', action: 'Connect' },
+        unavailable: { status: 'Connect Telegram', description: 'Try connecting again.', action: 'Connect' },
+    }[telegramStatus];
+    const telegramActionDisabled = isUpdatingTelegram || telegramStatus === 'loading' || telegramStatus === 'not_configured';
 
     const focusTrigger = useCallback(() => {
         window.requestAnimationFrame(() => triggerRef.current?.focus());
@@ -143,7 +153,7 @@ export const OpportunitySettingsMenu: React.FC<OpportunitySettingsMenuProps> = (
             body: JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
         }).then(async (response) => {
             const payload = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(payload.error || 'Telegram connection could not be prepared.');
+            if (!response.ok) throw Object.assign(new Error('Telegram connection could not be prepared.'), { code: payload.code });
             if (telegramRequestRef.current === request && payload.connect_url && payload.expires_at) preparedTelegramRef.current = { connect_url: payload.connect_url, expires_at: payload.expires_at };
             return payload;
         }).finally(() => { if (telegramRequestRef.current === request) telegramRequestRef.current = null; });
@@ -152,6 +162,8 @@ export const OpportunitySettingsMenu: React.FC<OpportunitySettingsMenuProps> = (
     }, [accessToken]);
 
     useEffect(() => {
+        setTelegramUsername(null);
+        setTelegramStatus(accessToken ? 'loading' : 'disconnected');
         if (!accessToken) return;
         let disposed = false;
         const controller = new AbortController();
@@ -165,21 +177,27 @@ export const OpportunitySettingsMenu: React.FC<OpportunitySettingsMenuProps> = (
                 const payload = await response.json().catch(() => ({}));
                 if (disposed) return;
                 if (!response.ok) throw new Error(payload.error || 'Telegram connection could not be loaded.');
-                setTelegramMissingConfiguration(Array.isArray(payload.missing_configuration) ? payload.missing_configuration : []);
-                const status = payload.enabled === false ? 'unavailable' : payload.status || 'disconnected';
+                const status = payload.enabled === false ? 'not_configured'
+                    : payload.status === 'active' || payload.status === 'pending' ? payload.status : 'disconnected';
                 setTelegramStatus(status);
+                setTelegramUsername(status === 'active' && typeof payload.username === 'string'
+                    ? payload.username.trim().replace(/^@/, '') || null : null);
                 if (status === 'active') {
                     preparedTelegramRef.current = null;
                     void fetch('/api/integrations/telegram/connection', {
                         method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
                         body: JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
                     }).catch(() => undefined);
-                } else if (status !== 'unavailable') {
-                    void prepareTelegramConnection().then((prepared) => { if (!disposed && prepared.status === 'active') setTelegramStatus('active'); }).catch(() => undefined);
+                } else if (status !== 'not_configured') {
+                    void prepareTelegramConnection().then((prepared) => {
+                        if (!disposed && prepared.status === 'active') {
+                            setTelegramStatus('active');
+                            setTelegramUsername(prepared.username?.trim().replace(/^@/, '') || null);
+                        }
+                    }).catch(() => undefined);
                 }
-            } catch (error) {
+            } catch {
                 if (disposed || controller.signal.aborted) return;
-                setTelegramMissingConfiguration([error instanceof Error ? error.message : 'Telegram connection could not be loaded.']);
                 setTelegramStatus('unavailable');
             }
         };
@@ -198,7 +216,7 @@ export const OpportunitySettingsMenu: React.FC<OpportunitySettingsMenuProps> = (
     }, [telegramMenuOpen]);
 
     const updateTelegramConnection = async () => {
-        if (!accessToken || isUpdatingTelegram || telegramStatus === 'unavailable') return;
+        if (!accessToken || telegramActionDisabled) return;
         setIsUpdatingTelegram(true);
         const disconnecting = telegramStatus === 'active';
         try {
@@ -210,18 +228,30 @@ export const OpportunitySettingsMenu: React.FC<OpportunitySettingsMenuProps> = (
                 if (!response.ok) throw new Error(payload.error || 'Telegram could not be disconnected.');
                 preparedTelegramRef.current = null;
                 setTelegramStatus('disconnected');
+                setTelegramUsername(null);
                 setTelegramMenuOpen(false);
                 telegramTriggerRef.current?.focus();
                 onToast('Telegram disconnected.');
                 return;
             }
             const payload = await prepareTelegramConnection();
-            if (payload.status === 'active') { setTelegramStatus('active'); return; }
+            if (payload.status === 'active') {
+                setTelegramStatus('active');
+                setTelegramUsername(payload.username?.trim().replace(/^@/, '') || null);
+                return;
+            }
             if (!payload.connect_url) throw new Error('Telegram connection link is unavailable.');
             setTelegramStatus('pending');
             window.location.assign(payload.connect_url);
         } catch (error) {
-            onToast(error instanceof Error ? error.message : 'Telegram connection could not be updated.');
+            if (!disconnecting && (error as { code?: string })?.code === 'TELEGRAM_NOT_CONFIGURED') {
+                setTelegramStatus('not_configured');
+                onToast('Telegram isn’t set up on this site yet.');
+                return;
+            }
+            onToast(disconnecting
+                ? 'Couldn’t disconnect Telegram. Please try again.'
+                : 'Couldn’t connect to Telegram. Please try again.');
         } finally { setIsUpdatingTelegram(false); }
     };
 
@@ -329,14 +359,13 @@ export const OpportunitySettingsMenu: React.FC<OpportunitySettingsMenuProps> = (
                     <ArrowUpRight size={18} aria-hidden="true" />
                 </button>
                 <div className="opp-telegram-quick-menu" ref={telegramMenuRef}>
-                <button ref={telegramTriggerRef} type="button" className="opp-quick-integration" aria-expanded={telegramStatus === 'active' ? telegramMenuOpen : undefined} aria-haspopup={telegramStatus === 'active' ? 'menu' : undefined} disabled={telegramStatus === 'loading' || isUpdatingTelegram} onClick={() => {
+                <button ref={telegramTriggerRef} type="button" className="opp-quick-integration" aria-expanded={telegramStatus === 'active' ? telegramMenuOpen : undefined} aria-haspopup={telegramStatus === 'active' ? 'menu' : undefined} disabled={telegramActionDisabled} onClick={() => {
                     if (telegramStatus === 'active') setTelegramMenuOpen((open) => !open);
-                    else if (telegramStatus === 'unavailable') openMenu();
                     else void updateTelegramConnection();
                 }}>
                     {telegramStatus === 'active' ? <CheckCircle2 size={25} aria-hidden="true" /> : <Send size={25} aria-hidden="true" />}
-                    <span><strong>{telegramStatus === 'active' ? 'Telegram connected' : 'Connect to Telegram'}</strong><small>{isUpdatingTelegram ? <OpportunityBusy>{telegramStatus === 'active' ? 'Disconnecting' : 'Connecting'}</OpportunityBusy> : telegramStatus === 'loading' ? <OpportunityBusy>Checking connection</OpportunityBusy> : telegramStatus === 'active' ? 'Send opportunities from Telegram.' : telegramStatus === 'unavailable' ? 'Check connection setup in Settings.' : 'Capture messages and voice notes.'}</small></span>
-                    {telegramStatus === 'active' ? <ChevronDown size={18} aria-hidden="true" /> : <ArrowUpRight size={18} aria-hidden="true" />}
+                    <span><strong>{telegramStatus === 'active' ? 'Telegram connected' : 'Connect Telegram'}</strong><small>{isUpdatingTelegram ? <OpportunityBusy>{telegramStatus === 'active' ? 'Disconnecting' : 'Connecting'}</OpportunityBusy> : telegramStatus === 'loading' ? <OpportunityBusy>Checking connection</OpportunityBusy> : telegramCopy.description}</small></span>
+                    {telegramStatus === 'active' ? <ChevronDown size={18} aria-hidden="true" /> : !telegramActionDisabled && <ArrowUpRight size={18} aria-hidden="true" />}
                 </button>
                 {telegramMenuOpen && telegramStatus === 'active' && <div className="opp-telegram-quick-dropdown" data-pop-surface="cream" role="menu" aria-label="Telegram connection" onKeyDown={(event) => {
                     if (event.key === 'Escape' || event.key === 'Tab') { setTelegramMenuOpen(false); if (event.key === 'Escape') { event.preventDefault(); telegramTriggerRef.current?.focus(); } }
@@ -364,45 +393,39 @@ export const OpportunitySettingsMenu: React.FC<OpportunitySettingsMenuProps> = (
                     <div className="opp-user-menu-section" role="group" aria-labelledby="opp-visibility-label">
                         <div className="opp-public-access-row">
                             <button className="opp-public-access-toggle" type="button" role="menuitemcheckbox" aria-checked={isPublic} disabled={isSavingVisibility} aria-busy={isSavingVisibility} onClick={() => void updateVisibility(!isPublic)}>
-                                <span id="opp-visibility-label">Public access</span><span className={`opp-access-track ${isPublic ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
+                                <span id="opp-visibility-label">Public access</span>
+                                <span className="opp-public-access-indicator" aria-hidden="true">
+                                    <span className="opp-public-access-state">{isPublic ? 'On' : 'Off'}</span>
+                                    <span className={`opp-access-track ${isPublic ? 'is-on' : ''}`}><span /></span>
+                                </span>
                             </button>
                             <button className="opp-public-copy-icon" type="button" role="menuitem" aria-label="Copy public link" title="Copy public link" disabled={!isPublic || isSavingVisibility} onClick={() => void copyPublicLink()}><Copy size={19} aria-hidden="true" /></button>
                         </div>
                     </div>
 
                     <div className="opp-user-menu-section opp-telegram-connection" role="group" aria-labelledby="opp-telegram-label">
-                        <p id="opp-telegram-label" className="opp-user-menu-label">Telegram Capture</p>
+                        <p id="opp-telegram-label" className="opp-user-menu-label">Your Telegram</p>
                         <div className="opp-telegram-connection-row">
                             <div>
                                 <strong>
-                                    {telegramStatus === 'active'
-                                        ? 'Connected'
-                                        : telegramStatus === 'pending'
-                                            ? 'Waiting for Telegram'
-                                            : telegramStatus === 'loading'
-                                                ? <OpportunityBusy>Checking connection</OpportunityBusy>
-                                                : telegramStatus === 'unavailable'
-                                                    ? 'Not configured yet'
-                                                    : 'Not connected'}
+                                    {telegramStatus === 'loading'
+                                        ? <OpportunityBusy>{telegramCopy.status}</OpportunityBusy>
+                                        : telegramCopy.status}
                                 </strong>
-                                <small>{telegramStatus === 'unavailable' && telegramMissingConfiguration.length
-                                    ? `Setup issue: ${telegramMissingConfiguration.join(', ')}`
-                                    : 'Send links, files, images and voice notes.'}</small>
+                                {telegramCopy.description && <small>{telegramCopy.description}</small>}
                             </div>
                             <button
                                 type="button"
                                 role="menuitem"
-                                disabled={isUpdatingTelegram || telegramStatus === 'loading' || telegramStatus === 'unavailable'}
-                                aria-busy={isUpdatingTelegram}
+                                disabled={telegramActionDisabled}
+                                aria-busy={isUpdatingTelegram || telegramStatus === 'loading'}
                                 onClick={() => void updateTelegramConnection()}
                             >
-                                {isUpdatingTelegram
+                                {telegramStatus === 'loading'
+                                    ? <OpportunityBusy>Connect</OpportunityBusy>
+                                    : isUpdatingTelegram
                                     ? <OpportunityBusy>{telegramStatus === 'active' ? 'Disconnecting' : 'Connecting'}</OpportunityBusy>
-                                    : telegramStatus === 'active'
-                                        ? 'Disconnect'
-                                        : telegramStatus === 'pending'
-                                            ? 'Open Telegram'
-                                            : 'Connect'}
+                                    : telegramCopy.action}
                             </button>
                         </div>
                     </div>

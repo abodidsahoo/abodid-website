@@ -6111,7 +6111,7 @@ ul.opp-eligibility-row,
   padding: 4px;
 }
 
-.opp-list-organisation-icon .is-category-fallback { padding: 10px; }
+.opp-list-organisation-icon .is-category-fallback { inline-size: 100%; block-size: 100%; padding: 10px; }
 
 .opp-list-identity { grid-area: identity; min-inline-size: 0; display: grid; gap: 4px; }
 
@@ -8636,15 +8636,26 @@ button.opp-detail-deadline-card,
 .opp-telegram-quick-dropdown button:hover { background: var(--opp-yellow); }
 .opp-telegram-quick-dropdown button:focus-visible { outline: 2px solid var(--opp-ink); outline-offset: -2px; }
 .opp-public-access-row { display: flex; align-items: center; gap: 8px; }
-.opp-public-access-toggle { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 8px 4px; border: 0; background: transparent; color: var(--opp-ink); font: 750 .85rem/1.3 var(--opp-font); cursor: pointer; }
-.opp-access-track { display: flex; align-items: center; width: 36px; height: 22px; padding: 3px; border: 1px solid var(--opp-ink); border-radius: 20px; background: #ded9ce; }
-.opp-access-track > span { width: 14px; height: 14px; border-radius: 50%; background: var(--opp-ink); transition: transform .18s ease; }
-.opp-access-track.is-on { background: var(--opp-yellow); }
-.opp-access-track.is-on > span { transform: translateX(14px); }
+.opp-public-access-toggle { flex: 1; min-inline-size: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 8px 4px; border: 0; background: transparent; color: var(--opp-ink); font: var(--type-role-label-font); letter-spacing: var(--type-role-label-track); cursor: pointer; }
+.opp-public-access-indicator { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.opp-public-access-state { min-inline-size: 3ch; text-align: end; }
+/* Explicit ink/paper roles preserve the switch's inverse paint pairing through
+   the legacy theme paint transform. Both states also work with sharp corners. */
+.opp-access-track { display: flex; align-items: center; flex: none; box-sizing: border-box; inline-size: 44px; block-size: 26px; padding: 3px; border: 2px solid currentColor; border-radius: 20px; background: var(--site-palette-paper, var(--color-background)); }
+.opp-access-track > span { display: block; flex: none; inline-size: 16px; block-size: 16px; border-radius: 50%; background: currentColor; transition: transform .18s ease; }
+.opp-access-track.is-on { background: currentColor; }
+.opp-access-track.is-on > span { background: var(--site-palette-paper, var(--color-background)); transform: translateX(18px); }
+.opp-public-access-toggle:hover:enabled { background: var(--ui-surface-hover-bg); }
 .opp-public-copy-icon { display: grid; place-items: center; flex: 0 0 44px; width: 44px; min-height: 44px; padding: 8px; border: 1px solid var(--opp-border); border-radius: 9px; color: var(--opp-ink); background: transparent; cursor: pointer; }
 .opp-public-copy-icon:disabled { opacity: .35; cursor: default; }
-.opp-public-copy-icon:hover:enabled { background: var(--opp-yellow); }
+.opp-public-copy-icon:hover:enabled { background: var(--ui-surface-hover-bg); }
 .opp-public-access-row button:focus-visible { outline: 2px solid var(--opp-ink); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .opp-access-track { color: ButtonText; border-color: ButtonText; background: Canvas; forced-color-adjust: none; }
+  .opp-access-track > span { background: ButtonText; }
+  .opp-access-track.is-on { background: ButtonText; }
+  .opp-access-track.is-on > span { background: Canvas; }
+}
 /* Focus belongs to the complete URL field, with no separate outline at the slash. */
 .opp-profile-url-field { flex-direction: row; align-items: center; }
 .opp-profile-url-field > span { padding: 0 0 0 12px; flex: 0 0 auto; white-space: nowrap; font-size: clamp(.64rem, 2vw, .82rem); }

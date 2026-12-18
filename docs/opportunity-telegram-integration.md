@@ -2,6 +2,41 @@
 
 Telegram is a thin, private-chat-only client for the existing Opportunity capture queue. It does not have a separate extractor or opportunity database.
 
+## User-facing connection flow
+
+Settings always presents one Telegram action: **Connect**, **Open Telegram** (with
+“Tap Start in Telegram to finish”), or **Disconnect**. Keep Connect visible while
+checking availability. If setup is missing, disable it with “Telegram isn’t set up
+on this site yet.” A failed status check leaves Connect available to retry. The
+dashboard shortcut uses the same state and copy. Configuration keys and raw server
+errors stay out of this UI; connection failures use a short retry message.
+
+“Your Telegram” refers to the signed-in Tracker account, even while viewing
+someone else's public collection. Connected state shows the linked Telegram
+handle, when available, and “For @<tracker-username>”. Global bot availability
+does not mean a user is connected: each user must open their own single-use link
+and press Start in Telegram. The API looks up only the authenticated user's row.
+A saved active connection records a previous link; it does not prove current
+Telegram usage. Changing accounts clears the previous handle before loading.
+
+The connection opens Telegram’s `t.me/<bot>?start=<single-use-token>` link. Telegram
+handles opening the app or web login; the user presses Start to link their account.
+The account-link token expires after ten minutes. The bot token and webhook secret
+do not have scheduled expiry; replacing either requires updating the server setup.
+
+## Local development
+
+The bot credentials are Production-only Vercel Secrets, so pulled environment files
+do not contain them. When `import.meta.env.DEV` is true and local bot setup is
+missing, the connection endpoint relays GET/POST/PATCH/DELETE to `PUBLIC_SITE_URL`
+over HTTPS. The live site validates the user's bearer session and owns the bot and
+webhook; the relay forwards no cookies, follows no redirects and stores no bot
+credentials locally. The developer must sign in to an account accepted by the live
+site. Local requests can update that account’s live Telegram connection.
+
+Production builds never relay. Preview deployments need their own bot setup if
+Telegram testing is required; do not copy a production bot's webhook to a preview.
+
 ## Data model
 
 - `messaging_connections` holds one Telegram connection per Supabase user. A pending connection row also holds the SHA-256 hash and expiry of the current single-use link token.

@@ -52,12 +52,12 @@
 .otd-opportunity-card:has(button:focus-visible) { outline: 3px solid #ffe457;outline-offset:4px; }.otd-opportunity-card h4 button:focus-visible { outline: none; }
 .otd-card-context { display:flex;flex-direction:column;gap:8px;padding-block-end:16px;color: #68645c;font-size:11px;line-height:1.4; }.otd-card-context > p { color: #68645c;font:500 11px/1.4 var(--opp-font); }.otd-card-context > span { display:flex;align-items:center;gap:4px;font-size:10px; }.otd-card-context svg { flex:none; }
 .otd-opportunity-card > footer { display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block-start:10px;border-block-start:1px solid #dcd6ca; }
-.otd-card-category { display:inline-flex;align-items:center;gap:6px;min-inline-size:0;font-size:10px;font-weight:700; }.otd-card-category img { flex:none;inline-size:26px;block-size:26px;object-fit:contain; }
+.otd-card-category { display:inline-flex;align-items:center;gap:6px;min-inline-size:0;font-size:10px;font-weight:700; }.otd-card-category .opp-category-glyph { flex:none;inline-size:26px;block-size:26px;object-fit:contain; }
 .otd-details-topbar { display:flex;align-items:center;justify-content:space-between;gap:12px; }.otd-back-to-grid { padding-inline:9px;min-block-size:36px;font-size:10px; }
 @container otd-radar (min-width:280px) { .otd-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @container otd-radar (min-width:680px) { .otd-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @container otd-radar (max-width:420px) { .otd-grid-toolbar { flex-wrap:wrap; }.otd-grid-toolbar h3 { font-size:21px; }.otd-card-grid { gap:12px; }.otd-opportunity-card { padding:11px;min-block-size:210px; }.otd-grid-active { padding:7px 8px;font-size:10px; } }
-@container (max-width:180px) { .otd-opportunity-card h4 { font-size:15px; }.otd-card-category { font-size:9px;gap:4px; }.otd-card-category img { inline-size:22px;block-size:22px; } }
+@container (max-width:180px) { .otd-opportunity-card h4 { font-size:15px; }.otd-card-category { font-size:9px;gap:4px; }.otd-card-category .opp-category-glyph { inline-size:22px;block-size:22px; } }
 .otd-controls { display:grid;grid-template-columns:44px minmax(0,190px) 44px;align-items:center;justify-content:center;gap:16px;padding-block:18px 0; }
 .otd-controls button { display:grid;place-items:center;min-inline-size:44px;min-block-size:44px;padding:0;border: 1px solid #ceccc2;border-radius:50%;background: transparent;color: #24251f; }
 .otd-controls button:hover { background: #e9e7dd;border-color: #8b897e; }

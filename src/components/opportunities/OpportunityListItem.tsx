@@ -1,3 +1,4 @@
+import { OpportunityCategoryIcon } from './OpportunityCategoryIcon';
 import { ExternalLink } from 'lucide-react';
 import React, { useState } from 'react';
 import { OpportunityBusy } from './OpportunityBusy';
@@ -6,7 +7,6 @@ import {
     formatCategoryTitle,
     formatDaysRemaining,
     formatOpportunityTitle,
-    getOpportunityCategoryIconUrl,
 } from '../../lib/opportunities/ui-helpers';
 import { cleanOpportunityListingUrl } from '../../lib/opportunities/listingUrl';
 import { getRadarButtonLabel, type RadarSaveState } from './OpportunityCard';
@@ -34,7 +34,6 @@ export const OpportunityListItem: React.FC<OpportunityListItemProps> = ({
 }) => {
     const displayTitle = formatOpportunityTitle(opportunity.title);
     const categoryLabel = formatCategoryTitle(opportunity.category);
-    const categoryIcon = getOpportunityCategoryIconUrl(opportunity.category);
     const iconUrl = cleanOpportunityListingUrl(opportunity.organisation_icon_url);
     const [failedIcon, setFailedIcon] = useState<string | null>(null);
     const listingUrl = cleanOpportunityListingUrl(opportunity.source_url)
@@ -56,17 +55,21 @@ export const OpportunityListItem: React.FC<OpportunityListItemProps> = ({
             }}
         >
             <div className="opp-list-organisation-icon" aria-hidden="true">
-                <img
-                    src={iconUrl && failedIcon !== iconUrl ? iconUrl : categoryIcon}
-                    className={iconUrl && failedIcon !== iconUrl ? 'is-organisation' : 'is-category-fallback'}
-                    alt=""
-                    width="56"
-                    height="56"
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={() => { if (iconUrl && failedIcon !== iconUrl) setFailedIcon(iconUrl); }}
-                />
+                {iconUrl && failedIcon !== iconUrl ? (
+                    <img
+                        src={iconUrl}
+                        className="is-organisation"
+                        alt=""
+                        width="56"
+                        height="56"
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={() => setFailedIcon(iconUrl)}
+                    />
+                ) : (
+                    <OpportunityCategoryIcon category={opportunity.category} className="is-category-fallback" />
+                )}
             </div>
             <div className="opp-list-identity">
                 <h3>
@@ -83,7 +86,7 @@ export const OpportunityListItem: React.FC<OpportunityListItemProps> = ({
                     }}
                     aria-label={`Show ${categoryLabel} opportunities`} title={`Filter all ${categoryLabel} listings`}>
                     <span className="opp-card-category-icon-box" aria-hidden="true">
-                        <img src={categoryIcon} className="opp-card-category-icon" alt="" width="34" height="34" loading="lazy" decoding="async" />
+                        <OpportunityCategoryIcon category={opportunity.category} className="opp-card-category-icon" />
                     </span>
                     <span className="opp-card-category-label">{categoryLabel}</span>
                 </button>

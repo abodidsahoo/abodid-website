@@ -1,3 +1,4 @@
+import { OpportunityCategoryIcon } from './OpportunityCategoryIcon';
 import { OpportunityBusy } from './OpportunityBusy';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -18,7 +19,6 @@ import {
     formatCategoryTitle,
     formatDaysRemaining,
     formatOpportunityTitle,
-    getOpportunityCategoryIconUrl,
     getOpportunityNextAction,
 } from '../../lib/opportunities/ui-helpers';
 import { getRadarButtonLabel, type RadarSaveState } from './OpportunityCard';
@@ -193,7 +193,6 @@ export const OpportunityDetailModal: React.FC<OpportunityDetailModalProps> = ({
     }, [opp.requirements]);
     const displayTitle = formatOpportunityTitle(opp.title);
     const categoryLabel = formatCategoryTitle(opp.category);
-    const categoryIconUrl = getOpportunityCategoryIconUrl(opp.category);
     const nextAction = getOpportunityNextAction(opp);
     const urgency = formatDaysRemaining(opp.deadline_at, opp.deadline_confidence);
     const formattedDeadline = opp.deadline_at
@@ -449,14 +448,7 @@ export const OpportunityDetailModal: React.FC<OpportunityDetailModalProps> = ({
                     <div className="opp-focus-scroll">
                         <div className="opp-focus-topbar">
                             <p className="opp-focus-category">
-                                <img
-                                    src={categoryIconUrl}
-                                    alt=""
-                                    aria-hidden="true"
-                                    className="opp-focus-category-icon"
-                                    width="34"
-                                    height="34"
-                                />
+                                <OpportunityCategoryIcon category={opp.category} className="opp-focus-category-icon" />
                                 <span>{categoryLabel}</span>
                             </p>
                             <button

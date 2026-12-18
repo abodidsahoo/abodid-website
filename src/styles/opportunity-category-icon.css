@@ -1,0 +1,15 @@
+.opp-category-glyph {
+  display: inline-block;
+  inline-size: 34px;
+  block-size: 34px;
+  flex: none;
+  background-color: currentColor;
+  mask: var(--opp-category-mask) center / contain no-repeat;
+  mask-mode: alpha;
+  mask-origin: content-box;
+  mask-clip: content-box;
+  pointer-events: none;
+  user-select: none;
+  /* Preserve the mask fill while currentColor follows the system foreground. */
+  forced-color-adjust: none;
+}

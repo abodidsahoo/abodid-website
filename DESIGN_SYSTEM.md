@@ -55,6 +55,13 @@ The Creative Companies Database, lab experiments such as Punctum, archived editi
 
 Derived values are declared at body, surface and preview boundaries so nested palettes can recompute locally. The primary/button foreground choices fall back to the previous background/text roles when loading older saved settings. Form feedback includes readable text as well as semantic colour.
 
+Inverse paint, such as a toggle thumb, must preserve the foreground/background
+pairing. Use `currentColor` for foreground paint and an explicit
+`var(--site-palette-paper, var(--color-background))` for its inverse. The legacy
+theme paint transform otherwise maps ordinary solid backgrounds to paper, which
+can hide a thumb against its track. Toggles also show their state through position
+and an On/Off label, including when sharp corners are selected.
+
 The light/dark canvas, surface and text controls remain distinct. Their secondary text, hover surfaces, borders, header and footer values derive from those mode controls. Admin and Land layouts load the published palette too. The global surface contract applies to each surface itself, allowing a nested action or paper panel to own its foreground.
 
 ## Typography roles

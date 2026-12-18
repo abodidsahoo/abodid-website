@@ -1,3 +1,4 @@
+import { OpportunityCategoryIcon } from './OpportunityCategoryIcon';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
@@ -16,7 +17,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { OpportunityMark } from './OpportunityMark';
-import { getOpportunityCategoryIconUrl } from '../../lib/opportunities/ui-helpers';
 import '../../styles/opportunity-landing-preview.css';
 
 const STEPS = ['Right-click', 'Extension', 'Voice notes', 'Grid view', 'Details'];
@@ -288,7 +288,7 @@ export function OpportunityLandingDemo() {
                     </div>
                     <footer>
                       <span className="otd-card-category">
-                        <img src={getOpportunityCategoryIconUrl(example.category)} alt="" width="30" height="30" loading="lazy" />
+                        <OpportunityCategoryIcon category={example.category} />
                         <span>{example.label}</span>
                       </span>
                       <ArrowUpRight size={16} aria-hidden="true" />

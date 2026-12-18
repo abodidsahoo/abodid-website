@@ -192,20 +192,20 @@ export function formatCategoryTitle(category: OpportunityCategory | string): str
 }
 
 export const OPPORTUNITY_CATEGORY_ICONS: Record<string, string> = {
-    job: 'https://assets.abodid.com/web-assets/apps/opportunity-tracker/job.png',
-    open_call: 'https://assets.abodid.com/web-assets/apps/opportunity-tracker/open-call.png',
-    'open-call': 'https://assets.abodid.com/web-assets/apps/opportunity-tracker/open-call.png',
-    residency: 'https://assets.abodid.com/web-assets/apps/opportunity-tracker/residency.png',
-    conference: 'https://assets.abodid.com/web-assets/apps/opportunity-tracker/conference.png',
-    event: 'https://assets.abodid.com/web-assets/apps/opportunity-tracker/event.png',
-    grant: 'https://assets.abodid.com/web-assets/apps/opportunity-tracker/grant.png',
-    fellowship: 'https://assets.abodid.com/web-assets/apps/opportunity-tracker/fellowship.png',
-    all: 'https://assets.abodid.com/web-assets/apps/opportunity-tracker/all.png',
-    other: 'https://assets.abodid.com/web-assets/apps/opportunity-tracker/all.png',
+    job: '/images/opportunities/categories/job.png',
+    open_call: '/images/opportunities/categories/open-call.png',
+    'open-call': '/images/opportunities/categories/open-call.png',
+    residency: '/images/opportunities/categories/residency.png',
+    conference: '/images/opportunities/categories/conference.png',
+    event: '/images/opportunities/categories/event.png',
+    grant: '/images/opportunities/categories/grant.png',
+    fellowship: '/images/opportunities/categories/fellowship.png',
+    all: '/images/opportunities/categories/all.png',
+    other: '/images/opportunities/categories/all.png',
 };
 
 /**
- * Returns the public PNG icon asset URL for an opportunity category from Cloudflare R2 storage.
+ * Returns the same-origin transparent PNG used as a category mask (no cross-origin dependency).
  */
 export function getOpportunityCategoryIconUrl(category: OpportunityCategory | string | null | undefined): string {
     const key = (category || 'other').toLowerCase().trim().replace(/[- ]+/g, '_');

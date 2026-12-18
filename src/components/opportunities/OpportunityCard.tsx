@@ -1,3 +1,4 @@
+import { OpportunityCategoryIcon } from './OpportunityCategoryIcon';
 import { OpportunityBusy } from './OpportunityBusy';
 import React from 'react';
 import type { Opportunity } from '../../lib/opportunities/types';
@@ -5,7 +6,6 @@ import {
     formatDaysRemaining,
     formatCategoryTitle,
     formatOpportunityTitle,
-    getOpportunityCategoryIconUrl,
 } from '../../lib/opportunities/ui-helpers';
 
 interface OpportunityCardProps {
@@ -51,7 +51,6 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
         : urgency.label;
     const categoryLabel = formatCategoryTitle(opp.category);
     const displayTitle = formatOpportunityTitle(opp.title);
-    const iconUrl = getOpportunityCategoryIconUrl(opp.category);
 
     return (
         <article
@@ -97,15 +96,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
                     title={`Filter all ${categoryLabel} listings`}
                 >
                     <span className="opp-card-category-icon-box" aria-hidden="true">
-                        <img
-                            src={iconUrl}
-                            alt=""
-                            className="opp-card-category-icon"
-                            loading="lazy"
-                            decoding="async"
-                            width="34"
-                            height="34"
-                        />
+                        <OpportunityCategoryIcon category={opp.category} className="opp-card-category-icon" />
                     </span>
                     <span className="opp-card-category-label">{categoryLabel}</span>
                 </button>

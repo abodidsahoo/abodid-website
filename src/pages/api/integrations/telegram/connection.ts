@@ -8,6 +8,7 @@ import {
     TELEGRAM_LINK_TOKEN_TTL_MS,
 } from '../../../../lib/integrations/telegram';
 import { authorizeOpportunityRequest, opportunityJson } from '../../../../lib/opportunities/userAuth';
+import { relayTelegramConnectionInDevelopment } from '../../../../lib/integrations/telegramConnectionRelay';
 
 export const prerender = false;
 
@@ -40,6 +41,8 @@ const requestedTimezone = async (request: Request) => {
 };
 
 export const GET: APIRoute = async ({ request }) => {
+    const relayed = await relayTelegramConnectionInDevelopment(request);
+    if (relayed) return relayed;
     const authorization = await authorizeOpportunityRequest(request);
     if (!authorization.ok) return authorization.response;
     const { data, error } = await authorization.serviceClient
@@ -55,6 +58,8 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
+    const relayed = await relayTelegramConnectionInDevelopment(request);
+    if (relayed) return relayed;
     const authorization = await authorizeOpportunityRequest(request);
     if (!authorization.ok) return authorization.response;
     if (!isTelegramConfigured()) {
@@ -124,6 +129,8 @@ export const POST: APIRoute = async ({ request }) => {
 };
 
 export const PATCH: APIRoute = async ({ request }) => {
+    const relayed = await relayTelegramConnectionInDevelopment(request);
+    if (relayed) return relayed;
     const authorization = await authorizeOpportunityRequest(request);
     if (!authorization.ok) return authorization.response;
     const timezone = await requestedTimezone(request);
@@ -146,6 +153,8 @@ export const PATCH: APIRoute = async ({ request }) => {
 };
 
 export const DELETE: APIRoute = async ({ request }) => {
+    const relayed = await relayTelegramConnectionInDevelopment(request);
+    if (relayed) return relayed;
     const authorization = await authorizeOpportunityRequest(request);
     if (!authorization.ok) return authorization.response;
     const now = new Date().toISOString();
