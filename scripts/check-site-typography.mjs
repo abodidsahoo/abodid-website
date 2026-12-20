@@ -6,6 +6,10 @@ import postcss from 'postcss';
 const files = [
   'src/pages/index.astro',
   'src/pages/about.astro',
+  'src/pages/tools.astro',
+  'src/pages/tools/youtube-downloader.astro',
+  'src/components/tools/YouTubeDownloader.jsx',
+  'src/styles/youtube-downloader.css',
   'src/pages/services.astro',
   'src/pages/experience.astro',
   'src/pages/work/index.astro',

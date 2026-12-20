@@ -2,234 +2,51 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import YouTubeDownloader from "../../components/tools/YouTubeDownloader.jsx";
 import "../../styles/youtube-downloader.css";
-
-const pageTitle = "YouTube + Vimeo Downloader — Abodid Tools";
-const pageDescription =
-  "A lightweight, ad-free utility to extract and download YouTube and Vimeo video and audio streams directly in your browser.";
 ---
 
 <BaseLayout
-  title={pageTitle}
-  description={pageDescription}
+  title="YouTube + Vimeo Downloader — Abodid Tools"
+  description="Download YouTube and Vimeo videos with sound, or save audio as MP3 or M4A."
   useDynamicOgImage={true}
   fullWidth={true}
   navigationVariant="next"
+  hideFooter={true}
   showNewsletterPopup={false}
   showGlobalGrid={false}
   showCursorFollower={false}
-  bodyClass="yt-downloader-page"
+  bodyClass="media-downloader-page"
 >
-  <main class="downloader-shell">
+  <div class="downloader-shell" data-pop-surface="cream">
     <div class="downloader-container">
-      {/* Back to Tools directory navigation */}
-      <nav class="downloader-nav" aria-label="Tools navigation">
-        <a href="/tools" class="downloader-back-link">
-          <span aria-hidden="true">←</span>
-          <span>Tools Directory</span>
-        </a>
-        <span class="downloader-nav-tag">Utility 01</span>
-      </nav>
-
-      {/* Hero Headline */}
-      <header class="downloader-header">
-        <div class="downloader-headline-wrap">
-          <span class="downloader-file-pill">tools.js / media-stream</span>
-          <h1 class="downloader-title">YouTube + Vimeo Downloader</h1>
-        </div>
-        <p class="downloader-lead">
-          Extract high-resolution YouTube and Vimeo video streams and clean audio directly without ads, spam popups, or external software.
-        </p>
-      </header>
-
-      {/* Main Interactive Downloader Component */}
-      <section class="downloader-utility-mount">
-        <YouTubeDownloader client:load />
-      </section>
-
-      {/* Privacy and Technical Ethics Note */}
-      <footer class="downloader-footer-notes">
-        <div class="downloader-notes-card">
-          <h4>About this utility</h4>
-          <p>
-            Built for video editors, archival researchers, and students who need direct access to reference footage. Uses the open-source yt-dlp engine locally and does not store personal user data or download history on a server.
-          </p>
-        </div>
-      </footer>
+      <h1>Video downloader</h1>
+      <YouTubeDownloader client:load />
     </div>
-  </main>
+  </div>
 </BaseLayout>
-
-<style is:global>
-  html:has(body.yt-downloader-page) {
-    background: var(--color-primary) !important;
-  }
-
-  body.yt-downloader-page {
-    --films-font: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
-    --films-mono: "Satoshi-Variable", "Satoshi-Regular", "Space Mono", "Inconsolata",
-      monospace;
-    --pop-border: color-mix(in srgb, var(--color-text) 78%, transparent);
-    --pop-line: color-mix(in srgb, var(--color-text) 24%, transparent);
-    margin: 0;
-    padding: 0 !important;
-    min-height: 100vh;
-    background: var(--color-primary) !important;
-    color: var(--color-text);
-    color-scheme: light;
-  }
-
-  body.yt-downloader-page main.page-content-full {
-    max-width: 100% !important;
-    padding: 0 !important;
-    overflow: visible;
-  }
-</style>
 
 <style>
   .downloader-shell {
-    width: 100%;
-    min-height: 100vh;
-    padding: clamp(12px, 3vw, 28px);
+    min-block-size: calc(100svh - var(--journal-header-height, 5rem));
+    padding-block: clamp(1.75rem, 5vw, 5.5rem) clamp(2.5rem, 6vw, 5rem);
+    padding-inline-start: max(clamp(1.125rem, 4vw, 4rem), env(safe-area-inset-left, 0px));
+    padding-inline-end: max(clamp(1.125rem, 4vw, 4rem), env(safe-area-inset-right, 0px));
     box-sizing: border-box;
-    background: var(--color-primary);
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    overflow-x: clip;
+    color: var(--color-text);
+    background: var(--color-background);
   }
 
   .downloader-container {
-    width: 100%;
-    max-width: 820px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(20px, 3.5vw, 32px);
-    box-sizing: border-box;
+    max-inline-size: clamp(68rem, 72vw, 82rem);
+    margin-inline: auto;
+    min-inline-size: 0;
   }
 
-  .downloader-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 4px 2px;
-  }
-
-  .downloader-back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font: 700 0.8rem/1 var(--films-mono, monospace);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--color-primary-text);
-    text-decoration: none;
-    padding: 8px 14px;
-    background: color-mix(in srgb, var(--color-text) 40%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-surface) 20%, transparent);
-    border-radius: 999px;
-    transition: all 0.18s ease;
-  }
-
-  .downloader-back-link:hover {
-    background: var(--color-button);
-    color: var(--color-button-text);
-    border-color: var(--color-text);
-    transform: translateX(-3px);
-  }
-
-  .downloader-nav-tag {
-    font: 700 0.72rem/1 var(--films-mono, monospace);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-primary-text);
-    opacity: 0.85;
-  }
-
-  .downloader-header {
-    background: var(--color-secondary);
-    border: 1px solid var(--color-text);
-    border-radius: clamp(18px, 3vw, 28px);
-    padding: clamp(1.8rem, 4vw, 3rem);
-    box-shadow: 0 8px 0 color-mix(in srgb, var(--color-text) 25%, transparent);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .downloader-headline-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .downloader-file-pill {
-    align-self: flex-start;
-    font: 700 0.72rem/1 var(--films-mono, monospace);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-text);
-    background: var(--color-background);
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--color-text);
-  }
-
-  .downloader-title {
-    margin: 0;
-    font: 720 clamp(2.4rem, 6vw, 3.8rem)/0.95 var(--films-font, sans-serif);
-    letter-spacing: -0.055em;
-    color: var(--color-text);
+  .downloader-container h1 {
+    margin: 0 0 clamp(1.5rem, 4.5vw, 3.5rem);
+    color: inherit;
+    font: var(--type-role-page-title-font);
+    letter-spacing: var(--type-role-page-title-track);
     overflow-wrap: anywhere;
-  }
-
-  .downloader-lead {
-    margin: 0;
-    font: 500 clamp(1.05rem, 2vw, 1.25rem)/1.35 var(--films-font, sans-serif);
-    color: var(--color-text);
-    letter-spacing: -0.02em;
-    max-width: 580px;
-  }
-
-  .downloader-utility-mount {
-    width: 100%;
-  }
-
-  .downloader-footer-notes {
-    margin-top: 10px;
-    padding-bottom: 40px;
-  }
-
-  .downloader-notes-card {
-    background: color-mix(in srgb, var(--color-primary-text) 15%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-surface) 25%, transparent);
-    backdrop-filter: blur(8px);
-    border-radius: 18px;
-    padding: 20px 24px;
-    color: var(--color-primary-text);
-  }
-
-  .downloader-notes-card h4 {
-    margin: 0 0 6px;
-    font-size: 0.92rem;
-    font-family: var(--films-mono, monospace);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .downloader-notes-card p {
-    margin: 0;
-    font-size: 0.85rem;
-    line-height: 1.5;
-    opacity: 0.9;
-  }
-
-  @media (max-width: 600px) {
-    .downloader-shell {
-      padding: 8px;
-    }
-
-    .downloader-header {
-      padding: 1.5rem;
-    }
   }
 </style>

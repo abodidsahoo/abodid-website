@@ -53,7 +53,7 @@ export function parseSupportedMediaSource(
   }
 
   if (!['http:', 'https:'].includes(parsed.protocol)) return null;
-  if (parsed.username || parsed.password) return null;
+  if (parsed.username || parsed.password || parsed.port) return null;
 
   const hostname = parsed.hostname.toLowerCase();
   parsed.protocol = 'https:';
@@ -84,7 +84,9 @@ export function parseSupportedMediaSource(
 
   if (VIMEO_HOSTS.has(hostname)) {
     const pathParts = parsed.pathname.split('/').filter(Boolean);
-    const videoId = [...pathParts].reverse().find((part) => /^\d+$/.test(part));
+    const videoId = /^\d+$/.test(pathParts[0] || '')
+      ? pathParts[0]
+      : [...pathParts].reverse().find((part) => /^\d+$/.test(part));
     if (!videoId) return null;
 
     return {

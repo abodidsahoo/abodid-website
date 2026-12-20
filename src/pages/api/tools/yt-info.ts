@@ -4,28 +4,18 @@
  * POST /api/tools/yt-info
  * Body: { url: string }
  *
- * Uses yt-dlp for both providers, with YouTube's Innertube API as a fallback.
+ * Uses the same maintained extraction engine for both providers.
  */
 export const prerender = false;
 
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-import { resolve } from 'node:path';
+import { resolveVimeoSource } from '../../../lib/tools/vimeoSource';
+import { runYtDlp, mediaError } from '../../../lib/tools/mediaEngine';
+import { cacheMediaInfo } from '../../../lib/tools/downloadJobs';
 import {
   parseSupportedMediaSource,
   type SupportedMediaProvider,
 } from '../../../lib/tools/mediaSource';
 
-const execFileAsync = promisify(execFile);
-
-/* ── Types ───────────────────────────────────────────────────────────── */
-
-interface InnertubeClient {
-  name: string;
-  params: Record<string, unknown>;
-  headers: Record<string, string>;
-  thirdParty?: { embedUrl: string };
-}
 
 interface VideoFormat {
   itag: number;
@@ -77,69 +67,15 @@ interface PlaylistInfo {
   videos: PlaylistVideo[];
 }
 
-/* ── Innertube client strategies ─────────────────────────────────────── */
-
-const INNERTUBE_API = 'https://www.youtube.com/youtubei/v1/player';
-const INNERTUBE_KEY = 'AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8';
-
-const CLIENTS: InnertubeClient[] = [
-  {
-    name: 'ANDROID_VR',
-    params: {
-      clientName: 'ANDROID_VR',
-      clientVersion: '1.60.19',
-      deviceMake: 'Oculus',
-      deviceModel: 'Quest 3',
-      osName: 'Android',
-      osVersion: '12',
-      hl: 'en',
-      gl: 'US',
-    },
-    headers: {
-      'Content-Type': 'application/json',
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    },
-  },
-  {
-    name: 'WEB_REMIX',
-    params: {
-      clientName: 'WEB_REMIX',
-      clientVersion: '1.20240101.00.00',
-      hl: 'en',
-      gl: 'US',
-    },
-    headers: {
-      'Content-Type': 'application/json',
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    },
-  },
-  {
-    name: 'WEB_EMBEDDED',
-    params: {
-      clientName: 'WEB_EMBEDDED_PLAYER',
-      clientVersion: '1.20240725.01.00',
-      hl: 'en',
-      gl: 'US',
-    },
-    headers: {
-      'Content-Type': 'application/json',
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    },
-    thirdParty: { embedUrl: 'https://www.google.com' },
-  },
-];
-
 /* ── yt-dlp Native Extraction Helper ─────────────────────────────────── */
 
-function mapYtDlpFormat(f: Record<string, unknown>): VideoFormat | null {
+export function mapYtDlpFormat(f: Record<string, unknown>): VideoFormat | null {
   const url = f.url as string | undefined;
   if (!url) return null;
   const hasVideo = !!(f.vcodec && f.vcodec !== 'none');
-  const hasAudio = !!(f.acodec && f.acodec !== 'none');
-  if (!hasVideo && !hasAudio) return null;
+  // HLS audio renditions may omit the codec while explicitly marking video as none.
+  const hasAudio = f.acodec !== 'none' && !!(f.acodec || f.vcodec === 'none' || (f.audio_ext && f.audio_ext !== 'none'));
+  if ((!hasVideo && !hasAudio) || f.has_drm) return null;
 
   const width = f.width as number | undefined;
   const height = f.height as number | undefined;
@@ -182,225 +118,39 @@ async function tryYtDlp(
   provider: SupportedMediaProvider,
   fallbackId: string
 ): Promise<VideoInfo | null> {
-  const binaryCandidates = [
-    resolve(process.cwd(), '.tools/yt-dlp'),
-    '/opt/homebrew/bin/yt-dlp',
-    'yt-dlp',
-    '/usr/local/bin/yt-dlp',
-  ];
-  for (const bin of binaryCandidates) {
-    try {
-      const { stdout } = await execFileAsync(
-        bin,
-        ['-j', '--no-warnings', '--no-playlist', '--', sourceUrl],
-        { timeout: 30000, maxBuffer: 8 * 1024 * 1024 }
-      );
-      const data = JSON.parse(stdout);
-      const rawFormats = (data.formats || []) as Record<string, unknown>[];
-      const formats = rawFormats
-        .map(mapYtDlpFormat)
-        .filter(Boolean) as VideoFormat[];
-
-      if (formats.length > 0) {
-        return {
-          id: (data.id as string) || fallbackId,
-          provider,
-          sourceUrl,
-          title: (data.title as string) || '',
-          author:
-            (data.uploader as string) ||
-            (data.channel as string) ||
-            (data.creator as string) ||
-            '',
-          duration: Number(data.duration) || 0,
-          thumbnail: (data.thumbnail as string) || '',
-          formats,
-          isLive: !!data.is_live,
-          isPlayable: true,
-          downloadMode: 'native',
-        };
-      }
-    } catch {
-      // Continue to next binary candidate or fallback
-    }
-  }
-  return null;
-}
-
-/* ── Helpers ──────────────────────────────────────────────────────────── */
-
-function parseFormat(f: Record<string, unknown>): VideoFormat | null {
-  const url = f.url as string | undefined;
-  if (!url) return null; // Skip cipher-protected formats
-
-  const mimeType = (f.mimeType as string) || '';
-  const width = f.width as number | undefined;
-  const height = f.height as number | undefined;
-
-  return {
-    itag: f.itag as number,
-    formatId: String(f.itag || ''),
-    url,
-    mimeType,
-    quality: (f.quality as string) || '',
-    qualityLabel: (f.qualityLabel as string) || '',
-    width,
-    height,
-    fps: f.fps as number | undefined,
-    bitrate: (f.bitrate as number) || 0,
-    contentLength: f.contentLength as string | undefined,
-    audioQuality: f.audioQuality as string | undefined,
-    audioChannels: f.audioChannels as number | undefined,
-    audioSampleRate: f.audioSampleRate as string | undefined,
-    hasAudio: !!(f.audioQuality || f.audioChannels),
-    hasVideo: !!(width && height),
-  };
-}
-
-/* ── Innertube fetch ─────────────────────────────────────────────────── */
-
-async function tryClient(
-  videoId: string,
-  client: InnertubeClient,
-  sourceUrl: string
-): Promise<VideoInfo> {
-  const body: Record<string, unknown> = {
-    videoId,
-    context: {
-      client: { ...client.params },
-    },
-    contentCheckOk: true,
-    racyCheckOk: true,
-  };
-
-  if (client.thirdParty) {
-    body.context = {
-      ...(body.context as Record<string, unknown>),
-      thirdParty: client.thirdParty,
-    };
-  }
-
-  const res = await fetch(`${INNERTUBE_API}?key=${INNERTUBE_KEY}&prettyPrint=false`, {
-    method: 'POST',
-    headers: client.headers,
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) throw new Error(`Innertube ${client.name}: HTTP ${res.status}`);
-
-  const data = await res.json();
-  const status = data.playabilityStatus;
-
-  if (status?.status !== 'OK') {
-    return {
-      id: videoId,
-      provider: 'youtube',
-      sourceUrl,
-      title: '',
-      author: '',
-      duration: 0,
-      thumbnail: '',
-      formats: [],
-      isLive: false,
-      isPlayable: false,
-      error: status?.reason || status?.messages?.[0] || 'Video is not available.',
-    };
-  }
-
-  const details = data.videoDetails || {};
-  const streaming = data.streamingData || {};
-  const raw = [
-    ...(streaming.formats || []),
-    ...(streaming.adaptiveFormats || []),
-  ];
-
-  const formats = raw.map(parseFormat).filter(Boolean) as VideoFormat[];
-  const thumbs = details.thumbnail?.thumbnails || [];
-  const bestThumb = thumbs[thumbs.length - 1]?.url || '';
-
-  return {
-    id: videoId,
-    provider: 'youtube',
-    sourceUrl,
-    title: details.title || '',
-    author: details.author || '',
-    duration: parseInt(details.lengthSeconds || '0', 10),
-    thumbnail: bestThumb,
-    formats,
-    isLive: !!details.isLiveContent,
-    isPlayable: true,
-    downloadMode: 'proxy',
-  };
-}
-
-async function fetchOEmbed(videoId: string) {
   try {
-    const res = await fetch(
-      `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`
-    );
-    if (res.ok) {
-      const data = (await res.json()) as Record<string, string>;
+    const vimeo = provider === 'vimeo' ? await resolveVimeoSource({ provider, videoId: fallbackId, playlistId: null, sourceUrl }) : null;
+    const { stdout } = await runYtDlp(['-j', '--no-warnings', ...(vimeo ? ['--check-formats'] : []), '--', vimeo?.url || sourceUrl]);
+    const data = JSON.parse(stdout);
+    cacheMediaInfo(sourceUrl, data, vimeo);
+    const rawFormats = (data.formats || []) as Record<string, unknown>[];
+    const formats = rawFormats
+      .map(mapYtDlpFormat)
+      .filter(Boolean) as VideoFormat[];
+
+    if (formats.length > 0) {
       return {
-        title: data.title || '',
-        author: data.author_name || '',
-        thumbnail:
-          data.thumbnail_url || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+        id: fallbackId,
+        provider,
+        sourceUrl,
+        title: vimeo?.title || (data.title as string) || '',
+        author:
+          vimeo?.author || (data.uploader as string) ||
+          (data.channel as string) ||
+          (data.creator as string) ||
+          '',
+        duration: Number(vimeo?.duration || data.duration) || 0,
+        thumbnail: vimeo?.thumbnail || (data.thumbnail as string) || '',
+        formats,
+        isLive: !!data.is_live,
+        isPlayable: true,
+        downloadMode: 'native',
       };
     }
-  } catch {}
-  return null;
-}
-
-async function fetchVideoInfo(
-  videoId: string,
-  sourceUrl: string
-): Promise<VideoInfo> {
-  let lastError = '';
-
-  for (const client of CLIENTS) {
-    try {
-      const info = await tryClient(videoId, client, sourceUrl);
-
-      // If we got formats, enrich title/thumb if needed and return
-      if (info.formats.length > 0) {
-        if (!info.title || !info.thumbnail) {
-          const oembed = await fetchOEmbed(videoId);
-          if (oembed) {
-            info.title = info.title || oembed.title;
-            info.author = info.author || oembed.author;
-            info.thumbnail = info.thumbnail || oembed.thumbnail;
-          }
-        }
-        return info;
-      }
-
-      if (!info.isPlayable) {
-        lastError = info.error || 'Video is not available.';
-      }
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err);
-    }
+  } catch (error) {
+    throw new Error(mediaError(error, provider === 'vimeo' ? 'Vimeo video' : 'YouTube video'));
   }
-
-  // Fallback to oembed for basic metadata display even if stream is restricted
-  const oembed = await fetchOEmbed(videoId);
-
-  return {
-    id: videoId,
-    provider: 'youtube',
-    sourceUrl,
-    title: oembed?.title || '',
-    author: oembed?.author || '',
-    duration: 0,
-    thumbnail: oembed?.thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-    formats: [],
-    isLive: false,
-    isPlayable: false,
-    downloadMode: 'proxy',
-    error:
-      lastError ||
-      'Could not retrieve direct download links for this video. It may be DRM-protected or age-restricted.',
-  };
+  return null;
 }
 
 /* ── Playlist fetch ──────────────────────────────────────────────────── */
@@ -477,10 +227,9 @@ async function fetchPlaylistInfo(playlistId: string): Promise<PlaylistInfo> {
 export async function POST({ request }: { request: Request }) {
   // Basic referer check
   const referer = request.headers.get('Referer') || '';
-  const host = request.headers.get('Host') || '';
-  const isLocal = host.includes('localhost') || host.includes('127.0.0.1');
+  const isLocal = ['localhost', '127.0.0.1'].includes(new URL(request.url).hostname);
   const isSameOrigin =
-    referer.includes('abodid.com') || referer.includes(host);
+    referer.startsWith(`${new URL(request.url).origin}/`);
   if (!isLocal && !isSameOrigin) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 403,
@@ -513,14 +262,11 @@ export async function POST({ request }: { request: Request }) {
 
     // Video URL (may also contain a playlist ID)
     if (videoId) {
-      let info = await tryYtDlp(source.sourceUrl, source.provider, videoId);
-      if ((!info || info.formats.length === 0) && source.provider === 'youtube') {
-        info = await fetchVideoInfo(videoId, source.sourceUrl);
-      }
+      const info = await tryYtDlp(source.sourceUrl, source.provider, videoId);
 
       if (!info || info.formats.length === 0) {
         return jsonError(
-          'Could not extract this Vimeo video. Check that the video is public and available, then try again.',
+          'No downloadable video or audio was found. Try a public, unrestricted video.',
           422
         );
       }
@@ -546,7 +292,7 @@ export async function POST({ request }: { request: Request }) {
   } catch (err) {
     console.error('[yt-info]', err);
     return jsonError(
-      'Failed to fetch video information. Please try again.',
+      err instanceof Error ? err.message : 'Failed to fetch video information. Please try again.',
       500
     );
   }
