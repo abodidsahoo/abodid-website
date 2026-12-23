@@ -4,6 +4,10 @@ html[data-site-palette] {
   --site-palette-paper: var(--color-background);
   --site-palette-selection-fill: var(--color-text);
   --site-palette-selection-text: var(--color-background);
+  --ui-inverse-bg: var(--site-palette-ink);
+  --ui-inverse-text: var(--site-palette-paper);
+  --ui-inverse-hover-bg: color-mix(in srgb, var(--ui-inverse-bg) 86%, var(--ui-inverse-text));
+  --ui-inverse-active-bg: color-mix(in srgb, var(--ui-inverse-bg) 76%, var(--ui-inverse-text));
   --accent-primary: var(--color-text);
   --bg-overlay: color-mix(in srgb, var(--color-background) 96%, transparent);
   --link-color: var(--color-text);

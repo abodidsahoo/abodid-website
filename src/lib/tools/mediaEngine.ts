@@ -6,11 +6,13 @@ const execute = promisify(execFile);
 const binaries = [resolve(process.cwd(), '.tools/yt-dlp'), '/opt/homebrew/bin/yt-dlp', 'yt-dlp', '/usr/local/bin/yt-dlp'];
 
 /** Only missing executables fall through; provider errors must stay visible. */
-export async function runYtDlp(args: string[], options: ExecFileOptions = {}) {
+export async function runYtDlp(args: string[], options: ExecFileOptions & { allowPlaylist?: boolean } = {}) {
+  const { allowPlaylist = false, ...execOptions } = options;
+  const playlistFlag = allowPlaylist ? '--yes-playlist' : '--no-playlist';
   for (const binary of binaries) {
     try {
-      const result = await execute(binary, ['--ignore-config', '--no-playlist', '--force-ipv4', '--socket-timeout', '20', ...args], {
-        encoding: 'utf8', timeout: 60000, maxBuffer: 12 * 1024 * 1024, ...options,
+      const result = await execute(binary, ['--ignore-config', playlistFlag, '--force-ipv4', '--socket-timeout', '20', ...args], {
+        encoding: 'utf8', timeout: 60000, maxBuffer: 16 * 1024 * 1024, ...execOptions,
       });
       return { stdout: result.stdout.toString(), stderr: result.stderr.toString() };
     } catch (error) {
@@ -23,7 +25,19 @@ export async function runYtDlp(args: string[], options: ExecFileOptions = {}) {
 export function mediaError(error: unknown, provider = 'video') {
   const detail = String((error as { stderr?: string })?.stderr || (error as Error)?.message || error);
   if (/DRM|encrypted/i.test(detail)) return 'This video is DRM-protected and cannot be downloaded. Try an unprotected video.';
-  if (/password|private|login|logged.in|log in|sign in|not a bot|HTTP (?:Error )?403|impersonat/i.test(detail)) {
+  if (/no video in this post/i.test(detail)) return 'This Instagram post does not contain a downloadable video.';
+  if (/no video formats found/i.test(detail)) {
+    return /instagram/i.test(provider)
+      ? 'This Instagram slide does not contain a downloadable video (it may be a photo). Copy the link for the slide with the video.'
+      : 'This link does not contain a downloadable video.';
+  }
+  if (/rate.limit|empty media response/i.test(detail)) {
+    return `The source temporarily rate-limited this ${provider} request. Wait a moment and click Retry, or use a public link.`;
+  }
+  if (/HTTP (?:Error )?403|SABR|sign in|not a bot/i.test(detail)) {
+    return `The source temporarily blocked this ${provider} request (403). Click Retry—or update yt-dlp if it keeps happening.`;
+  }
+  if (/password|private|login|logged.in|log in|impersonat/i.test(detail)) {
     return `This ${provider} could not be accessed. Use a public, unrestricted link; for unlisted Vimeo videos, include the full link with its privacy code.`;
   }
   if (/format.*not available|does not contain any stream/i.test(detail)) return 'This format is unavailable. Try another quality or a video with an audio track.';

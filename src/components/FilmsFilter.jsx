@@ -11,23 +11,6 @@ const slugify = (str) =>
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
 
-const POP_PALETTE = {
-    pink: '#ff7eb5',
-    yellow: '#ffe44f',
-    lime: '#caff48',
-    cream: '#fff8e8',
-    blue: '#2444ca',
-    orange: '#ff875c',
-    purple: '#6657d8',
-};
-
-const getShadeColor = (shadeKey) => {
-    if (!shadeKey) return null;
-    const lower = String(shadeKey).toLowerCase().trim();
-    if (POP_PALETTE[lower]) return POP_PALETTE[lower];
-    return shadeKey.startsWith('#') || shadeKey.startsWith('var(') ? shadeKey : null;
-};
-
 const FilmsFilter = ({ items }) => {
     const [activeTag, setActiveTag] = useState(() => {
         if (typeof window === 'undefined') return 'All';
@@ -141,10 +124,8 @@ const FilmsFilter = ({ items }) => {
             {/* 2-Column Editorial Grid */}
             <div className="resource-grid">
                 {filteredItems.map((film, index) => {
-                    const customShade = getShadeColor(film.shade);
                     const cats = Array.isArray(film.categories) ? film.categories : (film.categories ? [film.categories] : []);
                     const primaryCategory = cats[0] || 'Film';
-                    const badgeBg = customShade || POP_PALETTE.yellow;
 
                     return (
                         <article
@@ -186,10 +167,7 @@ const FilmsFilter = ({ items }) => {
                                     </svg>
                                 </div>
 
-                                <div
-                                    className="film-category-badge"
-                                    style={{ backgroundColor: badgeBg }}
-                                >
+                                <div className="film-category-badge">
                                     {primaryCategory}
                                 </div>
                             </div>
@@ -421,8 +399,11 @@ const FilmsFilter = ({ items }) => {
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    padding-left: 3px;
                     transition: transform 180ms ease, background 180ms ease;
+                }
+
+                .play-button-overlay svg {
+                    display: block;
                 }
 
                 .resource-card-react:hover .play-button-overlay {
@@ -437,10 +418,11 @@ const FilmsFilter = ({ items }) => {
                     padding: 6px 14px;
                     border-radius: 999px;
                     border: 1px solid var(--color-text);
+                    background: var(--color-button);
                     font: 700 0.72rem/1 var(--resources-mono, "Satoshi-Variable", monospace);
                     letter-spacing: 0.06em;
                     text-transform: uppercase;
-                    color: var(--color-text);
+                    color: var(--color-button-text);
                     box-shadow: 0 2px 0 var(--color-text);
                     pointer-events: none;
                 }

@@ -122,7 +122,7 @@ export const getR2Config = (): R2Config => {
     };
 };
 
-const createR2Client = (config: R2Config) =>
+export const createR2Client = (config: R2Config) =>
     new S3Client({
         region: "auto",
         endpoint: config.endpoint,

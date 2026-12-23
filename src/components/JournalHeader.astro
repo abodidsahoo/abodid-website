@@ -1,5 +1,5 @@
 ---
-import { pages, sections } from "../lib/siteNavigation.js";
+import { aboutLinks, pages, sections, socialProfiles } from "../lib/siteNavigation.js";
 import VisualSection from "./navigation/VisualSection.jsx";
 import InstallAction from "./navigation/InstallAction.astro";
 import MultilingualPalette from "./MultilingualPalette.astro";
@@ -13,13 +13,18 @@ const primary = [
   { label: "Work", href: pages.work.href },
   { label: "Research", href: pages.research.href },
   { label: "Lab", href: pages.lab.href },
+  { label: "Tutoring", href: pages.workshops.href },
   { label: "About", href: pages.about.href },
+  { label: "Newsletter", href: pages.newsletter.href },
 ];
 const matchedSection = sections.find(section =>
   section.links.some(key => onRoute(pages[key as keyof typeof pages].href))
 );
 const currentSection = matchedSection || sections[0];
+const onAboutRoute = aboutLinks.some(key => onRoute(pages[key as keyof typeof pages].href));
 const currentPrimary = primary.find(item => onRoute(item.href))?.href
+  ?? (onAboutRoute ? pages.about.href : undefined)
+  ?? (matchedSection?.id === "collaborate" ? pages.workshops.href : undefined)
   ?? primary.find(item => item.href === "/" + matchedSection?.id)?.href;
 ---
 
@@ -97,8 +102,11 @@ const currentPrimary = primary.find(item => onRoute(item.href))?.href
     <div class="journal-menu nh-panel" id="site-visual-index" data-menu="visual" popover="auto" role="region" aria-labelledby="site-index-heading">
       <div class="nh-panel__content">
         <div class="nh-panel__top">
-          <h2 id="site-index-heading">Visual <strong>Index</strong></h2>
-          <TextLink href="/sitemap">Sitemap</TextLink>
+          <h2 id="site-index-heading">Index</h2>
+          <div class="nh-panel__top-actions">
+            <TextLink href={pages.newsletter.href}>Newsletter</TextLink>
+            <TextLink href="/sitemap">Sitemap</TextLink>
+          </div>
         </div>
         <fieldset class="journal-categories">
           <legend class="sr-only">Browse site sections</legend>
@@ -112,10 +120,45 @@ const currentPrimary = primary.find(item => onRoute(item.href))?.href
             </div>)}
           </div>
         </fieldset>
-        <details class="nh-settings">
-          <summary>Language &amp; app settings</summary>
-          <div><MultilingualPalette variant="compact" /><InstallAction /></div>
-        </details>
+        <div class="nh-index-footer">
+          <nav class="nh-about-links" aria-label="About and press">
+            {aboutLinks.map(key => {
+              const page = pages[key as keyof typeof pages];
+              return <a href={page.href}>{page.label}</a>;
+            })}
+          </nav>
+          <div class="nh-social-links" aria-label="Social profiles">
+            {socialProfiles.map(profile => (
+              <a href={profile.href} target="_blank" rel="noopener noreferrer" aria-label={profile.label} title={profile.label}>
+                {profile.id === "instagram" ? (
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z" />
+                    <rect x="2" y="9" width="4" height="12" />
+                    <circle cx="4" cy="4" r="2" />
+                  </svg>
+                )}
+              </a>
+            ))}
+          </div>
+        </div>
+        <div class="nh-bottom-bar">
+          <details class="nh-settings">
+            <summary>
+              <svg class="nh-settings__chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 4 4 4-4 4" />
+              </svg>
+              <span class="nh-settings__label">Language &amp; app settings</span>
+            </summary>
+            <div><MultilingualPalette variant="compact" /><InstallAction /></div>
+          </details>
+          <TextLink href={pages.contact.href} class="nh-book-cta">Book tutoring or a shoot</TextLink>
+        </div>
       </div>
     </div>
   </journal-navigation>

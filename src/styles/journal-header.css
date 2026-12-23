@@ -48,12 +48,13 @@ journal-navigation { display: block; --index-top: calc(68px + env(safe-area-inse
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(1.25rem, 3vw, 3.25rem);
+  gap: clamp(1rem, 2.2vw, 2.4rem);
 }
 .journal-links a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  white-space: nowrap;
   font: var(--type-role-ui-font);
   letter-spacing: var(--type-role-ui-track);
   text-decoration: none;
@@ -146,7 +147,7 @@ journal-navigation { display: block; --index-top: calc(68px + env(safe-area-inse
   position: fixed;
   inset: calc(var(--journal-header-height, 68px) + var(--index-gap)) 0 auto;
   margin-inline: auto;
-  width: min(calc(100% - 2 * var(--nh-gutter)), 62rem);
+  width: min(calc(100% - 2 * var(--nh-gutter)), 56rem);
   height: auto;
   max-height: calc(100dvh - var(--journal-header-height, 68px) - 2 * var(--index-gap) - env(safe-area-inset-bottom, 0px));
   overflow-y: auto;

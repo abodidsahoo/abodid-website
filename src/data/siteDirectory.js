@@ -14,7 +14,7 @@ export const siteDirectory = [
   {
     id: 'research', title: 'Research', href: '/research',
     description: 'Artistic research, visual culture, archives and personal knowledge systems.',
-    links: [page('research'), page('academic'), link('Atlas of People & Pictures', '/atlasofpeopleandpictures'), link('Archival bootcamp portfolio', '/archival-bootcamp'), link('Invisible Punctum', '/research/invisible-punctum'), link('Second Brain research', '/research/second-brain'), link('Glyph Loom research', '/research/glyph-loom'), link('BSA photographic archives', '/research/bsa-photographic-archives')],
+    links: [page('research'), page('academic'), link('Atlas of People & Pictures', '/atlasofpeopleandpictures'), link('Archival bootcamp portfolio', '/archival-bootcamp'), link('Invisible Punctum', '/research/invisible-punctum'), link('Second Brain research', '/research/second-brain'), link('BSA photographic archives', '/research/bsa-photographic-archives')],
   },
   {
     id: 'photography', title: 'Photography', href: '/photography',
@@ -39,7 +39,7 @@ export const siteDirectory = [
   {
     id: 'lab', title: 'Media Lab & experiments', href: '/lab',
     description: 'Interactive art, generative typography, gesture interfaces and creative tools.',
-    links: [page('lab'), link('Punctum: photographic attention', '/lab/punctum'), link('Image Flick', '/lab/image-flick'), link('Glyph Loom', '/lab/glyph-loom'), link('Sequence Room', '/lab/sequence-room'), link('Art in Every Corner', '/lab/art-in-every-corner'), link('Moodboard Capture', '/lab/moodboard-capture-pipeline'), link('Obsidian Tags Interactive Explorer', '/lab/obsidian-tags-interactive-explorer'), link('Audio visualiser', '/lab/audio-visualiser')],
+    links: [page('lab'), link('Punctum: photographic attention', '/lab/punctum'), link('Image Flick', '/lab/image-flick'), link('Sequence Room', '/lab/sequence-room'), link('Art in Every Corner', '/lab/art-in-every-corner'), link('Moodboard Capture', '/lab/moodboard-capture-pipeline'), link('Obsidian Tags Interactive Explorer', '/lab/obsidian-tags-interactive-explorer'), link('Audio visualiser', '/lab/audio-visualiser')],
   },
   {
     id: 'curation', title: 'Curation & creative resources', href: '/resources',

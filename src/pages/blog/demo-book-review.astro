@@ -1,0 +1,322 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AffiliateDisclosure from "../../components/affiliate/AffiliateDisclosure.astro";
+import AffiliateLink from "../../components/affiliate/AffiliateLink.astro";
+import ProductCard from "../../components/affiliate/ProductCard.astro";
+import BlogBlockRenderer from "../../components/blog/BlogBlockRenderer.jsx";
+import UiIcon from "../../components/ui/UiIcon.astro";
+import {
+  blocksContainAffiliateLinks,
+  decorateAffiliateLink,
+} from "../../lib/affiliate/amazon";
+
+// Raw SiteStripe full URL pasted by the user (wishlist params are stripped automatically).
+const rawBookUrl =
+  "https://www.amazon.co.uk/dp/1566392705?coliid=I8FOWUT33JQU0&colid=2BIVSJWZ1ZZZV&th=1&linkCode=ll2&tag=abodidsahoo03-21&linkId=be7d4e050b18667b4fee1ab043aee9a1&gaOptInStatus=true&ref_=as_li_ss_tl";
+
+const cleanedBookLink = decorateAffiliateLink(rawBookUrl);
+
+const demoBlocks = [
+  {
+    id: "intro",
+    blockType: "body_text",
+    content: {
+      text: `This is a **demo blog article** showing how affiliate book reviews render on \`abodid.com\` before publishing a real entry to Supabase.
+
+Carolyn Ellis's [*Final Negotiations: A Story of Love, Loss, and Chronic Illness*](${rawBookUrl}) (Temple University Press, 1995) is a landmark book in the *Health, Society, and Policy* series. The link in this sentence was authored with your raw SiteStripe URL and automatically cleaned by \`renderMarkdownWithAffiliate()\`.`,
+    },
+  },
+  {
+    id: "heading-notes",
+    blockType: "heading",
+    content: {
+      level: 2,
+      text: "My Notes (Template)",
+    },
+  },
+  {
+    id: "template-note",
+    blockType: "body_text",
+    content: {
+      text: `> *Replace these placeholders with your own honest reading notes before publishing.*
+
+- **Why I picked it up:** Add a short note connecting this book to your research, autoethnography, or storytelling practice.
+- **What stayed with me:** Summarize one or two chapters, ideas, or passages in your own words.
+- **Who should read it:** Note whether it fits researchers, filmmakers, designers, or general readers.`,
+    },
+  },
+];
+
+const hasAffiliateLinks =
+  cleanedBookLink.isAffiliate || blocksContainAffiliateLinks(demoBlocks);
+
+const pageTitle = "Demo Book Review: Final Negotiations (Preview)";
+const pageDescription =
+  "Unlisted preview showing compliant Amazon Associates link tagging, wishlist parameter stripping, and automatic disclosure rendering on abodid.com.";
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  type="article"
+  noindex={true}
+  fullWidth={true}
+  showGlobalGrid={false}
+  navigationVariant="next"
+  bodyClass="demo-affiliate-page"
+>
+  <main class="demo-post-page">
+    <article class="demo-post-document" aria-labelledby="demo-post-title">
+      <div class="demo-post-inner">
+        <header class="demo-post-header">
+          <div class="demo-post-meta-bar">
+            <span class="demo-post-tag">Demo Preview</span>
+            <span class="demo-post-date">Not indexed · Not in Supabase</span>
+          </div>
+
+          <h1 id="demo-post-title" class="demo-post-title">
+            Final Negotiations: A Story of Love, and Chronic Illness
+          </h1>
+
+          <p class="demo-post-excerpt">
+            Sample affiliate book review showing compliant Amazon UK tagging,
+            no hotlinked Amazon images, and automatic disclosure placement.
+          </p>
+        </header>
+
+        <section
+          class="demo-post-content"
+          aria-label="Demo affiliate review content"
+        >
+          <!-- Verbatim disclosure rendered automatically above the first affiliate link -->
+          <AffiliateDisclosure show={hasAffiliateLinks} />
+
+          <ProductCard
+            title="Final Negotiations: A Story of Love, and Chronic Illness"
+            subtitle="Carolyn Ellis · Health, Society, and Policy"
+            url={rawBookUrl}
+            category="book"
+            meta="Temple University Press · 1995 · ISBN 1566392705"
+            description="Demo card without an Amazon-hotlinked cover image. Upload your own photo of your copy to Cloudflare R2 (assets.abodid.com) and pass it via imageUrl."
+            ctaLabel="Check Hardcover on Amazon UK"
+          />
+
+          <BlogBlockRenderer blocks={demoBlocks} />
+
+          <p class="demo-inline-example">
+            Inline component example using <code>&lt;AffiliateLink&gt;</code>:{" "}
+            <AffiliateLink href={rawBookUrl}>
+              View Final Negotiations on Amazon UK ↗
+            </AffiliateLink>
+          </p>
+
+          <aside class="demo-audit-box" aria-label="Link compliance preview">
+            <h2>Compliance Check (What Our Helper Did)</h2>
+            <dl>
+              <div>
+                <dt>Raw input URL</dt>
+                <dd><code>{rawBookUrl}</code></dd>
+              </div>
+              <div>
+                <dt>Cleaned output href</dt>
+                <dd><code>{cleanedBookLink.href}</code></dd>
+              </div>
+              <div>
+                <dt>Applied attributes</dt>
+                <dd>
+                  <code>target="{cleanedBookLink.target}"</code>{" "}
+                  <code>rel="{cleanedBookLink.rel}"</code>{" "}
+                  <code>data-affiliate="amazon"</code>
+                </dd>
+              </div>
+              <div>
+                <dt>Stripped personal params</dt>
+                <dd><code>coliid</code>, <code>colid</code>, <code>gaOptInStatus</code></dd>
+              </div>
+              <div>
+                <dt>Amazon image hotlinking</dt>
+                <dd>Disabled — relies on local, R2, or Supabase Storage images only.</dd>
+              </div>
+            </dl>
+          </aside>
+
+          <nav class="demo-post-nav" aria-label="Demo navigation">
+            <a href="/blog" class="demo-back-pill">
+              <UiIcon name="arrow-left" />
+              <span>Back to Blog</span>
+            </a>
+          </nav>
+        </section>
+      </div>
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  .demo-post-page {
+    width: 100%;
+    padding: clamp(0.75rem, 2.5vw, 1.75rem);
+    background: var(--color-primary);
+    box-sizing: border-box;
+  }
+
+  .demo-post-document {
+    width: min(100%, 920px);
+    margin: 0 auto;
+    border: 1.5px solid color-mix(in srgb, var(--color-text) 78%, transparent);
+    border-radius: clamp(18px, 2.5vw, 28px);
+    background: var(--color-background);
+    color: var(--color-text);
+    box-shadow: 0 10px 0 color-mix(in srgb, var(--color-text) 25%, transparent);
+    overflow: hidden;
+  }
+
+  .demo-post-inner {
+    width: min(100%, 740px);
+    margin: 0 auto;
+    padding: clamp(1.5rem, 5vw, 4rem) clamp(1.2rem, 5vw, 3.25rem);
+  }
+
+  .demo-post-header {
+    padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text) 24%, transparent);
+  }
+
+  .demo-post-meta-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .demo-post-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--color-text) 78%, transparent);
+    border-radius: 999px;
+    background: var(--color-button);
+    color: var(--color-button-text);
+    text-transform: uppercase;
+    box-shadow: 0 2px 0 var(--color-text);
+    font: var(--type-role-label-font);
+    letter-spacing: var(--type-role-label-track);
+  }
+
+  .demo-post-date {
+    text-transform: uppercase;
+    opacity: 0.75;
+    font: var(--type-role-label-font);
+    letter-spacing: var(--type-role-label-track);
+  }
+
+  .demo-post-title {
+    margin: 0 0 1rem;
+    text-wrap: balance;
+    font: var(--type-role-article-title-font);
+    letter-spacing: var(--type-role-article-title-track);
+  }
+
+  .demo-post-excerpt {
+    margin: 0;
+    color: color-mix(in srgb, var(--color-text) 82%, transparent);
+    font: var(--type-role-lead-font);
+    letter-spacing: var(--type-role-lead-track);
+  }
+
+  .demo-post-content {
+    padding-top: clamp(1.5rem, 4vw, 2.5rem);
+    font: var(--type-role-body-font);
+    letter-spacing: var(--type-role-body-track);
+  }
+
+  .demo-post-content :global(.prose a),
+  .demo-inline-example a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .demo-post-content :global(.prose h2) {
+    margin: 2.25rem 0 0.85rem;
+    font: var(--type-role-card-title-font);
+    letter-spacing: var(--type-role-card-title-track);
+  }
+
+  .demo-post-content :global(.prose p),
+  .demo-post-content :global(.prose ul),
+  .demo-inline-example {
+    margin: 0 0 1.25rem;
+  }
+
+  .demo-post-content :global(.prose blockquote) {
+    margin: 1.5rem 0;
+    padding: 0.9rem 1.25rem;
+    border-left: 4px solid var(--color-primary);
+    background: var(--color-surface);
+    border-radius: 0 10px 10px 0;
+  }
+
+  .demo-audit-box {
+    margin: 2.5rem 0 0;
+    padding: 1.25rem 1.4rem;
+    border: 1px dashed color-mix(in srgb, var(--color-text) 45%, transparent);
+    border-radius: 14px;
+    background: var(--color-surface);
+  }
+
+  .demo-audit-box h2 {
+    margin: 0 0 1rem;
+    font: var(--type-role-subheading-font);
+    letter-spacing: var(--type-role-card-title-track);
+  }
+
+  .demo-audit-box dl {
+    margin: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .demo-audit-box dt {
+    text-transform: uppercase;
+    opacity: 0.72;
+    font: var(--type-role-label-font);
+    letter-spacing: var(--type-role-label-track);
+  }
+
+  .demo-audit-box dd {
+    margin: 0.2rem 0 0;
+    overflow-wrap: anywhere;
+    font: var(--type-role-body-font);
+    letter-spacing: var(--type-role-body-track);
+  }
+
+  .demo-audit-box code,
+  .demo-inline-example code {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  .demo-post-nav {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 24%, transparent);
+  }
+
+  .demo-back-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.65rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--color-text) 78%, transparent);
+    border-radius: 12px;
+    background: var(--color-button);
+    color: var(--color-button-text);
+    text-decoration: none;
+    box-shadow: 0 3px 0 var(--color-text);
+    font: var(--type-role-ui-font);
+    letter-spacing: var(--type-role-ui-track);
+  }
+</style>

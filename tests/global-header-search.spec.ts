@@ -123,7 +123,7 @@ test('global search supports suggestions, recent history, live matches, Enter re
   await menuBtn.click();
   await expect(visualPanel).toBeVisible();
   await expect(searchPanel).toBeHidden();
-  await expect(visualPanel.locator('#site-index-heading')).toHaveText('Visual Index');
+  await expect(visualPanel.locator('#site-index-heading')).toHaveText('Index');
   await expect(visualPanel.locator('.nh-visual__spread:visible')).toHaveCount(1);
 
   await searchBtn.click();

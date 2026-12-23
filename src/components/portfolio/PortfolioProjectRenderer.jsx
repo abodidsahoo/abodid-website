@@ -802,7 +802,6 @@ function getExperimentUrl(p) {
   if (slug.includes("punctum")) return "/lab/punctum";
   if (slug.includes("sequence-room") || slug.includes("polaroid-hub")) return "/lab/sequence-room";
   if (slug.includes("gesture-control") || slug.includes("image-flick") || slug.includes("gesture-image-preview")) return "/lab/image-flick";
-  if (slug.includes("glyph-loom")) return "/lab/glyph-loom";
   if (slug.includes("obsidian")) return "/obsidian-vault";
 
   const linkBlock = (p.blocks || []).find((b) =>

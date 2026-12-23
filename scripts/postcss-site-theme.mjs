@@ -18,7 +18,7 @@ export default {
       const value = declaration.value.trim();
       const foreground = foregroundProperties.has(property) || borderColour.test(property);
       if (!foreground && !backgroundProperties.has(property)) return;
-      if (/^var\(--site-palette-/.test(value)) return;
+      if (/^var\(--(?:site-palette|ui-inverse|ui-button-(?:hover|active)|ui-primary-(?:hover|active)|ui-surface-hover)-/.test(value)) return;
       if (!foreground && (
         !singleColour.test(value)
         || /(?:transparent|overlay|url\(|gradient\(|\s\/\s|^rgba\(|^hsla\()/i.test(value)

@@ -2,6 +2,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import * as cheerio from 'cheerio';
+import { isAmazonHostedUrl, isDisallowedAmazonImageUrl } from '../../../lib/affiliate/amazon';
 
 export const GET: APIRoute = async ({ request }) => {
     const url = new URL(request.url);
@@ -17,6 +18,18 @@ export const GET: APIRoute = async ({ request }) => {
     try {
         // Basic validation
         new URL(targetUrl); // throws if invalid
+        if (isAmazonHostedUrl(targetUrl)) {
+            return new Response(
+                JSON.stringify({
+                    error: 'Amazon URLs cannot be scraped. Enter title, description, and upload your own image to R2 or Supabase Storage.',
+                    affiliateBlocked: true
+                }),
+                {
+                    status: 422,
+                    headers: { 'Content-Type': 'application/json' }
+                }
+            );
+        }
 
         const response = await fetch(targetUrl, {
             headers: {
@@ -41,9 +54,10 @@ export const GET: APIRoute = async ({ request }) => {
             $('meta[name="description"]').attr('content') ||
             '';
 
-        const image =
+        const rawImage =
             $('meta[property="og:image"]').attr('content') ||
             '';
+        const image = isDisallowedAmazonImageUrl(rawImage) ? '' : rawImage;
 
         return new Response(JSON.stringify({
             title: title.trim(),

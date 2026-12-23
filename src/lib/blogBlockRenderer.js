@@ -1,4 +1,4 @@
-import { marked } from "marked";
+import { renderMarkdownWithAffiliate } from "./affiliate/amazon";
 
 export function renderBlocksToHtml(blocks) {
   if (!blocks || !Array.isArray(blocks) || blocks.length === 0) {
@@ -14,7 +14,7 @@ export function renderBlocksToHtml(blocks) {
         case "body_text":
         case "text":
           if (!content.text) return "";
-          return `<div>${marked.parse(content.text)}</div>`;
+          return `<div>${renderMarkdownWithAffiliate(content.text).html}</div>`;
 
         case "heading": {
           const level = content.level || 2;
@@ -31,9 +31,9 @@ export function renderBlocksToHtml(blocks) {
           }</blockquote>`;
 
         case "highlight":
-          return `<div class="block-highlight" style="border-left: 3px solid var(--text-primary); padding-left: 1.2rem; margin: 1.8rem 0; font-style: italic; color: var(--text-secondary);"><div>${marked.parse(
+          return `<div class="block-highlight" style="border-left: 3px solid var(--text-primary); padding-left: 1.2rem; margin: 1.8rem 0; font-style: italic; color: var(--text-secondary);"><div>${renderMarkdownWithAffiliate(
             content.text || ""
-          )}</div></div>`;
+          ).html}</div></div>`;
 
         case "single_image":
         case "image": {
@@ -83,9 +83,9 @@ export function renderBlocksToHtml(blocks) {
 
         case "two_columns":
         case "columns":
-          return `<div class="block-columns" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0;"><div>${marked.parse(
+          return `<div class="block-columns" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0;"><div>${renderMarkdownWithAffiliate(
             content.leftText || ""
-          )}</div><div>${marked.parse(content.rightText || "")}</div></div>`;
+          ).html}</div><div>${renderMarkdownWithAffiliate(content.rightText || "").html}</div></div>`;
 
         default:
           return "";

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { copyFile, link, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join, resolve, sep } from 'node:path';
 import { homedir, tmpdir } from 'node:os';
 import ffmpeg from 'ffmpeg-static';
 import { parseSupportedMediaSource } from './mediaSource';
@@ -62,6 +63,43 @@ export async function cancelDownloadJob(id: string) {
   return true;
 }
 
+export type LocalOpenAction = 'reveal';
+
+/** Reveal a verified local download inside the Downloads folder. */
+export async function openLocalDownload(id: string, _action: LocalOpenAction = 'reveal', destination = join(homedir(), 'Downloads')) {
+  const job = await readDownloadJob(id);
+  if (!job || job.state !== 'ready' || !job.savedToDownloads || !job.filename) {
+    return { ok: false as const, status: 404, error: 'Downloaded file was not found.' };
+  }
+  const safeName = basename(job.filename);
+  if (safeName !== job.filename || safeName === '.' || safeName === '..') {
+    return { ok: false as const, status: 400, error: 'Invalid downloaded filename.' };
+  }
+  const downloadsRoot = resolve(destination);
+  const target = resolve(downloadsRoot, safeName);
+  if (!target.startsWith(`${downloadsRoot}${sep}`)) {
+    return { ok: false as const, status: 400, error: 'Invalid downloaded file path.' };
+  }
+  try {
+    await stat(target);
+  } catch {
+    return { ok: false as const, status: 404, error: 'This file is no longer in Downloads.' };
+  }
+  if (process.platform === 'darwin') {
+    const child = spawn('/usr/bin/open', ['-R', target], { detached: true, stdio: 'ignore' });
+    child.unref();
+    return { ok: true as const, status: 200 };
+  }
+  if (process.platform === 'win32') {
+    const child = spawn('explorer.exe', [`/select,${target}`], { detached: true, stdio: 'ignore' });
+    child.unref();
+    return { ok: true as const, status: 200 };
+  }
+  const child = spawn('xdg-open', [downloadsRoot], { detached: true, stdio: 'ignore' });
+  child.unref();
+  return { ok: true as const, status: 200 };
+}
+
 /** Publish a complete file atomically, without overwriting anything in Downloads. */
 export async function saveToDownloads(file: string, filename: string, destination=join(homedir(),'Downloads')) {
   await mkdir(destination,{recursive:true});
@@ -118,6 +156,7 @@ export async function startDownloadJob(
     engineSource: string,
     info: Record<string, any>,
     infoJsonPath: string | null,
+    slideIndex?: number,
   )=>{
     if(info.is_live)throw new Error('Live video is not available for download.');
     const formats=info.formats||[];
@@ -129,14 +168,15 @@ export async function startDownloadJob(
     const selected=selection.split('+').map(formatId=>formats.find((f: Record<string,any>)=>String(f.format_id)===formatId)).filter(Boolean);
     const meter=downloadMeter(selected.length?selected.map((f: Record<string,any>)=>Number(f.filesize||f.filesize_approx||Number(f.tbr||0)*1000/8*Number(info.duration||0))):[0]);
     update({phase:'Downloading',percent:5});
-    const sourceArgs=infoJsonPath?['--load-info-json',infoJsonPath]:['--',engineSource];
+    const slideArgs=slideIndex?['--playlist-items',String(slideIndex)]:[];
+    const sourceArgs=infoJsonPath?['--load-info-json',infoJsonPath]:[...slideArgs,'--',engineSource];
     await downloadWithProgress(['--match-filter','!is_live','--retries','3','--fragment-retries','3',
       '--ffmpeg-location',ffmpeg!,'--merge-output-format','mkv','--format',selection,'--format-sort','res,vcodec:h264',
       '--output',join(directory,'source.%(ext)s'),...sourceArgs],value=>{
         const progress=meter(value);
         update({phase:progress.finished?'Combining streams':'Downloading',percent:5+80*progress.fraction,
           indeterminate:!progress.known,speed:progress.speed,bytes:progress.bytes});
-      },controller.signal);
+      },controller.signal,{allowPlaylist:!infoJsonPath && Boolean(slideIndex)});
   };
   const work=async()=>{
     let infoJsonPath: string | null = null;
@@ -147,6 +187,8 @@ export async function startDownloadJob(
       let vimeo=cached?.vimeo ?? null;
       let info: Record<string, any>;
       let engineSource: string;
+      const slideArgs=source.slideIndex?['--playlist-items',String(source.slideIndex)]:[];
+      const slideOptions={signal:controller.signal,allowPlaylist:Boolean(source.slideIndex)};
       if(cached){
         engineSource=vimeo?.url||source.sourceUrl;
         info=cached.info;
@@ -156,25 +198,33 @@ export async function startDownloadJob(
       }else{
         vimeo=source.provider==='vimeo'?await resolveVimeoSource(source):null;
         engineSource=vimeo?.url||source.sourceUrl;
-        const {stdout}=await runYtDlp(['-j','--no-warnings','--',engineSource],{signal:controller.signal});
+        const {stdout}=await runYtDlp(['-j','--no-warnings',...slideArgs,'--',engineSource],slideOptions);
         info=JSON.parse(stdout);
         cacheMediaInfo(source.sourceUrl,info,vimeo);
       }
       if(controller.signal.aborted)throw Object.assign(new Error('Cancelled'),{name:'AbortError'});
+      const isPermanentFailure=(error: unknown)=>{
+        const msg=String((error as {stderr?:string})?.stderr||(error as Error)?.message||error);
+        return /DRM|encrypted|Live video|not available|removed|HTTP (?:Error )?404|Invalid video URL|no available audio|no video in this post|no video formats found/i.test(msg);
+      };
       try{
-        await runDownload(engineSource,info,infoJsonPath);
+        await runDownload(engineSource,info,infoJsonPath,source.slideIndex);
       }catch(error){
-        if(!infoJsonPath||controller.signal.aborted)throw error;
-        // Cached signed URLs can expire quickly; retry once with a fresh lookup.
+        if(controller.signal.aborted||(error as Error)?.name==='AbortError'||isPermanentFailure(error))throw error;
+        // Transient YouTube 403s, network drops, or stale signed URLs recover well with one fresh retry.
         for(const name of await readdir(directory).catch(()=>[]))if(name.startsWith('source.'))await rm(join(directory,name),{force:true});
-        await rm(infoJsonPath,{force:true});infoJsonPath=null;
-        update({phase:'Refreshing source',percent:5,indeterminate:true,speed:0});
+        if(infoJsonPath){await rm(infoJsonPath,{force:true});infoJsonPath=null;}
+        update({phase:'Retrying download',percent:5,indeterminate:true,speed:0});
+        await new Promise<void>((resolveWait,rejectWait)=>{
+          const t=setTimeout(resolveWait,1500);
+          controller.signal.addEventListener('abort',()=>{clearTimeout(t);rejectWait(Object.assign(new Error('Cancelled'),{name:'AbortError'}));},{once:true});
+        });
         vimeo=source.provider==='vimeo'?await resolveVimeoSource(source):null;
         engineSource=vimeo?.url||source.sourceUrl;
-        const {stdout}=await runYtDlp(['-j','--no-warnings','--',engineSource],{signal:controller.signal});
+        const {stdout}=await runYtDlp(['-j','--no-warnings',...slideArgs,'--',engineSource],slideOptions);
         info=JSON.parse(stdout);
         cacheMediaInfo(source.sourceUrl,info,vimeo);
-        await runDownload(engineSource,info,null);
+        await runDownload(engineSource,info,null,source.slideIndex);
       }
       if(infoJsonPath){await rm(infoJsonPath,{force:true});infoJsonPath=null;}
       const filename=(await readdir(directory)).find(name=>/^source\.[a-z0-9]+$/.test(name));
@@ -206,7 +256,9 @@ export async function startDownloadJob(
       if(controller.signal.aborted||(error as Error)?.name==='AbortError'){
         update({state:'cancelled',phase:'Cancelled',indeterminate:false,speed:0});
       }else{
-        update({state:'failed',phase:'Download failed',indeterminate:false,speed:0,error:mediaError(error,input.url.includes('vimeo')?'Vimeo video':'YouTube video')});
+        const parsedProvider=parseSupportedMediaSource(input.url)?.provider;
+        const providerLabel=parsedProvider==='vimeo'?'Vimeo video':parsedProvider==='instagram'?'Instagram video':'YouTube video';
+        update({state:'failed',phase:'Download failed',indeterminate:false,speed:0,error:mediaError(error,providerLabel)});
       }
       for(const file of await readdir(directory).catch(()=>[]))if(file.startsWith('source.')||file.startsWith('download.')||file==='info.json')await rm(join(directory,file),{force:true});
     }finally{

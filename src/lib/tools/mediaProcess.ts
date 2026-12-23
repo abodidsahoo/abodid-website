@@ -30,11 +30,17 @@ export async function runMediaProcess(binary: string, args: string[], options: {
   });
 }
 
-export async function downloadWithProgress(args: string[], onProgress: (progress: Record<string, any>) => void, signal?: AbortSignal) {
+export async function downloadWithProgress(
+  args: string[],
+  onProgress: (progress: Record<string, any>) => void,
+  signal?: AbortSignal,
+  options: { allowPlaylist?: boolean } = {},
+) {
   const binaries = [resolve(process.cwd(), '.tools/yt-dlp'), '/opt/homebrew/bin/yt-dlp', 'yt-dlp', '/usr/local/bin/yt-dlp'];
+  const playlistFlag = options.allowPlaylist ? '--yes-playlist' : '--no-playlist';
   for (const binary of binaries) {
     try {
-      await runMediaProcess(binary, ['--ignore-config', '--no-playlist', '--force-ipv4', '--socket-timeout', '20',
+      await runMediaProcess(binary, ['--ignore-config', playlistFlag, '--force-ipv4', '--socket-timeout', '20',
         '--quiet', '--no-warnings', '--progress', '--newline', '--progress-delta', '0.2',
         '--progress-template', 'download:__ABODID_PROGRESS__%(progress)j', ...args], {
         signal,

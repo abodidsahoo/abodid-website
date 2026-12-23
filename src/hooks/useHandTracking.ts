@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import handsModule, { type Results } from '@mediapipe/hands';
-import cameraUtilsModule from '@mediapipe/camera_utils';
-import type {
-    AnnotatedPrediction as TensorFlowHandposePrediction,
-    HandPose as TensorFlowHandposeModel,
-} from '@tensorflow-models/handpose';
 
 const { Hands } = handsModule;
-const { Camera } = cameraUtilsModule;
 const clamp = (value: number, min: number, max: number) =>
     Math.min(max, Math.max(min, value));
 const PINCH_ENGAGE_THRESHOLD = 0.34;
@@ -27,9 +21,6 @@ const FINGER_GESTURE_PATH_GAIN = 1.02;
 const FINGER_GESTURE_RESIDUAL_AFTER_TRIGGER = 0.28;
 const PREVIEW_DISPLAY_WIDTH = 480;
 const PREVIEW_THRESHOLD_CUTOFF = 100;
-const TENSORFLOW_CAMERA_WIDTH = 640;
-const TENSORFLOW_CAMERA_HEIGHT = 480;
-const TENSORFLOW_DETECTION_MAX_WIDTH = 480;
 const DOT_MATRIX_STEP = 4;
 const DOT_MATRIX_RADIUS_MIN = 0.45;
 const DOT_MATRIX_RADIUS_MAX = 2.15;
@@ -43,7 +34,6 @@ const LANDMARK_ACCENT = '#ff6a1f';
 const TAU = Math.PI * 2;
 
 type PreviewMode = 'threshold' | 'dot-matrix';
-type HandTrackingEngine = 'mediapipe' | 'tensorflow';
 type GesturePosture = 'any' | 'side-wave';
 
 interface HandLandmark {
@@ -177,7 +167,6 @@ const isSideWaveHandFrame = (landmarks: HandLandmark[]) => {
 
 export type OnboardingState =
     | 'requesting_camera'
-    | 'loading_model'
     | 'waiting_for_hand'
     | 'calibrating'
     | 'ready'
@@ -244,8 +233,6 @@ export interface UseHandTrackingProps {
     pinchReleaseThreshold?: number;
     pinchIntentHoldMs?: number;
     previewMode?: PreviewMode;
-    engine?: HandTrackingEngine;
-    tensorflowModelType?: 'lite' | 'full';
 }
 
 const smoothstep = (edge0: number, edge1: number, value: number) => {
@@ -346,8 +333,6 @@ export const useHandTracking = ({
     pinchReleaseThreshold,
     pinchIntentHoldMs,
     previewMode = 'threshold',
-    engine = 'mediapipe',
-    tensorflowModelType = 'full',
 }: UseHandTrackingProps) => {
     const [onboardingState, setOnboardingState] = useState<OnboardingState>('requesting_camera');
     const [isTracking, setIsTracking] = useState(false);
@@ -364,11 +349,7 @@ export const useHandTracking = ({
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const handsRef = useRef<Hands | null>(null);
-    const cameraRef = useRef<Camera | null>(null);
-    const detectorRef = useRef<TensorFlowHandposeModel | null>(null);
     const animationFrameRef = useRef<number | null>(null);
-    const previewAnimationFrameRef = useRef<number | null>(null);
-    const detectionBufferCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
     const lastHandPosRef = useRef<HandPosition>({ x: 0, y: 0, timestamp: 0 });
     const handDetectionTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -415,8 +396,6 @@ export const useHandTracking = ({
     const pinchIntentHandIdRef = useRef<string | null>(null);
     const previewModeRef = useRef<PreviewMode>(previewMode);
     const previewBufferCanvasRef = useRef<HTMLCanvasElement | null>(null);
-    const engineRef = useRef<HandTrackingEngine>(engine);
-    const tensorflowModelTypeRef = useRef<'lite' | 'full'>(tensorflowModelType);
 
     useEffect(() => {
         gestureThresholdRef.current = threshold;
@@ -425,14 +404,6 @@ export const useHandTracking = ({
     useEffect(() => {
         previewModeRef.current = previewMode;
     }, [previewMode]);
-
-    useEffect(() => {
-        engineRef.current = engine;
-    }, [engine]);
-
-    useEffect(() => {
-        tensorflowModelTypeRef.current = tensorflowModelType;
-    }, [tensorflowModelType]);
 
     useEffect(() => {
         gestureCooldownRef.current = gestureCooldownMs;
@@ -554,182 +525,22 @@ export const useHandTracking = ({
 
                 const stream = await navigator.mediaDevices.getUserMedia({
                     video: {
-                        width:
-                            engineRef.current === 'tensorflow'
-                                ? TENSORFLOW_CAMERA_WIDTH
-                                : 1280,
-                        height:
-                            engineRef.current === 'tensorflow'
-                                ? TENSORFLOW_CAMERA_HEIGHT
-                                : 720,
+                        width: 1280,
+                        height: 720,
                         facingMode: 'user'
                     }
                 });
 
                 console.log('✅ Step 2: Camera stream obtained!');
 
-                if (!videoRef.current) return;
+                if (!videoRef.current) {
+                    stream.getTracks().forEach((track) => track.stop());
+                    return;
+                }
                 videoRef.current.srcObject = stream;
                 await waitForVideoMetadata(videoRef.current);
                 await videoRef.current.play().catch(() => undefined);
                 if (cancelled) return;
-
-                if (engineRef.current === 'tensorflow') {
-                    console.log('🔧 Step 3: Initializing TensorFlow.js hand detector...');
-                    setOnboardingState('loading_model');
-
-                    const drawLoadingPreview = () => {
-                        if (cancelled || detectorRef.current) return;
-
-                        const video = videoRef.current;
-                        if (
-                            video &&
-                            video.readyState >= 2 &&
-                            video.videoWidth > 0 &&
-                            video.videoHeight > 0
-                        ) {
-                            processTrackingFrame(video, []);
-                        }
-
-                        previewAnimationFrameRef.current = window.requestAnimationFrame(drawLoadingPreview);
-                    };
-
-                    previewAnimationFrameRef.current = window.requestAnimationFrame(drawLoadingPreview);
-
-                    const [
-                        handposeModule,
-                        tfModule,
-                    ] = await Promise.all([
-                        import('@tensorflow-models/handpose'),
-                        import('@tensorflow/tfjs-core'),
-                        import('@tensorflow/tfjs-converter'),
-                        import('@tensorflow/tfjs-backend-webgl'),
-                        import('@tensorflow/tfjs-backend-cpu'),
-                    ]).then(([handposeImport, tfImport]) => [
-                        handposeImport,
-                        tfImport,
-                    ]);
-
-                    await tfModule.ready();
-                    try {
-                        const webglReady = await tfModule.setBackend('webgl');
-                        if (!webglReady) {
-                            await tfModule.setBackend('cpu');
-                        }
-                    } catch (backendError) {
-                        console.warn('⚠️ TensorFlow.js WebGL backend was unavailable:', backendError);
-                        await tfModule.setBackend('cpu');
-                    }
-                    await tfModule.ready();
-
-                    const detector = await handposeModule.load({
-                        maxContinuousChecks: 64,
-                        detectionConfidence: 0.72,
-                        iouThreshold: 0.3,
-                        scoreThreshold: 0.75,
-                    });
-
-                    detectorRef.current = detector;
-                    console.log('✅ Step 4: TensorFlow.js detector configured!');
-                    if (previewAnimationFrameRef.current !== null) {
-                        window.cancelAnimationFrame(previewAnimationFrameRef.current);
-                        previewAnimationFrameRef.current = null;
-                    }
-                    setOnboardingState('waiting_for_hand');
-
-                    const detectFrame = async () => {
-                        if (cancelled) return;
-
-                        const video = videoRef.current;
-                        const detectorInstance = detectorRef.current;
-                        if (
-                            !video ||
-                            !detectorInstance ||
-                            video.readyState < 2 ||
-                            video.videoWidth === 0 ||
-                            video.videoHeight === 0
-                        ) {
-                            animationFrameRef.current = window.requestAnimationFrame(() => {
-                                void detectFrame();
-                            });
-                            return;
-                        }
-
-                        try {
-                            let detectionSource: CanvasImageSource = video;
-                            const detectionWidth = Math.min(
-                                TENSORFLOW_DETECTION_MAX_WIDTH,
-                                video.videoWidth,
-                            );
-                            const detectionHeight = Math.max(
-                                1,
-                                Math.round(
-                                    (video.videoHeight / Math.max(video.videoWidth, 1)) *
-                                    detectionWidth,
-                                ),
-                            );
-
-                            if (
-                                video.videoWidth > TENSORFLOW_DETECTION_MAX_WIDTH &&
-                                detectionWidth > 0 &&
-                                detectionHeight > 0
-                            ) {
-                                if (!detectionBufferCanvasRef.current) {
-                                    detectionBufferCanvasRef.current = document.createElement('canvas');
-                                }
-
-                                const detectionCanvas = detectionBufferCanvasRef.current;
-                                const detectionCtx = detectionCanvas.getContext('2d');
-
-                                if (detectionCtx) {
-                                    if (
-                                        detectionCanvas.width !== detectionWidth ||
-                                        detectionCanvas.height !== detectionHeight
-                                    ) {
-                                        detectionCanvas.width = detectionWidth;
-                                        detectionCanvas.height = detectionHeight;
-                                    }
-
-                                    detectionCtx.drawImage(
-                                        video,
-                                        0,
-                                        0,
-                                        detectionWidth,
-                                        detectionHeight,
-                                    );
-                                    detectionSource = detectionCanvas;
-                                }
-                            }
-
-                            const hands = await detectorInstance.estimateHands(
-                                detectionSource,
-                                false,
-                            );
-                            if (cancelled) return;
-                            const handFrames = buildHandFramesFromTensorFlow(
-                                hands,
-                                detectionWidth,
-                                detectionHeight,
-                            );
-                            processTrackingFrame(video, handFrames);
-                        } catch (estimationError) {
-                            console.error('❌ TensorFlow.js estimation error:', estimationError);
-                            if (!cancelled) {
-                                setOnboardingState('error');
-                            }
-                            return;
-                        }
-
-                        animationFrameRef.current = window.requestAnimationFrame(() => {
-                            void detectFrame();
-                        });
-                    };
-
-                    animationFrameRef.current = window.requestAnimationFrame(() => {
-                        void detectFrame();
-                    });
-                    return;
-                }
 
                 console.log('🔧 Step 3: Initializing MediaPipe Hands...');
 
@@ -751,24 +562,41 @@ export const useHandTracking = ({
                 handsRef.current = hands;
 
                 console.log('✅ Step 4: MediaPipe Hands configured!');
+                console.log('✅ Step 5: Camera started! Transitioning to waiting_for_hand');
+                setOnboardingState('waiting_for_hand');
 
-                // Initialize camera
-                if (videoRef.current) {
-                    const camera = new Camera(videoRef.current, {
-                        onFrame: async () => {
-                            if (videoRef.current && handsRef.current) {
-                                await handsRef.current.send({ image: videoRef.current });
-                            }
-                        },
-                        width: 1280,
-                        height: 720
-                    });
+                let isSendingFrame = false;
+                const pumpFrame = async () => {
+                    if (cancelled) return;
+                    const video = videoRef.current;
+                    const instance = handsRef.current;
+                    if (
+                        video &&
+                        instance &&
+                        !isSendingFrame &&
+                        video.readyState >= 2 &&
+                        video.videoWidth > 0 &&
+                        video.videoHeight > 0
+                    ) {
+                        isSendingFrame = true;
+                        try {
+                            await instance.send({ image: video });
+                        } catch (frameError) {
+                            console.warn('⚠️ MediaPipe frame send skipped:', frameError);
+                        } finally {
+                            isSendingFrame = false;
+                        }
+                    }
+                    if (!cancelled) {
+                        animationFrameRef.current = window.requestAnimationFrame(() => {
+                            void pumpFrame();
+                        });
+                    }
+                };
 
-                    await camera.start();
-                    cameraRef.current = camera;
-                    console.log('✅ Step 5: Camera started! Transitioning to waiting_for_hand');
-                    setOnboardingState('waiting_for_hand');
-                }
+                animationFrameRef.current = window.requestAnimationFrame(() => {
+                    void pumpFrame();
+                });
 
             } catch (error) {
                 console.error('❌ Camera initialization error:', error);
@@ -785,18 +613,10 @@ export const useHandTracking = ({
                 window.cancelAnimationFrame(animationFrameRef.current);
                 animationFrameRef.current = null;
             }
-            if (previewAnimationFrameRef.current !== null) {
-                window.cancelAnimationFrame(previewAnimationFrameRef.current);
-                previewAnimationFrameRef.current = null;
-            }
-            if (cameraRef.current) {
-                cameraRef.current.stop();
-            }
             if (handsRef.current) {
                 handsRef.current.close();
+                handsRef.current = null;
             }
-            detectorRef.current = null;
-            detectionBufferCanvasRef.current = null;
             if (handDetectionTimerRef.current) {
                 clearTimeout(handDetectionTimerRef.current);
             }
@@ -813,7 +633,7 @@ export const useHandTracking = ({
             }
             resetTrackingState();
         };
-    }, [isActive, engine, tensorflowModelType]);
+    }, [isActive]);
 
     const buildHandFramesFromLandmarks = (
         hands: Array<{ id: string; landmarks: HandLandmark[] }>,
@@ -877,33 +697,6 @@ export const useHandTracking = ({
         });
 
         return buildHandFramesFromLandmarks(hands);
-    };
-
-    const buildHandFramesFromTensorFlow = (
-        hands: TensorFlowHandposePrediction[],
-        imageWidth: number,
-        imageHeight: number,
-    ) => {
-        const safeWidth = Math.max(1, imageWidth);
-        const safeHeight = Math.max(1, imageHeight);
-        const normalizedHands = hands
-            .map((hand, index) => {
-                const landmarks = (hand.landmarks ?? []).slice(0, 21).map((keypoint) => ({
-                    x: clamp((keypoint?.[0] ?? 0) / safeWidth, 0, 1),
-                    y: clamp((keypoint?.[1] ?? 0) / safeHeight, 0, 1),
-                    z: typeof keypoint?.[2] === 'number' ? keypoint[2] : undefined,
-                }));
-
-                if (landmarks.length < 21) return null;
-
-                return {
-                    id: index === 0 ? 'primary' : `hand-${index}`,
-                    landmarks,
-                };
-            })
-            .filter((hand): hand is { id: string; landmarks: HandLandmark[] } => hand !== null);
-
-        return buildHandFramesFromLandmarks(normalizedHands);
     };
 
     const getPrimaryHandFrame = (handFrames: HandFrame[]) => {

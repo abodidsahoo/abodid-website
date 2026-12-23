@@ -1,9 +1,50 @@
 # macOS Quick Look compatibility
 
-The interface provides a link field with an embedded Paste action and two
-buttons: Download video (MP4) and Download audio (MP3). It always requests the
-best available source quality. MP3 uses a 320 kbps output bitrate; this cannot
-recover detail missing from a lower-quality source.
+Downloads run as background jobs on the local Node server. The page polls job
+status, remembers the current job, and recovers its progress when reopened.
+Switching applications or closing the browser tab does not cancel the job.
+The local server must remain running; a server restart interrupts active work
+and is reported as an error rather than false completion.
+
+On localhost, completed files are saved directly to the current user's
+Downloads folder, using a temporary file and atomic publication. Existing files
+are never overwritten: duplicate names receive numbered suffixes. If writing to
+Downloads is unavailable, the prepared file remains available as a browser
+attachment. On a remote host, browser delivery requires the page to be open.
+Scratch files and job status expire after 24 hours; copies in Downloads remain.
+A hosted deployment requires a persistent Node worker, not an ephemeral
+serverless request lifecycle.
+
+## Audio quality
+
+- A genuine native 320 kbps MP3 is preferred when offered. Otherwise the best
+  available native MP3 is preserved at its actual bitrate, including 128 kbps or
+  lower. Its compressed audio is copied without an additional lossy encode.
+- If there is no native MP3, the best available audio source is converted with
+  high-quality LAME VBR (`-q:a 0`). An explicitly selected bitrate is honoured.
+  Converting AAC/M4A/Opus to MP3 is lossy; neither a higher output bitrate nor a
+  conversion can recover detail absent from the source.
+- The current audio-format controls also offer M4A. Supported AAC-LC is copied
+  into M4A without re-encoding. If no compatible AAC stream is available, the
+  fallback is AAC encoding, not a lossless copy. Copying AAC unchanged prevents
+  additional loss but does not make the original AAC recording uncompressed or
+  inherently lossless.
+
+## Progress
+
+The bar spans the link field's full width. Its percentage is an estimate of the
+whole task, weighted across source lookup, downloading, conversion, verification
+and saving. Download progress uses received bytes and upstream total/estimated
+bytes; conversion uses FFmpeg's output timestamps and media duration. The meter
+never moves backwards when estimates change and never reaches 100% before the
+file is ready. With local automatic saving, 100% means the complete file has
+been published in Downloads.
+
+The displayed number interpolates between measured updates. It does not advance
+on a timer independently of actual work. Unknown totals use an indeterminate
+bar and a stage label; network stalls cannot honestly be shown as ongoing byte
+progress. Reduced-motion preferences are respected. Cancellation terminates
+active media processes and removes incomplete prepared files.
 
 Quick Look compatibility is mandatory for video exports. There is no settings
 control or stored preference. Legacy `quickLookCompatibility: false` requests

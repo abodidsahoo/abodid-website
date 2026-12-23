@@ -25,7 +25,6 @@ const films = await getFilms();
   <main class="films-shell">
     <article class="films-file">
       <header class="films-heading">
-        <p class="films-file-tag">films.js — video curation</p>
         <div class="films-heading__hero">
           <h1>Films</h1>
           <div class="films-heading__summary">
@@ -288,14 +287,6 @@ const films = await getFilms();
     padding: clamp(1.6rem, 4vw, 3.5rem);
     border-bottom: 1px solid var(--color-text);
     background: var(--color-secondary);
-  }
-
-  .films-file-tag {
-    margin: 0 0 clamp(1.5rem, 4vw, 3.5rem);
-    color: var(--color-text);
-    font: 700 0.72rem/1 var(--films-mono, monospace);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   .films-heading__hero {

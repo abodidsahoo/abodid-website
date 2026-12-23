@@ -28,6 +28,20 @@ describe('compatibility selection', () => {
   it('keeps compatible HEVC at full resolution', () => {
     expect(compatibleSourceSelector([video('hevc',2160,'hvc1'),video('avc',1080,'avc1')],2160,false)).toBe('hevc');
   });
+  it('selects Instagram DASH VP9 + HE-AAC and falls back to untyped progressive MP4 when needed', () => {
+    const instagramFormats = [
+      { format_id: 'dash-2135227287211160a', ext: 'm4a', vcodec: 'none', acodec: 'mp4a.40.5', tbr: 63.866 },
+      { format_id: '1', ext: 'mp4', vcodec: null, acodec: null, height: null },
+      { format_id: 'dash-828271623347128v', ext: 'mp4', vcodec: 'vp09.00.31.08.00.01.01.01.00', acodec: 'none', width: 1276, height: 720, tbr: 1141.178 },
+      { format_id: 'dash-1209486304411599v', ext: 'mp4', vcodec: 'vp09.00.40.08.00.01.01.01.00', acodec: 'none', width: 1916, height: 1080, tbr: 1542.025 },
+    ];
+    expect(compatibleSourceSelector(instagramFormats, 8640, true)).toBe('dash-1209486304411599v+dash-2135227287211160a');
+    expect(compatibleSourceSelector(instagramFormats, 720, true)).toBe('dash-828271623347128v+dash-2135227287211160a');
+    expect(compatibleSourceSelector([
+      { format_id: '1', ext: 'mp4', vcodec: null, acodec: null, height: null },
+      { format_id: '2', ext: 'mp4', vcodec: null, acodec: null, height: null },
+    ], 8640, true)).toBe('2');
+  });
   it('rejects unavailable audio rather than silently downloading a muted video', () => {
     expect(()=>compatibleSourceSelector([video('v',1080,'avc1')],1080,true)).toThrow('audio');
   });

@@ -83,7 +83,7 @@ const moodboardCaptureExperiment: Omit<LabExperiment, "index"> = {
   destinationLabel: "Explore the Tool",
   thumbnail: "/images/lab/moodboard-capture-pipeline.webp",
   thumbnailAlt:
-    "Moodboard Capture frosted browser window preview showing curated photography, colour swatches, and a floating capture button being clicked",
+    "Live Mood Board interface showing the search bar, color spectrum slider, masonry grid of visual references, and the lightbox viewer with extracted color swatches",
   surface: "pink",
   cardVariant: "media",
 };
@@ -144,23 +144,6 @@ const fallbackLabExperiments: Omit<LabExperiment, "index">[] = [
       "https://jwipqbjxpmgyevfzpjjx.supabase.co/storage/v1/object/public/misc/gif/gesture-control-abodid-thumbnail-gif.gif",
     thumbnailAlt: "A hand gesture controlling a stack of digital photographs",
     surface: "yellow",
-    cardVariant: "media",
-  },
-  {
-    id: "glyph-loom",
-    title: "Glyph Loom",
-    description:
-      "A generative typography instrument that reconstructs live letterforms from modular bars, dots, crosses, and woven structures.",
-    discipline: "Generative typography · Creative coding",
-    role: "Concept · Generative Systems · Canvas",
-    outcome: "Live generative typography tool",
-    status: "Live",
-    year: "2026",
-    href: "/lab/glyph-loom",
-    destinationLabel: "Open experiment",
-    thumbnail: "/images/research/glyph-loom-cover.png",
-    thumbnailAlt: "Generative typography outlines in the Glyph Loom instrument",
-    surface: "lime",
     cardVariant: "media",
   },
   {

@@ -2,29 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getResearchProjects } from "../lib/api";
 
-const glyphLoomProject = {
-  title: "Glyph Loom",
-  description:
-    "A generative typography and motion-design instrument that reconstructs live font outlines with woven bars, dots, crosses, lines, and modular grids.",
-  slug: "glyph-loom",
-  href: "/research/glyph-loom",
-  image: "/images/research/glyph-loom-cover.png",
-  tags: ["Generative Type", "Canvas", "Motion Systems"],
-  published: true,
-};
-
-const fetchedProjects = await getResearchProjects();
-const projects = [
-  glyphLoomProject,
-  ...fetchedProjects.filter((project) => project.slug !== "glyph-loom"),
-];
+const projects = await getResearchProjects();
 
 const pageTitle = "Research (Archive)";
 const pageDescription =
   "Archive of research by Abodid Sahoo exploring digital archives, AI-assisted memory, visual systems, culture, and participatory storytelling.";
-
-const isTensorFlowProject = (slug = "", title = "") =>
-  slug.startsWith("tensorflow-") || title.toLowerCase().includes("tensorflow");
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription}>
@@ -51,11 +33,6 @@ const isTensorFlowProject = (slug = "", title = "") =>
                 class="card-image"
                 aria-label={project.title}
               />
-              {isTensorFlowProject(project.slug, project.title) && (
-                <div class="wip-overlay" aria-label="Work in progress">
-                  <span class="wip-overlay__badge">Work in Progress</span>
-                </div>
-              )}
             </div>
           ) : project.image ? (
             <div class="card-image-container">
@@ -65,11 +42,6 @@ const isTensorFlowProject = (slug = "", title = "") =>
                 class="card-image"
                 loading="lazy"
               />
-              {isTensorFlowProject(project.slug, project.title) && (
-                <div class="wip-overlay" aria-label="Work in progress">
-                  <span class="wip-overlay__badge">Work in Progress</span>
-                </div>
-              )}
             </div>
           ) : null}
           <div class="card-content">

@@ -158,21 +158,12 @@ export const LAB_EXPERIMENTS = [
         color: '#ff7eb5',
     },
     {
-        id: 'glyph_loom',
-        title: 'Glyph Loom',
-        path: '/lab/glyph-loom',
-        discipline: 'Generative Typography & Code Art',
-        description: 'Algorithmic letterform generator weaving kinetic code into typography.',
-        patterns: [/^\/lab\/glyph-loom(?:\/|$)/, /^\/research\/glyph-loom(?:\/|$)/],
-        color: '#ffe44f',
-    },
-    {
         id: 'image_flick',
         title: 'Image Flick',
         path: '/lab/image-flick',
         discipline: 'Computer Vision & Gesture Control',
-        description: 'Touchless hand gesture photo navigation powered by real-time TensorFlow models.',
-        patterns: [/^\/lab\/image-flick(?:\/|$)/, /^\/research\/gesture-image-preview(?:\/|$)/, /^\/research\/tensorflow-gesture-controls(?:\/|$)/],
+        description: 'Touchless hand gesture photo navigation powered by real-time MediaPipe hand tracking.',
+        patterns: [/^\/lab\/image-flick(?:\/|$)/, /^\/research\/gesture-image-preview(?:\/|$)/],
         color: '#caff48',
     },
     {

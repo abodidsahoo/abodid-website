@@ -6,7 +6,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { parseSupportedMediaSource } from '../../../lib/tools/mediaSource';
-import { downloadRoot as root, jobLifetime as ttl, validJobId, startDownloadJob, readDownloadJob, cancelDownloadJob, type DownloadBitrate, type DownloadExt } from '../../../lib/tools/downloadJobs';
+import { downloadRoot as root, jobLifetime as ttl, validJobId, startDownloadJob, readDownloadJob, cancelDownloadJob, openLocalDownload, type DownloadBitrate, type DownloadExt, type LocalOpenAction } from '../../../lib/tools/downloadJobs';
 const headers = { 'Cache-Control': 'private, no-store' };
 
 function authorized(request: Request) {
@@ -57,6 +57,24 @@ export async function DELETE({ request }: { request: Request }) {
   if (!validJobId(id)) return Response.json({ error: 'Invalid download link' }, { status: 400 });
   const cancelled = await cancelDownloadJob(id);
   return Response.json({ cancelled }, { status: cancelled ? 200 : 404, headers });
+}
+
+export async function PATCH({ request }: { request: Request }) {
+  if (!authorized(request)) return Response.json({ error: 'Unauthorized' }, { status: 403 });
+  const reqUrl = new URL(request.url);
+  const isLocal = ['localhost', '127.0.0.1'].includes(reqUrl.hostname) && !process.env.VERCEL;
+  if (!isLocal) return Response.json({ error: 'Local file actions are only available on localhost.' }, { status: 403, headers });
+  let body: { id?: string; action?: string } = {};
+  try { body = await request.json(); } catch { return Response.json({ error: 'Invalid request' }, { status: 400, headers }); }
+  const id = typeof body?.id === 'string' ? body.id : '';
+  const action = typeof body?.action === 'string' ? body.action : '';
+  if (!validJobId(id) || action !== 'reveal') {
+    return Response.json({ error: 'Invalid local file action.' }, { status: 400, headers });
+  }
+  const result = await openLocalDownload(id, action as LocalOpenAction);
+  return result.ok
+    ? Response.json({ ok: true }, { status: 200, headers })
+    : Response.json({ error: result.error }, { status: result.status, headers });
 }
 
 export async function GET({ request }: { request: Request }) {

@@ -1,0 +1,25 @@
+---
+import { decorateAffiliateLink } from '../../lib/affiliate/amazon';
+
+interface Props {
+  href: string;
+  class?: string;
+  title?: string;
+  [key: string]: any;
+}
+
+const { href, class: className = '', title, ...rest } = Astro.props;
+const link = decorateAffiliateLink(href);
+---
+
+<a
+  href={link.href}
+  class={className}
+  title={title}
+  target={link.target}
+  rel={link.rel}
+  data-affiliate={link.isAffiliate ? 'amazon' : undefined}
+  {...rest}
+>
+  <slot />
+</a>

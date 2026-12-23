@@ -36,6 +36,22 @@ const cornerFields = SITE_CORNER_FIELDS.map(({ name, min, max }) => ({ name, min
     const typeNames = new Set(typographyTokenNames);
     const isColour = (value) => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
     const hasPalette = (value) => isColour(value?.background) && isColour(value?.foreground);
+    const luminance = (hex) => {
+      if (!isColour(hex)) return 0;
+      const parts = hex.slice(1).match(/.{2}/g).map((part) => parseInt(part, 16) / 255);
+      const [r, g, b] = parts.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (first, second) => {
+      const a = luminance(first);
+      const b = luminance(second);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    const pickReadable = (background, preferred) => {
+      if (isColour(preferred) && contrast(background, preferred) >= 4.5) return preferred;
+      const candidates = [preferred, "#15130f", "#ffffff"].filter(isColour);
+      return candidates.sort((a, b) => contrast(background, b) - contrast(background, a))[0] || preferred;
+    };
     let publication;
     let previewTheme;
     let appliedNames = [];
@@ -76,6 +92,19 @@ const cornerFields = SITE_CORNER_FIELDS.map(({ name, min, max }) => ({ name, min
       if (useTheme) {
         for (const name of surfaceNames) properties[name] = theme.background;
         for (const name of foregroundNames) properties[name] = theme.foreground;
+        properties["--ui-inverse-bg"] = theme.foreground;
+        properties["--ui-inverse-text"] = pickReadable(theme.foreground, theme.background);
+      } else if (!cornersOnly) {
+        const bg = isColour(properties["--color-background"]) ? properties["--color-background"] : tokenDefaults["--color-background"];
+        const fg = isColour(properties["--color-text"]) ? properties["--color-text"] : tokenDefaults["--color-text"];
+        const btnBg = isColour(properties["--color-button"]) ? properties["--color-button"] : tokenDefaults["--color-button"];
+        const btnFg = isColour(properties["--color-button-text"]) ? properties["--color-button-text"] : tokenDefaults["--color-button-text"];
+        const priBg = isColour(properties["--color-primary"]) ? properties["--color-primary"] : tokenDefaults["--color-primary"];
+        const priFg = isColour(properties["--color-primary-text"]) ? properties["--color-primary-text"] : tokenDefaults["--color-primary-text"];
+        properties["--ui-inverse-bg"] = fg;
+        properties["--ui-inverse-text"] = pickReadable(fg, bg);
+        if (contrast(btnBg, btnFg) < 4.5) properties["--color-button-text"] = pickReadable(btnBg, btnFg);
+        if (contrast(priBg, priFg) < 4.5) properties["--color-primary-text"] = pickReadable(priBg, priFg);
       }
       for (const { name, min, max } of cornerFields) {
         if (cornersOnly && isSafeValue(tokens?.[name])) properties[name] = tokens[name];

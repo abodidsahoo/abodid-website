@@ -12,20 +12,36 @@ const hasAudio = (f: MediaFormat) => f.acodec !== 'none' && !!(f.acodec || f.vco
 
 /** Preserve the highest requested resolution, preferring compatible codecs only within it. */
 export function compatibleSourceSelector(formats: MediaFormat[], height: number, includeAudio: boolean) {
-  const videos = formats.filter(f => !f.has_drm && f.vcodec && f.vcodec !== 'none' && Number(f.height) <= height);
-  const maximum = Math.max(...videos.map(f => Number(f.height)));
-  const rank = (f: MediaFormat) => isAvc(f.vcodec) ? 2 : isHevc(f.vcodec) ? 1 : 0;
-  const video = videos.filter(f => Number(f.height) === maximum).sort((a, b) =>
-    rank(b) - rank(a) || Number(b.fps || 0) - Number(a.fps || 0) || Number(b.tbr || 0) - Number(a.tbr || 0) || formats.indexOf(b) - formats.indexOf(a))[0];
-  if (!video) throw new Error('No video format is available at the requested quality.');
   const id = (f: MediaFormat) => {
     const value = String(f.format_id);
     if (!/^[a-zA-Z0-9_.-]{1,180}$/.test(value)) throw new Error('Unsupported media format identifier');
     return value;
   };
-  if (!includeAudio || hasAudio(video)) return id(video);
-  const audio = formats.filter(f => !f.has_drm && f.vcodec === 'none' && hasAudio(f)).sort((a, b) =>
+  const pickBestAudio = () => formats.filter(f => !f.has_drm && f.vcodec === 'none' && hasAudio(f)).sort((a, b) =>
     Number(b.language_preference || 0) - Number(a.language_preference || 0) || Number(b.quality || 0) - Number(a.quality || 0) || Number(b.abr || b.tbr || 0) - Number(a.abr || a.tbr || 0) || Number(isAac(b.acodec)) - Number(isAac(a.acodec)) || formats.indexOf(b) - formats.indexOf(a))[0];
+
+  const videos = formats.filter(f => !f.has_drm && f.vcodec && f.vcodec !== 'none' && Number(f.height) <= height);
+  if (!videos.length) {
+    // Some extractors (e.g. Instagram) may expose only progressive MP4s without vcodec/height metadata.
+    const hasTypedVideo = formats.some(f => !f.has_drm && f.vcodec && f.vcodec !== 'none');
+    const fallback = !hasTypedVideo
+      ? formats.filter(f => !f.has_drm && f.vcodec !== 'none' && !Number(f.height) && ['mp4', 'webm', 'mkv', 'mov'].includes(String(f.ext || '').toLowerCase()))
+      : [];
+    const picked = fallback[fallback.length - 1];
+    if (picked) {
+      if (!includeAudio || picked.acodec !== 'none') return id(picked);
+      const audio = pickBestAudio();
+      if (!audio) throw new Error('This video has no available audio track.');
+      return `${id(picked)}+${id(audio)}`;
+    }
+  }
+  const maximum = Math.max(...videos.map(f => Number(f.height)));
+  const rank = (f: MediaFormat) => isAvc(f.vcodec) ? 2 : isHevc(f.vcodec) ? 1 : 0;
+  const video = videos.filter(f => Number(f.height) === maximum).sort((a, b) =>
+    rank(b) - rank(a) || Number(b.fps || 0) - Number(a.fps || 0) || Number(b.tbr || 0) - Number(a.tbr || 0) || formats.indexOf(b) - formats.indexOf(a))[0];
+  if (!video) throw new Error('No video format is available at the requested quality.');
+  if (!includeAudio || hasAudio(video)) return id(video);
+  const audio = pickBestAudio();
   if (!audio) throw new Error('This video has no available audio track.');
   return `${id(video)}+${id(audio)}`;
 }

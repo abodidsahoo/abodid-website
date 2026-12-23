@@ -68,8 +68,6 @@ const getStatusMessage = (state) => {
             return 'Requesting camera access.';
         case 'waiting_for_hand':
             return 'Show one hand to the camera.';
-        case 'loading_model':
-            return 'Loading TensorFlow hand model.';
         case 'calibrating':
             return 'Hold still for a moment while the hand calibrates.';
         case 'ready':
@@ -112,8 +110,6 @@ const ViewportGestureCardStack = ({
     kicker = 'Interactive Prototype',
     title = 'Gesture Photo Stack',
     description = 'Photographs emerge through cursor movement, hand tracking, deliberate pinch-based resizing, and optional voice input.',
-    handTrackingEngine = 'mediapipe',
-    handTrackingModelType = 'full',
     className = '',
     style = undefined,
     viewportHeightCss = '100vh',
@@ -527,8 +523,6 @@ const ViewportGestureCardStack = ({
         pinchReleaseThreshold: 0.36,
         pinchIntentHoldMs: 110,
         previewMode: 'dot-matrix',
-        engine: handTrackingEngine,
-        tensorflowModelType: handTrackingModelType,
     });
 
     const {

@@ -1,0 +1,88 @@
+---
+import ExperimentLayout from "../../../layouts/ExperimentLayout.astro";
+import FloatingMoodboardApp from "../../../components/floating-moodboard/FloatingMoodboardApp";
+import { getPublishedMoodboardItems } from "../../../lib/services/moodboard";
+import { labUrl } from "../../../lib/labRoutes.js";
+import type { FloatingMoodboardItem } from "../../../components/floating-moodboard/types";
+
+const title = "Floating Moodboard — Spatial 3D Archive";
+const description =
+  "A full-viewport 3D spatial canvas where moodboard references float inside an obsidian void.";
+
+const allItems = await getPublishedMoodboardItems();
+const shuffled = [...allItems];
+for (let i = shuffled.length - 1; i > 0; i -= 1) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+}
+
+// Keep only the fields the 3D scene actually renders so we can ship a HUGE
+// archive pool (~1,500+ unique images) in less HTML than the old 320-item payload.
+const floatingItems: FloatingMoodboardItem[] = shuffled.map((item) => {
+  const computedAspect =
+    item.aspectRatio && item.aspectRatio > 0
+      ? item.aspectRatio
+      : item.imageWidth && item.imageHeight && item.imageHeight > 0
+        ? item.imageWidth / item.imageHeight
+        : 0.8;
+
+  return {
+    id: item.id,
+    title: "",
+    imageUrl: item.imageUrl || item.thumbnailUrl,
+    thumbnailUrl: item.thumbnailUrl || item.imageUrl,
+    originalUrl: "",
+    aspectRatio: Number(computedAspect.toFixed(3)),
+    tags: [],
+    sourceUrl: "",
+    artistName: "",
+    dominantHex: item.palette?.dominantHex || "#1a1a1a",
+    paletteHex: [],
+  };
+});
+---
+
+<ExperimentLayout
+  title={title}
+  description={description}
+  canonicalUrl={labUrl("/floating-moodboard")}
+  bodyClass="floating-moodboard-page"
+  hideHeader={true}
+  hideFooter={true}
+  lockViewport={true}
+>
+  <Fragment slot="head">
+    <meta name="theme-color" content="#070907" />
+    <link rel="preload" href="/fonts/satoshi/Satoshi-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/satoshi/Satoshi-Light.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/satoshi/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  </Fragment>
+  <FloatingMoodboardApp
+    items={floatingItems}
+    client:only="react"
+  />
+</ExperimentLayout>
+
+<style is:global>
+  html:has(body.floating-moodboard-page),
+  body.floating-moodboard-page {
+    margin: 0;
+    padding: 0 !important;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #070907 !important;
+    background-color: #070907 !important;
+  }
+
+  body.floating-moodboard-page #main-content,
+  body.floating-moodboard-page .experiment-shell {
+    width: 100%;
+    height: 100dvh;
+    background: #070907;
+  }
+
+  body.floating-moodboard-page .skip-link,
+  body.floating-moodboard-page astro-dev-toolbar {
+    display: none !important;
+  }
+</style>

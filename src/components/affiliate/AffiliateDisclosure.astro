@@ -1,0 +1,40 @@
+---
+import { AMAZON_DISCLOSURE_TEXT } from '../../lib/affiliate/amazon';
+
+interface Props {
+  show?: boolean;
+  class?: string;
+}
+
+const { show = true, class: className = '' } = Astro.props;
+---
+
+{show && (
+  <aside
+    class:list={['affiliate-disclosure', className]}
+    role="note"
+    aria-label="Affiliate disclosure"
+    data-affiliate-disclosure
+  >
+    <p>{AMAZON_DISCLOSURE_TEXT}</p>
+  </aside>
+)}
+
+<style>
+  .affiliate-disclosure {
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-text) 24%, transparent);
+    border-left: 3px solid var(--color-primary);
+    border-radius: 10px;
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .affiliate-disclosure p {
+    margin: 0;
+    color: var(--color-text);
+    font: var(--type-role-label-font);
+    letter-spacing: var(--type-role-label-track);
+  }
+</style>

@@ -588,6 +588,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-block-size: 100dvb;
   background-color: var(--page-bg, var(--bg-canvas));
   transition: var(--theme-transition);
   overflow-x: hidden;

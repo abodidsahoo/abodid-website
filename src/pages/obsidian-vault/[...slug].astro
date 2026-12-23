@@ -12,7 +12,8 @@ import {
     getIndexedNoteBySlug,
     getRelatedVaultNote,
 } from "../../lib/vault-note-index.js";
-import { marked } from "marked";
+import AffiliateDisclosure from "../../components/affiliate/AffiliateDisclosure.astro";
+import { renderMarkdownWithAffiliate } from "../../lib/affiliate/amazon";
 import ShareButtons from "../../components/ShareButtons.jsx";
 import {
     breadcrumbJsonLd,
@@ -127,6 +128,7 @@ function extractFirstUsefulParagraph(markdown: string): string {
 }
 
 let htmlContent = "";
+let hasAffiliateLinks = false;
 let title = slug.split("/").pop() || "Note";
 let firstTag = "";
 let metaDescription = "";
@@ -229,31 +231,24 @@ try {
         return `[${linkText}](${hrefBase}${encodeURIComponent(linkTarget)})`;
     });
 
-    const renderer = new marked.Renderer();
-    renderer.link = ({ href, title, text }) => {
-        const titleAttr = title ? ` title="${title}"` : "";
-        const isExternal = /^https?:\/\//i.test(href || "");
-        const targetAttrs = isExternal
-            ? ' target="_blank" rel="noopener noreferrer"'
-            : "";
-        return `<a href="${href}"${titleAttr}${targetAttrs}>${text}</a>`;
-    };
-    renderer.image = ({ href, title, text }) => {
-        if (
-            href &&
-            (href.includes("07-assets") ||
-                href.includes("07%20-%20assets") ||
-                href.includes("7 - Assets") ||
-                href.includes("7%20-%20Assets"))
-        ) {
-            const parts = href.split("/");
-            const filename = parts[parts.length - 1];
-            return `<img src="/obsidian-vault/assets/${filename}" alt="${text}" title="${title || ""}" />`;
-        }
-        return `<img src="${href}" alt="${text}" title="${title || ""}" />`;
-    };
-
-    htmlContent = await marked.parse(content, { renderer });
+    const rendered = renderMarkdownWithAffiliate(content, {
+        transformImage: ({ href, title, text }) => {
+            if (
+                href &&
+                (href.includes("07-assets") ||
+                    href.includes("07%20-%20assets") ||
+                    href.includes("7 - Assets") ||
+                    href.includes("7%20-%20Assets"))
+            ) {
+                const parts = href.split("/");
+                const filename = parts[parts.length - 1];
+                return `<img src="/obsidian-vault/assets/${filename}" alt="${text}" title="${title || ""}" loading="lazy" />`;
+            }
+            return `<img src="${href}" alt="${text}" title="${title || ""}" loading="lazy" />`;
+        },
+    });
+    htmlContent = rendered.html;
+    hasAffiliateLinks = rendered.hasAffiliateLinks;
     // Remove any leading empty paragraphs, break tags, or whitespace from the rendered HTML
     htmlContent = htmlContent
         .replace(
@@ -425,6 +420,7 @@ const structuredData = [
                     class="vault-note-content"
                     aria-label={`Note: ${displayTitle}`}
                 >
+                    <AffiliateDisclosure show={hasAffiliateLinks} />
                     <div class="markdown-body" set:html={htmlContent} />
 
                     <!-- Tier 1: Share bar directly below content -->

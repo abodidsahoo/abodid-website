@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import type { HubResource } from '../../lib/resources/types';
 import { getApprovedResources } from '../../lib/resources/db';
 import { supabase } from '../../lib/supabaseClient';
+import { AMAZON_DISCLOSURE_TEXT, hasAffiliateUrl } from '../../lib/affiliate/amazon';
 
 // --- Re-implementing Resource Card (React) ---
 const ReactResourceCard = ({
@@ -137,6 +138,11 @@ export default function ResourceFeed({ initialResources, showSearch = true, vari
         return result;
     }, [allResources, query, audience]);
 
+    const hasAffiliateResources = useMemo(
+        () => hasAffiliateUrl(filteredResources.map((r) => r.url)),
+        [filteredResources]
+    );
+
     const audiences = [
         'General Audience',
         'Designer',
@@ -234,6 +240,16 @@ export default function ResourceFeed({ initialResources, showSearch = true, vari
                         {(query || audience) && <button className="resource-clear" onClick={() => { setQuery(''); setAudience(''); }}>Clear filters</button>}
                     </div>
                 </div>
+            )}
+            {hasAffiliateResources && (
+                <aside
+                    role="note"
+                    aria-label="Affiliate disclosure"
+                    data-affiliate-disclosure
+                    className="resource-affiliate-disclosure"
+                >
+                    <p>{AMAZON_DISCLOSURE_TEXT}</p>
+                </aside>
             )}
             <div className="resource-grid" id={editorial ? 'resource-results' : undefined}>
                 {filteredResources.map(res => (
@@ -402,6 +418,21 @@ export default function ResourceFeed({ initialResources, showSearch = true, vari
             @keyframes fadeIn {
                 from { opacity: 0; transform: translateY(10px); }
                 to { opacity: 1; transform: translateY(0); }
+            }
+
+            .resource-affiliate-disclosure {
+                padding: 0.75rem 1rem;
+                border: 1px solid color-mix(in srgb, var(--color-text) 24%, transparent);
+                border-left: 3px solid var(--color-primary);
+                border-radius: 10px;
+                background: var(--color-surface);
+                color: var(--color-text);
+            }
+
+            .resource-affiliate-disclosure p {
+                margin: 0;
+                font: var(--type-role-label-font);
+                letter-spacing: var(--type-role-label-track);
             }
 
             .resource-grid {

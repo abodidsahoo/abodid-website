@@ -140,7 +140,7 @@ const researchDestinations = [
   },
   {
     kind: "Gesture interface",
-    title: "Hand Gesture Control",
+    title: "Image Flick",
     href: "/lab/image-flick",
     status: "A hand-controlled photographic browsing experiment",
   },
@@ -262,7 +262,7 @@ const mixedWorkFallbacks = {
   gesture: {
     id: "research-gesture-image-preview",
     slug: "gesture-image-preview",
-    title: "Hand Gesture Control",
+    title: "Image Flick",
     oneLineDescription: "A hand-gesture-controlled card stack for previewing photographs with an optional voice-trigger layer.",
     coverUrl: GESTURE_CONTROL_HERO_GIF_URL,
     coverAlt: "Hand gesture interface research reference image",

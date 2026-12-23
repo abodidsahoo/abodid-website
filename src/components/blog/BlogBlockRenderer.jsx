@@ -1,5 +1,5 @@
 import React from 'react';
-import { marked } from 'marked';
+import { renderMarkdownWithAffiliate } from '../../lib/affiliate/amazon';
 
 export default function BlogBlockRenderer({ blocks }) {
     if (!blocks || !Array.isArray(blocks) || blocks.length === 0) {
@@ -25,7 +25,7 @@ export default function BlogBlockRenderer({ blocks }) {
                         return (
                             <div 
                                 key={key} 
-                                dangerouslySetInnerHTML={{ __html: marked.parse(textVal) }}
+                                dangerouslySetInnerHTML={{ __html: renderMarkdownWithAffiliate(textVal).html }}
                             />
                         );
                     }
@@ -60,7 +60,7 @@ export default function BlogBlockRenderer({ blocks }) {
                                 fontStyle: 'italic',
                                 color: 'var(--text-secondary)'
                             }}>
-                                <div dangerouslySetInnerHTML={{ __html: marked.parse(content.text || '') }} />
+                                <div dangerouslySetInnerHTML={{ __html: renderMarkdownWithAffiliate(content.text || '').html }} />
                             </div>
                         );
 
@@ -127,8 +127,8 @@ export default function BlogBlockRenderer({ blocks }) {
                     case 'columns':
                         return (
                             <div key={key} className="block-columns" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', margin: '2rem 0' }}>
-                                <div dangerouslySetInnerHTML={{ __html: marked.parse(content.leftText || '') }} />
-                                <div dangerouslySetInnerHTML={{ __html: marked.parse(content.rightText || '') }} />
+                                <div dangerouslySetInnerHTML={{ __html: renderMarkdownWithAffiliate(content.leftText || '').html }} />
+                                <div dangerouslySetInnerHTML={{ __html: renderMarkdownWithAffiliate(content.rightText || '').html }} />
                             </div>
                         );
 

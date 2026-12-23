@@ -1,0 +1,191 @@
+---
+import {
+  decorateAffiliateLink,
+  isDisallowedAmazonImageUrl,
+} from '../../lib/affiliate/amazon';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  url: string;
+  description?: string;
+  imageUrl?: string | null;
+  imageAlt?: string;
+  category?: 'gear' | 'studio-decor' | 'book' | 'software' | 'resource';
+  meta?: string;
+  ctaLabel?: string;
+}
+
+const {
+  title,
+  subtitle,
+  url,
+  description,
+  imageUrl,
+  imageAlt,
+  category = 'gear',
+  meta,
+  ctaLabel = 'View on Amazon',
+} = Astro.props;
+
+const link = decorateAffiliateLink(url);
+const safeImageUrl =
+  imageUrl && !isDisallowedAmazonImageUrl(imageUrl) ? imageUrl : null;
+const categoryLabel = category.replace(/-/g, ' ');
+---
+
+<article
+  class="product-card"
+  data-affiliate-card={link.isAffiliate ? 'amazon' : undefined}
+>
+  {safeImageUrl && (
+    <div class="product-card__media">
+      <img
+        src={safeImageUrl}
+        alt={imageAlt || title}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  )}
+  <div class="product-card__body">
+    <div class="product-card__meta">
+      <span class="product-card__kicker">{categoryLabel}</span>
+      {meta && <span class="product-card__detail">{meta}</span>}
+    </div>
+    <h3 class="product-card__title">{title}</h3>
+    {subtitle && <p class="product-card__subtitle">{subtitle}</p>}
+    {description && <p class="product-card__desc">{description}</p>}
+    <a
+      href={link.href}
+      target={link.target}
+      rel={link.rel}
+      class="product-card__cta"
+      data-affiliate={link.isAffiliate ? 'amazon' : undefined}
+    >
+      <span>{ctaLabel}</span>
+      <span class="product-card__arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</article>
+
+<style>
+  .product-card {
+    display: grid;
+    grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem;
+    margin: 2rem 0;
+    border: 1.5px solid color-mix(in srgb, var(--color-text) 78%, transparent);
+    border-radius: 16px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--color-text) 20%, transparent);
+  }
+
+  .product-card:not(:has(.product-card__media)) {
+    grid-template-columns: 1fr;
+  }
+
+  .product-card__media {
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent);
+    background: var(--color-background);
+  }
+
+  .product-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    margin: 0;
+    border: 0;
+  }
+
+  .product-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .product-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .product-card__kicker {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--color-text) 78%, transparent);
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-text);
+    text-transform: uppercase;
+    font: var(--type-role-label-font);
+    letter-spacing: var(--type-role-label-track);
+  }
+
+  .product-card__detail {
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+    text-transform: uppercase;
+    font: var(--type-role-label-font);
+    letter-spacing: var(--type-role-label-track);
+  }
+
+  .product-card__title {
+    margin: 0.25rem 0 0;
+    color: var(--color-text);
+    font: var(--type-role-card-title-font);
+    letter-spacing: var(--type-role-card-title-track);
+  }
+
+  .product-card__subtitle {
+    margin: 0;
+    color: color-mix(in srgb, var(--color-text) 80%, transparent);
+    font: var(--type-role-body-font);
+    letter-spacing: var(--type-role-body-track);
+  }
+
+  .product-card__desc {
+    margin: 0.25rem 0 0;
+    color: var(--color-text);
+    font: var(--type-role-body-font);
+    letter-spacing: var(--type-role-body-track);
+  }
+
+  .product-card__cta {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+    padding: 0.65rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--color-text) 78%, transparent);
+    border-radius: 10px;
+    background: var(--color-button);
+    color: var(--color-button-text);
+    text-decoration: none;
+    box-shadow: 0 2px 0 var(--color-text);
+    transition: transform 160ms ease, background 160ms ease;
+    font: var(--type-role-ui-font);
+    letter-spacing: var(--type-role-ui-track);
+  }
+
+  .product-card__cta:hover {
+    background: var(--color-accent);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+
+  @media (max-width: 600px) {
+    .product-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

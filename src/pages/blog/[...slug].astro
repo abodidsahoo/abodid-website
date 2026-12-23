@@ -6,10 +6,14 @@ import {
   getNextPost,
   getRelatedPost,
 } from "../../lib/api";
-import { marked } from "marked";
 import ShareButtons from "../../components/ShareButtons.jsx";
 import BlogBlockRenderer from "../../components/blog/BlogBlockRenderer.jsx";
+import AffiliateDisclosure from "../../components/affiliate/AffiliateDisclosure.astro";
 import UiIcon from "../../components/ui/UiIcon.astro";
+import {
+  blocksContainAffiliateLinks,
+  renderMarkdownWithAffiliate,
+} from "../../lib/affiliate/amazon";
 import { breadcrumbJsonLd, personJsonLd, seoIdentity } from "../../lib/seoData";
 
 export const prerender = false;
@@ -42,7 +46,13 @@ Astro.response.headers.set(
 
 // Convert Markdown to HTML if using legacy content field
 const hasBlocks = Array.isArray(post.blocks) && post.blocks.length > 0;
-const contentHtml = !hasBlocks ? marked.parse(post.content || "") : "";
+const legacyRendered = !hasBlocks
+  ? renderMarkdownWithAffiliate(post.content || "")
+  : { html: "", hasAffiliateLinks: false, affiliateCount: 0 };
+const contentHtml = legacyRendered.html;
+const hasAffiliateLinks = hasBlocks
+  ? blocksContainAffiliateLinks(post.blocks)
+  : legacyRendered.hasAffiliateLinks;
 const postHref = post.href || `/blog/${post.slug || slug}`;
 const postUrl = `${seoIdentity.siteUrl}${postHref}`;
 const postDescription = post.excerpt || post.description || "";
@@ -124,6 +134,7 @@ const structuredData = [
         }
 
         <section class="blog-post-content" aria-label={`Article content: ${post.title}`}>
+          <AffiliateDisclosure show={hasAffiliateLinks} />
           <div class="blog-post-real-content" id="blog-post-real-content">
             {hasBlocks ? (
               <BlogBlockRenderer blocks={post.blocks} />

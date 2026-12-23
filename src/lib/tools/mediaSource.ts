@@ -1,10 +1,11 @@
-export type SupportedMediaProvider = 'youtube' | 'vimeo';
+export type SupportedMediaProvider = 'youtube' | 'vimeo' | 'instagram';
 
 export interface SupportedMediaSource {
   provider: SupportedMediaProvider;
   sourceUrl: string;
   videoId: string | null;
   playlistId: string | null;
+  slideIndex?: number;
 }
 
 const YOUTUBE_HOSTS = new Set([
@@ -20,6 +21,17 @@ const VIMEO_HOSTS = new Set([
   'www.vimeo.com',
   'player.vimeo.com',
 ]);
+
+const INSTAGRAM_HOSTS = new Set([
+  'instagram.com',
+  'www.instagram.com',
+  'm.instagram.com',
+  'instagr.am',
+]);
+
+const INSTAGRAM_MEDIA_KINDS = new Set(['p', 'reel', 'reels', 'tv']);
+const INSTAGRAM_SHORTCODE = /^[a-zA-Z0-9_-]{5,64}$/;
+const INSTAGRAM_USERNAME = /^[a-zA-Z0-9._]{1,30}$/;
 
 function cleanVideoId(value: string | null): string | null {
   return value && /^[a-zA-Z0-9_-]{11}$/.test(value) ? value : null;
@@ -45,9 +57,17 @@ export function parseSupportedMediaSource(
     };
   }
 
+  let candidate = value;
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(candidate)) {
+    const bareHost = candidate.split(/[/?#]/, 1)[0].toLowerCase();
+    if (YOUTUBE_HOSTS.has(bareHost) || VIMEO_HOSTS.has(bareHost) || INSTAGRAM_HOSTS.has(bareHost)) {
+      candidate = `https://${candidate}`;
+    }
+  }
+
   let parsed: URL;
   try {
-    parsed = new URL(value);
+    parsed = new URL(candidate);
   } catch {
     return null;
   }
@@ -71,12 +91,18 @@ export function parseSupportedMediaSource(
       videoId = cleanVideoId(parsed.searchParams.get('v'));
     }
 
-    const playlistId = parsed.searchParams.get('list');
+    const rawPlaylistId = parsed.searchParams.get('list');
+    const playlistId = rawPlaylistId && /^[a-zA-Z0-9_-]+$/.test(rawPlaylistId) ? rawPlaylistId : null;
     if (!videoId && !playlistId) return null;
+
+    // Strip playlist/tracking clutter (&list=, &index=, &pp=, &si=, etc.) for single video links.
+    const cleanSourceUrl = videoId
+      ? `https://www.youtube.com/watch?v=${videoId}`
+      : `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId!)}`;
 
     return {
       provider: 'youtube',
-      sourceUrl: parsed.toString(),
+      sourceUrl: cleanSourceUrl,
       videoId,
       playlistId,
     };
@@ -94,6 +120,39 @@ export function parseSupportedMediaSource(
       sourceUrl: parsed.toString(),
       videoId,
       playlistId: null,
+    };
+  }
+
+  if (INSTAGRAM_HOSTS.has(hostname)) {
+    const pathParts = parsed.pathname.split('/').filter(Boolean);
+    let rawKind = '';
+    let rawCode = '';
+    if (pathParts.length >= 2 && INSTAGRAM_MEDIA_KINDS.has(pathParts[0].toLowerCase())) {
+      rawKind = pathParts[0].toLowerCase();
+      rawCode = pathParts[1];
+    } else if (
+      pathParts.length >= 3 &&
+      INSTAGRAM_USERNAME.test(pathParts[0]) &&
+      INSTAGRAM_MEDIA_KINDS.has(pathParts[1].toLowerCase())
+    ) {
+      rawKind = pathParts[1].toLowerCase();
+      rawCode = pathParts[2];
+    }
+    if (!rawKind || !INSTAGRAM_SHORTCODE.test(rawCode)) return null;
+    const normalizedKind = rawKind === 'reels' ? 'reel' : rawKind;
+    const rawSlideIndex = parsed.searchParams.get('img_index');
+    const parsedSlideIndex = rawSlideIndex && /^\d+$/.test(rawSlideIndex) ? Number(rawSlideIndex) : 0;
+    const slideIndex = Number.isInteger(parsedSlideIndex) && parsedSlideIndex >= 1 && parsedSlideIndex <= 100
+      ? parsedSlideIndex
+      : undefined;
+    const query = slideIndex ? `?img_index=${slideIndex}` : '';
+
+    return {
+      provider: 'instagram',
+      sourceUrl: `https://www.instagram.com/${normalizedKind}/${rawCode}/${query}`,
+      videoId: rawCode,
+      playlistId: null,
+      ...(slideIndex ? { slideIndex } : {}),
     };
   }
 

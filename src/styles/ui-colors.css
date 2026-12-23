@@ -17,6 +17,10 @@ body,
   --ui-button-active-bg: color-mix(in srgb, var(--color-button) 86%, var(--color-button-text));
   --ui-primary-hover-bg: color-mix(in srgb, var(--color-primary) 92%, var(--color-primary-text));
   --ui-primary-active-bg: color-mix(in srgb, var(--color-primary) 86%, var(--color-primary-text));
+  --ui-inverse-bg: var(--color-text);
+  --ui-inverse-text: var(--color-background);
+  --ui-inverse-hover-bg: color-mix(in srgb, var(--ui-inverse-bg) 86%, var(--ui-inverse-text));
+  --ui-inverse-active-bg: color-mix(in srgb, var(--ui-inverse-bg) 76%, var(--ui-inverse-text));
   --ui-surface-hover-bg: color-mix(in srgb, var(--color-surface) 94%, var(--color-text));
   --ui-text-muted: color-mix(in srgb, var(--color-text) 78%, var(--color-background));
   --ui-text-subtle: color-mix(in srgb, var(--color-text) 65%, var(--color-background));

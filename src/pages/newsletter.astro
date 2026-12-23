@@ -8,9 +8,23 @@ import "../styles/editorial-footer.css";
   title="Friday Evenings by Abodid — Weekly Digest"
   description="Five thought-provoking stories from the worlds of art, technology and culture. Handpicked throughout the week, delivered every Friday evening for your weekend reading."
   showFooterNavigation={false}
+  bodyClass="newsletter-page"
   fullWidth
 >
-  <div class="editorial-footer">
+  <div class="editorial-footer newsletter-page__content">
     <DigestPostcard titleTag="h1" />
   </div>
 </BaseLayout>
+
+<style>
+  :global(body.newsletter-page #main-content) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .newsletter-page__content {
+    flex: 1 0 auto;
+    display: grid;
+    align-content: center;
+  }
+</style>

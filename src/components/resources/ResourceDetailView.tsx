@@ -7,6 +7,7 @@ import type { HubResource } from '../../lib/resources/types';
 import AdminTrashActions from './AdminTrashActions';
 import ResourceDetailActions from './ResourceDetailActions';
 import AdminEditButton from './AdminEditButton';
+import { AMAZON_DISCLOSURE_TEXT, decorateAffiliateLink } from '../../lib/affiliate/amazon';
 
 interface Props {
     initialResource: HubResource | null;
@@ -86,6 +87,7 @@ export default function ResourceDetailView({ initialResource, resourceId }: Prop
     const isOwner = user && resource && resource.submitted_by === user.id;
     const isApproved = resource?.status === 'approved';
     const canView = isApproved || isStaff || isOwner;
+    const outboundLink = decorateAffiliateLink(resource?.url);
 
     if (!resource && !checkingAuth) {
         return (
@@ -259,10 +261,37 @@ export default function ResourceDetailView({ initialResource, resourceId }: Prop
 
                         <ResourceDetailActions resourceId={resource.id} initialUpvotes={resource.upvotes_count || 0} />
 
+                        {outboundLink.isAffiliate && (
+                            <aside
+                                role="note"
+                                aria-label="Affiliate disclosure"
+                                data-affiliate-disclosure
+                                style={{
+                                    margin: '16px 0 12px',
+                                    padding: '10px 14px',
+                                    border: '1px solid color-mix(in srgb, var(--color-text) 24%, transparent)',
+                                    borderLeft: '3px solid var(--color-primary)',
+                                    borderRadius: '10px',
+                                    background: 'var(--color-surface)',
+                                    color: 'var(--color-text)',
+                                    font: 'var(--type-role-label-font)',
+                                    letterSpacing: 'var(--type-role-label-track)',
+                                }}
+                            >
+                                {AMAZON_DISCLOSURE_TEXT}
+                            </aside>
+                        )}
+
                         {/* Action Buttons */}
                         <div className="detail-resource-links">
-                            <a href={resource.url} target="_blank" rel="noopener noreferrer" className="detail-cta-primary">
-                                Visit Website ↗
+                            <a
+                                href={outboundLink.href}
+                                target={outboundLink.target}
+                                rel={outboundLink.rel}
+                                data-affiliate={outboundLink.isAffiliate ? 'amazon' : undefined}
+                                className="detail-cta-primary"
+                            >
+                                {outboundLink.isAffiliate ? 'View on Amazon ↗' : 'Visit Website ↗'}
                             </a>
 
                             <button
