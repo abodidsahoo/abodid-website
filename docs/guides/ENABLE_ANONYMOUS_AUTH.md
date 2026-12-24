@@ -18,7 +18,7 @@
 Run the SQL migration to allow anonymous users to bookmark/upvote:
 
 1. Go to **SQL Editor** in Supabase Dashboard
-2. Open [`anonymous_auth_rls.sql`](file:///Users/abodid/Documents/GitHub/personal-site/anonymous_auth_rls.sql)
+2. Open [`anonymous_auth_rls.sql`](../../sql/archive/anonymous_auth_rls.sql)
 3. Copy all the SQL
 4. Paste into SQL Editor
 5. Click **Run**

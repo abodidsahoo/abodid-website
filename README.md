@@ -214,53 +214,37 @@ graph TD
 
 ## 📂 Repository Directory Tree
 
-```
+```text
 personal-site/
-├── docs/                           # Architectural guides & setups
-│   ├── admin-analytics.md          # Database schema & setup for analytics
-│   ├── unified-work-portfolio.md   # Unified work portfolio specifications
-│   └── MULTI_TOOL_GIT_WORKFLOW.md  # Git workflow guidelines
-├── public/                         # Static public assets
-│   ├── images/                     # Admin & site images
-│   └── scripts/
-│       └── journey-tracker.js      # Privacy-first frontend session tracker
-├── scripts/                        # Ingestion, PDF generation & migration scripts
-│   ├── ingest-obsidian-vault.mjs   # Obsidian markdown vault sync engine
-│   ├── promote-to-admin.js         # User role promotion tool
-│   └── generate-photography-portfolios.mjs
-├── sql/                            # PostgreSQL migrations & seeds
-│   └── bsa-schedule/              # BSA conference database schema
+├── apps/                           # Standalone companion apps (reading-digest-dashboard)
+├── docs/                           # Architecture specs, audits, system manual & guides/
+│   ├── guides/                     # Auth, curator, test-user & interview guides
+│   └── system-manual/              # Living engineering & design manual
+├── extension/                      # Active Chrome/Firefox/Safari extension (MV3)
+├── ops/                            # Scheduled sync workflows (Obsidian vault sync)
+├── public/                         # Static public assets & journey-tracker.js
+├── scripts/                        # Active build plugins, CLI tools & automation
+│   └── archive/                    # Completed one-off migrations & diagnostic scripts
+├── sql/                            # Reference SQL & conference schemas
+│   └── archive/                    # Historical seed dumps & one-off SQL scripts
 ├── src/
-│   ├── components/                 # Reusable UI components & React Islands
-│   │   ├── admin/                  # SaaS Admin Panel UI components
-│   │   │   ├── AdminDashboard.jsx  # Main admin orchestrator
-│   │   │   ├── AnalyticsDashboardV2.jsx # Privacy-first analytics panel
-│   │   │   ├── ContentEditor.jsx   # CMS editor for projects & work
-│   │   │   ├── MediaLibrary.jsx    # S3/R2 asset manager
-│   │   │   ├── NewsletterBlockEditor.jsx # Drag-and-drop email builder
-│   │   │   ├── NewsletterSender.jsx# Email broadcasting engine
-│   │   │   ├── SeoStudio.jsx       # OpenGraph & SERP preview studio
-│   │   │   └── UserList.jsx        # User directory & RBAC
-│   │   ├── hand-tracking-test/     # TensorFlow hand tracking components
-│   │   ├── ConstellationGraph.jsx  # Obsidian bi-directional graph viewer
-│   │   ├── LandingOrchestrator.jsx # Dynamic hero canvas controller
-│   │   ├── PolaroidScatter.jsx     # Interactive photography layout
-│   │   └── PunctumGame.jsx         # Photography perception game
-│   └── pages/                      # Astro file-based routes
-│       ├── admin/                  # Authenticated admin routes
-│       ├── api/                    # Serverless API routes
-│       ├── work/                   # Work portfolio pages
-│       ├── bsa-schedule.astro      # Live BSA Conference schedule
-│       ├── hand-tracking-test.astro# Gesture control demo page
-│       ├── obsidian-tutoring.astro # Obsidian mentorship landing page
-│       ├── photography.astro       # Photography gallery
-│       ├── index.astro             # Main landing page
-│       └── login.astro             # Auth login page
-├── supabase/                       # Supabase CLI migrations & schema
-│   └── migrations/                 # PostgreSQL schema migrations
-├── astro.config.mjs                # Astro configuration file
-├── package.json                    # Dependencies & NPM scripts
-└── playwright.config.ts            # E2E test configuration
+│   ├── components/                 # Shared UI & domain React Islands (admin, land, etc.)
+│   ├── data/                       # Curated site data, directory & generated manifests
+│   ├── layouts/                    # Shared Astro layouts (BaseLayout, etc.)
+│   ├── lib/                        # Core infra, SEO (single-source JS+JSDoc) & services
+│   ├── middleware.ts               # Astro server middleware (canonical paths & routing)
+│   ├── pages/                      # File-based Astro routes & /api serverless endpoints
+│   └── styles/                     # Shared design tokens, themes & typography CSS
+├── supabase/
+│   ├── functions/                  # Edge Functions (daily-reading-digest, vault-answer)
+│   └── migrations/                 # Versioned PostgreSQL schema migrations
+├── tests/                          # Domain-grouped unit (node --test/vitest) & E2E suites
+├── workers/                        # Cloudflare Worker (media-processor)
+├── astro.config.mjs                # Astro 5 SSG/SSR + Vercel adapter configuration
+├── DESIGN_SYSTEM.md                # Shared color & typography contract
+├── package.json                    # Dependencies & npm scripts
+├── playwright.config.ts            # Playwright E2E test configuration
+└── vercel.json                     # Host redirects & cache headers
 ```
 
 ---

@@ -1,6 +1,6 @@
 import { siteDirectory, knowledgeLinks } from '../data/siteDirectory.js';
 import { pages, sections } from './siteNavigation.js';
-import { isPathExcluded } from './searchVisibility.ts';
+import { isPathExcluded } from './searchVisibility.js';
 import { storytellingProjects } from './homeStorytellingContent.ts';
 import { researchProjects } from '../data/researchPortfolio.ts';
 import { getLabExperiments } from '../data/labExperiments.ts';
