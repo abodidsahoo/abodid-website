@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { createNewsletterTurnstile } from '../../lib/newsletter/turnstileClient.js';
 
 const GAP_PX = 10;
 const SPAN_STEPS = [1, 2, 4, 8];
@@ -228,6 +229,110 @@ const appendJourneyTrackingToForm = (form) => {
     }
 
     upsertHiddenField('tracking', JSON.stringify(trackingPayload));
+};
+
+const LandingNewsletterForm = () => {
+    const [status, setStatus] = useState({ type: '', text: '' });
+    const [submitting, setSubmitting] = useState(false);
+    const turnstileContainerRef = useRef(null);
+    const turnstileRef = useRef(null);
+
+    useEffect(() => {
+        if (!turnstileContainerRef.current) return undefined;
+        const controller = createNewsletterTurnstile(turnstileContainerRef.current, {
+            siteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '',
+            isLocalPreview: Boolean(import.meta.env?.DEV),
+        });
+        turnstileRef.current = controller;
+        return () => {
+            controller.destroy();
+            turnstileRef.current = null;
+        };
+    }, []);
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        if (submitting) return;
+        const form = event.currentTarget;
+        appendJourneyTrackingToForm(form);
+        setSubmitting(true);
+        setStatus({ type: '', text: 'Subscribing…' });
+
+        try {
+            const turnstileToken = await (turnstileRef.current
+                ? turnstileRef.current.getToken()
+                : Promise.reject(new Error('Human verification is unavailable. Please try again.')));
+            if (
+                window.__abodidAnalytics &&
+                typeof window.__abodidAnalytics.prepareSubmission === 'function'
+            ) {
+                await window.__abodidAnalytics.prepareSubmission();
+            }
+            const formData = new FormData(form);
+            formData.set('turnstileToken', turnstileToken);
+            const response = await fetch(form.action, { method: 'POST', body: formData });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(payload.message || 'Subscription failed. Please try again.');
+            }
+            form.reset();
+            setStatus({ type: 'success', text: payload.message || 'Successfully subscribed!' });
+            try {
+                if (typeof window.gtag === 'function') {
+                    window.gtag('event', 'sign_up', {
+                        method: 'newsletter',
+                        source_page: window.location.pathname,
+                        destination_page: window.location.pathname,
+                        form_variant: 'landing-grid',
+                    });
+                }
+            } catch (_error) {
+                // no-op
+            }
+        } catch (error) {
+            setStatus({
+                type: 'error',
+                text: error instanceof Error && error.message
+                    ? error.message
+                    : 'Something went wrong. Please try again.',
+            });
+        } finally {
+            turnstileRef.current?.reset();
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <div className="newsletter-box">
+            <p>
+                Weekly creative resources and field notes, sent with care.
+            </p>
+            <form
+                className="newsletter-form"
+                action="/api/subscribe"
+                method="POST"
+                onSubmit={handleSubmit}
+                onPointerDown={(event) => event.stopPropagation()}
+            >
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Email Address"
+                    aria-label="Email address"
+                    required
+                />
+                <button type="submit" aria-label="Subscribe" disabled={submitting}>
+                    {submitting ? 'Sending…' : 'Subscribe'}
+                </button>
+            </form>
+            <div ref={turnstileContainerRef} className="newsletter-turnstile" />
+            {status.text && (
+                <p className={`newsletter-status${status.type ? ` is-${status.type}` : ''}`} role="status">
+                    {status.text}
+                </p>
+            )}
+        </div>
+    );
 };
 
 const snapSpan = (rawValue, maxValue) => {
@@ -1881,45 +1986,7 @@ const LandingGridPrototype = ({
                 );
 
             case 'newsletter':
-                return (
-                    <div className="newsletter-box">
-                        <p>
-                            Weekly creative resources and field notes, sent with care.
-                        </p>
-                        <form
-                            className="newsletter-form"
-                            action="/api/subscribe"
-                            method="POST"
-                            onSubmit={(event) => {
-                                appendJourneyTrackingToForm(event.currentTarget);
-                                try {
-                                    if (typeof window.gtag === 'function') {
-                                        window.gtag('event', 'sign_up', {
-                                            method: 'newsletter',
-                                            source_page: window.location.pathname,
-                                            destination_page: window.location.pathname,
-                                            form_variant: 'landing-grid',
-                                        });
-                                    }
-                                } catch (_error) {
-                                    // no-op
-                                }
-                            }}
-                            onPointerDown={(event) => event.stopPropagation()}
-                        >
-                            <input
-                                type="email"
-                                name="email"
-                                placeholder="Email Address"
-                                aria-label="Email address"
-                                required
-                            />
-                            <button type="submit" aria-label="Subscribe">
-                                Subscribe
-                            </button>
-                        </form>
-                    </div>
-                );
+                return <LandingNewsletterForm />;
 
             case 'site':
                 return (
@@ -3102,6 +3169,24 @@ const LandingGridPrototype = ({
 
                 .newsletter-form button:hover {
                     background: color-mix(in srgb, var(--color-surface) 20%, transparent);
+                }
+
+                .newsletter-turnstile:empty {
+                    display: none;
+                }
+
+                .newsletter-status {
+                    margin: 2px 0 0;
+                    font-size: clamp(9px, 0.78vw, 11px);
+                    line-height: 1.25;
+                }
+
+                .newsletter-status.is-success {
+                    color: var(--ui-success-text);
+                }
+
+                .newsletter-status.is-error {
+                    color: var(--ui-error-text);
                 }
 
                 .newsletter-compact-cta {

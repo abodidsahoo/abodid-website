@@ -52,6 +52,7 @@ export const consumeContactRateLimit = async ({ supabase, request, secret = '' }
 export const verifyContactTurnstile = async ({
     request,
     token,
+    expectedAction = 'contact',
     fetchImpl = fetch,
     secret = envValue('TURNSTILE_SECRET_KEY'),
     allowLocalPreview = Boolean(import.meta.env?.DEV),
@@ -82,7 +83,7 @@ export const verifyContactTurnstile = async ({
         const result = await response.json();
         const validHostname = !result.hostname || result.hostname === hostname;
         return {
-            success: result.success === true && result.action === 'contact' && validHostname,
+            success: result.success === true && result.action === expectedAction && validHostname,
             method: 'turnstile',
             reason: result.success === true ? 'invalid-context' : 'challenge-rejected',
         };

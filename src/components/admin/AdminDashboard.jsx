@@ -261,6 +261,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [newsletterExhibition, setNewsletterExhibition] = useState({
         sample: null,
+        media: [],
         ready: false,
     });
     const [moodboardInitialFiles, setMoodboardInitialFiles] = useState([]);
@@ -418,10 +419,10 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                     ).catch(() => {});
                 }
 
-                if (!cancelled) setNewsletterExhibition({ sample, ready: true });
+                if (!cancelled) setNewsletterExhibition({ sample, media, ready: true });
             } catch (error) {
                 console.warn('Could not preload a newsletter exhibition photo:', error);
-                if (!cancelled) setNewsletterExhibition({ sample: null, ready: true });
+                if (!cancelled) setNewsletterExhibition({ sample: null, media: [], ready: true });
             }
         };
 
@@ -1178,6 +1179,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                             <NewsletterSender
                                 accessToken={session?.access_token}
                                 exhibitionSample={newsletterExhibition.sample}
+                                exhibitionMedia={newsletterExhibition.media}
                                 exhibitionMediaReady={newsletterExhibition.ready}
                             />
                         </div>

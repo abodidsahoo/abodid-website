@@ -24,11 +24,15 @@ const {
 } = Astro.props;
 const editorial = variant === "editorial";
 const postcard = variant === "postcard";
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
+const isLocalPreview = import.meta.env.DEV;
 ---
 
 <newsletter-signup
     class:list={["newsletter-form-wrapper", `newsletter-form-wrapper--${variant}`]}
     data-newsletter-inline-form
+    data-turnstile-site-key={turnstileSiteKey}
+    data-turnstile-local-preview={isLocalPreview ? "true" : "false"}
 >
     <form
         class="newsletter-form"
@@ -106,11 +110,14 @@ const postcard = variant === "postcard";
             }
         </button>
     </form>
+    <div class="newsletter-turnstile" data-newsletter-turnstile></div>
     <p class="message t-label" id={`${idPrefix}-message`} role="status"></p>
     <noscript>Enable JavaScript to subscribe.</noscript>
 </newsletter-signup>
 
 <script>
+    import { createNewsletterTurnstile } from "../lib/newsletter/turnstileClient.js";
+
     const trackGaEvent = (eventName, params = {}) => {
         try {
             if (typeof window.gtag === "function") {
@@ -144,6 +151,12 @@ const postcard = variant === "postcard";
             if (!form || !button || !message) return;
 
             const formRenderedAt = Date.now();
+            const turnstileContainer = this.querySelector<HTMLElement>("[data-newsletter-turnstile]");
+            const turnstile = createNewsletterTurnstile(turnstileContainer, {
+                siteKey: this.dataset.turnstileSiteKey || "",
+                isLocalPreview: this.dataset.turnstileLocalPreview === "true",
+            });
+            this._newsletterTurnstile = turnstile;
             button.disabled = false;
             form.onsubmit = async event => {
                 event.preventDefault();
@@ -158,6 +171,8 @@ const postcard = variant === "postcard";
                 formData.set("formStartedAt", String(formRenderedAt));
 
                 try {
+                    const turnstileToken = await turnstile.getToken();
+                    formData.set("turnstileToken", turnstileToken);
                     await window.__abodidAnalytics?.prepareSubmission?.();
                     formData.set("tracking", JSON.stringify(getJourneyTracking()));
                     const response = await fetch(form.action, { method: "POST", body: formData });
@@ -173,14 +188,22 @@ const postcard = variant === "postcard";
                             destination_page: window.location.pathname,
                         });
                     }
-                } catch {
-                    message.textContent = "Something went wrong. Please try again.";
+                } catch (err) {
+                    message.textContent = err instanceof Error && err.message
+                        ? err.message
+                        : "Something went wrong. Please try again.";
                     message.classList.add("error");
                 } finally {
+                    turnstile.reset();
                     button.disabled = false;
                     button.classList.remove("loading");
                 }
             };
+        }
+
+        disconnectedCallback() {
+            this._newsletterTurnstile?.destroy();
+            this._newsletterTurnstile = null;
         }
     }
     if (!customElements.get("newsletter-signup")) customElements.define("newsletter-signup", NewsletterSignup);
@@ -371,6 +394,15 @@ const postcard = variant === "postcard";
     button.loading .arrow-icon {
         animation: none;
         opacity: 0.5;
+    }
+
+    .newsletter-turnstile {
+        margin-top: 0.5rem;
+    }
+
+    .newsletter-turnstile:empty {
+        display: none;
+        margin-top: 0;
     }
 
     .message {

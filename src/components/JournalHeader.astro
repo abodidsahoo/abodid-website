@@ -61,7 +61,6 @@ const currentPrimary = primary.find(item => onRoute(item.href))?.href
         >
           <span class="journal-bars" aria-hidden="true"></span>
         </button>
-        <a class="journal-menu-fallback" href="/sitemap">Menu</a>
       </div>
     </div>
 
@@ -173,19 +172,95 @@ const currentPrimary = primary.find(item => onRoute(item.href))?.href
     searchSiteItems,
   } from "../lib/globalSiteSearchClient.js";
 
-  if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-    // Manual fallback when the native Popover API is unavailable.
-    document.addEventListener("click", event => {
-      const trigger = (event.target as HTMLElement).closest<HTMLElement>("[popovertarget]");
-      if (!trigger) return;
-      const target = document.getElementById(trigger.getAttribute("popovertarget") || "");
-      if (!target) return;
-      const action = trigger.getAttribute("popovertargetaction");
-      const open = action === "hide" ? false : !target.classList.contains(":popover-open");
-      document.querySelectorAll("[popover].\\:popover-open").forEach(el => {
-        if (el !== target) el.classList.remove(":popover-open");
+  const supportsNativePopover = (() => {
+    if (
+      typeof HTMLElement === "undefined" ||
+      typeof HTMLElement.prototype.showPopover !== "function" ||
+      typeof HTMLElement.prototype.hidePopover !== "function"
+    ) {
+      return false;
+    }
+    try {
+      document.documentElement.matches(":popover-open");
+      return true;
+    } catch {
+      return false;
+    }
+  })();
+
+  function isPopoverOpen(el: HTMLElement | null): boolean {
+    if (!el) return false;
+    return supportsNativePopover
+      ? el.matches(":popover-open")
+      : el.classList.contains(":popover-open");
+  }
+
+  function dispatchPopoverEvent(
+    el: HTMLElement,
+    name: "beforetoggle" | "toggle",
+    oldState: "open" | "closed",
+    newState: "open" | "closed",
+  ) {
+    const event = new Event(name, { cancelable: name === "beforetoggle" });
+    Object.defineProperties(event, {
+      oldState: { value: oldState },
+      newState: { value: newState },
+    });
+    el.dispatchEvent(event);
+    return event;
+  }
+
+  function setFallbackPopoverOpen(el: HTMLElement, open: boolean) {
+    const wasOpen = el.classList.contains(":popover-open");
+    if (wasOpen === open) return;
+    if (open) {
+      document.querySelectorAll<HTMLElement>("[popover].\\:popover-open").forEach(other => {
+        if (other !== el) setFallbackPopoverOpen(other, false);
       });
-      target.classList.toggle(":popover-open", open);
+    }
+    const oldState = wasOpen ? "open" : "closed";
+    const newState = open ? "open" : "closed";
+    const beforeEvent = dispatchPopoverEvent(el, "beforetoggle", oldState, newState);
+    if (beforeEvent.defaultPrevented) return;
+    el.classList.toggle(":popover-open", open);
+    dispatchPopoverEvent(el, "toggle", oldState, newState);
+  }
+
+  function closePopover(el: HTMLElement | null) {
+    if (!el) return;
+    if (supportsNativePopover) {
+      el.hidePopover?.();
+    } else {
+      setFallbackPopoverOpen(el, false);
+    }
+  }
+
+  if (!supportsNativePopover) {
+    // Manual fallback when the native Popover API or :popover-open is unavailable.
+    document.addEventListener("click", event => {
+      const origin = event.target as HTMLElement | null;
+      if (!origin) return;
+      const trigger = origin.closest<HTMLElement>("[popovertarget]");
+      if (trigger) {
+        const target = document.getElementById(trigger.getAttribute("popovertarget") || "");
+        if (!target) return;
+        const action = trigger.getAttribute("popovertargetaction");
+        const open = action === "hide" ? false : !target.classList.contains(":popover-open");
+        setFallbackPopoverOpen(target, open);
+        return;
+      }
+      document.querySelectorAll<HTMLElement>("[popover].\\:popover-open").forEach(el => {
+        if (!el.contains(origin)) {
+          setFallbackPopoverOpen(el, false);
+        }
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      document.querySelectorAll<HTMLElement>("[popover].\\:popover-open").forEach(el => {
+        setFallbackPopoverOpen(el, false);
+      });
     });
   }
 
@@ -283,14 +358,14 @@ const currentPrimary = primary.find(item => onRoute(item.href))?.href
       });
 
       document.addEventListener("focusin", event => {
-        if (!this.contains(event.target as Node) && visualPanel.matches(":popover-open")) {
-          visualPanel.hidePopover?.();
+        if (!this.contains(event.target as Node) && isPopoverOpen(visualPanel)) {
+          closePopover(visualPanel);
         }
       }, options);
 
       visualPanel.addEventListener("click", event => {
-        if ((event.target as HTMLElement).closest("a") && visualPanel.matches(":popover-open")) {
-          visualPanel.hidePopover?.();
+        if ((event.target as HTMLElement).closest("a") && isPopoverOpen(visualPanel)) {
+          closePopover(visualPanel);
         }
       }, options);
 
@@ -298,7 +373,7 @@ const currentPrimary = primary.find(item => onRoute(item.href))?.href
         const open = event.newState === "open";
         menuBtn?.setAttribute("aria-expanded", String(open));
         menuBtn?.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-        if (!open && this.contains(document.activeElement) && !searchPanel.matches(":popover-open")) {
+        if (!open && this.contains(document.activeElement) && !isPopoverOpen(searchPanel)) {
           menuBtn?.focus({ preventScroll: true });
         }
       }, options);
@@ -474,7 +549,7 @@ const currentPrimary = primary.find(item => onRoute(item.href))?.href
           row.addEventListener("click", () => {
             navigatedFromSearch = true;
             addRecentSearch(query);
-            searchPanel.hidePopover?.();
+            closePopover(searchPanel);
           }, options);
           list.append(row);
         }
@@ -525,7 +600,7 @@ const currentPrimary = primary.find(item => onRoute(item.href))?.href
           if (searchInput) searchInput.value = "";
           mode = "idle";
           activeIndex = -1;
-          if (!navigatedFromSearch && !visualPanel.matches(":popover-open")) {
+          if (!navigatedFromSearch && !isPopoverOpen(visualPanel)) {
             searchBtn?.focus({ preventScroll: true });
           }
         }

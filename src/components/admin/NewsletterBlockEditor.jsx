@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Copy, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -356,7 +357,7 @@ function ColumnItemFields({ blockId, columnId, item, updateItem, mediaAccessToke
                             setUploadingBlockId(`${blockId}-${columnId}-${item.id}`);
                             try {
                                 const { url } = await uploadToSupabase(file, `designer/${blockId}/${columnId}/${item.id}`);
-                                updateItem({ imageUrl: url, previewImageUrl: '' });
+                                updateItem({ imageUrl: url, previewImageUrl: '', previewSource: 'manual' });
                             } finally {
                                 setUploadingBlockId(null);
                             }
@@ -366,13 +367,13 @@ function ColumnItemFields({ blockId, columnId, item, updateItem, mediaAccessToke
                         filledLabel="Replace this image"
                     />
                     <div className="media-add-row is-secondary" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', width: '100%' }}>
-                        <button type="button" className="media-choice-button" onClick={() => setMediaPickerTarget({ onSelect: (media) => updateItem({ imageUrl: media.url, previewImageUrl: '', alt: item.alt || media.alt }) })}>
+                        <button type="button" className="media-choice-button" onClick={() => setMediaPickerTarget({ onSelect: (media) => updateItem({ imageUrl: media.url, previewImageUrl: '', previewSource: 'manual', alt: item.alt || media.alt }) })}>
                             {item.imageUrl || item.previewImageUrl ? "Replace from library" : "Choose from library"}
                         </button>
                         <details className="image-url-action">
                             <summary className="media-choice-button" style={{ listStyle: 'none' }}>{item.imageUrl || item.previewImageUrl ? "Replace with link" : "Add image link"}</summary>
                             <div style={{ marginTop: '0.5rem' }}>
-                                <label className="field-group compact-field"><span>Image URL</span><input className="box-input" type="url" value={item.imageUrl} onChange={(event) => updateItem({ imageUrl: event.target.value, previewImageUrl: '' })} placeholder="https://…" /></label>
+                                <label className="field-group compact-field"><span>Image URL</span><input className="box-input" type="url" value={item.imageUrl} onChange={(event) => updateItem({ imageUrl: event.target.value, previewImageUrl: '', previewSource: 'manual' })} placeholder="https://…" /></label>
                             </div>
                         </details>
                     </div>
@@ -397,6 +398,9 @@ function ColumnItemFields({ blockId, columnId, item, updateItem, mediaAccessToke
                     <label className="field-group compact-field"><span>Button label</span><input className="box-input" value={item.label} onChange={(event) => updateItem({ label: event.target.value })} /></label>
                     <label className="field-group compact-field"><span>Destination URL</span><input className="box-input" type="url" value={item.url} onChange={(event) => updateItem({ url: event.target.value })} placeholder="https://example.com" /></label>
                 </div>
+                {!/^https?:\/\//i.test(String(item.url || '').trim()) && (
+                    <p className="field-help newsletter-inline-warning">Hidden in sent email until you add an http(s) link.</p>
+                )}
                 {showCustomization && <div className="control-grid column-item-customization">
                     <ColorControl label="Button colour" value={item.buttonColor} onChange={(value) => updateItem({ buttonColor: value })} />
                     <ColorControl label="Label colour" value={item.textColor} onChange={(value) => updateItem({ textColor: value })} />
@@ -458,10 +462,13 @@ function ColumnsBlockFields({ block, updateBlock, mediaAccessToken, getRandomMed
         updateColumnItems(nextItems);
     };
 
-    const addItem = (type) => updateColumnItems([
-        ...items,
-        createNewsletterColumnItem(type, type === 'image' ? getRandomMediaPreview?.('image') : {}),
-    ]);
+    const addItem = (type) => {
+        const usedUrls = new Set(items.filter((item) => item.type === 'image').map((item) => item.imageUrl || item.previewImageUrl).filter(Boolean));
+        return updateColumnItems([
+            ...items,
+            createNewsletterColumnItem(type, type === 'image' ? getRandomMediaPreview?.('image', usedUrls) : {}),
+        ]);
+    };
 
     return (
         <>
@@ -655,7 +662,7 @@ function BlockFields({ block, updateBlock, settings, mediaAccessToken, getRandom
                             setUploadingBlockId(block.id);
                             try {
                                 const { url } = await uploadToSupabase(file, `designer/${block.id}`);
-                                updateBlock({ imageUrl: url, previewImageUrl: '' });
+                                updateBlock({ imageUrl: url, previewImageUrl: '', previewSource: 'manual' });
                             } finally {
                                 setUploadingBlockId(null);
                             }
@@ -665,7 +672,7 @@ function BlockFields({ block, updateBlock, settings, mediaAccessToken, getRandom
                         filledLabel={`Replace this ${isGif ? 'GIF' : 'image'}`}
                     />
                     <div className="media-add-row is-secondary" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', width: '100%' }}>
-                        <button type="button" className="media-choice-button" onClick={() => setMediaPickerTarget({ gifOnly: isGif, onSelect: (media) => updateBlock({ imageUrl: media.url, previewImageUrl: '', alt: block.alt || media.alt }) })}>
+                        <button type="button" className="media-choice-button" onClick={() => setMediaPickerTarget({ gifOnly: isGif, onSelect: (media) => updateBlock({ imageUrl: media.url, previewImageUrl: '', previewSource: 'manual', alt: block.alt || media.alt }) })}>
                             {block.imageUrl || block.previewImageUrl ? "Replace from library" : "Choose from library"}
                         </button>
                         <details className="image-url-action">
@@ -673,7 +680,7 @@ function BlockFields({ block, updateBlock, settings, mediaAccessToken, getRandom
                             <div style={{ marginTop: '0.5rem' }}>
                                 <label className="field-group compact-field">
                                     <span>{isGif ? 'GIF' : 'Image'} URL</span>
-                                    <input className="box-input" type="url" value={block.imageUrl} onChange={(event) => updateBlock({ imageUrl: event.target.value, previewImageUrl: '' })} placeholder="https://…" />
+                                    <input className="box-input" type="url" value={block.imageUrl} onChange={(event) => updateBlock({ imageUrl: event.target.value, previewImageUrl: '', previewSource: 'manual' })} placeholder="https://…" />
                                 </label>
                             </div>
                         </details>
@@ -714,6 +721,9 @@ function BlockFields({ block, updateBlock, settings, mediaAccessToken, getRandom
                         <input className="box-input" type="url" value={block.url} onChange={(event) => updateBlock({ url: event.target.value })} placeholder="https://example.com" />
                     </label>
                 </div>
+                {!/^https?:\/\//i.test(String(block.url || '').trim()) && (
+                    <p className="field-help newsletter-inline-warning">Hidden in sent email until you add an http(s) link.</p>
+                )}
                 {showCustomization && <div className="control-grid block-customization-panel">
                     <ColorControl label="Button colour" value={block.buttonColor} onChange={(value) => updateBlock({ buttonColor: value })} />
                     <ColorControl label="Label colour" value={block.textColor} onChange={(value) => updateBlock({ textColor: value })} />
@@ -834,6 +844,8 @@ function SortableNewsletterBlock({
         setShowCustomization((current) => !current);
     };
 
+    const effectiveShowCustomization = showCustomization || block.type === 'divider' || block.type === 'spacer';
+
     return (
         <article
             id={`newsletter-block-${block.id}`}
@@ -868,18 +880,28 @@ function SortableNewsletterBlock({
                     </span>
                     <span className="block-toggle-chevron" aria-hidden="true" />
                 </button>
-                <div className="block-card-actions">
-                    <button
-                        type="button"
-                        className={`customize ${showCustomization ? 'active' : ''}`}
-                        onClick={toggleCustomization}
-                        aria-expanded={showCustomization}
-                    >
-                        {showCustomization ? 'Close customization' : 'Customize'}
-                    </button>
-                    {block.type !== 'footer' && <button type="button" className="duplicate" onClick={onDuplicate}>Duplicate</button>}
-                    {block.type !== 'footer' && <button type="button" className="danger" onClick={onDelete}>Remove</button>}
-                </div>
+                {block.type !== 'footer' && (
+                    <div className="block-card-actions is-minimal-icons">
+                        <button
+                            type="button"
+                            className="block-icon-btn"
+                            onClick={onDuplicate}
+                            aria-label={`Duplicate ${blockLabel(block)}`}
+                            title="Duplicate"
+                        >
+                            <Copy size={14} strokeWidth={1.85} aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            className="block-icon-btn is-danger"
+                            onClick={onDelete}
+                            aria-label={`Remove ${blockLabel(block)}`}
+                            title="Remove"
+                        >
+                            <Trash2 size={14} strokeWidth={1.85} aria-hidden="true" />
+                        </button>
+                    </div>
+                )}
             </header>
             {isExpanded && (
                 <div className="block-card-body">
@@ -889,12 +911,23 @@ function SortableNewsletterBlock({
                         settings={settings}
                         mediaAccessToken={mediaAccessToken}
                         getRandomMediaPreview={getRandomMediaPreview}
-                        showCustomization={showCustomization}
+                        showCustomization={effectiveShowCustomization}
                         setMediaPickerTarget={setMediaPickerTarget}
                         uploadingBlockId={uploadingBlockId}
                         setUploadingBlockId={setUploadingBlockId}
                         uploadToSupabase={uploadToSupabase}
                     />
+                    {block.type !== 'divider' && block.type !== 'spacer' && (
+                        <button
+                            type="button"
+                            className={`block-customize-inline-toggle${showCustomization ? ' active' : ''}`}
+                            onClick={toggleCustomization}
+                            aria-expanded={showCustomization}
+                        >
+                            <SlidersHorizontal size={13} strokeWidth={1.9} aria-hidden="true" />
+                            <span>{showCustomization ? 'Hide style & spacing' : 'Customize style & spacing'}</span>
+                        </button>
+                    )}
                     {block.type !== 'spacer' && showCustomization && (
                         <SectionControls block={block} settings={settings} updateBlock={onUpdate} />
                     )}

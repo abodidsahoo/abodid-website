@@ -40,6 +40,7 @@ test-results/
 /artifacts/creative-operations-case-study/rendered-*/
 /output/research-cleanup/
 /output/sitemap-qa/
+/output/obsidian-export/
 /output/rss-subscription-*.png
 
 # Private Family Land Register QA captures. These contain record text and must

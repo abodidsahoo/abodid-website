@@ -14,6 +14,11 @@ import {
     compileNewsletterEmail,
     escapeNewsletterHtml,
 } from '../../../lib/newsletter/compiler.js';
+import { generateNewsletterPlainText } from '../../../lib/newsletter/preflight.js';
+import {
+    buildOneClickUnsubscribeUrl,
+    resolvePublicSiteOrigin,
+} from '../../../lib/newsletter/unsubscribe.js';
 
 const NEWSLETTER_TEST_EMAIL = 'abodidsahoo@gmail.com';
 
@@ -70,6 +75,7 @@ export const POST: APIRoute = async ({ request }) => {
             senderEmail,
             audienceMode,
             recipientIds,
+            idempotencyKey,
         } = await request.json();
 
         let audience;
@@ -146,38 +152,53 @@ export const POST: APIRoute = async ({ request }) => {
             return new Response(JSON.stringify({ success: true, count: 0, message: 'No recipients found.' }), { status: 200 });
         }
 
-        // 5. Log Broadcast to DB (if not test) & Get ID
+        // 5. Log Broadcast or Test Send to DB & Get ID
         let broadcastId = null;
-        if (!isTest) {
-            const { data: broadcastData, error: dbError } = await supabase
-                .from('newsletter_broadcasts')
-                .insert({
-                    newsletter_id: newsletterId || null,
-                    subject,
-                    message: JSON.stringify({ version: 1, blocks, settings }),
-                    sent_count: recipients.length
-                })
-                .select()
-                .single();
+        const { data: broadcastData, error: dbError } = await supabase
+            .from('newsletter_broadcasts')
+            .insert({
+                newsletter_id: isTest ? null : (newsletterId || null),
+                subject,
+                message: JSON.stringify({
+                    version: 1,
+                    mode: audience.mode,
+                    previewText: previewText || '',
+                    senderName: effectiveSenderName,
+                    senderEmail: effectiveSenderEmail,
+                    recipientEmail: audience.mode === 'test' ? NEWSLETTER_TEST_EMAIL : undefined,
+                    blocks,
+                    settings,
+                }),
+                sent_count: recipients.length
+            })
+            .select()
+            .single();
 
-            if (!dbError && broadcastData) {
-                broadcastId = broadcastData.id;
-            } else {
-                console.warn("Failed to log broadcast to DB:", dbError);
-            }
+        if (!dbError && broadcastData) {
+            broadcastId = broadcastData.id;
+        } else {
+            console.warn("Failed to log newsletter send to DB:", dbError);
         }
 
         // 6. Send Logic (Batch API)
 
-        // Define tracking pixel ID (use 'test' for tests to avoid DB pollution or handling)
-        const trackingId = broadcastId || (isTest ? 'test-mode' : null);
-        const baseUrl = new URL(request.url).origin;
+        // Define tracking pixel ID (use 'test-mode' for tests to avoid DB pollution)
+        const trackingId = isTest ? 'test-mode' : (broadcastId || null);
+        const baseUrl = resolvePublicSiteOrigin(
+            request.url,
+            import.meta.env.PUBLIC_SITE_URL || process.env.PUBLIC_SITE_URL,
+        );
         const pixelUrl = `${baseUrl}/api/tracking/pixel?id=${trackingId}`;
         const compiledEmail = compileNewsletterEmail({
             blocks,
             settings,
             previewText,
             trackingPixelUrl: pixelUrl,
+        });
+        const compiledPlainText = generateNewsletterPlainText({
+            blocks,
+            subject,
+            previewText,
         });
 
         // Helper to chunk array
@@ -194,22 +215,37 @@ export const POST: APIRoute = async ({ request }) => {
         let errors: string[] = [];
 
         // Process batches sequentially to be safe, though parallel is likely fine for small numbers
-        for (const batch of batches) {
+        const normalizedIdempotencyKey = typeof idempotencyKey === 'string' && idempotencyKey.trim()
+            ? idempotencyKey.trim().slice(0, 120)
+            : '';
+
+        for (let batchIndex = 0; batchIndex < batches.length; batchIndex += 1) {
+            const batch = batches[batchIndex];
             const emailBatch = batch.map((recipient) => {
                 const unsubscribeUrl = `${baseUrl}/unsubscribe?email=${encodeURIComponent(recipient.email)}`;
+                const oneClickUnsubscribeUrl = buildOneClickUnsubscribeUrl(baseUrl, recipient.email, supabaseServiceKey);
                 const htmlContent = personalizeNewsletterMessage(compiledEmail, recipient.name)
                     .replaceAll('{{unsubscribe_url}}', escapeNewsletterHtml(unsubscribeUrl));
+                const textContent = personalizeNewsletterMessage(compiledPlainText, recipient.name)
+                    .replaceAll('{{unsubscribe_url}}', unsubscribeUrl);
 
                 return createNewsletterDelivery({
                     fromAddress,
                     recipientEmail: recipient.email,
                     subject,
                     htmlContent,
+                    textContent,
+                    replyTo: effectiveSenderEmail,
+                    oneClickUnsubscribeUrl,
+                    unsubscribeMailto: effectiveSenderEmail,
                 });
             });
 
             try {
-                const { data, error } = await resend.batch.send(emailBatch);
+                const requestOptions = normalizedIdempotencyKey
+                    ? { idempotencyKey: `${normalizedIdempotencyKey}-batch-${batchIndex}` }
+                    : undefined;
+                const { data, error } = await resend.batch.send(emailBatch, requestOptions);
 
                 if (error) {
                     console.error('Batch Send Error:', error);

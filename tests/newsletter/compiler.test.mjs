@@ -309,8 +309,8 @@ test('uses separate curated font stacks for headings and body copy', () => {
         },
     });
 
-    assert.match(html, /class="email-heading-font email-font-georgia"[^>]+font-family:Georgia, 'Times New Roman', Times, serif/);
-    assert.match(html, /class="email-body-font email-font-verdana"[^>]+font-family:Verdana, Tahoma, sans-serif/);
+    assert.match(html, /class="email-heading-font mobile-heading-text email-font-georgia"[^>]+font-family:Georgia, 'Times New Roman', Times, serif/);
+    assert.match(html, /class="email-body-font mobile-body-text email-font-verdana"[^>]+font-family:Verdana, Tahoma, sans-serif/);
     assert.match(html, /\.email-font-georgia \{ font-family:Georgia, 'Times New Roman', serif !important; \}/);
     assert.match(html, /\.email-font-verdana \{ font-family:Verdana, sans-serif !important; \}/);
     assert.doesNotMatch(html, /@font-face/);
@@ -325,9 +325,39 @@ test('exports Satoshi as a progressive web font with safe fallbacks', () => {
     });
 
     assert.match(html, /@font-face \{ font-family:'Satoshi'/);
-    assert.match(html, /https:\/\/abodid\.com\/fonts\/satoshi\/Satoshi-Regular\.woff2/);
-    assert.match(html, /font-family:'Satoshi', 'Helvetica Neue', Arial, sans-serif/);
+    assert.match(html, /https:\/\/assets\.abodid\.com\/fonts\/satoshi\/Satoshi-Regular\.woff2/);
+    assert.match(html, /font-family:'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif/);
     assert.match(html, /\.email-font-satoshi \{ font-family:Arial, sans-serif !important; \}/);
+});
+
+test('uses weight 500 instead of 600 for default subheadings, links, and footer brand', () => {
+    const subheading = createNewsletterBlock('subheading');
+    const link = createNewsletterBlock('link');
+    const text = createNewsletterBlock('text');
+    const colLink = createNewsletterColumnItem('link', { url: 'https://example.com' });
+    const html = compileNewsletterEmail({
+        blocks: [subheading, link, text, createNewsletterBlock('footer')],
+    });
+
+    assert.equal(subheading.fontWeight, 500);
+    assert.equal(link.fontWeight, 500);
+    assert.equal(text.linkFontWeight, 500);
+    assert.equal(colLink.fontWeight, 500);
+    assert.match(html, /font-weight:500[^>]*>Abodid Sahoo<\/p>/);
+    assert.doesNotMatch(html, /font-weight:600/);
+});
+
+test('strips Satoshi @font-face and forces Roboto fallback when simulating Gmail Android', () => {
+    const html = compileNewsletterEmail({
+        blocks: [
+            createNewsletterBlock('headingGroup'),
+            createNewsletterBlock('text'),
+        ],
+        simulateGmailAndroid: true,
+    });
+
+    assert.doesNotMatch(html, /@font-face/);
+    assert.match(html, /\.email-font-satoshi \{ font-family:Roboto, 'Segoe UI', Arial, sans-serif !important; \}/);
 });
 
 test('compiles image width and one-click corner choices', () => {
@@ -504,7 +534,11 @@ test('adds mobile stacking rules for two- and three-column blocks', () => {
     });
 
     assert.match(html, /@media only screen and \(max-width: 680px\)/);
-    assert.match(html, /padding-left:24px !important; padding-right:24px !important/);
+    assert.match(html, /padding-left:16px !important; padding-right:16px !important/);
+    assert.match(html, /\.mobile-header-padding \{ padding-top:24px !important; padding-bottom:20px !important; \}/);
+    assert.match(html, /\.mobile-heading-text \{ font-size:26px !important; line-height:1\.18 !important; letter-spacing:-0\.02em !important; \}/);
+    assert.match(html, /\.mobile-body-text \{ font-size:15px !important; line-height:1\.58 !important; \}/);
+    assert.match(html, /\.mobile-link-text \{ font-size:15px !important; \}/);
     assert.match(html, /One/);
     assert.match(html, /Two/);
     assert.match(html, /Three/);
@@ -534,4 +568,31 @@ test('escapes editor content and rejects unsafe URLs', () => {
     assert.doesNotMatch(html, /<script>/);
     assert.match(html, /&lt;script&gt;/);
     assert.doesNotMatch(html, /javascript:/);
+});
+
+test('adds contenteditable and block markers only in interactive preview mode', () => {
+    const heading = createNewsletterBlock('headingGroup', { id: 'hdr-1' });
+    const linked = createNewsletterBlock('text', { id: 'txt-linked' });
+    const plain = createNewsletterBlock('smallText', { id: 'txt-plain', text: 'Editable line' });
+    const btn = createNewsletterBlock('button', { id: 'btn-1', label: 'Read more', url: '' });
+
+    const previewHtml = compileNewsletterEmail({
+        blocks: [heading, linked, plain, btn],
+        renderPlaceholders: true,
+        interactivePreview: true,
+    });
+    const sentHtml = compileNewsletterEmail({
+        blocks: [heading, linked, plain, btn],
+        renderPlaceholders: false,
+    });
+
+    assert.match(previewHtml, /data-block-id="hdr-1"/);
+    assert.match(previewHtml, /contenteditable="true"[^>]*data-block-id="hdr-1" data-editable-field="headingText"/);
+    assert.match(previewHtml, /contenteditable="true"[^>]*data-block-id="txt-plain" data-editable-field="text"/);
+    assert.match(previewHtml, /data-block-id="txt-linked" data-link-locked="true"/);
+    assert.match(previewHtml, /contenteditable="true"[^>]*data-block-id="btn-1" data-editable-field="label"/);
+
+    assert.doesNotMatch(sentHtml, /contenteditable="true"/);
+    assert.doesNotMatch(sentHtml, /data-block-id=/);
+    assert.doesNotMatch(sentHtml, /data-link-locked=/);
 });

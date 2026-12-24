@@ -1,5 +1,8 @@
 export const NEWSLETTER_EXHIBITION_FOLDER = 'photos/originals/exhibition-photos';
 
+export const isLegacySupabaseMoodboardUrl = (url) =>
+    /^https?:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/moodboard-assets\//i.test(String(url || '').trim());
+
 export const isNewsletterGifAsset = (asset) => {
     const taggedAsGif = (Array.isArray(asset?.tags) ? asset.tags : [])
         .some((tag) => String(tag || '').trim().toLowerCase() === 'gif');
@@ -10,25 +13,36 @@ export const isNewsletterGifAsset = (asset) => {
         .some((value) => /\.gif(?:[?#].*)?$/i.test(String(value).trim()));
 };
 
+const pickPreferredExhibitionVariant = (file) => {
+    const variants = file?.variants && typeof file.variants === 'object' ? file.variants : null;
+    const variant800 = variants?.['800'] || variants?.[800] || null;
+    return variant800?.url ? variant800 : null;
+};
+
 export const mapCloudflareNewsletterMedia = (files = []) => files
-    .filter((file) => file?.publicUrl && String(file.mimeType || '').toLowerCase().startsWith('image/'))
     .map((file) => {
-        const width = Number(file.width) || 0;
-        const height = Number(file.height) || 0;
-        const isGif = String(file.mimeType || '').toLowerCase() === 'image/gif'
-            || [file.publicUrl, file.objectKey, file.name]
+        const variant = pickPreferredExhibitionVariant(file);
+        const publicUrl = variant?.url || file?.publicUrl || '';
+        const mimeType = String(variant?.mimeType || file?.mimeType || '').toLowerCase();
+        const width = Number(variant?.width || file?.width) || 0;
+        const height = Number(variant?.height || file?.height) || 0;
+        const isGif = mimeType === 'image/gif'
+            || [publicUrl, file?.objectKey, file?.name]
                 .filter(Boolean)
                 .some((value) => /\.gif(?:[?#].*)?$/i.test(String(value).trim()));
 
+        if (!publicUrl || !mimeType.startsWith('image/')) return null;
+
         return {
-            id: file.id || file.objectKey || file.publicUrl,
-            publicUrl: file.publicUrl,
+            id: file.id || file.objectKey || publicUrl,
+            publicUrl,
             name: file.name || String(file.objectKey || '').split('/').pop() || 'Exhibition image',
             altText: file.altText || file.name || '',
             isGif,
             isLandscape: width > 0 && height > 0 && width > height,
         };
-    });
+    })
+    .filter(Boolean);
 
 export const loadNewsletterExhibitionMedia = async (accessToken, fetchImpl = fetch) => {
     const params = new URLSearchParams({ folder: NEWSLETTER_EXHIBITION_FOLDER });
@@ -56,6 +70,80 @@ export const replaceFirstNewsletterImage = (blocks, sample) => {
         previewLoading: false,
     };
     return nextBlocks;
+};
+
+const shouldReplaceSampleImage = (item) => {
+    if (!item || typeof item !== 'object') return false;
+    const imageUrl = String(item.imageUrl || '').trim();
+    const previewImageUrl = String(item.previewImageUrl || '').trim();
+
+    if (isLegacySupabaseMoodboardUrl(imageUrl) || isLegacySupabaseMoodboardUrl(previewImageUrl)) return true;
+    if (item.previewSource === 'cloudflareExhibitions') return true;
+    if (!imageUrl) return true;
+    return false;
+};
+
+const applyExhibitionSample = (item, sample) => ({
+    ...item,
+    imageUrl: sample.publicUrl,
+    alt: sample.altText || sample.name || '',
+    previewImageUrl: '',
+    previewImageAlt: '',
+    previewSource: 'cloudflareExhibitions',
+    previewLoading: false,
+});
+
+export const replaceNewsletterSampleImages = (blocks, media = [], firstSample = null) => {
+    if (!Array.isArray(blocks)) return blocks;
+    const pool = Array.isArray(media) && media.length
+        ? media
+        : (firstSample?.publicUrl ? [firstSample] : []);
+    if (!pool.length) return blocks;
+
+    const usedUrls = new Set();
+    let usedFirstSample = false;
+
+    const nextSample = () => {
+        if (!usedFirstSample && firstSample?.publicUrl && !usedUrls.has(firstSample.publicUrl)) {
+            usedFirstSample = true;
+            usedUrls.add(firstSample.publicUrl);
+            return firstSample;
+        }
+        const picked = pickNewsletterMedia(pool, 'image', usedUrls);
+        if (picked?.publicUrl) usedUrls.add(picked.publicUrl);
+        return picked;
+    };
+
+    return blocks.map((block) => {
+        if (block?.type === 'image') {
+            if (!shouldReplaceSampleImage(block)) {
+                if (block.imageUrl) usedUrls.add(block.imageUrl);
+                return block;
+            }
+            const sample = nextSample();
+            return sample ? applyExhibitionSample(block, sample) : block;
+        }
+
+        if (block?.type === 'columns' && Array.isArray(block.columns)) {
+            return {
+                ...block,
+                columns: block.columns.map((column) => ({
+                    ...column,
+                    items: Array.isArray(column.items) ? column.items.map((item) => {
+                        if (item?.type !== 'image') return item;
+                        if (!shouldReplaceSampleImage(item)) {
+                            if (item.imageUrl) usedUrls.add(item.imageUrl);
+                            return item;
+                        }
+                        const sample = nextSample();
+                        return sample ? applyExhibitionSample(item, sample) : item;
+                    }) : column.items,
+                })),
+            };
+        }
+
+        return block;
+    });
 };
 
 export const pickNewsletterMedia = (media, type = 'image', excludedUrls = new Set()) => {

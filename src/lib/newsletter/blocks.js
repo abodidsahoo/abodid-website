@@ -20,7 +20,7 @@ export const NEWSLETTER_FONT_OPTIONS = Object.freeze([
     {
         value: 'satoshi',
         label: 'Satoshi — Brand',
-        family: "'Satoshi', 'Helvetica Neue', Arial, sans-serif",
+        family: "'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
         msoFamily: 'Arial, sans-serif',
         webFont: true,
     },
@@ -65,7 +65,7 @@ export const DEFAULT_NEWSLETTER_SETTINGS = Object.freeze({
     headingFont: 'satoshi',
     bodyFont: 'satoshi',
     // Kept for drafts created before heading/body font choices were separated.
-    fontFamily: "'Satoshi', 'Helvetica Neue', Arial, sans-serif",
+    fontFamily: "'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
 });
 
 export const DEFAULT_NEWSLETTER_BODY_TEXT = `I direct research-driven visual stories, films, and photographic campaigns that shape cultural relevance and connect brands with global audiences.
@@ -125,7 +125,7 @@ export const createNewsletterColumnItem = (type, overrides = {}) => {
             item = { ...shared, label: 'Read more', url: '', buttonColor: '#000000', textColor: '#ffffff', fontSize: 14, fontWeight: 700, align: 'left', rounded: true };
             break;
         case 'link':
-            item = { ...shared, text: 'Read more', url: '', font: 'satoshi', color: '#2457d6', fontSize: 14, fontWeight: 600, align: 'left', underline: true };
+            item = { ...shared, text: 'Read more', url: '', font: 'satoshi', color: '#2457d6', fontSize: 14, fontWeight: 500, align: 'left', underline: true };
             break;
         default:
             throw new Error(`Unsupported newsletter column item type: ${type}`);
@@ -231,7 +231,7 @@ export const createNewsletterBlock = (type, overrides = {}) => {
                 text: DEFAULT_NEWSLETTER_SUBHEADING_TEXT,
                 font: 'satoshi',
                 fontSize: 16,
-                fontWeight: 600,
+                fontWeight: 500,
                 lineHeight: 1.4,
                 color: '#222222',
                 align: 'left',
@@ -265,7 +265,7 @@ export const createNewsletterBlock = (type, overrides = {}) => {
                 lineHeight: 1.6,
                 color: '#222222',
                 linkColor: '#2457d6',
-                linkFontWeight: 600,
+                linkFontWeight: 500,
                 linkFontStyle: 'normal',
                 linkUnderline: true,
                 align: 'left',
@@ -281,7 +281,7 @@ export const createNewsletterBlock = (type, overrides = {}) => {
                 url: DEFAULT_NEWSLETTER_LINK_URL,
                 font: 'satoshi',
                 fontSize: 16,
-                fontWeight: 600,
+                fontWeight: 500,
                 fontStyle: 'normal',
                 lineHeight: 1.5,
                 color: '#2457d6',

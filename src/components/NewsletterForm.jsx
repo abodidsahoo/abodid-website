@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { markNewsletterPopupSubscribed } from "../lib/newsletter/popupState";
+import { createNewsletterTurnstile } from "../lib/newsletter/turnstileClient.js";
 
 const getJourneyTrackingSnapshot = () => {
     if (typeof window === "undefined") return null;
@@ -36,6 +37,21 @@ const NewsletterForm = ({ onClose, variant = "popup" }) => {
     const [successMsg, setSuccessMsg] = useState("");
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
+    const turnstileContainerRef = useRef(null);
+    const turnstileRef = useRef(null);
+
+    useEffect(() => {
+        if (isSubmitted || !turnstileContainerRef.current) return undefined;
+        const controller = createNewsletterTurnstile(turnstileContainerRef.current, {
+            siteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "",
+            isLocalPreview: Boolean(import.meta.env?.DEV),
+        });
+        turnstileRef.current = controller;
+        return () => {
+            controller.destroy();
+            turnstileRef.current = null;
+        };
+    }, [isSubmitted]);
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -43,6 +59,9 @@ const NewsletterForm = ({ onClose, variant = "popup" }) => {
         setErrorMsg("");
 
         try {
+            const turnstileToken = await (turnstileRef.current
+                ? turnstileRef.current.getToken()
+                : Promise.reject(new Error("Human verification is unavailable. Please try again.")));
             const formData = new FormData();
             formData.append("email", email);
             if (name) formData.append("name", name);
@@ -50,6 +69,7 @@ const NewsletterForm = ({ onClose, variant = "popup" }) => {
                 "source",
                 variant === "page" ? "newsletter-page" : "newsletter-popup",
             );
+            formData.append("turnstileToken", turnstileToken);
 
             if (
                 window.__abodidAnalytics &&
@@ -93,6 +113,7 @@ const NewsletterForm = ({ onClose, variant = "popup" }) => {
         } catch (error) {
             setErrorMsg(error.message);
         } finally {
+            turnstileRef.current?.reset();
             setIsLoading(false);
         }
     };
@@ -196,6 +217,11 @@ const NewsletterForm = ({ onClose, variant = "popup" }) => {
                                 {errorMsg}
                             </p>
                         )}
+
+                        <div
+                            ref={turnstileContainerRef}
+                            className="newsletter-turnstile"
+                        />
 
                         <div className="form-actions">
                             <button
@@ -481,6 +507,10 @@ const NewsletterForm = ({ onClose, variant = "popup" }) => {
                     font-family: inherit;
                     font-size: 0.8rem;
                     line-height: 1.35;
+                }
+
+                .newsletter-turnstile:empty {
+                    display: none;
                 }
 
                 .newsletter-success {

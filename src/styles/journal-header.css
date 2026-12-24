@@ -120,11 +120,11 @@ journal-navigation { display: block; --index-top: calc(68px + env(safe-area-inse
   transform: rotate(-45deg);
 }
 
-.journal-actions .journal-menu-fallback { display: none; }
 @supports not selector(:popover-open) {
-  .journal-actions .journal-menu-fallback { display: inline-flex; align-items: center; min-height: 44px; font: var(--type-role-ui-font); letter-spacing: var(--type-role-ui-track); }
-  .journal-actions .journal-toggle { display: none; }
   [popover]:not(.\:popover-open) { display: none; }
+  .journal-menu[popover].\:popover-open {
+    box-shadow: 0 18px 48px color-mix(in srgb, var(--jh-fg) 14%, transparent);
+  }
 }
 
 /* Shared Top-Layer Backdrop & Motion */
@@ -177,12 +177,18 @@ journal-navigation { display: block; --index-top: calc(68px + env(safe-area-inse
 :is(.journal-menu, .journal-search):is(:popover-open, .\:popover-open) {
   display: block;
   opacity: 1;
-  @starting-style {
+}
+@starting-style {
+  :is(.journal-menu, .journal-search):is(:popover-open, .\:popover-open) {
     opacity: 0;
   }
-  @media (prefers-reduced-motion: no-preference) {
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.journal-menu, .journal-search):is(:popover-open, .\:popover-open) {
     transform: translateY(0);
-    @starting-style {
+  }
+  @starting-style {
+    :is(.journal-menu, .journal-search):is(:popover-open, .\:popover-open) {
       transform: translateY(-6px);
     }
   }

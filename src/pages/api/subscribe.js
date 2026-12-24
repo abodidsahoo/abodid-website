@@ -9,6 +9,7 @@ import {
 import { renderSubscriberNotification } from '../../lib/subscriber-notification.js';
 import { createSupabaseServiceClient } from '../../lib/supabaseServer';
 import { looksLikeSuspiciousEmail } from '../../lib/contact-spam.js';
+import { verifyContactTurnstile } from '../../lib/contact-protection.js';
 
 export const prerender = false;
 
@@ -200,6 +201,20 @@ export const POST = async ({ request }) => {
     if (blockedReason) {
         console.warn(`[subscribe] Blocked footer newsletter spam candidate: ${blockedReason}`);
         return new Response(JSON.stringify({ message: 'Successfully subscribed!' }), { status: 200 });
+    }
+
+    const turnstileToken = clean(data.get('turnstileToken') || data.get('cf-turnstile-response'), 2048);
+    const verification = await verifyContactTurnstile({
+        request,
+        token: turnstileToken,
+        expectedAction: 'newsletter',
+    });
+    if (!verification.success) {
+        console.warn(`[subscribe] Turnstile rejected (${verification.reason || 'unknown'})`);
+        return new Response(
+            JSON.stringify({ message: 'Human verification failed. Please try again.' }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } },
+        );
     }
 
     const submittedAt = new Date().toISOString();

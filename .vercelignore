@@ -11,6 +11,7 @@ work/section-header-review
 artifacts/creative-operations-case-study/rendered-*
 output/research-cleanup
 output/sitemap-qa
+output/obsidian-export
 output/rss-subscription-*.png
 .DS_Store
 npm-debug.log*

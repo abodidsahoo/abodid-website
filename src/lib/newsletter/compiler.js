@@ -117,7 +117,7 @@ export const normalizeNewsletterSettings = (settings = {}) => {
     };
 };
 
-const SATOSHI_FONT_BASE_URL = 'https://abodid.com/fonts/satoshi';
+const SATOSHI_FONT_BASE_URL = 'https://assets.abodid.com/fonts/satoshi';
 
 const renderWebFontCss = (settings, blocks = []) => {
     const blocksUseSatoshi = blocks.some((block) => block?.font === 'satoshi'
@@ -137,24 +137,33 @@ const sectionBackground = (block, settings) => safeColor(block?.backgroundColor,
 const pinnedBackground = (color) => `background-color:${color};background-image:linear-gradient(${color},${color});`;
 const pinnedText = (color) => `color:${color};-webkit-text-fill-color:${color};`;
 
-const sectionTable = (block, settings, content, extraCellStyle = '') => {
+const sectionTable = (block, settings, content, extraCellStyle = '', extraCellClass = '', interactivePreview = false) => {
     const backgroundColor = sectionBackground(block, settings);
     const paddingTop = Math.round(clamp(block.paddingTop, 0, 96, 20));
     const paddingRight = Math.round(clamp(block.paddingRight, 0, 72, 40));
     const paddingBottom = Math.round(clamp(block.paddingBottom, 0, 96, 20));
     const paddingLeft = Math.round(clamp(block.paddingLeft, 0, 72, 40));
+    const cellClass = ['mobile-section-padding', extraCellClass].filter(Boolean).join(' ');
+    const blockAttrs = interactivePreview && block?.id
+        ? ` data-block-id="${escapeNewsletterHtml(block.id)}" data-block-type="${escapeNewsletterHtml(block.type || '')}"`
+        : '';
 
     return `
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" bgcolor="${backgroundColor}" style="width:100%;border-collapse:collapse;${pinnedBackground(backgroundColor)}">
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" bgcolor="${backgroundColor}"${blockAttrs} style="width:100%;border-collapse:collapse;${pinnedBackground(backgroundColor)}">
   <tr>
-    <td class="mobile-section-padding" bgcolor="${backgroundColor}" style="padding:${paddingTop}px ${paddingRight}px ${paddingBottom}px ${paddingLeft}px;${pinnedBackground(backgroundColor)}${extraCellStyle}">
+    <td class="${cellClass}" bgcolor="${backgroundColor}" style="padding:${paddingTop}px ${paddingRight}px ${paddingBottom}px ${paddingLeft}px;${pinnedBackground(backgroundColor)}${extraCellStyle}">
       ${content}
     </td>
   </tr>
 </table>`.trim();
 };
 
-const renderHeadingGroup = (block, settings) => {
+const editableAttrs = (enabled, blockId, field, { columnId = '', itemId = '', singleLine = false } = {}) => {
+    if (!enabled || !blockId || !field) return '';
+    return ` contenteditable="true" spellcheck="true" data-block-id="${escapeNewsletterHtml(blockId)}" data-editable-field="${escapeNewsletterHtml(field)}"${columnId ? ` data-column-id="${escapeNewsletterHtml(columnId)}"` : ''}${itemId ? ` data-item-id="${escapeNewsletterHtml(itemId)}"` : ''}${singleLine ? ' data-single-line="true"' : ''}`;
+};
+
+const renderHeadingGroup = (block, settings, { interactivePreview = false } = {}) => {
     const headingText = String(block.headingText || '').trim();
     const subheadingText = String(block.subheadingText || '').trim();
     if (!headingText && !subheadingText) return '';
@@ -172,16 +181,16 @@ const renderHeadingGroup = (block, settings) => {
     const subheadingFont = resolveNewsletterFont(block.subheadingFont, settings.headingFont);
 
     const heading = headingText
-        ? `<h1 class="email-heading-font ${newsletterFontClass(headingFont)}" style="margin:0 0 ${subheadingText ? 8 : 0}px;${pinnedText(headingColor)}font-family:${headingFont.family};font-size:${headingFontSize}px;font-weight:${headingFontWeight};line-height:${headingLineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(block.headingText)}</h1>`
+        ? `<h1 class="email-heading-font mobile-heading-text ${newsletterFontClass(headingFont)}"${editableAttrs(interactivePreview, block.id, 'headingText')} style="margin:0 0 ${subheadingText ? 8 : 0}px;${pinnedText(headingColor)}font-family:${headingFont.family};font-size:${headingFontSize}px;font-weight:${headingFontWeight};letter-spacing:-0.02em;line-height:${headingLineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(block.headingText)}</h1>`
         : '';
     const subheading = subheadingText
-        ? `<h2 class="email-heading-font ${newsletterFontClass(subheadingFont)}" style="margin:0;${pinnedText(subheadingColor)}font-family:${subheadingFont.family};font-size:${subheadingFontSize}px;font-weight:${subheadingFontWeight};line-height:${subheadingLineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(block.subheadingText)}</h2>`
+        ? `<h2 class="email-heading-font ${newsletterFontClass(subheadingFont)}"${editableAttrs(interactivePreview, block.id, 'subheadingText')} style="margin:0;${pinnedText(subheadingColor)}font-family:${subheadingFont.family};font-size:${subheadingFontSize}px;font-weight:${subheadingFontWeight};line-height:${subheadingLineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(block.subheadingText)}</h2>`
         : '';
 
-    return sectionTable(block, settings, `${heading}${subheading}`);
+    return sectionTable(block, settings, `${heading}${subheading}`, '', 'mobile-header-padding', interactivePreview);
 };
 
-const renderHeading = (block, settings) => {
+const renderHeading = (block, settings, { interactivePreview = false } = {}) => {
     if (!String(block.text || '').trim()) return '';
     const fontSize = Math.round(clamp(block.fontSize, 12, 72, 34));
     const lineHeight = clamp(block.lineHeight, 1, 2.2, 1.2);
@@ -191,23 +200,23 @@ const renderHeading = (block, settings) => {
     const font = resolveNewsletterFont(block.font, settings.headingFont);
 
     return sectionTable(block, settings, `
-<h1 class="email-heading-font ${newsletterFontClass(font)}" style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(block.text)}</h1>`.trim());
+<h1 class="email-heading-font mobile-heading-text ${newsletterFontClass(font)}"${editableAttrs(interactivePreview, block.id, 'text')} style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};letter-spacing:-0.02em;line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(block.text)}</h1>`.trim(), '', 'mobile-header-padding', interactivePreview);
 };
 
-const renderSubheading = (block, settings) => {
+const renderSubheading = (block, settings, { interactivePreview = false } = {}) => {
     if (!String(block.text || '').trim()) return '';
     const fontSize = Math.round(clamp(block.fontSize, 10, 48, 16));
     const lineHeight = clamp(block.lineHeight, 1, 2.2, 1.4);
     const color = safeColor(block.color, '#222222');
     const align = safeAlign(block.align);
-    const fontWeight = safeFontWeight(block.fontWeight, 600);
+    const fontWeight = safeFontWeight(block.fontWeight, 500);
     const font = resolveNewsletterFont(block.font, settings.headingFont);
 
     return sectionTable(block, settings, `
-<h2 class="email-heading-font ${newsletterFontClass(font)}" style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(block.text)}</h2>`.trim());
+<h2 class="email-heading-font ${newsletterFontClass(font)}"${editableAttrs(interactivePreview, block.id, 'text')} style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(block.text)}</h2>`.trim(), '', '', interactivePreview);
 };
 
-const renderSmallText = (block, settings) => {
+const renderSmallText = (block, settings, { interactivePreview = false } = {}) => {
     if (!String(block.text || '').trim()) return '';
     const fontSize = Math.round(clamp(block.fontSize, 10, 30, 16));
     const lineHeight = clamp(block.lineHeight, 1, 2.4, 1.6);
@@ -217,10 +226,10 @@ const renderSmallText = (block, settings) => {
     const font = resolveNewsletterFont(block.font, settings.bodyFont);
 
     return sectionTable(block, settings, `
-<p class="email-body-font ${newsletterFontClass(font)}" style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(block.text)}</p>`.trim());
+<p class="email-body-font mobile-body-text ${newsletterFontClass(font)}"${editableAttrs(interactivePreview, block.id, 'text')} style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(block.text)}</p>`.trim(), '', '', interactivePreview);
 };
 
-const renderText = (block, settings) => {
+const renderText = (block, settings, { interactivePreview = false } = {}) => {
     if (!String(block.text || '').trim()) return '';
     const fontSize = Math.round(clamp(block.fontSize, 10, 40, 16));
     const lineHeight = clamp(block.lineHeight, 1, 2.4, 1.6);
@@ -228,10 +237,11 @@ const renderText = (block, settings) => {
     const align = safeAlign(block.align);
     const fontWeight = safeFontWeight(block.fontWeight, 400);
     const linkColor = safeColor(block.linkColor, '#2457d6');
-    const linkFontWeight = safeFontWeight(block.linkFontWeight, 600);
+    const linkFontWeight = safeFontWeight(block.linkFontWeight, 500);
     const linkFontStyle = block.linkFontStyle === 'italic' ? 'italic' : 'normal';
     const linkUnderline = block.linkUnderline !== false;
     const font = resolveNewsletterFont(block.font, settings.bodyFont);
+    const hasLinks = Array.isArray(block.links) && block.links.some((link) => safeHttpsUrl(link?.url));
     const content = renderInlineText(block.text, block.links, {
         linkColor,
         linkFontFamily: font.family,
@@ -239,9 +249,14 @@ const renderText = (block, settings) => {
         linkFontStyle,
         linkUnderline,
     });
+    const textEditAttrs = interactivePreview
+        ? (hasLinks
+            ? ` data-block-id="${escapeNewsletterHtml(block.id)}" data-link-locked="true"`
+            : editableAttrs(true, block.id, 'text'))
+        : '';
 
     return sectionTable(block, settings, `
-<p class="email-body-font ${newsletterFontClass(font)}" style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};">${content}</p>`.trim());
+<p class="email-body-font mobile-body-text ${newsletterFontClass(font)}"${textEditAttrs} style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};">${content}</p>`.trim(), '', '', interactivePreview);
 };
 
 const renderImageMarkup = ({
@@ -310,17 +325,20 @@ const renderImagePlaceholderMarkup = (block, settings, availableWidth, height = 
 </table>`.trim();
 };
 
-const renderImagePlaceholder = (block, settings, availableWidth) => sectionTable(
+const renderImagePlaceholder = (block, settings, availableWidth, interactivePreview = false) => sectionTable(
     block,
     settings,
     `${renderImagePlaceholderMarkup(block, settings, availableWidth)}${renderImageCaption(block.caption, settings)}`,
+    '',
+    '',
+    interactivePreview,
 );
 
 const renderImageCaption = (caption, settings) => String(caption || '').trim()
     ? `<p class="email-body-font" style="margin:7px 0 0;${pinnedText('#666666')}font-family:${settings.bodyFontFamily};font-size:11px;font-weight:400;line-height:1.4;text-align:center;">${textWithBreaks(caption)}</p>`
     : '';
 
-const renderImage = (block, settings, { renderPlaceholders = false } = {}) => {
+const renderImage = (block, settings, { renderPlaceholders = false, interactivePreview = false } = {}) => {
     const availableWidth = settings.canvasWidth
         - Math.round(clamp(block.paddingLeft, 0, 72, 40))
         - Math.round(clamp(block.paddingRight, 0, 72, 40));
@@ -329,7 +347,7 @@ const renderImage = (block, settings, { renderPlaceholders = false } = {}) => {
     const previewImageUrl = safeUrl(block.previewImageUrl);
 
     if (!selectedImageUrl && !previewImageUrl) {
-        return renderPlaceholders ? renderImagePlaceholder(block, settings, availableWidth) : '';
+        return renderPlaceholders ? renderImagePlaceholder(block, settings, availableWidth, interactivePreview) : '';
     }
 
     const imageMarkup = renderImageMarkup({
@@ -342,10 +360,10 @@ const renderImage = (block, settings, { renderPlaceholders = false } = {}) => {
         availableWidth,
     });
 
-    return sectionTable(block, settings, `${imageMarkup}${renderImageCaption(block.caption, settings)}`);
+    return sectionTable(block, settings, `${imageMarkup}${renderImageCaption(block.caption, settings)}`, '', '', interactivePreview);
 };
 
-const renderButton = (block, settings, { renderPlaceholders = false } = {}) => {
+const renderButton = (block, settings, { renderPlaceholders = false, interactivePreview = false } = {}) => {
     const url = safeUrl(block.url);
     if (!String(block.label || '').trim() || (!url && !renderPlaceholders)) return '';
     const label = escapeNewsletterHtml(block.label || 'Read more');
@@ -370,28 +388,31 @@ const renderButton = (block, settings, { renderPlaceholders = false } = {}) => {
       </v:roundrect>
       <![endif]-->
       <!--[if !mso]><!-->
-      <a class="email-body-font" href="${previewSafeUrl}" target="_blank" style="display:inline-block;padding:13px 22px;${pinnedBackground(buttonColor)}border:1px solid ${buttonColor};border-radius:${radius}px;${pinnedText(textColor)}font-family:${settings.bodyFontFamily};font-size:${fontSize}px;font-weight:${fontWeight};line-height:1.2;text-align:center;text-decoration:none;">${label}</a>
+      <a class="email-body-font" href="${previewSafeUrl}" target="_blank"${editableAttrs(interactivePreview, block.id, 'label', { singleLine: true })} style="display:inline-block;padding:13px 22px;${pinnedBackground(buttonColor)}border:1px solid ${buttonColor};border-radius:${radius}px;${pinnedText(textColor)}font-family:${settings.bodyFontFamily};font-size:${fontSize}px;font-weight:${fontWeight};line-height:1.2;text-align:center;text-decoration:none;">${label}</a>
       <!--<![endif]-->
     </td>
   </tr>
-</table>`.trim());
+</table>`.trim(), '', '', interactivePreview);
 };
 
-const renderDivider = (block, settings) => {
+const renderDivider = (block, settings, { interactivePreview = false } = {}) => {
     const color = safeColor(block.color, '#333333');
     const thickness = Math.round(clamp(block.thickness, 1, 8, 1));
     return sectionTable(block, settings, `
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="width:100%;border-collapse:collapse;">
   <tr><td height="${thickness}" style="height:${thickness}px;border-top:${thickness}px solid ${color};font-size:0;line-height:0;">&nbsp;</td></tr>
-</table>`.trim());
+</table>`.trim(), '', '', interactivePreview);
 };
 
-const renderSpacer = (block, settings) => {
+const renderSpacer = (block, settings, { interactivePreview = false } = {}) => {
     const height = Math.round(clamp(block.height, 0, 240, 32));
     const backgroundColor = safeColor(block.backgroundColor, settings.canvasBackgroundColor);
+    const blockAttrs = interactivePreview && block?.id
+        ? ` data-block-id="${escapeNewsletterHtml(block.id)}" data-block-type="spacer"`
+        : '';
 
     return `
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" bgcolor="${backgroundColor}" style="width:100%;border-collapse:collapse;${pinnedBackground(backgroundColor)}">
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" bgcolor="${backgroundColor}"${blockAttrs} style="width:100%;border-collapse:collapse;${pinnedBackground(backgroundColor)}">
   <tr><td height="${height}" bgcolor="${backgroundColor}" style="height:${height}px;${pinnedBackground(backgroundColor)}font-size:0;line-height:0;">&nbsp;</td></tr>
 </table>`.trim();
 };
@@ -402,7 +423,7 @@ const wrapColumnItem = (content, spacingBottom) => {
     return `<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="width:100%;border-collapse:collapse;"><tr><td style="padding:0 0 ${spacing}px;">${content}</td></tr></table>`;
 };
 
-const renderColumnItem = (item, block, settings, availableWidth, { renderPlaceholders = false } = {}) => {
+const renderColumnItem = (item, block, settings, availableWidth, { renderPlaceholders = false, interactivePreview = false, columnId = '' } = {}) => {
     if (!item || typeof item !== 'object') return '';
 
     if (item.type === 'heading') {
@@ -412,7 +433,7 @@ const renderColumnItem = (item, block, settings, availableWidth, { renderPlaceho
         const color = safeColor(item.color, safeColor(block.headingColor, '#222222'));
         const align = safeAlign(item.align);
         const font = resolveNewsletterFont(item.font, settings.headingFont);
-        return wrapColumnItem(`<h2 class="email-heading-font ${newsletterFontClass(font)}" style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:1.25;mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(item.text)}</h2>`, item.spacingBottom);
+        return wrapColumnItem(`<h2 class="email-heading-font ${newsletterFontClass(font)}"${editableAttrs(interactivePreview, block.id, 'text', { columnId, itemId: item.id })} style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:1.25;mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(item.text)}</h2>`, item.spacingBottom);
     }
 
     if (item.type === 'text') {
@@ -423,7 +444,7 @@ const renderColumnItem = (item, block, settings, availableWidth, { renderPlaceho
         const color = safeColor(item.color, safeColor(block.textColor, '#222222'));
         const align = safeAlign(item.align);
         const font = resolveNewsletterFont(item.font, settings.bodyFont);
-        return wrapColumnItem(`<p class="email-body-font ${newsletterFontClass(font)}" style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(item.text)}</p>`, item.spacingBottom);
+        return wrapColumnItem(`<p class="email-body-font ${newsletterFontClass(font)}"${editableAttrs(interactivePreview, block.id, 'text', { columnId, itemId: item.id })} style="margin:0;${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};">${textWithBreaks(item.text)}</p>`, item.spacingBottom);
     }
 
     if (item.type === 'image') {
@@ -465,7 +486,7 @@ const renderColumnItem = (item, block, settings, availableWidth, { renderPlaceho
         if (!String(item.text || '').trim() || (!url && !renderPlaceholders)) return '';
         const color = safeColor(item.color, '#2457d6');
         const fontSize = Math.round(clamp(item.fontSize, 10, 28, 14));
-        const fontWeight = safeFontWeight(item.fontWeight, 600);
+        const fontWeight = safeFontWeight(item.fontWeight, 500);
         const align = safeAlign(item.align);
         const font = resolveNewsletterFont(item.font, settings.bodyFont);
         const content = `<p class="email-body-font ${newsletterFontClass(font)}" style="margin:0;text-align:${align};"><a class="email-body-font ${newsletterFontClass(font)}" href="${url || '#'}" target="_blank" style="${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:1.4;text-decoration:${item.underline === false ? 'none' : 'underline'};">${textWithBreaks(item.text)}</a></p>`;
@@ -487,7 +508,7 @@ const renderColumns = (block, settings, options = {}) => {
     const renderedColumns = Array.from({ length: count }, (_, index) => {
         const column = columns[index] || {};
         return getNewsletterColumnItems(column)
-            .map((item) => renderColumnItem(item, block, settings, columnWidth, options))
+            .map((item) => renderColumnItem(item, block, settings, columnWidth, { ...options, columnId: column.id || '' }))
             .filter(Boolean)
             .join('');
     });
@@ -506,10 +527,10 @@ const renderColumns = (block, settings, options = {}) => {
     return sectionTable(block, settings, `
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="width:100%;border-collapse:collapse;">
   <tr>${cells}</tr>
-</table>`.trim());
+</table>`.trim(), '', '', Boolean(options.interactivePreview));
 };
 
-const renderFooter = (block, settings) => {
+const renderFooter = (block, settings, { interactivePreview = false } = {}) => {
     const color = safeColor(block.color, '#333333');
     const linkColor = safeColor(block.linkColor, '#a30021');
     const align = safeAlign(block.align);
@@ -523,7 +544,7 @@ const renderFooter = (block, settings) => {
     const fontSize = Math.round(clamp(block.fontSize, 10, 22, 12));
     const socialFontSize = Math.max(9, fontSize - 2);
     const fontWeight = safeFontWeight(block.fontWeight, 400);
-    const brandFontWeight = Math.max(600, fontWeight);
+    const brandFontWeight = fontWeight >= 700 ? fontWeight : 500;
     const font = resolveNewsletterFont(block.font, settings.bodyFont);
     const socialLinks = [
         { label: 'Instagram', url: instagramUrl },
@@ -540,56 +561,56 @@ ${socialLinksHtml ? `<p class="email-body-font ${newsletterFontClass(font)}" sty
 <p class="email-body-font ${newsletterFontClass(font)}" style="margin:0;${pinnedText(linkColor)}font-family:${font.family};font-size:${fontSize}px;font-weight:${fontWeight};line-height:1.55;text-align:${align};">
   ${websiteUrl ? `<a href="${websiteUrl}" target="_blank" style="${pinnedText(linkColor)}text-decoration:underline;">${escapeNewsletterHtml(block.websiteLabel || 'Visit website')}</a>&nbsp;&nbsp;·&nbsp;&nbsp;` : ''}
   <a href="{{unsubscribe_url}}" style="${pinnedText(linkColor)}text-decoration:underline;">Unsubscribe</a>
-</p>`.trim());
+</p>`.trim(), '', '', interactivePreview);
 };
 
-const renderLink = (block, settings) => {
+const renderLink = (block, settings, { interactivePreview = false } = {}) => {
     const url = safeHttpsUrl(block.url);
     if (!url || !String(block.text || '').trim()) return '';
     const fontSize = Math.round(clamp(block.fontSize, 10, 40, 16));
     const lineHeight = clamp(block.lineHeight, 1, 2.4, 1.5);
     const color = safeColor(block.color, '#2457d6');
     const align = safeAlign(block.align);
-    const fontWeight = safeFontWeight(block.fontWeight, 600);
+    const fontWeight = safeFontWeight(block.fontWeight, 500);
     const fontStyle = block.fontStyle === 'italic' ? 'italic' : 'normal';
     const underline = block.underline !== false;
     const font = resolveNewsletterFont(block.font, settings.bodyFont);
 
     return sectionTable(block, settings, `
-<p class="email-body-font ${newsletterFontClass(font)}" style="margin:0;font-family:${font.family};font-size:${fontSize}px;line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};"><a class="email-body-font ${newsletterFontClass(font)}" href="${url}" target="_blank" style="${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-style:${fontStyle};font-weight:${fontWeight};line-height:${lineHeight};text-decoration:${underline ? 'underline' : 'none'};">${textWithBreaks(block.text)}</a></p>`.trim());
+<p class="email-body-font mobile-link-text ${newsletterFontClass(font)}" style="margin:0;font-family:${font.family};font-size:${fontSize}px;line-height:${lineHeight};mso-line-height-rule:exactly;text-align:${align};"><a class="email-body-font mobile-link-text ${newsletterFontClass(font)}" href="${url}" target="_blank"${editableAttrs(interactivePreview, block.id, 'text', { singleLine: true })} style="${pinnedText(color)}font-family:${font.family};font-size:${fontSize}px;font-style:${fontStyle};font-weight:${fontWeight};line-height:${lineHeight};text-decoration:${underline ? 'underline' : 'none'};">${textWithBreaks(block.text)}</a></p>`.trim(), '', '', interactivePreview);
 };
 
 const renderBlock = (block, settings, options = {}) => {
     if (!block || typeof block !== 'object') return '';
     switch (block.type) {
-        case 'headingGroup': return renderHeadingGroup(block, settings);
-        case 'heading': return renderHeading(block, settings);
-        case 'subheading': return renderSubheading(block, settings);
-        case 'smallText': return renderSmallText(block, settings);
-        case 'text': return renderText(block, settings);
-        case 'link': return renderLink(block, settings);
+        case 'headingGroup': return renderHeadingGroup(block, settings, options);
+        case 'heading': return renderHeading(block, settings, options);
+        case 'subheading': return renderSubheading(block, settings, options);
+        case 'smallText': return renderSmallText(block, settings, options);
+        case 'text': return renderText(block, settings, options);
+        case 'link': return renderLink(block, settings, options);
         case 'image': return renderImage(block, settings, options);
         case 'gif': return renderImage(block, settings, options);
         case 'button': return renderButton(block, settings, options);
-        case 'divider': return renderDivider(block, settings);
-        case 'spacer': return renderSpacer(block, settings);
+        case 'divider': return renderDivider(block, settings, options);
+        case 'spacer': return renderSpacer(block, settings, options);
         case 'columns': return renderColumns(block, settings, options);
-        case 'footer': return renderFooter(block, settings);
+        case 'footer': return renderFooter(block, settings, options);
         default: return '';
     }
 };
 
 /**
- * @param {{ blocks?: Array<Record<string, any>>, settings?: Record<string, any> }} options
+ * @param {{ blocks?: Array<Record<string, any>>, settings?: Record<string, any>, renderPlaceholders?: boolean, interactivePreview?: boolean }} options
  */
-export const renderNewsletterBlocks = ({ blocks, settings, renderPlaceholders = false }) => {
+export const renderNewsletterBlocks = ({ blocks, settings, renderPlaceholders = false, interactivePreview = false }) => {
     const normalizedSettings = normalizeNewsletterSettings(settings);
     const normalizedBlocks = Array.isArray(blocks) ? blocks : [];
     const blocksWithFooter = normalizedBlocks.some((block) => block?.type === 'footer')
         ? normalizedBlocks
         : [...normalizedBlocks, createNewsletterBlock('footer')];
 
-    return blocksWithFooter.map((block) => renderBlock(block, normalizedSettings, { renderPlaceholders })).filter(Boolean).join('\n');
+    return blocksWithFooter.map((block) => renderBlock(block, normalizedSettings, { renderPlaceholders, interactivePreview })).filter(Boolean).join('\n');
 };
 
 /**
@@ -599,7 +620,9 @@ export const renderNewsletterBlocks = ({ blocks, settings, renderPlaceholders = 
  *   previewText?: string,
  *   trackingPixelUrl?: string,
  *   renderPlaceholders?: boolean,
- *   responsive?: boolean
+ *   responsive?: boolean,
+ *   simulateGmailAndroid?: boolean,
+ *   interactivePreview?: boolean
  * }} [options]
  */
 export const compileNewsletterEmail = ({
@@ -609,9 +632,11 @@ export const compileNewsletterEmail = ({
     trackingPixelUrl = '',
     renderPlaceholders = false,
     responsive = true,
+    simulateGmailAndroid = false,
+    interactivePreview = false,
 } = {}) => {
     const normalizedSettings = normalizeNewsletterSettings(settings);
-    const content = renderNewsletterBlocks({ blocks, settings: normalizedSettings, renderPlaceholders });
+    const content = renderNewsletterBlocks({ blocks, settings: normalizedSettings, renderPlaceholders, interactivePreview });
     const preheaderPadding = '&#847;&zwnj;&nbsp;'.repeat(90);
     const preview = previewText ? `
 <div style="display:none!important;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;">${escapeNewsletterHtml(previewText)}${preheaderPadding}</div>` : '';
@@ -638,16 +663,26 @@ ${NEWSLETTER_FONT_OPTIONS.map((font) => `    .email-font-${font.value} { font-fa
   </style>
   <![endif]-->
   <style>
-${renderWebFontCss(normalizedSettings, Array.isArray(blocks) ? blocks : [])}
+${simulateGmailAndroid ? '' : renderWebFontCss(normalizedSettings, Array.isArray(blocks) ? blocks : [])}
     :root { color-scheme:light only; supported-color-schemes:light only; }
     body, table, td, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
     table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; }
     img { -ms-interpolation-mode:bicubic; }
+${simulateGmailAndroid ? `    .email-font-satoshi { font-family:Roboto, 'Segoe UI', Arial, sans-serif !important; }` : ''}
+${interactivePreview ? `    [contenteditable="true"] { cursor:text; outline:none; transition:box-shadow 0.15s ease; }
+    [contenteditable="true"]:hover { box-shadow:inset 0 0 0 1px rgba(109, 93, 252, 0.35); border-radius:3px; }
+    [contenteditable="true"]:focus { box-shadow:inset 0 0 0 2px rgba(109, 93, 252, 0.75); border-radius:3px; }
+    [data-link-locked="true"] { cursor:pointer; }
+    [data-link-locked="true"]:hover { box-shadow:inset 0 0 0 1px rgba(109, 93, 252, 0.35); border-radius:3px; }` : ''}
 ${responsive ? `    @media only screen and (max-width: 680px) {
       .email-container { width:100% !important; max-width:100% !important; }
       .stack-column { display:block !important; width:100% !important; max-width:100% !important; padding:0 0 22px !important; }
       .stack-column:last-child { padding-bottom:0 !important; }
-      .mobile-section-padding { padding-left:24px !important; padding-right:24px !important; }
+      .mobile-section-padding { padding-left:16px !important; padding-right:16px !important; }
+      .mobile-header-padding { padding-top:24px !important; padding-bottom:20px !important; }
+      .mobile-heading-text { font-size:26px !important; line-height:1.18 !important; letter-spacing:-0.02em !important; }
+      .mobile-body-text { font-size:15px !important; line-height:1.58 !important; }
+      .mobile-link-text { font-size:15px !important; }
     }` : ''}
   </style>
 </head>

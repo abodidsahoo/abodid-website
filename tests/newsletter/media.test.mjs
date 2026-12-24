@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+    isLegacySupabaseMoodboardUrl,
     isNewsletterGifAsset,
     mapCloudflareNewsletterMedia,
     NEWSLETTER_EXHIBITION_FOLDER,
     pickNewsletterMedia,
     replaceFirstNewsletterImage,
+    replaceNewsletterSampleImages,
 } from '../../src/lib/newsletter/media.js';
 
 test('recognizes mood-board GIFs from each available metadata source', () => {
@@ -73,4 +75,118 @@ test('replaces only the first template image with the shuffled exhibition image'
     assert.equal(nextBlocks[1].alt, replacement.altText);
     assert.equal(nextBlocks[1].previewSource, 'cloudflareExhibitions');
     assert.equal(nextBlocks[2], blocks[2]);
+});
+
+test('prefers the 800px WebP variant and its dimensions when available', () => {
+    const media = mapCloudflareNewsletterMedia([
+        {
+            id: 'exhibition-variant',
+            objectKey: `${NEWSLETTER_EXHIBITION_FOLDER}/installation.jpg`,
+            publicUrl: 'https://assets.abodid.com/photos/originals/exhibition-photos/installation.jpg',
+            name: 'installation.jpg',
+            mimeType: 'image/jpeg',
+            width: null,
+            height: null,
+            variants: {
+                800: {
+                    url: 'https://assets.abodid.com/photos/variants/exhibition-photos/800/installation-abc.webp',
+                    width: 800,
+                    height: 533,
+                    mimeType: 'image/webp',
+                },
+            },
+        },
+    ]);
+
+    assert.deepEqual(media, [{
+        id: 'exhibition-variant',
+        publicUrl: 'https://assets.abodid.com/photos/variants/exhibition-photos/800/installation-abc.webp',
+        name: 'installation.jpg',
+        altText: 'installation.jpg',
+        isGif: false,
+        isLandscape: true,
+    }]);
+});
+
+test('detects legacy Supabase moodboard-assets URLs', () => {
+    assert.equal(
+        isLegacySupabaseMoodboardUrl('https://jwipqbjxpmgyevfzpjjx.supabase.co/storage/v1/object/public/moodboard-assets/uploads/moodboard/test.webp'),
+        true,
+    );
+    assert.equal(
+        isLegacySupabaseMoodboardUrl('https://assets.abodid.com/photos/variants/exhibition-photos/800/test.webp'),
+        false,
+    );
+});
+
+test('randomizes hero and column sample images while preserving manual images and GIFs', () => {
+    const pool = [
+        { publicUrl: 'https://assets.abodid.com/photos/variants/exhibition-photos/800/one.webp', altText: 'One', isGif: false, isLandscape: true },
+        { publicUrl: 'https://assets.abodid.com/photos/variants/exhibition-photos/800/two.webp', altText: 'Two', isGif: false, isLandscape: true },
+        { publicUrl: 'https://assets.abodid.com/photos/variants/exhibition-photos/800/three.webp', altText: 'Three', isGif: false, isLandscape: true },
+    ];
+    const blocks = [
+        {
+            id: 'hero',
+            type: 'image',
+            imageUrl: '',
+            previewImageUrl: 'https://jwipqbjxpmgyevfzpjjx.supabase.co/storage/v1/object/public/moodboard-assets/uploads/moodboard/old-hero.webp',
+            previewSource: 'moodboard',
+        },
+        {
+            id: 'manual',
+            type: 'image',
+            imageUrl: 'https://assets.abodid.com/photos/custom/keep.webp',
+            alt: 'Keep me',
+            previewSource: 'manual',
+        },
+        {
+            id: 'gif',
+            type: 'gif',
+            imageUrl: '',
+            previewImageUrl: '',
+            previewSource: 'moodboardGif',
+        },
+        {
+            id: 'cols',
+            type: 'columns',
+            columns: [
+                {
+                    id: 'c0',
+                    items: [{
+                        id: 'img0',
+                        type: 'image',
+                        imageUrl: '',
+                        previewImageUrl: 'https://jwipqbjxpmgyevfzpjjx.supabase.co/storage/v1/object/public/moodboard-assets/uploads/moodboard/old-col-0.webp',
+                        previewImageAlt: 'Screenshot',
+                        previewSource: 'moodboard',
+                    }],
+                },
+                {
+                    id: 'c1',
+                    items: [{
+                        id: 'img1',
+                        type: 'image',
+                        imageUrl: 'https://assets.abodid.com/photos/variants/exhibition-photos/800/stale-sample.webp',
+                        previewSource: 'cloudflareExhibitions',
+                    }],
+                },
+            ],
+        },
+    ];
+
+    const next = replaceNewsletterSampleImages(blocks, pool, pool[0]);
+    const assigned = [
+        next[0].imageUrl,
+        next[3].columns[0].items[0].imageUrl,
+        next[3].columns[1].items[0].imageUrl,
+    ];
+
+    assert.equal(next[0].imageUrl, pool[0].publicUrl);
+    assert.equal(new Set(assigned).size, 3);
+    assert.ok(assigned.every((url) => pool.some((entry) => entry.publicUrl === url)));
+    assert.equal(next[0].previewImageUrl, '');
+    assert.equal(next[3].columns[0].items[0].previewImageAlt, '');
+    assert.equal(next[1].imageUrl, 'https://assets.abodid.com/photos/custom/keep.webp');
+    assert.equal(next[2].imageUrl, '');
 });
