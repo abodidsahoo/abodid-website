@@ -13,14 +13,31 @@ import {
   getHomeStorytellingContent,
 } from "../lib/homeStorytellingContent";
 import {
+  computeAdaptiveRowSpans,
+  orderCardsForMixedMedia,
+} from "../lib/cardLayout";
+import { CATALOGUE_CACHE_TAGS } from "../lib/catalogueCache";
+import {
   personJsonLd,
   websiteJsonLd,
   breadcrumbJsonLd,
   serviceJsonLd,
 } from "../lib/seoData";
 
+export const prerender = false;
+
 const { previewHeader, previewFooter } = Astro.props;
 const designPreview = Boolean(previewHeader || previewFooter);
+
+if (!designPreview) {
+  // Cached at Vercel's edge until an admin save explicitly invalidates it.
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=0, must-revalidate",
+  );
+  Astro.response.headers.set("Vercel-CDN-Cache-Control", "s-maxage=31536000");
+  Astro.response.headers.set("Vercel-Cache-Tag", CATALOGUE_CACHE_TAGS.home);
+}
 // Switch to "wide" to restore the uncapped Selected work layout.
 const selectedWorkWidth: "medium" | "wide" = "medium";
 const content = await getHomeStorytellingContent();
@@ -45,11 +62,35 @@ const candidateFeaturedArticles = postsWithCovers.map((p: any) => ({
   image: p.image,
   slug: p.slug,
 }));
-// Desktop rows always have two cards; omit a trailing project without a partner.
-const selectedWorkProjects = content.projects.slice(
-  0,
-  designPreview ? 2 : content.projects.length - (content.projects.length % 2),
+// Respect every project flagged "Show on Home" in Admin (trimmed to two in design preview).
+// Video-driven cards prefer wider (8-col or 12-col) placements so 16:9 walkthroughs aren't letterboxed.
+const isDirectVideoCard = (project: any) =>
+  !project?.heroImage &&
+  Boolean(
+    project?.video && /\.(mp4|webm|mov|ogg)(?:[?#]|$)/i.test(project.video),
+  );
+
+const rawSelectedWorkProjects = designPreview
+  ? content.homeProjects.slice(0, 2)
+  : content.homeProjects;
+const selectedWorkProjects = designPreview
+  ? rawSelectedWorkProjects
+  : orderCardsForMixedMedia(rawSelectedWorkProjects, isDirectVideoCard);
+const selectedWorkSpans = computeAdaptiveRowSpans(
+  selectedWorkProjects.map((project) => ({
+    title: project.title,
+    section: project.section,
+    preferWide: isDirectVideoCard(project),
+  })),
 );
+const selectedWorkRowHasVideo = selectedWorkProjects.map((_, index) => {
+  const rowStart = index - (index % 2);
+  const first = selectedWorkProjects[rowStart];
+  const second = selectedWorkProjects[rowStart + 1];
+  return (
+    isDirectVideoCard(first) || (Boolean(second) && isDirectVideoCard(second))
+  );
+});
 const curatedBrandOrder = [
   { match: "apple", name: "Apple", role: "Creative Technology" },
   { match: "outernet", name: "Outernet", role: "Immersive Venue" },
@@ -168,9 +209,9 @@ const workWithMeCards = [
     description:
       "I help teams explore how an audience might move through, touch or change a digital experience. We develop and test prototypes for interactive installations, browser-based experiences and spatial stories, using tools like gesture tracking, AI and XR where they serve the idea.",
     examples: [
-      { label: "Punctum", href: "/work/punctum" },
-      { label: "Image Flick", href: "/work/image-flick" },
-      { label: "Sequence Room", href: "/work/sequence-room" },
+      { label: "Punctum", href: "/lab/punctum/about" },
+      { label: "Image Flick", href: "/lab/image-flick/about" },
+      { label: "Sequence Room", href: "/lab/sequence-room/about" },
     ],
   },
   {
@@ -247,14 +288,32 @@ const structuredData = [
           <div class="story-services__intro-copy">
             <LandingGreeting />
             <p class="story-services__intro-lead">
-              I'm Abodid. I help people turn their ambitious ideas into
-              <strong>immersive storytelling experiences.</strong>
+              I'm Abodid.
+              <br />I build <strong>
+                immersive storytelling experiences
+              </strong>{" "}
+              for lifestyle, travel and technology brands.
             </p>
             <p>
               As a creative director, photographer and artist, I enjoy extending
               the boundaries of storytelling to build participatory spaces that
               spark conversations and makes someone feel deeply.
             </p>
+            <p>
+              I'm open to commissions, creative roles, collaborations and
+              workshops.
+              <br />
+              Based between London &amp; India. Open to travel.
+            </p>
+            <div class="story-intro__actions">
+              <a
+                class="story-intro__cta story-intro__cta--primary"
+                href="#services"
+              >
+                <span>Work with me</span>
+                <UiIcon name="arrow-right" />
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -270,11 +329,14 @@ const structuredData = [
         Selected work
       </h2>
       <div class="story-work__grid">
-        {selectedWorkProjects.map((project) => (
+        {selectedWorkProjects.map((project, index) => (
           <a
             class={`story-project story-project--${project.id}`}
             href={project.href}
             data-accent={project.accent || "pink"}
+            data-span={selectedWorkSpans[index]}
+            data-media={isDirectVideoCard(project) ? "video" : "image"}
+            data-row-video={selectedWorkRowHasVideo[index] ? "true" : undefined}
           >
             <figure data-smudge="project">
               {project.heroImage ? (
@@ -1047,7 +1109,7 @@ const structuredData = [
   }
   .story-project {
     grid-column: span 6;
-    min-height: 0;
+    min-height: clamp(540px, 54vw, 720px);
     min-width: 0;
     padding: 0;
     display: flex;
@@ -1102,18 +1164,21 @@ const structuredData = [
   .story-project[data-accent="purple"] {
     --card-accent: var(--color-additional-2);
   }
-  .story-project--sequence-room,
-  .story-project--punctum,
-  .story-project--gesture-control {
+  .story-project[data-span="5"] {
+    grid-column: span 5;
+  }
+  .story-project[data-span="6"] {
+    grid-column: span 6;
+  }
+  .story-project[data-span="7"] {
     grid-column: span 7;
   }
-  .story-project--into-the-flux,
-  .story-project--obsidian-vault,
-  .story-project--bfi {
-    grid-column: span 5;
+  .story-project[data-span="12"] {
+    grid-column: 1 / -1;
   }
   .story-project figure {
     position: relative;
+    width: 100%;
     min-height: 0;
     aspect-ratio: 16 / 9;
     margin: 0;
@@ -1122,6 +1187,9 @@ const structuredData = [
     border: 0;
     border-radius: 0;
     background: var(--color-text);
+  }
+  .story-project[data-media="video"] figure {
+    background: var(--card-accent, var(--color-text));
   }
   .story-project figure img,
   .story-project figure video {
@@ -1143,12 +1211,10 @@ const structuredData = [
     object-fit: cover;
     object-position: center;
   }
-  .story-project--do-ghosts-feel-jealous figure img {
-    object-fit: contain;
-  }
   .story-project__copy {
-    flex: 1;
-    padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem) clamp(2.25rem, 4vw, 3.25rem);
+    flex: 1 1 auto;
+    padding: clamp(1rem, 2vw, 1.5rem) clamp(1.1rem, 2.4vw, 1.75rem)
+      clamp(1.5rem, 3vw, 2.25rem);
     background: var(--card-accent, white);
     display: flex;
     flex-direction: column;
@@ -1157,29 +1223,30 @@ const structuredData = [
     color: inherit;
   }
   .story-project__category {
-    margin: 0;
+    margin: 0 0 0.45rem;
+    opacity: 0.9;
     text-transform: uppercase;
     font: var(--type-role-label-font);
     letter-spacing: var(--type-role-label-track);
   }
   .story-project .story-project__copy h3 {
-    max-width: 16ch;
-    margin: 0.8rem 0 1rem;
+    margin: 0 0 0.55rem;
     color: inherit;
     text-wrap: balance;
     overflow-wrap: break-word;
-    font: var(--type-role-card-title-font);
-    letter-spacing: var(--type-role-card-title-track);
+    font: var(--type-role-project-title-font);
+    letter-spacing: var(--type-role-project-title-track);
   }
   .story-project__summary {
-    max-width: 58ch;
-    margin: 0;
+    max-inline-size: 48rem;
+    margin: 0 0 1.1rem;
     color: inherit;
+    text-wrap: pretty;
     font: var(--type-role-body-font);
     letter-spacing: var(--type-role-body-track);
   }
   .story-project__copy ul.story-project__themes {
-    margin: 1.1rem 0 0;
+    margin: 0 0 1.1rem;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -1194,18 +1261,18 @@ const structuredData = [
     letter-spacing: var(--type-role-label-track);
   }
   .story-project .story-project__copy dl {
-    margin: 1.5rem 0 0;
-    padding-top: 1rem;
+    margin: 0;
+    padding-block-start: 0.85rem;
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: 1rem 1.5rem;
-    border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+    border-block-start: 1px solid currentColor;
   }
   .story-project dl div {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    min-width: 0;
+    min-inline-size: 0;
   }
   .story-project dt {
     margin: 0;
@@ -1218,17 +1285,20 @@ const structuredData = [
   .story-project dd {
     margin: 0;
     color: inherit;
+    text-transform: none;
     font: var(--type-role-label-font);
     font-weight: var(--type-weight-regular);
-    letter-spacing: var(--type-role-label-track);
+    letter-spacing: var(--type-role-body-track);
     text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
   .story-project__link {
-    margin-top: auto;
-    padding-top: 1.25rem;
+    margin-block-start: auto;
+    padding-block-start: 1.15rem;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
+    text-transform: uppercase;
     font: var(--type-role-ui-font);
     letter-spacing: var(--type-role-ui-track);
   }
@@ -1394,6 +1464,58 @@ const structuredData = [
     text-wrap: balance;
     font: var(--type-role-lead-font);
     letter-spacing: var(--type-role-lead-track);
+  }
+  .story-intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.35rem;
+  }
+  .story-intro__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0 1.35rem;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font: var(--type-role-ui-font);
+    letter-spacing: var(--type-role-ui-track);
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      transform var(--home-next-motion),
+      background-color var(--home-next-motion),
+      color var(--home-next-motion),
+      border-color var(--home-next-motion);
+  }
+  .story-intro__cta--primary {
+    background: var(--color-button);
+    color: var(--color-button-text) !important;
+    border-color: var(--color-button);
+  }
+  .story-intro__cta--secondary {
+    background: transparent;
+    color: inherit;
+    border-color: currentColor;
+  }
+  .story-intro__cta:is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+  }
+  .story-intro__cta--primary:is(:hover, :focus-visible) {
+    background: var(--color-text);
+    color: var(--color-background) !important;
+    border-color: var(--color-text);
+  }
+  .story-intro__cta--secondary:is(:hover, :focus-visible) {
+    background: var(--color-text);
+    color: var(--color-background) !important;
+    border-color: var(--color-text);
+  }
+  .story-intro__cta:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
   .story-services__intro-lead strong {
     font-weight: var(--type-weight-bold);
@@ -1937,6 +2059,13 @@ const structuredData = [
     .story-work__grid .story-project {
       grid-column: span 6;
     }
+    .story-work__grid .story-project[data-span="12"],
+    .story-work__grid .story-project:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    .story-work__grid .story-project[data-span="12"] figure {
+      height: clamp(260px, 38vw, 380px);
+    }
     :root {
       --home-next-hero-title-font: 480 clamp(1.25rem, 3.2vw, 1.75rem)/1.15
         var(--font-display, sans-serif);
@@ -2016,9 +2145,17 @@ const structuredData = [
       min-height: 0;
       margin-top: 0;
       padding: 0;
+      display: flex;
+      flex-direction: column;
     }
-    .story-project figure {
+    .story-project figure,
+    .story-work__grid .story-project[data-span="12"] figure,
+    .story-work__grid .story-project[data-media="video"] figure {
+      height: auto;
       min-height: 0;
+      aspect-ratio: 16 / 10;
+    }
+    .story-work__grid .story-project[data-media="video"] figure {
       aspect-ratio: 16 / 9;
     }
     .story-project dl {
@@ -2056,8 +2193,8 @@ const structuredData = [
       grid-column: auto;
     }
     .story-display-heading {
-        font: var(--type-role-section-title-font);
-        letter-spacing: var(--type-role-section-title-track);
+      font: var(--type-role-section-title-font);
+      letter-spacing: var(--type-role-section-title-track);
     }
     .story-evidence > header a {
       width: fit-content;
@@ -2084,12 +2221,12 @@ const structuredData = [
       min-width: 0;
     }
     .story-brand-pill__track > strong {
-        font: var(--type-role-ui-font);
-        letter-spacing: var(--type-role-ui-track);
+      font: var(--type-role-ui-font);
+      letter-spacing: var(--type-role-ui-track);
     }
     .story-brand-pill__track > span {
-        font: var(--type-role-label-font);
-        letter-spacing: var(--type-role-label-track);
+      font: var(--type-role-label-font);
+      letter-spacing: var(--type-role-label-track);
     }
   }
 

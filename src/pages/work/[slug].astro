@@ -16,12 +16,14 @@ import { researchProjectBySlug } from "../../data/researchPortfolio";
 const { slug } = Astro.params;
 let project = slug ? await getPublishedPortfolioProject(slug) : null;
 
+const workOnlyProjects = storytellingProjects.filter((p) => (p.section ?? "work") === "work");
+
 if (!project && slug) {
   const redirectSlug = await getPortfolioSlugRedirect(slug);
   if (redirectSlug) return Astro.redirect(`/work/${redirectSlug}`, 301);
 
-  // Fallback to storytellingProjects or researchProjects
-  const fallbackStory = storytellingProjects.find((p) => p.id === slug || p.href === `/work/${slug}`);
+  // Fallback only to Work-section projects (Lab/Research live under /lab and /research)
+  const fallbackStory = workOnlyProjects.find((p) => p.id === slug || p.href === `/work/${slug}`);
   const fallbackResearch = researchProjectBySlug[slug];
   if (fallbackStory) {
     project = {
@@ -66,18 +68,18 @@ if (!project && slug) {
 }
 
 if (project && !project.video && slug) {
-  const fallbackStory = storytellingProjects.find((p) => p.id === slug || p.href === `/work/${slug}`);
+  const fallbackStory = workOnlyProjects.find((p) => p.id === slug || p.href === `/work/${slug}`);
   if (fallbackStory?.video) {
     project.video = fallbackStory.video;
   }
 }
 
-// Compute next project for footer navigation
-const currentIndex = storytellingProjects.findIndex((p) => p.id === slug || p.href === `/work/${slug}`);
+// Compute next Work project for footer navigation
+const currentIndex = workOnlyProjects.findIndex((p) => p.id === slug || p.href === `/work/${slug}`);
 const nextProject = currentIndex >= 0
-  ? storytellingProjects[(currentIndex + 1) % storytellingProjects.length]
-  : storytellingProjects.length > 0
-  ? storytellingProjects[0]
+  ? workOnlyProjects[(currentIndex + 1) % workOnlyProjects.length]
+  : workOnlyProjects.length > 0
+  ? workOnlyProjects[0]
   : null;
 
 const title = project.seoTitle || project.title;

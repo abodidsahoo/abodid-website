@@ -9,8 +9,18 @@ import {
   cloudflareExhibitionFallbacks,
   getHomeStorytellingContent,
 } from "../../lib/homeStorytellingContent";
+import { computeAdaptiveRowSpans } from "../../lib/cardLayout";
+import { CATALOGUE_CACHE_TAGS } from "../../lib/catalogueCache";
+
+export const prerender = false;
+
+// Cached at Vercel's edge until an admin save explicitly invalidates it.
+Astro.response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+Astro.response.headers.set("Vercel-CDN-Cache-Control", "s-maxage=31536000");
+Astro.response.headers.set("Vercel-Cache-Tag", CATALOGUE_CACHE_TAGS.work);
 
 const content = await getHomeStorytellingContent();
+const workSpans = computeAdaptiveRowSpans(content.workProjects);
 const title = "Work — Abodid Sahoo";
 const description = "A curated portfolio of multidisciplinary projects spanning research, creative direction, photography, film, exhibitions and technology.";
 ---
@@ -33,8 +43,8 @@ const description = "A curated portfolio of multidisciplinary projects spanning 
         introduction="A selection of projects across creative direction, exhibitions, research and technology."
       />
       <div class="story-work__grid">
-        {content.projects.map((project, index) => (
-          <a class="story-project" href={project.href} data-auto-contrast>
+        {content.workProjects.map((project, index) => (
+          <a class="story-project" href={project.href} data-span={workSpans[index]} data-auto-contrast>
             <figure>
               {project.heroImage ? (
                 <img
@@ -331,13 +341,18 @@ const description = "A curated portfolio of multidisciplinary projects spanning 
   .story-project:nth-child(6n + 4) { background: var(--color-primary); --project-card-foreground: var(--color-primary-text); }
   .story-project:nth-child(6n + 5) { background: var(--color-button); --project-card-foreground: var(--color-button-text); }
   .story-project:nth-child(6n + 6) { background: var(--color-secondary); }
-  .story-project:nth-child(4n + 2),
-  .story-project:nth-child(4n + 3) { grid-column: span 5; }
-  .story-project:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .story-project[data-span="5"] { grid-column: span 5; }
+  .story-project[data-span="6"] { grid-column: span 6; }
+  .story-project[data-span="7"] { grid-column: span 7; }
+  .story-project[data-span="12"],
+  .story-project:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   .story-project figure {
-    min-height: 280px;
+    width: 100%;
+    aspect-ratio: 16 / 9;
     margin: 0;
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     overflow: hidden;
     border: var(--home-next-border);
     border-radius: var(--home-next-radius-media);
@@ -375,10 +390,35 @@ const description = "A curated portfolio of multidisciplinary projects spanning 
     color: var(--color-primary-text);
   }
 
+  @media (max-width: 980px) {
+    .story-project[data-span] { grid-column: span 6; }
+    .story-project[data-span="12"],
+    .story-project:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    .story-project[data-span="12"] figure,
+    .story-project:last-child:nth-child(odd) figure {
+      height: clamp(260px, 38vw, 380px);
+    }
+  }
+
   @media (max-width: 720px) {
     .story-work__grid { display: grid; grid-template-columns: 1fr; gap: var(--project-catalogue-row-gap); }
-    .story-project:nth-child(n) { grid-column: 1; min-height: 540px; margin-top: 0; }
-    .story-project figure { min-height: 280px; aspect-ratio: auto; }
+    .story-project:nth-child(n),
+    .story-project[data-span] {
+      grid-column: 1;
+      min-height: 540px;
+      margin-top: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .story-project figure,
+    .story-project[data-span="12"] figure,
+    .story-project:last-child:nth-child(odd) figure {
+      height: auto;
+      min-height: 260px;
+      aspect-ratio: 16 / 10;
+    }
     :is(.story-enquiry) { padding-inline: 1rem; }
   }
 </style>

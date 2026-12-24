@@ -1,0 +1,385 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LazyAutoplayVideo from "../LazyAutoplayVideo.astro";
+import UiIcon from "../ui/UiIcon.astro";
+import { breadcrumbJsonLd, creativeWorkJsonLd, personJsonLd } from "../../lib/seoData";
+
+export interface CaseStudyHighlight {
+  label: string;
+  body: string;
+}
+
+export interface Props {
+  slug: string;
+  title: string;
+  kicker: string;
+  summary: string;
+  description: string;
+  liveHref: string;
+  liveLabel?: string;
+  role: string;
+  outcome: string;
+  year?: string;
+  mediaVideo?: string;
+  mediaImage?: string;
+  mediaAlt: string;
+  highlights: CaseStudyHighlight[];
+  notes?: { heading: string; paragraphs: string[] }[];
+  relatedLinks?: { label: string; href: string }[];
+  canonicalUrl: string;
+}
+
+const {
+  slug,
+  title,
+  kicker,
+  summary,
+  description,
+  liveHref,
+  liveLabel = `Launch ${title}`,
+  role,
+  outcome,
+  year = "2026",
+  mediaVideo,
+  mediaImage,
+  mediaAlt,
+  highlights,
+  notes = [],
+  relatedLinks = [],
+  canonicalUrl,
+} = Astro.props;
+
+const structuredData = [
+  personJsonLd(),
+  breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Lab", path: "/lab" },
+    { name: title, path: `/lab/${slug}` },
+    { name: "About", path: `/lab/${slug}/about` },
+  ]),
+  creativeWorkJsonLd({
+    title,
+    description,
+    url: canonicalUrl,
+    image: mediaImage || undefined,
+  }),
+];
+---
+
+<BaseLayout
+  title={`${title} — Lab Case Study — Abodid Sahoo`}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  image={mediaImage || undefined}
+  imageAlt={mediaAlt}
+  structuredData={structuredData}
+  fullWidth={true}
+  showNewsletterPopup={false}
+  showGlobalGrid={false}
+  showCursorFollower={false}
+  bodyClass="lab-case-study-page"
+>
+  <article class="lab-case">
+    <nav class="lab-case__nav" aria-label="Lab navigation">
+      <a href="/lab">← Back to Lab</a>
+      <a href={liveHref}>
+        <span>{liveLabel}</span>
+        <UiIcon name="arrow-up-right" />
+      </a>
+    </nav>
+
+    <header class="lab-case__hero">
+      <p class="lab-case__meta">
+        <span>{kicker}</span>
+        <span>{year}</span>
+      </p>
+      <h1>{title}</h1>
+      <p class="lab-case__summary">{summary}</p>
+
+      <div class="lab-case__actions">
+        <a class="lab-case__cta" href={liveHref}>
+          <span>{liveLabel}</span>
+          <UiIcon name="arrow-right" />
+        </a>
+        <a class="lab-case__secondary" href="/lab">All Lab experiments</a>
+      </div>
+
+      <dl class="lab-case__details">
+        <div>
+          <dt>Role</dt>
+          <dd>{role}</dd>
+        </div>
+        <div>
+          <dt>Outcome</dt>
+          <dd>{outcome}</dd>
+        </div>
+      </dl>
+
+      <figure class="lab-case__media">
+        {mediaVideo ? (
+          <LazyAutoplayVideo src={mediaVideo} label={mediaAlt} width={1600} height={900} />
+        ) : mediaImage ? (
+          <img src={mediaImage} alt={mediaAlt} width="1600" height="900" loading="eager" decoding="async" />
+        ) : null}
+      </figure>
+    </header>
+
+    {highlights.length > 0 && (
+      <section class="lab-case__highlights" aria-label="Project overview">
+        <ol>
+          {highlights.map((item) => (
+            <li>
+              <strong>{item.label}</strong>
+              <span>{item.body}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {notes.map((section) => (
+      <section class="lab-case__notes">
+        <h2>{section.heading}</h2>
+        <div class="lab-case__prose">
+          {section.paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <footer class="lab-case__footer">
+      <a class="lab-case__cta" href={liveHref}>
+        <span>{liveLabel}</span>
+        <UiIcon name="arrow-right" />
+      </a>
+      {relatedLinks.map((item) => (
+        <a class="lab-case__secondary" href={item.href}>{item.label}</a>
+      ))}
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .lab-case {
+    --case-border: color-mix(in srgb, var(--color-text) 24%, transparent);
+    width: min(100%, 1120px);
+    margin: 0 auto;
+    padding: var(--design-section-block) var(--design-page-gutter) clamp(4rem, 8vw, 7rem);
+    color: var(--color-text);
+  }
+
+  .lab-case__nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+    border-bottom: 1px solid var(--case-border);
+    font: var(--type-role-ui-font);
+    letter-spacing: var(--type-role-ui-track);
+  }
+
+  .lab-case__nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .lab-case__nav a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .lab-case__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    font: var(--type-role-label-font);
+    letter-spacing: var(--type-role-label-track);
+    text-transform: uppercase;
+    opacity: 0.78;
+  }
+
+  .lab-case__hero h1 {
+    margin: 0;
+    font: var(--type-role-page-title-font);
+    letter-spacing: var(--type-role-page-title-track);
+  }
+
+  .lab-case__summary {
+    max-width: 46rem;
+    margin: 1.25rem 0 0;
+    font: var(--type-role-lead-font);
+    letter-spacing: var(--type-role-lead-track);
+  }
+
+  .lab-case__actions,
+  .lab-case__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 2rem;
+  }
+
+  .lab-case__cta,
+  .lab-case__secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-text);
+    font: var(--type-role-ui-font);
+    letter-spacing: var(--type-role-ui-track);
+    text-decoration: none;
+  }
+
+  .lab-case__cta {
+    background: var(--color-button);
+    color: var(--color-button-text);
+  }
+
+  .lab-case__cta:is(:hover, :focus-visible) {
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+    border-color: var(--color-primary);
+  }
+
+  .lab-case__secondary {
+    background: transparent;
+    color: var(--color-text);
+  }
+
+  .lab-case__secondary:is(:hover, :focus-visible) {
+    background: var(--color-text);
+    color: var(--color-background);
+  }
+
+  .lab-case__details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin: 2rem 0 0;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--case-border);
+    border-bottom: 1px solid var(--case-border);
+  }
+
+  .lab-case__details dt {
+    font: var(--type-role-label-font);
+    letter-spacing: var(--type-role-label-track);
+    text-transform: uppercase;
+    opacity: 0.72;
+  }
+
+  .lab-case__details dd {
+    margin: 0.35rem 0 0;
+    font: var(--type-role-body-font);
+    letter-spacing: var(--type-role-body-track);
+  }
+
+  .lab-case__media {
+    margin: 2rem 0 0;
+    border: 1px solid var(--case-border);
+    border-radius: clamp(14px, 1.8vw, 24px);
+    overflow: hidden;
+    background: var(--color-text);
+    aspect-ratio: 16 / 9;
+  }
+
+  .lab-case__media :global(img),
+  .lab-case__media :global(video) {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .lab-case__highlights,
+  .lab-case__notes {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--case-border);
+  }
+
+  .lab-case__highlights ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .lab-case__highlights li {
+    display: grid;
+    grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+  }
+
+  .lab-case__highlights strong {
+    font: var(--type-role-label-font);
+    letter-spacing: var(--type-role-label-track);
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .lab-case__highlights span {
+    font: var(--type-role-body-font);
+    letter-spacing: var(--type-role-body-track);
+  }
+
+  .lab-case__notes {
+    display: grid;
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+    gap: clamp(1.25rem, 4vw, 3rem);
+    align-items: start;
+  }
+
+  .lab-case__notes h2 {
+    margin: 0;
+    font: var(--type-role-section-title-font);
+    letter-spacing: var(--type-role-section-title-track);
+  }
+
+  .lab-case__prose {
+    display: grid;
+    gap: 1rem;
+    font: var(--type-role-reading-font);
+    letter-spacing: var(--type-role-reading-track);
+  }
+
+  .lab-case__prose p {
+    margin: 0;
+  }
+
+  .lab-case__footer {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--case-border);
+  }
+
+  @media (max-width: 720px) {
+    .lab-case__highlights li,
+    .lab-case__notes {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<style is:global>
+  body.lab-case-study-page {
+    margin: 0;
+    padding: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+</style>

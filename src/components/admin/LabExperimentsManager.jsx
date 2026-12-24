@@ -28,6 +28,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { supabase } from '../../lib/supabaseClient';
+import { CATALOGUE_CACHE_TAGS, revalidateCatalogue } from '../../lib/catalogueCache';
 import AdminPageHeader from './AdminPageHeader';
 
 const SURFACES = ['pink', 'blue', 'yellow', 'cream', 'lime'];
@@ -266,6 +267,7 @@ export default function LabExperimentsManager() {
             setDraft(saved);
             setDirty(false);
             setNotice('Lab experiment saved.');
+            await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.lab, CATALOGUE_CACHE_TAGS.home]);
         } catch (saveError) {
             setError(saveError.message || 'Could not save the Lab experiment.');
         } finally {
@@ -290,6 +292,7 @@ export default function LabExperimentsManager() {
             setEntries((current) => current.map((entry) => entry.id === draft.id ? { ...entry, visible } : entry));
             setDraft((current) => ({ ...current, visible }));
             setNotice(visible ? 'Experiment is visible in the Lab.' : 'Experiment is hidden from the Lab.');
+            await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.lab, CATALOGUE_CACHE_TAGS.home]);
         } catch (updateError) {
             setError(updateError.message || 'Could not update visibility.');
         } finally {
@@ -310,6 +313,7 @@ export default function LabExperimentsManager() {
             setEntries((current) => current.filter((entry) => entry.id !== draft.id));
             setDraft(null);
             setDirty(false);
+            await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.lab, CATALOGUE_CACHE_TAGS.home]);
         } catch (deleteError) {
             setError(deleteError.message || 'Could not remove the catalogue entry.');
         } finally {
@@ -331,6 +335,7 @@ export default function LabExperimentsManager() {
             });
             if (reorderError) throw reorderError;
             setNotice('Lab sequence updated.');
+            await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.lab, CATALOGUE_CACHE_TAGS.home]);
         } catch (reorderError) {
             setEntries(previous);
             setError(reorderError.message || 'Could not save the new sequence.');

@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react";
+import { CATALOGUE_CACHE_TAGS, revalidateCatalogue } from "../../lib/catalogueCache";
 import {
   Archive,
   ArchiveRestore,
@@ -281,6 +282,7 @@ function ResearchRow({ project, position, disabled, updating, onEdit, onSetExpos
 
 export default function ResearchManager() {
   const [projects, setProjects] = useState([]);
+  const [homeFeaturedSlugs, setHomeFeaturedSlugs] = useState(() => new Set());
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -333,11 +335,17 @@ export default function ResearchManager() {
   const loadProjects = async ({ selectId, startNew = false } = {}) => {
     setLoading(true);
     setError("");
-    const { data, error: loadError } = await supabase
-      .from("research")
-      .select("*")
-      .order("sort_order", { ascending: true, nullsFirst: false })
-      .order("created_at", { ascending: false });
+    const [{ data, error: loadError }, { data: homeRows }] = await Promise.all([
+      supabase
+        .from("research")
+        .select("*")
+        .order("sort_order", { ascending: true, nullsFirst: false })
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("featured_projects")
+        .select("slug, show_on_home, visible")
+        .eq("section", "research"),
+    ]);
 
     if (loadError) {
       setError(loadError.message);
@@ -345,10 +353,20 @@ export default function ResearchManager() {
       return;
     }
 
+    const nextHomeSlugs = new Set(
+      (homeRows || [])
+        .filter((row) => row.show_on_home && row.visible)
+        .map((row) => String(row.slug)),
+    );
+    setHomeFeaturedSlugs(nextHomeSlugs);
+
     const normalized = (data || []).map(normalizeProject);
     setProjects(normalized);
-    if (startNew) setForm({ ...EMPTY_PROJECT, sort_order: normalized.length });
-    else if (selectId) setForm(normalized.find((project) => project.id === selectId) || null);
+    if (startNew) setForm({ ...EMPTY_PROJECT, show_on_home: false, sort_order: normalized.length });
+    else if (selectId) {
+      const match = normalized.find((project) => project.id === selectId);
+      setForm(match ? { ...match, show_on_home: nextHomeSlugs.has(match.slug) } : null);
+    }
     setDirty(false);
     setLoading(false);
   };
@@ -378,7 +396,8 @@ export default function ResearchManager() {
   };
 
   const editProject = (project) => {
-    setForm(normalizeProject(project));
+    const normalized = normalizeProject(project);
+    setForm({ ...normalized, show_on_home: homeFeaturedSlugs.has(normalized.slug) });
     setDirty(false);
     setError("");
     setNotice("");
@@ -388,7 +407,7 @@ export default function ResearchManager() {
   };
 
   const startNew = () => {
-    setForm({ ...EMPTY_PROJECT, sort_order: projects.length });
+    setForm({ ...EMPTY_PROJECT, show_on_home: false, sort_order: projects.length });
     setDirty(false);
     setError("");
     setNotice("");
@@ -460,11 +479,49 @@ export default function ResearchManager() {
     }
 
     const saved = normalizeProject(data);
-    setForm(saved);
+    const showOnHome = Boolean(form.show_on_home);
+    const hadOnHome = homeFeaturedSlugs.has(saved.slug);
+
+    if (showOnHome !== hadOnHome) {
+      const { error: homeSyncError } = showOnHome
+        ? await supabase
+            .from("featured_projects")
+            .upsert(
+              {
+                slug: saved.slug,
+                section: "research",
+                show_on_home: true,
+                visible: true,
+                title: payload.title,
+                category: "Artistic and sociological research",
+                summary: payload.description || "",
+                role: payload.role || "",
+                outcome: payload.outcome || "",
+                href: `/research/${saved.slug}`,
+                alt: `${payload.title} project cover`,
+                image_url: payload.cover_image || null,
+                accent: payload.accent || "purple",
+                themes: payload.tags || [],
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: "slug" },
+            )
+        : await supabase
+            .from("featured_projects")
+            .update({ show_on_home: false, visible: false, updated_at: new Date().toISOString() })
+            .eq("slug", saved.slug);
+
+      if (homeSyncError) {
+        setError(`Research project saved, but could not update Homepage placement: ${homeSyncError.message}`);
+      }
+    }
+
+    setForm({ ...saved, show_on_home: showOnHome });
     setDirty(false);
     setNotice(message || (form.id ? "Research project saved." : "Research project created."));
     updateUrl({ projectId: saved.id });
     await loadProjects({ selectId: saved.id });
+    await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.research, CATALOGUE_CACHE_TAGS.home]);
     setSaving(false);
     return saved;
   };
@@ -508,6 +565,7 @@ export default function ResearchManager() {
         : exposure === "unlisted"
           ? "Project is public by direct link and removed from the Research listing."
           : "Project is hidden from all public access.");
+      await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.research, CATALOGUE_CACHE_TAGS.home]);
     }
     setUpdatingProjectId(null);
   };
@@ -533,6 +591,7 @@ export default function ResearchManager() {
     setForm(null);
     updateUrl();
     await loadProjects();
+    await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.research, CATALOGUE_CACHE_TAGS.home]);
     setNotice("Research project permanently deleted.");
     setSaving(false);
   };
@@ -555,6 +614,7 @@ export default function ResearchManager() {
       await loadProjects();
     } else {
       setOrderSaved(true);
+      await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.research, CATALOGUE_CACHE_TAGS.home]);
     }
     setSavingOrder(false);
   };
@@ -669,10 +729,48 @@ export default function ResearchManager() {
                         </div>
                         <label className="editor-field"><span>Experiment URL</span><input type="text" inputMode="url" value={form.experiment_url} placeholder="https://… or /research/your-experiment" onChange={(event) => setField("experiment_url", event.target.value)} /></label>
                         <TagEditor values={form.tags} onChange={(tags) => setField("tags", tags)} />
-                        <label className="editor-field"><span>Research index</span><span className="research-checkbox"><input type="checkbox" checked={form.featured} onChange={(event) => setField("featured", event.target.checked)} /> Feature this project</span></label>
                       </div>
 
-                      <aside className="editor-spine-media" aria-label="Research cover">
+                      <aside className="editor-spine-media" aria-label="Placement and cover">
+                        <section className="research-placement" aria-label="Where this project appears">
+                          <span className="editor-eyebrow">Placement</span>
+                          <h2>Where it appears</h2>
+
+                          <div className="research-placement__row">
+                            <div className="research-placement__copy">
+                              <strong>Show on Research page</strong>
+                              <small>Listed on <code>/research</code></small>
+                            </div>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={Boolean(form.featured)}
+                              aria-label="Show on Research page"
+                              className={`research-switch ${form.featured ? "is-on" : ""}`}
+                              onClick={() => setField("featured", !form.featured)}
+                            >
+                              <span className="research-switch__thumb" aria-hidden="true" />
+                            </button>
+                          </div>
+
+                          <div className="research-placement__row">
+                            <div className="research-placement__copy">
+                              <strong>Feature on Homepage</strong>
+                              <small>Shown in Selected work on <code>/</code></small>
+                            </div>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={Boolean(form.show_on_home)}
+                              aria-label="Feature on Homepage"
+                              className={`research-switch ${form.show_on_home ? "is-on" : ""}`}
+                              onClick={() => setField("show_on_home", !form.show_on_home)}
+                            >
+                              <span className="research-switch__thumb" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </section>
+
                         <header><div><span className="editor-eyebrow">Cover media</span><h2>Featured cover</h2></div></header>
                         <div className="research-cover-preview">{form.cover_image ? <img src={form.cover_image} alt="Project cover preview" /> : <span><ImagePlus size={25} /> 16:10 cover preview</span>}</div>
                         <label className="editor-field"><span>Cover image URL</span><input type="url" value={form.cover_image} placeholder="https://…" onChange={(event) => setField("cover_image", event.target.value)} /></label>

@@ -2,18 +2,15 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ContactProtection from "../../components/ContactProtection.astro";
 import LabExperimentCards from "../../components/lab/LabExperimentCards.astro";
+import { CATALOGUE_CACHE_TAGS } from "../../lib/catalogueCache";
 
 
-// Lab cards are managed independently in the admin. Serve a five-minute fresh
-// response and keep the last good response available while it revalidates.
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=0, s-maxage=300, stale-while-revalidate=86400",
-);
-Astro.response.headers.set(
-  "Vercel-CDN-Cache-Control",
-  "s-maxage=300, stale-while-revalidate=86400",
-);
+export const prerender = false;
+
+// Cached at Vercel's edge until an admin save explicitly invalidates it.
+Astro.response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+Astro.response.headers.set("Vercel-CDN-Cache-Control", "s-maxage=31536000");
+Astro.response.headers.set("Vercel-Cache-Tag", CATALOGUE_CACHE_TAGS.lab);
 ---
 
 <BaseLayout

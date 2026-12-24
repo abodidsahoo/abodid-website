@@ -11,6 +11,8 @@ export const cloudflareExhibitionFallbacks = punctumImages
   .map((image) => image.url)
   .filter(Boolean);
 
+export type ProjectSection = "work" | "research" | "lab";
+
 export type StorytellingProject = {
   id: string;
   title: string;
@@ -25,19 +27,23 @@ export type StorytellingProject = {
   alt: string;
   themes?: string[];
   accent?: "lime" | "pink" | "yellow" | "cyan" | "orange" | "purple";
+  section?: ProjectSection;
+  showOnHome?: boolean;
 };
 
 export const storytellingProjects: StorytellingProject[] = [
   {
     id: "sequence-room",
     accent: "lime",
+    section: "lab",
+    showOnHome: true,
     themes: ["Visual Narratives", "Interaction Design", "Digital Curation"],
     title: "Sequence Room",
     category: "Spatial Narrative Interactive Tool",
     summary: "An interactive workspace for sequencing, curating, and editing visual narratives in space.",
     role: "Concept · Interaction Design · Full-stack Development",
     outcome: "Live interactive app",
-    href: "/work/sequence-room",
+    href: "/lab/sequence-room/about",
     video: "https://assets.abodid.com/videos/landing-page/sequence-room.mp4",
     image: "https://assets.abodid.com/videos/landing-page/sequence-room.mp4",
     alt: "Animated preview of the Sequence Room visual storytelling canvas",
@@ -45,6 +51,8 @@ export const storytellingProjects: StorytellingProject[] = [
   {
     id: "into-the-flux",
     accent: "yellow",
+    section: "work",
+    showOnHome: true,
     themes: ["Exhibitions", "Creative Direction", "Spatial Planning"],
     title: "Into the Flux",
     category: "Exhibition experience",
@@ -58,6 +66,8 @@ export const storytellingProjects: StorytellingProject[] = [
   {
     id: "obsidian-vault",
     accent: "cyan",
+    section: "lab",
+    showOnHome: true,
     themes: ["Knowledge Systems", "Notes and Research", "Information Architecture"],
     title: "Obsidian Vault",
     category: "AI Knowledge Ecosystem",
@@ -69,15 +79,17 @@ export const storytellingProjects: StorytellingProject[] = [
     alt: "Timelapse video preview of the connected Obsidian knowledge vault",
   },
   {
-    id: "gesture-control",
+    id: "image-flick",
     accent: "orange",
+    section: "lab",
+    showOnHome: false,
     themes: ["Gesture Interaction", "Photography", "Prototyping"],
     title: "Image Flick",
     category: "Interaction Prototype",
     summary: "A touch-free interface for browsing photographs as though they were physical cards.",
     role: "Concept · Interaction Design · Prototyping",
     outcome: "Live Interactive App",
-    href: "/work/image-flick",
+    href: "/lab/image-flick/about",
     video: GESTURE_CONTROL_VIDEO_URL,
     image: GESTURE_CONTROL_HERO_GIF_URL,
     alt: "Animated preview of hand interacting with a gesture-controlled digital interface",
@@ -85,13 +97,15 @@ export const storytellingProjects: StorytellingProject[] = [
   {
     id: "punctum",
     accent: "pink",
+    section: "lab",
+    showOnHome: true,
     themes: ["Photography", "Human Attention", "Memory"],
     title: "Punctum",
     category: "Participatory Research",
     summary: "An interactive study of the details in photographs that move us, stay with us and shape memory.",
     role: "Research · Experience Design · AI Prototyping",
     outcome: "Live interactive app",
-    href: "/work/punctum",
+    href: "/lab/punctum/about",
     video: PUNCTUM_WALKTHROUGH_VIDEO_URL,
     image: PUNCTUM_WALKTHROUGH_VIDEO_URL,
     alt: "Interactive walkthrough animation of the Punctum visual-attention experiment",
@@ -99,6 +113,8 @@ export const storytellingProjects: StorytellingProject[] = [
   {
     id: "bfi",
     accent: "yellow",
+    section: "work",
+    showOnHome: true,
     themes: ["Cultural Documentation", "Photography", "Expanded Cinema"],
     title: "British Film Institute",
     category: "Cultural Documentation",
@@ -112,6 +128,8 @@ export const storytellingProjects: StorytellingProject[] = [
   {
     id: "show-me-the-way",
     accent: "pink",
+    section: "work",
+    showOnHome: false,
     themes: ["Music video", "Cinematography", "Visual effects"],
     title: "Show Me the Way",
     category: "Film and visual storytelling",
@@ -138,6 +156,8 @@ for (const slug of featuredResearchOrder) {
   storytellingProjects.push({
     id: project.slug,
     accent: project.accent,
+    section: "research",
+    showOnHome: project.slug === "rejection-reactivates-unresolved-grief",
     themes: project.themes,
     title: project.title,
     category: "Artistic and sociological research",
@@ -314,10 +334,12 @@ const fallbackTestimonials = [
 ].map(attachTestimonialHighlight);
 
 export async function getHomeStorytellingContent() {
-  const [brandResult, testimonialResult, cardsResult] = await Promise.allSettled([
+  const [brandResult, testimonialResult, projectsResult, researchResult, labResult] = await Promise.allSettled([
     supabase.from("brands").select("id,name,logo_url,role,category,display_order").order("display_order", { ascending: true }).limit(100),
     supabase.from("testimonials").select("id,name,role,company,content,service_context,created_at").eq("is_approved", true).order("created_at", { ascending: false }),
-    supabase.from("home_storytelling_cards").select("*").eq("visible", true).order("sort_order", { ascending: true }),
+    supabase.from("featured_projects").select("*").eq("visible", true).order("sort_order", { ascending: true }),
+    supabase.from("research").select("slug,title,description,genre,role,outcome,cover_image,accent,tags").eq("published", true),
+    supabase.from("lab_catalogue_entries").select("entry_key,title,description,discipline,role,outcome,thumbnail_url,video_url,thumbnail_alt"),
   ]);
 
   const brands = brandResult.status === "fulfilled" && !brandResult.value.error && brandResult.value.data?.length
@@ -332,29 +354,83 @@ export async function getHomeStorytellingContent() {
   const testimonials = (fetchedTestimonials.length ? fetchedTestimonials : fallbackTestimonials)
     .map(attachTestimonialHighlight);
 
-  // Hydrate storytelling cards from Supabase; fall back to static array if the
-  // table is empty or unreachable (e.g. during local dev without a DB connection).
-  const dbCards =
-    cardsResult.status === "fulfilled" &&
-    !cardsResult.value.error &&
-    cardsResult.value.data?.length
-      ? (cardsResult.value.data as any[]).map((row) => ({
-          id: row.card_id as string,
-          title: row.title as string,
-          category: row.category as string,
-          summary: row.summary as string,
-          role: row.role as string,
-          outcome: row.outcome as string,
-          href: row.href as string,
-          alt: row.alt as string,
-          image: row.image_url as string | undefined ?? undefined,
-          video: row.video_url as string | undefined ?? undefined,
-          accent: row.accent as StorytellingProject["accent"],
-          themes: (row.themes ?? []) as string[],
-        } satisfies StorytellingProject))
+  const researchBySlug = new Map<string, any>(
+    researchResult.status === "fulfilled" && !researchResult.value.error
+      ? (researchResult.value.data || []).map((row: any) => [String(row.slug), row])
+      : [],
+  );
+  const labByKey = new Map<string, any>(
+    labResult.status === "fulfilled" && !labResult.value.error
+      ? (labResult.value.data || []).map((row: any) => [String(row.entry_key), row])
+      : [],
+  );
+
+  // Hydrate featured projects from Supabase; keep Research & Lab cards in sync
+  // with their primary tables so Admin -> Research / Lab edits reflect on Home automatically.
+  const dbProjects =
+    projectsResult.status === "fulfilled" &&
+    !projectsResult.value.error &&
+    projectsResult.value.data?.length
+      ? (projectsResult.value.data as any[]).map((row) => {
+          const id = (row.slug ?? row.card_id) as string;
+          const section = (row.section ?? "work") as ProjectSection;
+          const base: StorytellingProject = {
+            id,
+            title: row.title as string,
+            category: row.category as string,
+            summary: row.summary as string,
+            role: row.role as string,
+            outcome: row.outcome as string,
+            href: row.href as string,
+            alt: row.alt as string,
+            image: (row.image_url as string | undefined) ?? undefined,
+            video: (row.video_url as string | undefined) ?? undefined,
+            accent: row.accent as StorytellingProject["accent"],
+            themes: (row.themes ?? []) as string[],
+            section,
+            showOnHome: Boolean(row.show_on_home),
+          };
+
+          if (section === "research") {
+            const live = researchBySlug.get(id);
+            if (live) {
+              return {
+                ...base,
+                title: live.title || base.title,
+                summary: live.description || base.summary,
+                role: live.role || base.role,
+                outcome: live.outcome || base.outcome,
+                image: live.cover_image || base.image,
+                video: live.cover_image ? undefined : base.video,
+                accent: (live.accent as StorytellingProject["accent"]) || base.accent,
+                themes: Array.isArray(live.tags) && live.tags.length ? live.tags : base.themes,
+              };
+            }
+          }
+
+          if (section === "lab") {
+            const live = labByKey.get(id);
+            if (live) {
+              return {
+                ...base,
+                title: live.title || base.title,
+                summary: live.description || base.summary,
+                role: live.role || base.role,
+                outcome: live.outcome || base.outcome,
+                image: live.thumbnail_url || base.image,
+                video: live.video_url || (/\.(mp4|webm|mov|ogg)(?:[?#]|$)/i.test(String(live.thumbnail_url || "")) ? live.thumbnail_url : undefined),
+                alt: live.thumbnail_alt || base.alt,
+              };
+            }
+          }
+
+          return base;
+        })
       : null;
 
-  const projects: StorytellingProject[] = dbCards ?? storytellingProjects;
+  const projects: StorytellingProject[] = dbProjects ?? storytellingProjects;
+  const homeProjects = projects.filter((project) => project.showOnHome);
+  const workProjects = projects.filter((project) => (project.section ?? "work") === "work");
 
   return {
     hero: {
@@ -365,6 +441,8 @@ export async function getHomeStorytellingContent() {
       lede: "Having worked on over 300+ exhibitions, installations, films, photo-stories, and digital experiences in the last 8 years, I have created research-driven works designed to spark conversations and help people connect.",
     },
     projects,
+    homeProjects: homeProjects.length ? homeProjects : projects.slice(0, 4),
+    workProjects: workProjects.length ? workProjects : projects,
     capabilities: storytellingCapabilities,
     process: storytellingProcess,
     community: communityDoorways,

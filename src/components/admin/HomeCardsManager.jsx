@@ -29,6 +29,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { supabase } from '../../lib/supabaseClient';
+import { CATALOGUE_CACHE_TAGS, revalidateCatalogue } from '../../lib/catalogueCache';
 import AdminPageHeader from './AdminPageHeader';
 import ImageUploader from './ImageUploader';
 // Styles are embedded inline via the <style> block below (same pattern as FilmManager)
@@ -54,22 +55,30 @@ const ACCENT_LABELS = {
     purple: 'Additional Colour 2',
 };
 
+const SECTION_OPTIONS = [
+    { value: 'work', label: 'Work' },
+    { value: 'research', label: 'Research' },
+    { value: 'lab', label: 'Lab' },
+];
+
 const EMPTY_CARD = {
-    id:         null,
-    card_id:    '',
-    title:      '',
-    category:   '',
-    summary:    '',
-    role:       '',
-    outcome:    '',
-    href:       '',
-    alt:        '',
-    image_url:  '',
-    video_url:  '',
-    accent:     'lime',
-    themes:     [],
-    sort_order: 0,
-    visible:    true,
+    id:           null,
+    slug:         '',
+    title:        '',
+    category:     '',
+    summary:      '',
+    role:         '',
+    outcome:      '',
+    href:         '',
+    alt:          '',
+    image_url:    '',
+    video_url:    '',
+    accent:       'lime',
+    themes:       [],
+    section:      'work',
+    show_on_home: false,
+    sort_order:   0,
+    visible:      true,
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -115,19 +124,21 @@ const normalizeThemes = (value) => {
 const normalizeCard = (row) => ({
     ...EMPTY_CARD,
     ...row,
-    card_id:   String(row?.card_id || ''),
-    title:     String(row?.title || ''),
-    category:  String(row?.category || ''),
-    summary:   String(row?.summary || ''),
-    role:      String(row?.role || ''),
-    outcome:   String(row?.outcome || ''),
-    href:      String(row?.href || ''),
-    alt:       String(row?.alt || ''),
-    image_url: String(row?.image_url || ''),
-    video_url: String(row?.video_url || ''),
-    accent:    row?.accent || 'lime',
-    themes:    normalizeThemes(row?.themes ?? []),
-    visible:   row?.visible !== false,
+    slug:         String(row?.slug || row?.card_id || ''),
+    title:        String(row?.title || ''),
+    category:     String(row?.category || ''),
+    summary:      String(row?.summary || ''),
+    role:         String(row?.role || ''),
+    outcome:      String(row?.outcome || ''),
+    href:         String(row?.href || ''),
+    alt:          String(row?.alt || ''),
+    image_url:    String(row?.image_url || ''),
+    video_url:    String(row?.video_url || ''),
+    accent:       row?.accent || 'lime',
+    themes:       normalizeThemes(row?.themes ?? []),
+    section:      row?.section || 'work',
+    show_on_home: Boolean(row?.show_on_home),
+    visible:      row?.visible !== false,
 });
 
 // ── Token field (for Themes) ───────────────────────────────────────────────
@@ -255,9 +266,10 @@ function SortableCardItem({ card, selected, onSelect }) {
                     )}
                 </span>
                 <span className="film-list-copy">
-                    <strong>{card.title || 'Untitled card'}</strong>
+                    <strong>{card.title || 'Untitled project'}</strong>
                     <small>
-                        {card.category || 'No category'}
+                        <span style={{ textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: '0.68em', opacity: 0.85 }}>{card.section || 'work'}</span>
+                        {card.show_on_home && <span> · Home</span>}
                         {!card.visible && <span> · Hidden</span>}
                     </small>
                 </span>
@@ -340,13 +352,13 @@ export default function HomeCardsManager() {
         setError(null);
         try {
             const { data, error: err } = await supabase
-                        .from('home_storytelling_cards')
+                        .from('featured_projects')
                 .select('*')
                 .order('sort_order', { ascending: true });
             if (err) throw err;
             setCards((data || []).map(normalizeCard));
         } catch (err) {
-            setError(err.message || 'Failed to load home cards.');
+            setError(err.message || 'Failed to load featured projects.');
         } finally {
             setLoading(false);
         }
@@ -383,12 +395,12 @@ export default function HomeCardsManager() {
         setIsDirty(true);
     };
 
-    // Auto-populate card_id from title if card_id is empty
+    // Auto-populate slug from title if slug is empty
     const handleTitleChange = (value) => {
         setDraft((prev) => ({
             ...prev,
             title: value,
-            card_id: prev.card_id ? prev.card_id : slugify(value),
+            slug: prev.slug ? prev.slug : slugify(value),
         }));
         setIsDirty(true);
     };
@@ -401,26 +413,28 @@ export default function HomeCardsManager() {
         setError(null);
         try {
             const payload = {
-                card_id:    draft.card_id || slugify(draft.title),
-                title:      draft.title,
-                category:   draft.category,
-                summary:    draft.summary,
-                role:       draft.role,
-                outcome:    draft.outcome,
-                href:       draft.href,
-                alt:        draft.alt,
-                image_url:  draft.image_url || null,
-                video_url:  draft.video_url || null,
-                accent:     draft.accent,
-                themes:     draft.themes,
-                sort_order: draft.sort_order ?? 0,
-                visible:    draft.visible,
+                slug:         draft.slug || slugify(draft.title),
+                title:        draft.title,
+                category:     draft.category,
+                summary:      draft.summary,
+                role:         draft.role,
+                outcome:      draft.outcome,
+                href:         draft.href,
+                alt:          draft.alt,
+                image_url:    draft.image_url || null,
+                video_url:    draft.video_url || null,
+                accent:       draft.accent,
+                themes:       draft.themes,
+                section:      draft.section || 'work',
+                show_on_home: Boolean(draft.show_on_home),
+                sort_order:   draft.sort_order ?? 0,
+                visible:      draft.visible,
             };
 
             let savedCard;
             if (draft.id) {
                 const { data, error: err } = await supabase
-                        .from('home_storytelling_cards')
+                        .from('featured_projects')
                     .update({ ...payload, updated_at: new Date().toISOString() })
                     .eq('id', draft.id)
                     .select()
@@ -430,7 +444,7 @@ export default function HomeCardsManager() {
                 setCards((prev) => prev.map((c) => (c.id === savedCard.id ? savedCard : c)));
             } else {
                 const { data, error: err } = await supabase
-                        .from('home_storytelling_cards')
+                        .from('featured_projects')
                     .insert(payload)
                     .select()
                     .single();
@@ -442,8 +456,9 @@ export default function HomeCardsManager() {
             setSelected(savedCard);
             setDraft({ ...savedCard });
             setIsDirty(false);
+            await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.home, CATALOGUE_CACHE_TAGS.work]);
         } catch (err) {
-            setError(err.message || 'Failed to save card.');
+            setError(err.message || 'Failed to save project.');
         } finally {
             setSaving(false);
         }
@@ -457,14 +472,15 @@ export default function HomeCardsManager() {
         setSaving(true);
         try {
             const { error: err } = await supabase
-                        .from('home_storytelling_cards')
+                        .from('featured_projects')
                 .delete()
                 .eq('id', draft.id);
             if (err) throw err;
             setCards((prev) => prev.filter((c) => c.id !== draft.id));
             handleClose();
+            await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.home, CATALOGUE_CACHE_TAGS.work]);
         } catch (err) {
-            setError(err.message || 'Failed to delete card.');
+            setError(err.message || 'Failed to delete project.');
         } finally {
             setSaving(false);
         }
@@ -476,7 +492,7 @@ export default function HomeCardsManager() {
         const next = !card.visible;
         try {
             const { error: err } = await supabase
-                        .from('home_storytelling_cards')
+                        .from('featured_projects')
                 .update({ visible: next, updated_at: new Date().toISOString() })
                 .eq('id', card.id);
             if (err) throw err;
@@ -484,6 +500,7 @@ export default function HomeCardsManager() {
             if (draft?.id === card.id) {
                 setDraft((prev) => ({ ...prev, visible: next }));
             }
+            await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.home, CATALOGUE_CACHE_TAGS.work]);
         } catch (err) {
             setError(err.message || 'Failed to update visibility.');
         }
@@ -505,11 +522,12 @@ export default function HomeCardsManager() {
             await Promise.all(
                 reordered.map((c) =>
                     supabase
-                        .from('home_storytelling_cards')
+                        .from('featured_projects')
                         .update({ sort_order: c.sort_order, updated_at: new Date().toISOString() })
                         .eq('id', c.id),
                 ),
             );
+            await revalidateCatalogue(supabase, [CATALOGUE_CACHE_TAGS.home, CATALOGUE_CACHE_TAGS.work]);
         } catch (err) {
             setError('Reorder saved locally but failed to persist: ' + (err.message || ''));
         }
@@ -529,10 +547,10 @@ export default function HomeCardsManager() {
     if (loading) {
         return (
             <div className="film-manager">
-                <AdminPageHeader title="Home Cards" description="Manage the storytelling project cards on the landing page." />
+                <AdminPageHeader title="Featured Projects" description="Manage projects shown on Work and the four-project showcase on Home." />
                 <div className="film-loading">
                     <LoaderCircle size={22} className="film-spinner" aria-hidden="true" />
-                    <span>Loading home cards…</span>
+                    <span>Loading featured projects…</span>
                 </div>
             </div>
         );
@@ -541,8 +559,8 @@ export default function HomeCardsManager() {
     return (
         <div className={`film-manager ${selected ? 'film-manager--editing' : ''}`}>
             <AdminPageHeader
-                title="Home Cards"
-                description="Manage the storytelling project cards shown on the landing page. Drag to reorder."
+                title="Featured Projects"
+                description="Choose which projects appear on /work (section: Work) and pick up to 4 to highlight on Home. Drag to reorder."
             />
 
             {error && (
@@ -670,15 +688,42 @@ export default function HomeCardsManager() {
                                 </div>
 
                                 <div className="film-field">
-                                    <label htmlFor="hcm-card-id">
-                                        Card ID <span className="film-field-hint">(slug, must be unique)</span>
+                                    <label htmlFor="hcm-slug">
+                                        Slug <span className="film-field-hint">(must be unique)</span>
                                     </label>
                                     <input
-                                        id="hcm-card-id"
-                                        value={draft.card_id}
-                                        onChange={(e) => patch('card_id', slugify(e.target.value))}
-                                        placeholder="sequence-room"
+                                        id="hcm-slug"
+                                        value={draft.slug}
+                                        onChange={(e) => patch('slug', slugify(e.target.value))}
+                                        placeholder="into-the-flux"
                                     />
+                                </div>
+
+                                <div className="film-field">
+                                    <label htmlFor="hcm-section">Primary Section</label>
+                                    <select
+                                        id="hcm-section"
+                                        value={draft.section}
+                                        onChange={(e) => patch('section', e.target.value)}
+                                    >
+                                        {SECTION_OPTIONS.map((option) => (
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="film-field">
+                                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                                        <input
+                                            type="checkbox"
+                                            checked={Boolean(draft.show_on_home)}
+                                            onChange={(e) => patch('show_on_home', e.target.checked)}
+                                            style={{ width: 'auto' }}
+                                        />
+                                        <span>Show on Home (up to 4 highlighted projects)</span>
+                                    </label>
                                 </div>
 
                                 <div className="film-field">
@@ -725,13 +770,13 @@ export default function HomeCardsManager() {
                                 <div className="film-field">
                                     <label htmlFor="hcm-href">
                                         Destination link
-                                        <span className="film-field-hint"> (/work/… for portfolio, /research/… for research, or a direct tool page)</span>
+                                        <span className="film-field-hint"> (/work/… for Work, /research/… for Research, /lab/… for Lab)</span>
                                     </label>
                                     <input
                                         id="hcm-href"
                                         value={draft.href}
                                         onChange={(e) => patch('href', e.target.value)}
-                                        placeholder="/work/sequence-room"
+                                        placeholder="/lab/sequence-room/about"
                                     />
                                 </div>
 

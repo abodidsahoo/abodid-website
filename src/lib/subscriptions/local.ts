@@ -59,8 +59,8 @@ export function localSubscriptionEntries() {
       categories: ['System manual'],
     });
   }
-  // Existing local case studies are also public fallbacks on /work/[slug].
-  for (const project of storytellingProjects) entries.push({
+  // Existing local Work case studies are also public fallbacks on /work/[slug].
+  for (const project of storytellingProjects.filter((p) => (p.section ?? "work") === "work")) entries.push({
     title: project.title, url: `/work/${project.id}`, feeds: ['work'],
     description: project.summary, image: project.image, categories: project.themes || [project.category],
   });

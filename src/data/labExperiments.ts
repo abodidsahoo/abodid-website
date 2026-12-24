@@ -70,8 +70,8 @@ const obsidianVaultExperiment: Omit<LabExperiment, "index"> = {
 };
 
 const moodboardCaptureExperiment: Omit<LabExperiment, "index"> = {
-  id: "moodboard-capture-pipeline",
-  title: "Moodboard Capture",
+  id: "moodboard",
+  title: "Moodboard",
   description:
     "A lightweight browser tool that lets me collect images from anywhere on the web and build a live, organised moodboard in seconds.",
   discipline: "Creative tooling · Visual research",
@@ -79,8 +79,8 @@ const moodboardCaptureExperiment: Omit<LabExperiment, "index"> = {
   outcome: "Browser extension + live moodboard workflow",
   status: "Live system",
   year: "2026",
-  href: "/lab/moodboard-capture-pipeline",
-  destinationLabel: "Explore the Tool",
+  href: "/lab/moodboard",
+  destinationLabel: "Open moodboard",
   thumbnail: "/images/lab/moodboard-capture-pipeline.webp",
   thumbnailAlt:
     "Live Mood Board interface showing the search bar, color spectrum slider, masonry grid of visual references, and the lightbox viewer with extracted color swatches",
@@ -218,48 +218,19 @@ const numberExperiments = (
     index: String(position + 1).padStart(2, "0"),
   }));
 
-const restoreRequiredLocalExperiments = (
+const enrichLocalLabMedia = (
   experiments: Omit<LabExperiment, "index">[],
-): Omit<LabExperiment, "index">[] => {
-  const restored = [...experiments];
-  if (
-    !restored.some((experiment) => experiment.id === obsidianVaultExperiment.id)
-  ) {
-    const explorerIndex = restored.findIndex(
-      (experiment) => experiment.id === "obsidian-tags-interactive-explorer",
-    );
-    restored.splice(
-      explorerIndex >= 0 ? explorerIndex : restored.length,
-      0,
-      obsidianVaultExperiment,
-    );
-  }
-  if (
-    !restored.some(
-      (experiment) => experiment.id === moodboardCaptureExperiment.id,
-    )
-  ) {
-    restored.push(moodboardCaptureExperiment);
-  }
-  if (
-    !restored.some((experiment) => experiment.id === artistGlobeExperiment.id)
-  ) {
-    restored.push(artistGlobeExperiment);
-  } else {
-    // The still alternative is local media; published catalogue copy stays editable.
-    const index = restored.findIndex(
-      (experiment) => experiment.id === artistGlobeExperiment.id,
-    );
-    restored[index] = {
-      ...restored[index],
-      ...(import.meta.env.DEV ? artistGlobeExperiment : {}),
-      role: restored[index].role || artistGlobeExperiment.role,
-      outcome: restored[index].outcome || artistGlobeExperiment.outcome,
+): Omit<LabExperiment, "index">[] =>
+  experiments.map((experiment) => {
+    if (experiment.id !== artistGlobeExperiment.id) return experiment;
+    // The still alternative is local media; published catalogue visibility and copy stay DB-controlled.
+    return {
+      ...experiment,
+      role: experiment.role || artistGlobeExperiment.role,
+      outcome: experiment.outcome || artistGlobeExperiment.outcome,
       thumbnailPoster: artistGlobeExperiment.thumbnailPoster,
     };
-  }
-  return restored;
-};
+  });
 
 const mapCatalogueRow = (
   row: LabCatalogueRow,
@@ -299,7 +270,7 @@ export async function getLabExperiments({ strict = false } = {}): Promise<LabExp
     if (!data?.length) return [];
 
     return numberExperiments(
-      restoreRequiredLocalExperiments(
+      enrichLocalLabMedia(
         (data as LabCatalogueRow[]).map(mapCatalogueRow),
       ),
     );

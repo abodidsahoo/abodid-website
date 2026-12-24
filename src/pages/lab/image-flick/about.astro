@@ -1,0 +1,40 @@
+---
+import LabCaseStudy from "../../../components/lab/LabCaseStudy.astro";
+import {
+  GESTURE_CONTROL_HERO_GIF_URL,
+  GESTURE_CONTROL_VIDEO_URL,
+} from "../../../lib/mediaAssets";
+import { labUrl } from "../../../lib/labRoutes.js";
+---
+
+<LabCaseStudy
+  slug="image-flick"
+  title="Image Flick"
+  kicker="Gesture interface · Photography"
+  summary="A touch-free, physics-led photo stack controlled by cursor movement, hand gestures, and an optional voice trigger."
+  description="Image Flick explores how browsing digital photographs can feel tactile and immediate through cursor physics, hand tracking, and voice input."
+  liveHref="/lab/image-flick"
+  liveLabel="Open Image Flick"
+  role="Concept · Interaction Design · Prototyping"
+  outcome="Live gesture-controlled app"
+  year="2026"
+  mediaVideo={GESTURE_CONTROL_VIDEO_URL}
+  mediaImage={GESTURE_CONTROL_HERO_GIF_URL}
+  mediaAlt="Hand gesture interacting with a stack of digital photographs in Image Flick"
+  canonicalUrl={labUrl("/image-flick/about")}
+  highlights={[
+    { label: "Idea", body: "A touch-free interface for browsing photographs as though they were physical cards on a desk." },
+    { label: "Inputs", body: "Supports cursor movement, camera-based hand gestures, pinch-to-resize, and optional voice triggers." },
+    { label: "Home", body: "The live experiment runs fullscreen at /lab/image-flick; this page collects the concept and case-study notes." },
+  ]}
+  notes={[
+    {
+      heading: "Making screens feel physical",
+      paragraphs: [
+        "Flicking through a box of prints carries rhythm, weight, and hesitation. Image Flick tests how lightweight browser physics and webcam gesture tracking can bring some of that tactility back to an archive.",
+        "This space will hold deeper walkthroughs, recordings, and design iterations as the Lab case studies expand.",
+      ],
+    },
+  ]}
+  relatedLinks={[{ label: "Sequence Room", href: "/lab/sequence-room/about" }]}
+/>

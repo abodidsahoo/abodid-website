@@ -805,6 +805,7 @@ export default function SequenceRoomWorkspace({ demoItems = [], shareToken = '' 
             <header className="pb-header">
                 <div className="pb-brand-group">
                     <a className="pb-back-button" href="/lab"><span aria-hidden="true">←</span> BACK TO LAB</a>
+                    <a className="pb-back-button" href="/lab/sequence-room/about">ABOUT</a>
                     <div className="pb-title-wrap">
                         <span className="pb-menu-label">BOARD NAME</span>
                         <div className="pb-board-name-control">

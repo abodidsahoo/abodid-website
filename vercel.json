@@ -180,6 +180,11 @@
       "permanent": true
     },
     {
+      "source": "/lab/moodboard",
+      "destination": "/moodboard",
+      "permanent": false
+    },
+    {
       "source": "/research/obsidian-vault/tag/:path*",
       "destination": "/obsidian-vault/topic/:path*",
       "permanent": true

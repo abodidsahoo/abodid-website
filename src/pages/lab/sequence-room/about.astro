@@ -1,0 +1,36 @@
+---
+import LabCaseStudy from "../../../components/lab/LabCaseStudy.astro";
+import { SEQUENCE_ROOM_VIDEO_URL } from "../../../lib/mediaAssets";
+import { labUrl } from "../../../lib/labRoutes.js";
+---
+
+<LabCaseStudy
+  slug="sequence-room"
+  title="Sequence Room"
+  kicker="Photo archive · Spatial interaction"
+  summary="An interactive table for scattering, rearranging, and discovering new relationships between photographs."
+  description="How Sequence Room turns a static photography archive into a spatial, draggable workspace for sequencing visual narratives."
+  liveHref="/lab/sequence-room"
+  liveLabel="Open Sequence Room"
+  role="Concept · Interaction Design · Full-stack Development"
+  outcome="Live interactive workspace"
+  year="2026"
+  mediaVideo={SEQUENCE_ROOM_VIDEO_URL}
+  mediaAlt="Animated preview of the Sequence Room visual storytelling canvas"
+  canonicalUrl={labUrl("/sequence-room/about")}
+  highlights={[
+    { label: "Idea", body: "Digital galleries usually lock photographs into fixed vertical grids. Sequence Room restores the physical act of laying prints across a table." },
+    { label: "Interaction", body: "Drag, cluster, rotate, and reorder Polaroid-style prints freely on an open studio canvas, then share saved boards." },
+    { label: "Stack", body: "Astro, React, shareable board state, and responsive archive imagery." },
+  ]}
+  notes={[
+    {
+      heading: "Why spatial sequencing matters",
+      paragraphs: [
+        "When you spread photographs on a table instead of scrolling past them one by one, unexpected pairings jump out immediately—repeated gestures, matching light, quiet echoes across years.",
+        "This Lab experiment keeps the app fullscreen and uncluttered at /lab/sequence-room, while this page holds the story, context, and future case-study documentation.",
+      ],
+    },
+  ]}
+  relatedLinks={[{ label: "Browse photography", href: "/photography" }]}
+/>

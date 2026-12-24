@@ -4,19 +4,18 @@ import PageSectionHeader from "../components/PageSectionHeader.astro";
 import UiIcon from "../components/ui/UiIcon.astro";
 import { getResearchProjects } from "../lib/api";
 import { computeTitleWeightedSpans } from "../lib/cardLayout";
+import { CATALOGUE_CACHE_TAGS } from "../lib/catalogueCache";
 import { breadcrumbJsonLd, personJsonLd } from "../lib/seoData";
 import "../styles/research-portfolio.css";
 import "../styles/project-catalogue.css";
 
 
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=0, s-maxage=300, stale-while-revalidate=86400",
-);
-Astro.response.headers.set(
-  "Vercel-CDN-Cache-Control",
-  "s-maxage=300, stale-while-revalidate=86400",
-);
+export const prerender = false;
+
+// Cached at Vercel's edge until an admin save explicitly invalidates it.
+Astro.response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+Astro.response.headers.set("Vercel-CDN-Cache-Control", "s-maxage=31536000");
+Astro.response.headers.set("Vercel-Cache-Tag", CATALOGUE_CACHE_TAGS.research);
 
 const researchProjects = await getResearchProjects({ featuredOnly: true });
 const researchSpans = computeTitleWeightedSpans(researchProjects);

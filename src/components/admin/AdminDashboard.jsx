@@ -131,7 +131,7 @@ const NAV_GROUPS = [
         id: 'website',
         label: 'Website',
         sections: [
-            { id: 'home_cards', label: 'Homepage Cards', icon: LayoutTemplate },
+            { id: 'home_cards', label: 'Featured Projects', icon: LayoutTemplate },
             { id: 'brands', label: 'Clients & Collaborators', icon: Tags },
             { id: 'media_library', label: 'Media Library', icon: FolderOpen },
             { id: 'page_metadata', label: 'Search & Social', icon: ScanSearch },

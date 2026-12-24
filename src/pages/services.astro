@@ -16,6 +16,10 @@ const heroSlideCopy: Record<string, { category: string; outcome: string }> = {
     category: "Sociological research",
     outcome: "180,000+ images",
   },
+  "image-flick": {
+    category: "Interaction prototype",
+    outcome: "Interactive playful app",
+  },
   "gesture-control": {
     category: "Interaction prototype",
     outcome: "Interactive playful app",
@@ -52,6 +56,7 @@ const heroSlideOrder = [
   "into-the-flux",
   "punctum",
   "punctum-walkthrough",
+  "image-flick",
   "gesture-control",
   "obsidian-vault",
   "show-me-the-way",
@@ -59,7 +64,7 @@ const heroSlideOrder = [
 const heroSlides = heroSlideOrder
   .map((id) => availableHeroSlides.find((slide: any) => slide.id === id))
   .filter(Boolean);
-const letterboxedHeroSlideIds = new Set(["gesture-control", "punctum-walkthrough"]);
+const letterboxedHeroSlideIds = new Set(["image-flick", "gesture-control", "punctum-walkthrough"]);
 
 const title = "Creative Direction, Technology & Experience Design";
 const description =
