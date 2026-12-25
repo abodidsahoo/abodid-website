@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Check,
-  ExternalLink,
   Image as ImageIcon,
   LoaderCircle,
+  Pencil,
   Plus,
   Search,
   ShieldCheck,
@@ -35,6 +36,12 @@ const EMPTY_FORM = {
   robots_index: true,
   is_active: true,
 };
+
+const FILTERS = [
+  { id: "all", label: "All" },
+  { id: "needs_setup", label: "Needs setup" },
+  { id: "ready", label: "Ready" },
+];
 
 const cleanPayloadValue = (value) => {
   const cleaned = typeof value === "string" ? value.trim() : value;
@@ -92,26 +99,48 @@ const buildOgFile = (file) =>
     image.src = sourceUrl;
   });
 
-const StatusPill = ({ ready, readyLabel = "Ready", emptyLabel = "Missing" }) => (
-  <span className={`seo-status-pill ${ready ? "ready" : "missing"}`}>
-    {ready ? <Check size={13} /> : <X size={13} />}
-    {ready ? readyLabel : emptyLabel}
-  </span>
-);
-
 const getPageKey = (page) => page?.id || page?.page_path || "";
+
+const getPageStatus = (page) => {
+  const readiness = getSeoReadiness(page);
+  if (readiness.searchReady && readiness.socialReady) {
+    return { tone: "ready", label: "Ready" };
+  }
+  if (readiness.searchReady) {
+    return { tone: "partial", label: "Search ready" };
+  }
+  if (readiness.state === "draft") {
+    return { tone: "draft", label: "Inactive" };
+  }
+  if (readiness.state === "warning") {
+    return { tone: "partial", label: "Incomplete" };
+  }
+  return { tone: "missing", label: "Default" };
+};
+
+const buildSocialPreviewUrl = (page) => {
+  if (!page) return "";
+  return (
+    page.og_image_url ||
+    `/api/og?title=${encodeURIComponent(
+      page.meta_title || page.page_title || "Abodid Sahoo",
+    )}&description=${encodeURIComponent(page.meta_description || "")}`
+  );
+};
 
 export default function SeoStudio() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
   const [form, setForm] = useState(null);
   const [selectedPageKey, setSelectedPageKey] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState(null);
   const [verification, setVerification] = useState(null);
+  const noticeTimerRef = useRef(null);
   const requestedEditRef = useRef(
     typeof window === "undefined"
       ? null
@@ -138,38 +167,56 @@ export default function SeoStudio() {
   );
 
   const pages = useMemo(() => mergeManagedSeoPages(rows), [rows]);
+
+  const filterCounts = useMemo(() => {
+    let ready = 0;
+    pages.forEach((page) => {
+      const readiness = getSeoReadiness(page);
+      if (readiness.searchReady && readiness.socialReady) ready += 1;
+    });
+    return {
+      all: pages.length,
+      ready,
+      needs_setup: pages.length - ready,
+    };
+  }, [pages]);
+
   const filteredPages = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    if (!normalizedQuery) return pages;
-
-    return pages.filter((page) =>
-      [page.page_title, page.page_path, page.focus_keyword]
+    return pages.filter((page) => {
+      const readiness = getSeoReadiness(page);
+      const isComplete = readiness.searchReady && readiness.socialReady;
+      if (filter === "ready" && !isComplete) return false;
+      if (filter === "needs_setup" && isComplete) return false;
+      if (!normalizedQuery) return true;
+      return [page.page_title, page.page_path, page.focus_keyword]
         .filter(Boolean)
-        .some((value) => value.toLowerCase().includes(normalizedQuery)),
-    );
-  }, [pages, query]);
+        .some((value) => value.toLowerCase().includes(normalizedQuery));
+    });
+  }, [pages, query, filter]);
 
   const selectedPage = useMemo(
-    () => pages.find((page) => getPageKey(page) === selectedPageKey) || pages[0] || null,
+    () =>
+      pages.find((page) => getPageKey(page) === selectedPageKey) ||
+      pages[0] ||
+      null,
     [pages, selectedPageKey],
   );
 
-  const previewPage = form || selectedPage;
-
-  const socialPreviewUrl = previewPage
-    ? previewPage.og_image_url ||
-      `/api/og?title=${encodeURIComponent(
-        previewPage.meta_title || previewPage.page_title || "Abodid Sahoo",
-      )}&description=${encodeURIComponent(previewPage.meta_description || "")}`
-    : "";
-
   useEffect(() => {
     loadMetadata();
+    return () => {
+      if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
+    };
   }, []);
 
   const notify = (type, message) => {
+    if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
     setNotice({ type, message });
-    window.setTimeout(() => setNotice(null), 4500);
+    noticeTimerRef.current = window.setTimeout(() => {
+      setNotice(null);
+      noticeTimerRef.current = null;
+    }, 4500);
   };
 
   const setEditParam = (value) => {
@@ -240,7 +287,11 @@ export default function SeoStudio() {
       const requestedPrefill = requestedPrefillRef.current;
       requestedPrefillRef.current = null;
       if (requestedPage || requestedPrefill) {
-        const page = { ...EMPTY_FORM, ...(requestedPrefill || {}), ...(requestedPage || {}) };
+        const page = {
+          ...EMPTY_FORM,
+          ...(requestedPrefill || {}),
+          ...(requestedPage || {}),
+        };
         openEditor(page);
       }
     }
@@ -284,9 +335,10 @@ export default function SeoStudio() {
       meta_description: cleanPayloadValue(form.meta_description),
       og_image_url: cleanPayloadValue(form.og_image_url),
       og_image_alt: cleanPayloadValue(form.og_image_alt),
-      og_type: normalizedPath === "/blog" || normalizedPath.startsWith("/blog/")
-        ? "article"
-        : "website",
+      og_type:
+        normalizedPath === "/blog" || normalizedPath.startsWith("/blog/")
+          ? "article"
+          : "website",
       robots_index: Boolean(form.robots_index),
       is_active: Boolean(form.is_active),
     };
@@ -352,50 +404,61 @@ export default function SeoStudio() {
     }
   };
 
-  const verifyLivePage = async () => {
-    if (!form?.is_active) {
+  const verifyLivePage = async (targetPage = form) => {
+    if (!targetPage?.is_active) {
       notify("error", "Enable the live SEO override before verifying it.");
       return;
     }
 
     setVerification({ loading: true, checks: [] });
     try {
-      const path = normalizeSeoPagePath(form.page_path);
+      const path = normalizeSeoPagePath(targetPage.page_path);
       const separator = path.includes("?") ? "&" : "?";
       const response = await fetch(`${path}${separator}seo_verify=${Date.now()}`, {
         cache: "no-store",
       });
-      if (!response.ok) throw new Error(`The live page returned ${response.status}.`);
+      if (!response.ok) {
+        throw new Error(`The live page returned ${response.status}.`);
+      }
 
       const html = await response.text();
       const documentCopy = new DOMParser().parseFromString(html, "text/html");
-      const actualTitle = documentCopy.querySelector("title")?.textContent?.trim() || "";
+      const actualTitle =
+        documentCopy.querySelector("title")?.textContent?.trim() || "";
       const actualDescription =
-        documentCopy.querySelector('meta[name="description"]')?.getAttribute("content") ||
-        "";
+        documentCopy
+          .querySelector('meta[name="description"]')
+          ?.getAttribute("content") || "";
       const actualImage =
-        documentCopy.querySelector('meta[property="og:image"]')?.getAttribute("content") ||
-        "";
+        documentCopy
+          .querySelector('meta[property="og:image"]')
+          ?.getAttribute("content") || "";
       const robots =
         documentCopy.querySelector('meta[name="robots"]')?.getAttribute("content") ||
         "";
-      const expectedTitle = formatSeoTitle(form.meta_title || form.page_title);
+      const expectedTitle = formatSeoTitle(
+        targetPage.meta_title || targetPage.page_title,
+      );
+      const expectedDescription = (targetPage.meta_description || "").trim();
+      const allowIndex = targetPage.robots_index !== false;
 
       const checks = [
         { label: "SEO title is live", pass: actualTitle === expectedTitle },
         {
           label: "Search description is live",
-          pass: actualDescription === form.meta_description.trim(),
+          pass: actualDescription === expectedDescription,
         },
         {
           label: "Social image is live",
-          pass: form.og_image_url
-            ? actualImage === form.og_image_url
+          pass: targetPage.og_image_url
+            ? actualImage === targetPage.og_image_url
             : actualImage.includes("/api/og"),
         },
         {
-          label: form.robots_index ? "Page can be indexed" : "Page is noindex",
-          pass: form.robots_index ? !robots.includes("noindex") : robots.includes("noindex"),
+          label: allowIndex ? "Page can be indexed" : "Page is noindex",
+          pass: allowIndex
+            ? !robots.includes("noindex")
+            : robots.includes("noindex"),
         },
       ];
       setVerification({ loading: false, checks });
@@ -411,7 +474,7 @@ export default function SeoStudio() {
   if (loading) {
     return (
       <div className="seo-studio-state">
-        <LoaderCircle className="spin" size={22} /> Loading SEO pages…
+        <LoaderCircle className="spin" size={20} /> Loading SEO pages…
       </div>
     );
   }
@@ -429,29 +492,35 @@ export default function SeoStudio() {
   }
 
   if (form) {
+    const normalizedPath = normalizeSeoPagePath(form.page_path);
     const formattedPreviewTitle = formatSeoTitle(form.meta_title || form.page_title);
-    const pageUrl = `${SEO_SITE_URL}${normalizeSeoPagePath(form.page_path) === "/" ? "/" : normalizeSeoPagePath(form.page_path)}`;
+    const pageUrl = `${SEO_SITE_URL}${normalizedPath === "/" ? "/" : normalizedPath}`;
+    const socialPreviewUrl = buildSocialPreviewUrl(form);
 
     return (
       <section className="seo-studio seo-editor-view">
-        {notice && <div className={`seo-toast ${notice.type}`}>{notice.message}</div>}
+        {notice && (
+          <div role="status" className={`seo-toast ${notice.type}`}>
+            {notice.message}
+          </div>
+        )}
 
-        <header className="seo-studio-header editor-header">
-          <div>
+        <header className="seo-studio-header seo-editor-header">
+          <div className="seo-editor-heading">
             <button type="button" className="seo-back-button" onClick={closeEditor}>
-              <ArrowLeft size={16} /> All SEO pages
+              <ArrowLeft size={15} /> All pages
             </button>
             <h2>{form.page_title || "New SEO page"}</h2>
-            <p>{normalizeSeoPagePath(form.page_path)}</p>
+            <p className="seo-editor-path">{normalizedPath}</p>
           </div>
           <div className="seo-header-actions">
             <a
-              href={normalizeSeoPagePath(form.page_path)}
+              href={normalizedPath}
               target="_blank"
               rel="noreferrer"
               className="seo-button secondary"
             >
-              Open page <ExternalLink size={15} />
+              Open page <ArrowUpRight size={15} />
             </a>
             <button
               type="button"
@@ -459,7 +528,11 @@ export default function SeoStudio() {
               onClick={savePage}
               disabled={saving || uploading}
             >
-              {saving ? <LoaderCircle className="spin" size={16} /> : <Check size={16} />}
+              {saving ? (
+                <LoaderCircle className="spin" size={15} />
+              ) : (
+                <Check size={15} />
+              )}
               Save settings
             </button>
           </div>
@@ -469,25 +542,24 @@ export default function SeoStudio() {
           <div className="seo-form-column">
             <section className="seo-panel">
               <div className="seo-panel-heading">
-                <span className="seo-panel-icon"><Search size={18} /></span>
-                <div>
-                  <h3>Search appearance</h3>
-                  <p>Tell search engines and AI search what this page is about.</p>
-                </div>
+                <h3>Search appearance</h3>
+                <p>Tell search engines and AI search what this page is about.</p>
               </div>
 
               <div className="seo-field-grid two-columns">
                 <label className="seo-field">
-                  <span>Page URL</span>
+                  <span className="seo-field-label">Page URL</span>
                   <input
                     value={form.page_path}
                     onChange={(event) => updateField("page_path", event.target.value)}
-                    onBlur={() => updateField("page_path", normalizeSeoPagePath(form.page_path))}
+                    onBlur={() =>
+                      updateField("page_path", normalizeSeoPagePath(form.page_path))
+                    }
                     placeholder="/about"
                   />
                 </label>
                 <label className="seo-field">
-                  <span>Internal page name</span>
+                  <span className="seo-field-label">Internal page name</span>
                   <input
                     value={form.page_title}
                     onChange={(event) => updateField("page_title", event.target.value)}
@@ -497,40 +569,52 @@ export default function SeoStudio() {
               </div>
 
               <label className="seo-field">
-                <span>Main search phrase</span>
+                <span className="seo-field-label">Main search phrase</span>
                 <input
                   value={form.focus_keyword}
                   onChange={(event) => updateField("focus_keyword", event.target.value)}
                   placeholder="e.g. creative technology consultant"
                 />
-                <small>Planning only. This is not emitted as a meta-keywords tag.</small>
+                <small>Planning only — not emitted as a meta-keywords tag.</small>
               </label>
 
               <label className="seo-field">
-                <span>SEO title</span>
+                <span className="seo-field-label-row">
+                  <span className="seo-field-label">SEO title</span>
+                  <span className="seo-char-count">{form.meta_title.length} chars</span>
+                </span>
                 <input
                   value={form.meta_title}
                   onChange={(event) => updateField("meta_title", event.target.value)}
                   placeholder="Creative Technology Consulting"
                 />
-                <small>{form.meta_title.length} characters · the site name is added automatically.</small>
+                <small>The site name is appended automatically when missing.</small>
               </label>
 
               <label className="seo-field">
-                <span>Search description</span>
+                <span className="seo-field-label-row">
+                  <span className="seo-field-label">Search description</span>
+                  <span className="seo-char-count">
+                    {form.meta_description.length} chars
+                  </span>
+                </span>
                 <textarea
                   value={form.meta_description}
-                  onChange={(event) => updateField("meta_description", event.target.value)}
+                  onChange={(event) =>
+                    updateField("meta_description", event.target.value)
+                  }
                   placeholder="A clear, specific summary of what visitors will find on this page."
                   rows={4}
                 />
-                <small>{form.meta_description.length} characters · aim for a useful one or two sentence summary.</small>
+                <small>Aim for a concise, useful one or two sentence summary.</small>
               </label>
+
+              <div className="seo-divider" />
 
               <div className="seo-toggle-row">
                 <div>
                   <strong>Allow search engines to index this page</strong>
-                  <span>Turn this off only for pages that should stay out of search.</span>
+                  <span>Turn off only for pages that should stay out of search.</span>
                 </div>
                 <button
                   type="button"
@@ -546,18 +630,21 @@ export default function SeoStudio() {
 
             <section className="seo-panel">
               <div className="seo-panel-heading">
-                <span className="seo-panel-icon"><ImageIcon size={18} /></span>
-                <div>
-                  <h3>Social sharing image</h3>
-                  <p>One image and description for LinkedIn, X, Facebook and messaging apps.</p>
-                </div>
+                <h3>Social sharing image</h3>
+                <p>One image and alt text for LinkedIn, X, Facebook, and messages.</p>
               </div>
 
               {form.og_image_url ? (
                 <div className="seo-image-editor">
-                  <img src={form.og_image_url} alt={form.og_image_alt || "Current social preview"} />
+                  <img
+                    src={form.og_image_url}
+                    alt={form.og_image_alt || "Current social preview"}
+                  />
                   <div className="seo-image-actions">
-                    <label className="seo-button secondary compact" htmlFor="seo-og-replace">
+                    <label
+                      className="seo-button secondary compact"
+                      htmlFor="seo-og-replace"
+                    >
                       <Upload size={14} /> Replace image
                     </label>
                     <input
@@ -577,10 +664,19 @@ export default function SeoStudio() {
                   </div>
                 </div>
               ) : (
-                <label className={`seo-upload-zone ${uploading ? "uploading" : ""}`} htmlFor="seo-og-upload">
-                  {uploading ? <LoaderCircle className="spin" size={24} /> : <Upload size={24} />}
-                  <strong>{uploading ? "Preparing image…" : "Upload social image"}</strong>
-                  <span>JPG, PNG or WebP · automatically fitted to 1200 × 630</span>
+                <label
+                  className={`seo-upload-zone ${uploading ? "uploading" : ""}`}
+                  htmlFor="seo-og-upload"
+                >
+                  {uploading ? (
+                    <LoaderCircle className="spin" size={22} />
+                  ) : (
+                    <ImageIcon size={22} />
+                  )}
+                  <strong>
+                    {uploading ? "Preparing image…" : "Upload social image"}
+                  </strong>
+                  <span>JPG, PNG, or WebP · automatically fitted to 1200 × 630</span>
                   <input
                     id="seo-og-upload"
                     type="file"
@@ -593,12 +689,12 @@ export default function SeoStudio() {
               )}
 
               {form.og_image_url && (
-                <label className="seo-field">
-                  <span>Image description</span>
+                <label className="seo-field seo-field-after-media">
+                  <span className="seo-field-label">Image description (alt text)</span>
                   <input
                     value={form.og_image_alt}
                     onChange={(event) => updateField("og_image_alt", event.target.value)}
-                    placeholder="Describe the image clearly for people using screen readers"
+                    placeholder="Describe the image clearly for screen readers"
                   />
                 </label>
               )}
@@ -607,8 +703,8 @@ export default function SeoStudio() {
             <section className="seo-panel compact-panel">
               <div className="seo-toggle-row">
                 <div>
-                  <strong>Use these admin settings on the live page</strong>
-                  <span>When off, the page falls back to its built-in title and description.</span>
+                  <strong>Use these settings on the live page</strong>
+                  <span>When off, the page falls back to its built-in metadata.</span>
                 </div>
                 <button
                   type="button"
@@ -623,33 +719,40 @@ export default function SeoStudio() {
             </section>
           </div>
 
-          <aside className="seo-preview-column">
+          <aside className="seo-editor-sidebar" aria-label="Live previews and verification">
             <section className="seo-preview-panel">
               <div className="seo-preview-heading">
                 <span>Google preview</span>
-                <small>Approximation</small>
+                <small>Approximate</small>
               </div>
               <div className="google-preview-card">
                 <div className="google-source-row">
-                  <span className="google-favicon">A</span>
-                  <div><strong>Abodid Sahoo</strong><span>{pageUrl}</span></div>
+                  <span className="google-favicon" aria-hidden="true">A</span>
+                  <div>
+                    <strong>Abodid Sahoo</strong>
+                    <span>{pageUrl}</span>
+                  </div>
                 </div>
                 <div className="google-title">{formattedPreviewTitle}</div>
-                <p>{form.meta_description || "Your search description will appear here."}</p>
+                <p>
+                  {form.meta_description || "Your search description will appear here."}
+                </p>
               </div>
             </section>
 
             <section className="seo-preview-panel">
               <div className="seo-preview-heading">
                 <span>Social preview</span>
-                <small>LinkedIn / X / messages</small>
+                <small>{form.og_image_url ? "Custom image" : "Auto-generated"}</small>
               </div>
               <div className="social-preview-card">
                 <img src={socialPreviewUrl} alt="Social sharing preview" />
                 <div className="social-preview-copy">
                   <span>ABODID.COM</span>
                   <strong>{formattedPreviewTitle}</strong>
-                  <p>{form.meta_description || "Your social description will appear here."}</p>
+                  <p>
+                    {form.meta_description || "Your social description will appear here."}
+                  </p>
                 </div>
               </div>
             </section>
@@ -657,24 +760,30 @@ export default function SeoStudio() {
             <section className="seo-preview-panel verification-panel">
               <div className="seo-preview-heading">
                 <span>Live check</span>
-                <ShieldCheck size={17} />
+                <ShieldCheck size={16} aria-hidden="true" />
               </div>
-              <p>After saving, compare these settings with the real public HTML.</p>
+              <p>After saving, compare these settings with the live public HTML.</p>
               <button
                 type="button"
                 className="seo-button secondary full-width"
-                onClick={verifyLivePage}
+                onClick={() => verifyLivePage(form)}
                 disabled={verification?.loading}
               >
-                {verification?.loading ? <LoaderCircle className="spin" size={16} /> : <ShieldCheck size={16} />}
+                {verification?.loading ? (
+                  <LoaderCircle className="spin" size={15} />
+                ) : (
+                  <ShieldCheck size={15} />
+                )}
                 Verify live page
               </button>
-              {verification?.error && <div className="verification-error">{verification.error}</div>}
+              {verification?.error && (
+                <div className="verification-error">{verification.error}</div>
+              )}
               {verification?.checks?.length > 0 && (
                 <ul className="verification-list">
                   {verification.checks.map((check) => (
                     <li key={check.label} className={check.pass ? "pass" : "fail"}>
-                      {check.pass ? <Check size={15} /> : <X size={15} />}
+                      {check.pass ? <Check size={14} /> : <X size={14} />}
                       {check.label}
                     </li>
                   ))}
@@ -687,16 +796,24 @@ export default function SeoStudio() {
     );
   }
 
-  const defaultPreviewPage = selectedPage || EMPTY_FORM;
-  const defaultPreviewTitle = formatSeoTitle(
-    defaultPreviewPage.meta_title || defaultPreviewPage.page_title,
+  const activePage = selectedPage || EMPTY_FORM;
+  const activePath = normalizeSeoPagePath(activePage.page_path);
+  const activeUrl = `${SEO_SITE_URL}${activePath === "/" ? "/" : activePath}`;
+  const activeTitle = formatSeoTitle(
+    activePage.meta_title || activePage.page_title,
   );
-  const defaultPreviewPath = normalizeSeoPagePath(defaultPreviewPage.page_path);
-  const defaultPreviewUrl = `${SEO_SITE_URL}${defaultPreviewPath === "/" ? "/" : defaultPreviewPath}`;
+  const activeReadiness = getSeoReadiness(activePage);
+  const activeStatus = getPageStatus(activePage);
+  const socialPreviewUrl = buildSocialPreviewUrl(activePage);
 
   return (
     <section className="seo-studio">
-      {notice && <div className={`seo-toast ${notice.type}`}>{notice.message}</div>}
+      {notice && (
+        <div role="status" className={`seo-toast ${notice.type}`}>
+          {notice.message}
+        </div>
+      )}
+
       <header className="seo-studio-header">
         <AdminPageHeader
           headingId="seo-studio-title"
@@ -706,121 +823,293 @@ export default function SeoStudio() {
         <button
           type="button"
           className="seo-button primary"
-          onClick={() => openEditor({ ...EMPTY_FORM, page_path: "/new-page", page_title: "New page" })}
+          onClick={() =>
+            openEditor({
+              ...EMPTY_FORM,
+              page_path: "/new-page",
+              page_title: "New page",
+            })
+          }
         >
-          <Plus size={16} /> Add page
+          <Plus size={15} /> Add page
         </button>
       </header>
 
       <div className="seo-overview-grid">
-        <div className="seo-page-browser">
-          <div className="seo-list-toolbar">
-            <label className="seo-search-box">
-              <Search size={17} />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Find a page or search phrase"
-                aria-label="Find a page or search phrase"
-              />
-            </label>
-            <span>{filteredPages.length} pages</span>
+        <nav className="seo-page-browser" aria-label="Site pages">
+          <div className="seo-search-row">
+            <Search size={15} className="seo-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search pages"
+              aria-label="Search pages"
+            />
+            {query && (
+              <button
+                type="button"
+                className="seo-search-clear"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+              >
+                <X size={14} />
+              </button>
+            )}
           </div>
 
-          <div className="seo-page-list" aria-label="SEO pages">
+          <div className="seo-filter-tabs" role="group" aria-label="Filter pages">
+            {FILTERS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`seo-filter-tab ${filter === item.id ? "is-active" : ""}`}
+                onClick={() => setFilter(item.id)}
+                aria-pressed={filter === item.id}
+              >
+                <span>{item.label}</span>
+                <span className="seo-filter-count">{filterCounts[item.id]}</span>
+              </button>
+            ))}
+          </div>
+
+          <ul className="seo-page-list">
             {filteredPages.map((page) => {
-              const readiness = getSeoReadiness(page);
-              const isSelected = getPageKey(page) === getPageKey(defaultPreviewPage);
+              const status = getPageStatus(page);
+              const isSelected = getPageKey(page) === getPageKey(activePage);
 
               return (
-                <article
-                  className={`seo-page-row ${isSelected ? "selected" : ""}`}
-                  key={getPageKey(page)}
-                >
+                <li key={getPageKey(page)}>
                   <button
                     type="button"
-                    className="seo-page-select"
+                    className={`seo-page-row ${isSelected ? "is-selected" : ""}`}
                     onClick={() => {
                       setSelectedPageKey(getPageKey(page));
                       setVerification(null);
                     }}
-                    aria-pressed={isSelected}
+                    aria-current={isSelected ? "true" : undefined}
                   >
                     <span className="seo-page-identity">
-                      <strong>{page.page_title}</strong>
-                      <span>{page.page_path}</span>
+                      <span className="seo-page-name">{page.page_title}</span>
+                      <span className="seo-page-path">{page.page_path}</span>
                     </span>
-                    <span className="seo-page-details">
-                      <span className="seo-detail-label">Main search phrase</span>
-                      <span className="seo-keyword-cell">
-                        {page.focus_keyword || <span className="muted">Not set</span>}
-                      </span>
-                    </span>
+                    <span
+                      className={`seo-status-dot is-${status.tone}`}
+                      title={status.label}
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">{status.label}</span>
                   </button>
-                  <div className="seo-page-actions">
-                    <span className="seo-page-readiness" aria-label="Page readiness">
-                      <StatusPill
-                        ready={readiness.searchReady}
-                        readyLabel="Search"
-                        emptyLabel={readiness.state === "draft" ? "Inactive" : "Search"}
-                      />
-                      <StatusPill
-                        ready={readiness.socialReady}
-                        readyLabel="Social"
-                        emptyLabel="Social"
-                      />
-                    </span>
-                    {isSelected && (
-                      <button
-                        type="button"
-                        className="seo-edit-button"
-                        onClick={() => openEditor(page)}
-                      >
-                        Edit
-                      </button>
-                    )}
-                  </div>
-                </article>
+                </li>
               );
             })}
 
             {filteredPages.length === 0 && (
-              <div className="seo-page-empty">No pages match that search.</div>
+              <li className="seo-page-empty">
+                <span>No pages match this view.</span>
+              </li>
+            )}
+          </ul>
+        </nav>
+
+        <section
+          className="seo-detail-panel"
+          aria-label={`SEO details for ${activePage.page_title || "selected page"}`}
+        >
+          <header className="seo-detail-header">
+            <div className="seo-detail-heading">
+              <h3>{activePage.page_title || "Select a page"}</h3>
+              <div className="seo-detail-subline">
+                <span className="seo-detail-path">{activePath}</span>
+                <span className="seo-meta-sep" aria-hidden="true">·</span>
+                <span className={`seo-inline-status is-${activeStatus.tone}`}>
+                  <span className={`seo-status-dot is-${activeStatus.tone}`} aria-hidden="true" />
+                  {activeStatus.label}
+                </span>
+                <span className="seo-meta-sep" aria-hidden="true">·</span>
+                <span className="seo-detail-index">
+                  {activePage.robots_index === false ? "Noindex" : "Indexed"}
+                </span>
+              </div>
+            </div>
+
+            <div className="seo-detail-actions">
+              <a
+                href={activePath}
+                target="_blank"
+                rel="noreferrer"
+                className="seo-button secondary compact"
+              >
+                Open <ArrowUpRight size={14} />
+              </a>
+              <button
+                type="button"
+                className="seo-button primary compact"
+                onClick={() => openEditor(activePage)}
+              >
+                <Pencil size={13} /> Edit SEO
+              </button>
+            </div>
+          </header>
+
+          <div className="seo-preview-grid">
+            <div className="seo-preview-block">
+              <div className="seo-preview-heading">
+                <span>Google preview</span>
+                <small>Approximate</small>
+              </div>
+              <div className="google-preview-card">
+                <div className="google-source-row">
+                  <span className="google-favicon" aria-hidden="true">A</span>
+                  <div>
+                    <strong>Abodid Sahoo</strong>
+                    <span>{activeUrl}</span>
+                  </div>
+                </div>
+                <div className="google-title">{activeTitle}</div>
+                <p>
+                  {activePage.meta_description ||
+                    "No custom search description set yet."}
+                </p>
+              </div>
+            </div>
+
+            <div className="seo-preview-block">
+              <div className="seo-preview-heading">
+                <span>Social preview</span>
+                <small>
+                  {activePage.og_image_url ? "Custom image" : "Auto-generated"}
+                </small>
+              </div>
+              <div className="social-preview-card">
+                <img src={socialPreviewUrl} alt="Social sharing preview" />
+                <div className="social-preview-copy">
+                  <span>ABODID.COM</span>
+                  <strong>{activeTitle}</strong>
+                  <p>
+                    {activePage.meta_description ||
+                      "No custom social description set yet."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="seo-metadata-summary">
+            <div className="seo-summary-heading">
+              <h4>Page metadata</h4>
+              <span className="seo-summary-readiness">
+                {activeReadiness.searchReady ? "Search configured" : "Search using defaults"}
+                {" · "}
+                {activeReadiness.socialReady ? "Custom social card" : "Auto social card"}
+              </span>
+            </div>
+
+            <dl className="seo-meta-list">
+              <div className="seo-meta-row">
+                <dt>Main search phrase</dt>
+                <dd className={activePage.focus_keyword ? "" : "is-empty"}>
+                  {activePage.focus_keyword || "Not set"}
+                </dd>
+              </div>
+              <div className="seo-meta-row">
+                <dt>SEO title</dt>
+                <dd className={activePage.meta_title ? "" : "is-empty"}>
+                  {activePage.meta_title ? (
+                    <>
+                      <span>{activePage.meta_title}</span>
+                      <small>{activePage.meta_title.length} chars</small>
+                    </>
+                  ) : (
+                    "Using built-in page title"
+                  )}
+                </dd>
+              </div>
+              <div className="seo-meta-row">
+                <dt>Search description</dt>
+                <dd className={activePage.meta_description ? "" : "is-empty"}>
+                  {activePage.meta_description ? (
+                    <>
+                      <span>{activePage.meta_description}</span>
+                      <small>{activePage.meta_description.length} chars</small>
+                    </>
+                  ) : (
+                    "Using built-in page description"
+                  )}
+                </dd>
+              </div>
+              <div className="seo-meta-row">
+                <dt>Social image</dt>
+                <dd className={activePage.og_image_url ? "" : "is-empty"}>
+                  {activePage.og_image_url ? (
+                    <>
+                      <span>
+                        Custom image (1200 × 630)
+                        {activePage.og_image_alt
+                          ? ` — ${activePage.og_image_alt}`
+                          : ""}
+                      </span>
+                      {!activePage.og_image_alt && (
+                        <small className="is-warn">Alt text missing</small>
+                      )}
+                    </>
+                  ) : (
+                    "Auto-generated from title & description"
+                  )}
+                </dd>
+              </div>
+              <div className="seo-meta-row">
+                <dt>Override status</dt>
+                <dd className={activePage.id && activePage.is_active ? "" : "is-empty"}>
+                  {activePage.id
+                    ? activePage.is_active
+                      ? "Active on live page"
+                      : "Saved as inactive"
+                    : "Not yet configured"}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="seo-detail-verify">
+            <div className="seo-detail-verify-copy">
+              <strong>Live HTML check</strong>
+              <span>
+                {activePage.id && activePage.is_active
+                  ? "Compare saved settings against the live public page."
+                  : "Activate custom SEO settings to verify them live."}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="seo-button secondary compact"
+              onClick={() => verifyLivePage(activePage)}
+              disabled={!activePage.id || !activePage.is_active || verification?.loading}
+            >
+              {verification?.loading ? (
+                <LoaderCircle className="spin" size={14} />
+              ) : (
+                <ShieldCheck size={14} />
+              )}
+              Verify live
+            </button>
+            {verification?.error && (
+              <div className="verification-error seo-verify-output">
+                {verification.error}
+              </div>
+            )}
+            {verification?.checks?.length > 0 && (
+              <ul className="verification-list seo-verify-output">
+                {verification.checks.map((check) => (
+                  <li key={check.label} className={check.pass ? "pass" : "fail"}>
+                    {check.pass ? <Check size={14} /> : <X size={14} />}
+                    {check.label}
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
-        </div>
-
-        <aside className="seo-preview-column seo-overview-previews" aria-label="Selected page previews">
-          <section className="seo-preview-panel">
-            <div className="seo-preview-heading">
-              <span>Google preview</span>
-              <small>Approximation</small>
-            </div>
-            <div className="google-preview-card">
-              <div className="google-source-row">
-                <span className="google-favicon">A</span>
-                <div><strong>Abodid Sahoo</strong><span>{defaultPreviewUrl}</span></div>
-              </div>
-              <div className="google-title">{defaultPreviewTitle}</div>
-              <p>{defaultPreviewPage.meta_description || "Your search description will appear here."}</p>
-            </div>
-          </section>
-
-          <section className="seo-preview-panel">
-            <div className="seo-preview-heading">
-              <span>Social preview</span>
-              <small>LinkedIn / X / messages</small>
-            </div>
-            <div className="social-preview-card">
-              <img src={socialPreviewUrl} alt="Social sharing preview" />
-              <div className="social-preview-copy">
-                <span>ABODID.COM</span>
-                <strong>{defaultPreviewTitle}</strong>
-                <p>{defaultPreviewPage.meta_description || "Your social description will appear here."}</p>
-              </div>
-            </div>
-          </section>
-        </aside>
+        </section>
       </div>
     </section>
   );

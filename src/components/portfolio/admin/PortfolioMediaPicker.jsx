@@ -12,6 +12,43 @@ const breadcrumbsFor = (folderPath) => {
   }));
 };
 
+const isContainImageAsset = (asset) => {
+  const mime = (asset?.mimeType || "").toLowerCase();
+  const key = (asset?.objectKey || asset?.originalFilename || "").toLowerCase();
+  return /^image\/(png|svg\+xml|gif|x-icon|vnd\.microsoft\.icon)$/.test(mime)
+    || /\.(png|svg|gif|ico)(?:[?#]|$)/.test(key);
+};
+
+function PickerThumbnail({ asset, preview, isVideo, children }) {
+  const [loadState, setLoadState] = useState({ src: preview, stage: 0 });
+  const stage = loadState.src === preview ? loadState.stage : 0;
+  const fallbackUrl = asset.originalUrl && asset.originalUrl !== preview ? asset.originalUrl : "";
+  const activeSrc = stage === 0 ? preview : stage === 1 ? fallbackUrl : "";
+  const failed = !isVideo && !activeSrc;
+  const contain = !isVideo && !failed && isContainImageAsset(asset);
+
+  return (
+    <span className={`portfolio-media-picker-thumb${contain ? " is-contain" : ""}`}>
+      {isVideo ? (
+        <video src={preview} muted playsInline autoPlay loop preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      ) : failed ? (
+        <ImageIcon size={22} aria-hidden="true" />
+      ) : (
+        <img
+          src={activeSrc}
+          alt=""
+          loading="lazy"
+          onError={() => {
+            const nextStage = stage === 0 && fallbackUrl ? 1 : 2;
+            setLoadState({ src: preview, stage: nextStage });
+          }}
+        />
+      )}
+      {children}
+    </span>
+  );
+}
+
 export default function PortfolioMediaPicker({ open, multiple = false, gifOnly = false, allowUncatalogued = false, onClose, onSelect }) {
   const [assets, setAssets] = useState([]);
   const [folders, setFolders] = useState([]);
@@ -162,25 +199,9 @@ export default function PortfolioMediaPicker({ open, multiple = false, gifOnly =
               const selectedIndex = selectionIndex(asset);
               return (
                 <button type="button" disabled={!asset.catalogued && !allowUncatalogued} className={selectedIndex >= 0 ? "is-selected" : ""} key={asset.objectKey} onClick={() => toggleAsset(asset)} onDoubleClick={() => { if (!multiple && (asset.catalogued || allowUncatalogued)) { onSelect(asset); onClose(); } }} aria-pressed={selectedIndex >= 0}>
-                  <span className="portfolio-media-picker-thumb">
-                    <ImageIcon size={22} />
-                    {isVideo ? (
-                      <video src={preview} muted playsInline autoPlay loop preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                    ) : (
-                      <img
-                        src={preview}
-                        alt=""
-                        loading="lazy"
-                        onError={(event) => {
-                          const image = event.currentTarget;
-                          if (!asset.originalUrl || image.dataset.fallbackAttempted === "true") return;
-                          image.dataset.fallbackAttempted = "true";
-                          image.src = asset.originalUrl;
-                        }}
-                      />
-                    )}
+                  <PickerThumbnail asset={asset} preview={preview} isVideo={isVideo}>
                     {selectedIndex >= 0 && <i>{multiple ? selectedIndex + 1 : <Check size={15} />}</i>}
-                  </span>
+                  </PickerThumbnail>
                   <strong title={asset.originalFilename}>{asset.originalFilename}</strong>
                   <small title={asset.objectKey}>{asset.objectKey.replace(`${currentFolder}/`, "")}</small>
                   <em className={`media-state-${asset.processingStatus}`}>{isVideo ? "Video" : asset.processingStatus === "ready" ? "Optimized" : asset.processingStatus === "failed" ? "Optimization failed" : asset.catalogued && ["uploaded", "processing"].includes(asset.processingStatus) ? "Processing" : asset.catalogued || allowUncatalogued ? "Stored file" : "Not catalogued"}</em>

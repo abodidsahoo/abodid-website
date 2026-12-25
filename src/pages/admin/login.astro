@@ -2,15 +2,10 @@
 export const prerender = false;
 import AdminLayout from "../../layouts/AdminLayout.astro";
 import LoginForm from "../../components/admin/LoginForm.jsx";
-import ThemeToggle from "../../components/ThemeToggle.astro";
 ---
 
 <AdminLayout title="Login">
   <div class="page-container">
-    <div class="theme-toggle-wrapper">
-      <ThemeToggle />
-    </div>
-
     <div class="login-card">
       <div class="brand-column">
         <div class="brand-content">
@@ -37,13 +32,6 @@ import ThemeToggle from "../../components/ThemeToggle.astro";
     min-height: 80vh;
     position: relative;
     padding: 2rem;
-  }
-
-  .theme-toggle-wrapper {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 1rem;
   }
 
   .login-card {

@@ -1,0 +1,524 @@
+@import url("./satoshi.css");
+
+/*
+ * Standalone base stylesheet for /admin.
+ *
+ * Intentionally decoupled from global.css, design-system.css, ui-colors.css,
+ * site-theme.css, site-corners.css, site-typography.css, and ui-controls.css
+ * so changes to the public site's theme, colours, corners, or typography do
+ * not bleed into the admin panel.
+ *
+ * Values below freeze the existing defaults so admin keeps its current look
+ * until restyled explicitly.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:root {
+  /* Static palette defaults */
+  --color-primary: #2444ca;
+  --color-secondary: #ff7eb5;
+  --color-button: #ffe44f;
+  --color-accent: #caff48;
+  --color-additional-1: #ff875c;
+  --color-additional-2: #5524c7;
+  --color-additional-3: #62e6ff;
+  --color-background: #fff8e8;
+  --color-surface: #ffffff;
+  --color-text: #15130f;
+  --color-button-text: var(--color-text);
+  --color-primary-text: var(--color-background);
+  --color-success: #16734a;
+  --color-error: #b42318;
+  --color-brand-red: var(--color-primary);
+
+  --pop-ink-secondary: color-mix(in srgb, var(--color-text) 78%, transparent);
+  --pop-ink-tertiary: color-mix(in srgb, var(--color-text) 58%, transparent);
+  --pop-border: color-mix(in srgb, var(--color-text) 78%, transparent);
+  --pop-line: color-mix(in srgb, var(--color-text) 22%, transparent);
+  --pop-motion: 180ms ease;
+
+  /* Fonts (local Satoshi) */
+  --font-h1: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
+  --font-h2: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
+  --font-h3: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
+  --font-h4: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
+  --font-h5: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
+  --font-h6: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
+  --font-body: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
+  --font-ui: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
+  --font-serif: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
+  --font-display: var(--font-h1);
+  --font-sans: "Satoshi-Variable", "Satoshi-Regular", "Poppins", sans-serif;
+  --font-mono: "Satoshi-Variable", "Satoshi-Regular", "Space Mono", "Inconsolata", monospace;
+
+  /* Layout & spacing defaults */
+  --page-gutter: 24px;
+  --max-width: 1400px;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --radius-sm: 8px;
+  --radius-base: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Static numeric defaults used by admin-global.css and DesignStudio.jsx */
+  --ds-display-min: 3;
+  --ds-display-fluid: 5;
+  --ds-display-max: 6;
+  --ds-display-weight: 750;
+  --ds-display-line: 1.05;
+  --ds-display-track: -0.045;
+
+  --ds-page-title-min: 3;
+  --ds-page-title-fluid: 4;
+  --ds-page-title-max: 5;
+  --ds-page-title-weight: 750;
+  --ds-page-title-line: 1.05;
+  --ds-page-title-track: -0.045;
+
+  --ds-section-title-min: 3;
+  --ds-section-title-fluid: 4;
+  --ds-section-title-max: 5;
+  --ds-section-title-weight: 750;
+  --ds-section-title-line: 1.05;
+  --ds-section-title-track: -0.045;
+
+  --ds-card-title-min: 1.5;
+  --ds-card-title-fluid: 1.15;
+  --ds-card-title-max: 2;
+  --ds-card-title-weight: 750;
+  --ds-card-title-line: 1.2;
+  --ds-card-title-track: -0.025;
+
+  --ds-lead-min: 1.5;
+  --ds-lead-fluid: 1.15;
+  --ds-lead-max: 2;
+  --ds-lead-weight: 450;
+  --ds-lead-line: 1.4;
+  --ds-lead-track: -0.015;
+
+  --ds-body-min: 1.125;
+  --ds-body-fluid: 1.12;
+  --ds-body-max: 1.125;
+  --ds-body-weight: 450;
+  --ds-body-line: 1.6;
+  --ds-body-track: 0;
+
+  --ds-reading-min: 1.125;
+  --ds-reading-fluid: 1.12;
+  --ds-reading-max: 1.125;
+  --ds-reading-weight: 450;
+  --ds-reading-line: 1.6;
+  --ds-reading-track: 0;
+
+  --ds-ui-size: 1;
+  --ds-ui-weight: 600;
+  --ds-ui-line: 1.4;
+  --ds-ui-track: 0;
+
+  --ds-label-size: 0.875;
+  --ds-label-weight: 600;
+  --ds-label-line: 1.4;
+  --ds-label-track: 0.02;
+
+  --ds-grid-gap: 8;
+  --ds-gutter-min: 16;
+  --ds-gutter-fluid: 3;
+  --ds-gutter-max: 56;
+  --ds-section-block-min: 64;
+  --ds-section-block-fluid: 6.5;
+  --ds-section-block-max: 112;
+  --ds-radius-panel: 24;
+  --ds-radius-card: 18;
+  --ds-radius-control: 14;
+  --ds-radius-media: 14;
+  --ds-card-inset: 10;
+
+  --type-weight-light: 350;
+  --type-weight-regular: 450;
+  --type-weight-medium: 600;
+  --type-weight-bold: 750;
+
+  --type-role-display-size: clamp(calc(var(--ds-display-min) * 1rem), calc(1.5rem + var(--ds-display-fluid) * 1vw), calc(var(--ds-display-max) * 1rem));
+  --type-role-display-weight: var(--ds-display-weight);
+  --type-role-display-line: var(--ds-display-line);
+  --type-role-display-track: calc(var(--ds-display-track) * 1em);
+
+  --type-role-page-title-size: clamp(calc(var(--ds-page-title-min) * 1rem), calc(1.5rem + var(--ds-page-title-fluid) * 1vw), calc(var(--ds-page-title-max) * 1rem));
+  --type-role-page-title-weight: var(--ds-page-title-weight);
+  --type-role-page-title-line: var(--ds-page-title-line);
+  --type-role-page-title-track: calc(var(--ds-page-title-track) * 1em);
+
+  --type-role-section-title-size: clamp(calc(var(--ds-section-title-min) * 1rem), calc(1.5rem + var(--ds-section-title-fluid) * 1vw), calc(var(--ds-section-title-max) * 1rem));
+  --type-role-section-title-weight: var(--ds-section-title-weight);
+  --type-role-section-title-line: var(--ds-section-title-line);
+  --type-role-section-title-track: calc(var(--ds-section-title-track) * 1em);
+
+  --type-role-card-title-size: clamp(calc(var(--ds-card-title-min) * 1rem), calc(1rem + var(--ds-card-title-fluid) * 1vw), calc(var(--ds-card-title-max) * 1rem));
+  --type-role-card-title-weight: var(--ds-card-title-weight);
+  --type-role-card-title-line: var(--ds-card-title-line);
+  --type-role-card-title-track: calc(var(--ds-card-title-track) * 1em);
+
+  --type-role-lead-size: clamp(calc(var(--ds-lead-min) * 1rem), calc(1rem + var(--ds-lead-fluid) * 1vw), calc(var(--ds-lead-max) * 1rem));
+  --type-role-lead-weight: var(--ds-lead-weight);
+  --type-role-lead-line: var(--ds-lead-line);
+  --type-role-lead-track: calc(var(--ds-lead-track) * 1em);
+
+  --type-role-body-size: clamp(calc(var(--ds-body-min) * 1rem), calc(0rem + var(--ds-body-fluid) * 1vw), calc(var(--ds-body-max) * 1rem));
+  --type-role-body-weight: var(--ds-body-weight);
+  --type-role-body-line: var(--ds-body-line);
+  --type-role-body-track: calc(var(--ds-body-track) * 1em);
+
+  --type-role-reading-size: clamp(calc(var(--ds-reading-min) * 1rem), calc(0rem + var(--ds-reading-fluid) * 1vw), calc(var(--ds-reading-max) * 1rem));
+  --type-role-reading-weight: var(--ds-reading-weight);
+  --type-role-reading-line: var(--ds-reading-line);
+  --type-role-reading-track: calc(var(--ds-reading-track) * 1em);
+
+  --type-role-ui-size: calc(var(--ds-ui-size) * 1rem);
+  --type-role-ui-weight: var(--ds-ui-weight);
+  --type-role-ui-line: var(--ds-ui-line);
+  --type-role-ui-track: calc(var(--ds-ui-track) * 1em);
+
+  --type-role-label-size: calc(var(--ds-label-size) * 1rem);
+  --type-role-label-weight: var(--ds-label-weight);
+  --type-role-label-line: var(--ds-label-line);
+  --type-role-label-track: calc(var(--ds-label-track) * 1em);
+
+  --type-role-lead-font: var(--type-role-lead-weight) var(--type-role-lead-size)/var(--type-role-lead-line) var(--font-display);
+  --type-role-ui-font: var(--type-role-ui-weight) var(--type-role-ui-size)/var(--type-role-ui-line) var(--font-ui);
+
+  --design-grid-gap: calc(var(--ds-grid-gap) * 1px);
+  --design-page-gutter: clamp(calc(var(--ds-gutter-min) * 1px), calc(var(--ds-gutter-fluid) * 1vw), calc(var(--ds-gutter-max) * 1px));
+  --design-section-block: clamp(calc(var(--ds-section-block-min) * 1px), calc(var(--ds-section-block-fluid) * 1vw), calc(var(--ds-section-block-max) * 1px));
+  --design-radius-panel: calc(var(--ds-radius-panel) * 1px);
+  --design-radius-card: calc(var(--ds-radius-card) * 1px);
+  --design-radius-control: calc(var(--ds-radius-control) * 1px);
+  --design-radius-media: calc(var(--ds-radius-media) * 1px);
+  --design-card-inset: calc(var(--ds-card-inset) * 1px);
+
+  /* Mode tokens (frozen independently of live-site Design Studio) */
+  --dark-page-bg: #040404;
+  --dark-surface-bg: #0a0a0a;
+  --dark-surface-hover-bg: color-mix(in srgb, var(--dark-surface-bg) 94%, var(--dark-text-primary));
+  --dark-text-primary: #f8fafc;
+  --dark-text-secondary: color-mix(in srgb, var(--dark-text-primary) 82%, var(--dark-page-bg));
+  --dark-text-tertiary: color-mix(in srgb, var(--dark-text-primary) 68%, var(--dark-page-bg));
+  --dark-border-subtle: color-mix(in srgb, var(--dark-text-primary) 22%, var(--dark-page-bg));
+  --dark-border-strong: color-mix(in srgb, var(--dark-text-primary) 65%, var(--dark-page-bg));
+
+  --light-page-bg: #f8fafc;
+  --light-surface-bg: #ffffff;
+  --light-surface-hover-bg: color-mix(in srgb, var(--light-surface-bg) 94%, var(--light-text-primary));
+  --light-text-primary: #0f172a;
+  --light-text-secondary: color-mix(in srgb, var(--light-text-primary) 82%, var(--light-page-bg));
+  --light-text-tertiary: color-mix(in srgb, var(--light-text-primary) 68%, var(--light-page-bg));
+  --light-border-subtle: color-mix(in srgb, var(--light-text-primary) 22%, var(--light-page-bg));
+  --light-border-strong: color-mix(in srgb, var(--light-text-primary) 65%, var(--light-page-bg));
+
+  /* Default runtime roles (light-only Creator Studio) */
+  --bg-canvas: var(--light-page-bg);
+  --bg-color: var(--light-page-bg);
+  --bg-surface: var(--light-surface-bg);
+  --bg-surface-hover: var(--light-surface-hover-bg);
+  --bg-overlay: rgba(21, 21, 21, 0.58);
+
+  --text-primary: var(--light-text-primary);
+  --text-secondary: var(--light-text-secondary);
+  --text-tertiary: var(--light-text-tertiary);
+  --text-inverse: var(--color-surface);
+
+  --border-subtle: var(--light-border-subtle);
+  --border-strong: var(--light-border-strong);
+  --border-focus: currentColor;
+
+  --accent-primary: var(--color-primary);
+  --theme-color-accent: var(--color-primary);
+  --link-color: var(--color-primary);
+  --link-hover-color: var(--color-primary);
+  --link-underline: none;
+  --link-hover-underline: none;
+  --theme-transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+
+  /* Derived UI colour roles */
+  --ui-button-bg: var(--color-button);
+  --ui-button-text: var(--color-button-text);
+  --ui-button-hover-bg: color-mix(in srgb, var(--color-button) 92%, var(--color-button-text));
+  --ui-button-active-bg: color-mix(in srgb, var(--color-button) 86%, var(--color-button-text));
+  --ui-primary-hover-bg: color-mix(in srgb, var(--color-primary) 92%, var(--color-primary-text));
+  --ui-primary-active-bg: color-mix(in srgb, var(--color-primary) 86%, var(--color-primary-text));
+  --ui-inverse-bg: var(--color-text);
+  --ui-inverse-text: var(--color-background);
+  --ui-inverse-hover-bg: color-mix(in srgb, var(--ui-inverse-bg) 86%, var(--ui-inverse-text));
+  --ui-inverse-active-bg: color-mix(in srgb, var(--ui-inverse-bg) 76%, var(--ui-inverse-text));
+  --ui-surface-hover-bg: color-mix(in srgb, var(--color-surface) 94%, var(--color-text));
+  --ui-text-muted: color-mix(in srgb, var(--color-text) 78%, var(--color-background));
+  --ui-text-subtle: color-mix(in srgb, var(--color-text) 65%, var(--color-background));
+  --ui-on-primary-muted: color-mix(in srgb, var(--color-primary-text) 82%, transparent);
+  --ui-border: color-mix(in srgb, var(--color-text) 35%, transparent);
+  --ui-border-strong: color-mix(in srgb, var(--color-text) 78%, transparent);
+  --ui-shadow-color: var(--color-text);
+  --ui-error-surface: color-mix(in srgb, var(--color-error) 10%, var(--color-background));
+  --ui-overlay: color-mix(in srgb, var(--color-text) 72%, transparent);
+  --ui-form-bg: var(--color-additional-2);
+  --ui-form-text: var(--color-primary-text);
+  --ui-field-bg: var(--color-background);
+  --ui-field-text: var(--color-text);
+  --ui-field-border: var(--ui-border);
+  --ui-focus-ring: currentColor;
+  --ui-disabled-opacity: 0.55;
+
+  /* Heading & body typography defaults */
+  --step-h1: var(--type-role-page-title-size);
+  --step-h2: var(--type-role-section-title-size);
+  --step-h3: var(--type-role-card-title-size);
+  --step-h4: var(--type-role-lead-size);
+  --step-h5: var(--type-role-body-size);
+  --step-h6: var(--type-role-ui-size);
+  --step-body: var(--type-role-body-size);
+  --step-small: var(--type-role-label-size);
+
+  --type-h1-weight: var(--type-role-page-title-weight);
+  --type-h1-line-height: var(--type-role-page-title-line);
+  --type-h1-letter-spacing: var(--type-role-page-title-track);
+  --type-h1-color: var(--text-primary);
+  --type-h2-weight: var(--type-role-section-title-weight);
+  --type-h2-line-height: var(--type-role-section-title-line);
+  --type-h2-letter-spacing: var(--type-role-section-title-track);
+  --type-h2-color: var(--text-primary);
+  --type-h3-weight: var(--type-role-card-title-weight);
+  --type-h3-line-height: var(--type-role-card-title-line);
+  --type-h3-letter-spacing: var(--type-role-card-title-track);
+  --type-h3-color: var(--text-primary);
+  --type-h4-weight: var(--type-weight-medium);
+  --type-h4-line-height: 1.1;
+  --type-h4-letter-spacing: 0em;
+  --type-h4-color: var(--text-primary);
+  --type-h5-weight: var(--type-weight-medium);
+  --type-h5-line-height: 1.12;
+  --type-h5-letter-spacing: 0em;
+  --type-h5-color: var(--text-primary);
+  --type-h6-weight: var(--type-weight-medium);
+  --type-h6-line-height: 1.15;
+  --type-h6-letter-spacing: 0em;
+  --type-h6-color: var(--text-primary);
+  --type-paragraph-weight: var(--type-role-body-weight);
+  --type-paragraph-line-height: var(--type-role-body-line);
+  --type-paragraph-letter-spacing: var(--type-role-body-track);
+  --type-paragraph-color: var(--text-primary);
+  --type-small-weight: var(--type-role-label-weight);
+  --type-small-line-height: var(--type-role-label-line);
+  --type-small-letter-spacing: var(--type-role-label-track);
+  --type-small-color: var(--text-secondary);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+html {
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  transition: var(--theme-transition);
+}
+
+body {
+  font-family: var(--font-sans);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-block-size: 100dvb;
+  width: 100%;
+  overflow-x: hidden;
+  background-color: var(--bg-canvas);
+  transition: var(--theme-transition);
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+}
+
+h1 {
+  font-family: var(--font-h1, var(--font-display));
+  font-size: var(--step-h1);
+  font-weight: var(--type-h1-weight);
+  line-height: var(--type-h1-line-height);
+  letter-spacing: var(--type-h1-letter-spacing);
+  color: var(--type-h1-color);
+}
+
+h2 {
+  font-family: var(--font-h2, var(--font-display));
+  font-size: var(--step-h2);
+  font-weight: var(--type-h2-weight);
+  line-height: var(--type-h2-line-height);
+  letter-spacing: var(--type-h2-letter-spacing);
+  color: var(--type-h2-color);
+}
+
+h3 {
+  font-family: var(--font-h3, var(--font-display));
+  font-size: var(--step-h3);
+  font-weight: var(--type-h3-weight);
+  line-height: var(--type-h3-line-height);
+  letter-spacing: var(--type-h3-letter-spacing);
+  color: var(--type-h3-color);
+}
+
+h4 {
+  font-family: var(--font-h4, var(--font-display));
+  font-size: var(--step-h4);
+  font-weight: var(--type-h4-weight);
+  line-height: var(--type-h4-line-height);
+  letter-spacing: var(--type-h4-letter-spacing);
+  color: var(--type-h4-color);
+}
+
+h5 {
+  font-family: var(--font-h5, var(--font-display));
+  font-size: var(--step-h5);
+  font-weight: var(--type-h5-weight);
+  line-height: var(--type-h5-line-height);
+  letter-spacing: var(--type-h5-letter-spacing);
+  color: var(--type-h5-color);
+}
+
+h6 {
+  font-family: var(--font-h6, var(--font-display));
+  font-size: var(--step-h6);
+  font-weight: var(--type-h6-weight);
+  line-height: var(--type-h6-line-height);
+  letter-spacing: var(--type-h6-letter-spacing);
+  color: var(--type-h6-color);
+}
+
+p {
+  font-family: var(--font-body);
+  font-size: var(--step-body);
+  font-weight: var(--type-paragraph-weight);
+  line-height: var(--type-paragraph-line-height);
+  letter-spacing: var(--type-paragraph-letter-spacing);
+  color: var(--type-paragraph-color);
+  margin-bottom: 1.5em;
+}
+
+small {
+  font-size: var(--step-small);
+  font-weight: var(--type-small-weight);
+  line-height: var(--type-small-line-height);
+  letter-spacing: var(--type-small-letter-spacing);
+  color: var(--type-small-color);
+}
+
+a {
+  color: var(--link-color);
+  text-decoration: var(--link-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--link-hover-color);
+  text-decoration: var(--link-hover-underline);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  border-radius: var(--radius-base);
+}
+
+button {
+  font-family: var(--font-ui);
+}
+
+input,
+select,
+textarea {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  font-size: max(16px, 1rem);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --page-gutter: 18px;
+  }
+}

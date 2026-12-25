@@ -1446,16 +1446,6 @@
     font-family: Arial, Roboto, sans-serif;
 }
 
-:root[data-theme="dark"] .newsletter-sender .gmail-preview {
-    --gmail-bg: #111318;
-    --gmail-search-bg: #2d3035;
-    --gmail-row-bg: #202124;
-    --gmail-text: #e8eaed;
-    --gmail-muted: #bdc1c6;
-    --gmail-icon: #9aa0a6;
-    --gmail-border: #3c4043;
-}
-
 .newsletter-sender .gmail-topbar,
 .newsletter-sender .gmail-toolbar,
 .newsletter-sender .gmail-message-row {
@@ -6461,7 +6451,6 @@
 }
 
 [data-theme="light"] .newsletter-sender button.btn.pri:hover:not(:disabled),
-[data-theme="dark"] .newsletter-sender button.btn.pri:hover:not(:disabled),
 .newsletter-sender button.btn.pri:hover:not(:disabled),
 .newsletter-sender .btn.pri:hover:not(:disabled) {
     background: var(--ui-inverse-hover-bg, var(--text-primary));

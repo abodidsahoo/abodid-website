@@ -465,6 +465,13 @@ export function parseFilters(search = "") {
   return selected;
 }
 
+export function isVideoMediaUrl(value) {
+  if (typeof value !== "string") return false;
+  const url = value.trim();
+  if (!url) return false;
+  return /\.(?:mp4|webm|mov|ogg)(?:[?#]|$)/i.test(url) || url.includes("/video-clips/");
+}
+
 export function toSavePayload(draft) {
   return {
     ...draft,

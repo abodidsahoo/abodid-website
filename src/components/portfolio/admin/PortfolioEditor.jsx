@@ -14,6 +14,7 @@ import {
 import {
   BLOCK_LABELS,
   createEmptyBlock,
+  isVideoMediaUrl,
   markCollaboratorsPublished,
   normalizeTaxonomyTerm,
   slugify,
@@ -655,7 +656,7 @@ function PortfolioEditorContent({ projectId }) {
                   filledLabel="Replace the project cover (image or video)"
                 />
                 {draft.coverUrl ? (
-                  (typeof draft.coverUrl === "string" && (draft.coverUrl.endsWith(".mp4") || draft.coverUrl.endsWith(".webm") || draft.coverUrl.endsWith(".mov") || draft.coverUrl.includes("/video-clips/"))) ? (
+                  isVideoMediaUrl(draft.coverUrl) ? (
                     <video className="editor-cover-preview" src={draft.coverUrl} controls autoPlay muted loop playsInline />
                   ) : (
                     <img className="editor-cover-preview" src={draft.coverUrl} alt={draft.coverAlt || ""} style={{ objectPosition: `${draft.coverFocalX ?? 50}% ${draft.coverFocalY ?? 50}%` }} />

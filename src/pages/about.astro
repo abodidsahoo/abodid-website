@@ -81,7 +81,7 @@ const education = [
 
 const recognitions = [
   {
-    institution: "The Apple Scholarship",
+    institution: "The Apple Scholarship (RCA)",
     highlight: "Full Tuition Scholarship",
     detail:
       "Awarded a competitive, fully funded scholarship by Apple Inc. to pursue postgraduate studies in Digital Direction at the Royal College of Art, London.",
@@ -96,7 +96,7 @@ const recognitions = [
   },
   {
     institution: "British Sociological Association (BSA)",
-    highlight: "Session Chair · Research Roundtable",
+    highlight: "Session Chair and Presenter",
     detail:
       "Chaired sessions attended by 200+ delegates; presented research posters and roundtable sessions on digital culture and media sociology.",
     surface: "orange",
@@ -196,8 +196,8 @@ const additionalClients = [
           <p class="about-eyebrow">London & Bengaluru</p>
 
           <p class="about-hero-statement">
-            I turn research, archives, and emerging technology into participatory
-            experiences that help people connect.
+            I turn research, archives, and emerging technology into
+            participatory experiences that help people connect.
           </p>
 
           <div class="about-actions-row">
@@ -238,11 +238,13 @@ const additionalClients = [
           </h2>
           <p class="about-manifesto-text">
             With a medium-agnostic approach, I start with the reason for why the
-            project needs to exist and then figure out the medium which works best
-            for the most effective creative expression.
+            project needs to exist and then figure out the medium which works
+            best for the most effective creative expression.
           </p>
           <div class="about-actions-row about-manifesto-actions">
-            <TextLink class="about-action" href="/manifesto">Read full manifesto</TextLink>
+            <TextLink class="about-action" href="/manifesto">
+              Read full manifesto
+            </TextLink>
           </div>
         </div>
       </section>
@@ -266,120 +268,117 @@ const additionalClients = [
         </header>
 
         <div class="about-offerings-grid">
-          {
-            offerings.map((item, idx) => (
-              <article
-                class="about-offering-card"
-                data-pop-surface={["pink", "blue", "yellow", "lime"][idx]}
-              >
-                <div class="about-offering-card__top">
-                  <span class="about-offering-card__num">{item.number}</span>
-                  <h3>{item.title}</h3>
+          {offerings.map((item, idx) => (
+            <article
+              class="about-offering-card"
+              data-pop-surface={["pink", "blue", "yellow", "lime"][idx]}
+            >
+              <div class="about-offering-card__top">
+                <span class="about-offering-card__num">{item.number}</span>
+                <h3>{item.title}</h3>
+              </div>
+              <p class="about-offering-card__desc">{item.description}</p>
+              <dl class="about-offering-card__footer">
+                <div>
+                  <dt>Reference / Proof:</dt>
+                  <dd>{item.highlight}</dd>
                 </div>
-                <p class="about-offering-card__desc">{item.description}</p>
-                <dl class="about-offering-card__footer">
-                  <div>
-                    <dt>Reference / Proof:</dt>
-                    <dd>{item.highlight}</dd>
-                  </div>
-                </dl>
-              </article>
-            ))
-          }
+              </dl>
+            </article>
+          ))}
         </div>
       </section>
 
       <!-- 4. Education & Academic Background -->
       <section class="about-credentials" aria-labelledby="education-heading">
         <header class="about-credentials__header">
-          <p class="about-eyebrow">
-            Academic Background · Alma Maters
-          </p>
+          <p class="about-eyebrow">Academic Background · Alma Maters</p>
           <h2 id="education-heading" class="about-credentials__title">
             Education
           </h2>
         </header>
 
         <div class="about-credentials-grid">
-          {
-            education.map((cred) => (
-              <article class="about-credential-card" data-pop-surface={cred.surface}>
-                <div class="about-credential-card__top">
-                  <span class="about-credential-card__tag">{cred.highlight}</span>
-                  <h3 class="about-credential-card__title">{cred.institution}</h3>
-                </div>
-                <p class="about-credential-card__detail">{cred.detail}</p>
-              </article>
-            ))
-          }
+          {education.map((cred) => (
+            <article
+              class="about-credential-card"
+              data-pop-surface={cred.surface}
+            >
+              <div class="about-credential-card__top">
+                <span class="about-credential-card__tag">{cred.highlight}</span>
+                <h3 class="about-credential-card__title">{cred.institution}</h3>
+              </div>
+              <p class="about-credential-card__detail">{cred.detail}</p>
+            </article>
+          ))}
         </div>
       </section>
 
       <!-- 5. Recognition & Awards -->
       <section class="about-credentials" aria-labelledby="recognition-heading">
         <header class="about-credentials__header">
-          <p class="about-eyebrow">
-            Honors, Fellowships & Press
-          </p>
+          <p class="about-eyebrow">Honors, Fellowships & Press</p>
           <h2 id="recognition-heading" class="about-credentials__title">
             Recognition & Awards
           </h2>
         </header>
 
         <div class="about-credentials-grid">
-          {
-            recognitions.map((item) => (
-              <article class="about-credential-card" data-pop-surface={item.surface}>
-                <div class="about-credential-card__top">
-                  <span class="about-credential-card__tag">{item.highlight}</span>
-                  <h3 class="about-credential-card__title">{item.institution}</h3>
-                </div>
-                <p class="about-credential-card__detail">{item.detail}</p>
-              </article>
-            ))
-          }
+          {recognitions.map((item) => (
+            <article
+              class="about-credential-card"
+              data-pop-surface={item.surface}
+            >
+              <div class="about-credential-card__top">
+                <span class="about-credential-card__tag">{item.highlight}</span>
+                <h3 class="about-credential-card__title">{item.institution}</h3>
+              </div>
+              <p class="about-credential-card__detail">{item.detail}</p>
+            </article>
+          ))}
         </div>
       </section>
 
       <!-- 6. Selected Clients & Venues -->
       <section class="about-credentials" aria-labelledby="clients-heading">
         <header class="about-credentials__header">
-          <p class="about-eyebrow">
-            Commissions, Venues & Brands
-          </p>
+          <p class="about-eyebrow">Commissions, Venues & Brands</p>
           <h2 id="clients-heading" class="about-credentials__title">
             Selected Clients
           </h2>
         </header>
 
         <div class="about-credentials-grid">
-          {
-            selectedClients.map((client) => (
-              <article class="about-credential-card" data-pop-surface={client.surface}>
-                <div class="about-credential-card__top">
-                  <span class="about-credential-card__tag">{client.role}</span>
-                  <h3 class="about-credential-card__title">{client.name}</h3>
-                </div>
-                <p class="about-credential-card__detail">{client.detail}</p>
-              </article>
-            ))
-          }
+          {selectedClients.map((client) => (
+            <article
+              class="about-credential-card"
+              data-pop-surface={client.surface}
+            >
+              <div class="about-credential-card__top">
+                <span class="about-credential-card__tag">{client.role}</span>
+                <h3 class="about-credential-card__title">{client.name}</h3>
+              </div>
+              <p class="about-credential-card__detail">{client.detail}</p>
+            </article>
+          ))}
         </div>
 
         <div class="about-client-list">
           <p class="about-eyebrow">Additional Collaborations & Features</p>
           <ul role="list">
-            {
-              additionalClients.map((brand) => (
-                <li>{brand}</li>
-              ))
-            }
+            {additionalClients.map((brand) => (
+              <li>{brand}</li>
+            ))}
           </ul>
         </div>
       </section>
 
       <!-- 7. Collaborate / Action Panel -->
-      <section class="about-cta-panel" data-pop-surface="pink" aria-labelledby="cta-heading">
+      <section
+        class="about-cta-panel"
+        data-pop-surface="pink"
+        aria-labelledby="cta-heading"
+      >
         <div class="about-cta-panel__copy">
           <p class="about-eyebrow">Reviewer & Collaborator Direct Line</p>
           <h2 id="cta-heading" class="about-cta-panel__title">
@@ -390,7 +389,9 @@ const additionalClients = [
             research prototypes, and brand films worldwide.
           </p>
           <div class="about-actions-row">
-            <TextLink class="about-action" href="/#enquiry">Start a project</TextLink>
+            <TextLink class="about-action" href="/#enquiry">
+              Start a project
+            </TextLink>
             <TextLink
               class="about-action"
               href={CV_DOWNLOAD_URL}
@@ -484,7 +485,9 @@ const additionalClients = [
       gap: 1.25rem;
     }
 
-    .about-hero-card .about-eyebrow { margin: 0; }
+    .about-hero-card .about-eyebrow {
+      margin: 0;
+    }
 
     .about-hero-statement {
       max-inline-size: var(--type-measure-lead);
@@ -556,7 +559,9 @@ const additionalClients = [
     }
 
     .about-manifesto-quote,
-    .about-cta-panel__title { margin-block-end: 1.2rem; }
+    .about-cta-panel__title {
+      margin-block-end: 1.2rem;
+    }
 
     .about-manifesto-text,
     .about-offering-card__desc,
@@ -573,10 +578,14 @@ const additionalClients = [
     }
 
     .about-manifesto-actions,
-    .about-cta-panel .about-actions-row { margin-block-start: 1.15rem; }
+    .about-cta-panel .about-actions-row {
+      margin-block-start: 1.15rem;
+    }
 
     .about-panel__header,
-    .about-credentials__header { margin-block-end: 2rem; }
+    .about-credentials__header {
+      margin-block-end: 2rem;
+    }
 
     .about-panel__header {
       display: flex;
@@ -586,7 +595,10 @@ const additionalClients = [
       gap: 1.25rem 2rem;
     }
 
-    .about-panel__header > div { flex: 1 1 28rem; min-inline-size: 0; }
+    .about-panel__header > div {
+      flex: 1 1 28rem;
+      min-inline-size: 0;
+    }
 
     .about-offerings-grid,
     .about-credentials-grid {
@@ -629,7 +641,10 @@ const additionalClients = [
       border-block-start: 1px solid currentColor;
     }
 
-    .about-offering-card__footer dt { margin-block-end: 0.3rem; opacity: 0.85; }
+    .about-offering-card__footer dt {
+      margin-block-end: 0.3rem;
+      opacity: 0.85;
+    }
 
     .about-offering-card__footer dd {
       margin: 0;
@@ -656,9 +671,14 @@ const additionalClients = [
     }
 
     @media (max-width: 900px) {
-      .about-hero-grid { grid-template-columns: minmax(0, 1fr); }
+      .about-hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
       .about-hero-card,
-      .about-portrait-wrapper { grid-column: auto; grid-row: auto; }
+      .about-portrait-wrapper {
+        grid-column: auto;
+        grid-row: auto;
+      }
     }
 
     @container about-hero (inline-size < 37.5rem) {

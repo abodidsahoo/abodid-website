@@ -6,6 +6,7 @@ import {
   createEmptyCollaborator,
   createEmptyBlock,
   getPortfolioBlockSummary,
+  isVideoMediaUrl,
   makeStorageFilename,
   markCollaboratorsPublished,
   matchesStrictAnd,
@@ -206,4 +207,16 @@ test("revision history keeps the current live revision first and includes archiv
     orderPortfolioRevisionHistory(revisions, "current-v2").map((revision) => revision.id),
     ["current-v2", "archived-v3", "archived-v1"],
   );
+});
+
+test("isVideoMediaUrl identifies direct video covers and ignores images", () => {
+  assert.equal(isVideoMediaUrl("https://assets.abodid.com/videos/landing-page/sequence-room.mp4"), true);
+  assert.equal(isVideoMediaUrl("https://example.com/CLIP.WEBM?token=abc"), true);
+  assert.equal(isVideoMediaUrl("https://example.com/preview.mov#t=1"), true);
+  assert.equal(isVideoMediaUrl("https://example.com/preview.ogg"), true);
+  assert.equal(isVideoMediaUrl("https://example.com/video-clips/demo"), true);
+  assert.equal(isVideoMediaUrl("https://assets.abodid.com/photos/cover.webp"), false);
+  assert.equal(isVideoMediaUrl("https://example.com/animated.gif"), false);
+  assert.equal(isVideoMediaUrl(""), false);
+  assert.equal(isVideoMediaUrl(null), false);
 });

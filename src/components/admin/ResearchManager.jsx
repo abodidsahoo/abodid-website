@@ -166,7 +166,7 @@ function TagEditor({ values, onChange }) {
   );
 }
 
-function ResearchRow({ project, position, disabled, updating, onEdit, onSetExposure }) {
+function ResearchRow({ project, disabled, updating, onEdit, onSetExposure }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: project.id, disabled });
   const status = getStatus(project);
   const isHidden = !project.visible;
@@ -209,9 +209,6 @@ function ResearchRow({ project, position, disabled, updating, onEdit, onSetExpos
 
       <footer className="research-card-bottomline">
         <div className="research-card-left-group">
-          <span className="research-card-num-circle" title={`Sequence #${position + 1}`} aria-label={`Project sequence #${position + 1}`}>
-            {position + 1}
-          </span>
           <button
             type="button"
             className="research-card-edit-action-btn"
@@ -642,7 +639,7 @@ export default function ResearchManager() {
   if (form) {
     return (
       <div className="portfolio-admin-page research-admin-page is-embedded is-editor-mode" aria-labelledby="research-editor-title">
-        {/* Pop Editorial Header Card */}
+        {/* Research Editor Header */}
         <header className="portfolio-admin-list-header research-editor-header">
           <div className="research-editor-header-nav">
             <button type="button" className="admin-back-button" onClick={handleBackClick}>
@@ -997,7 +994,7 @@ export default function ResearchManager() {
             {loading ? <div className="admin-loading"><LoaderCircle size={17} className="research-spin" /> Loading research projects…</div> : (
               <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleProjectDragEnd}>
                 <SortableContext items={filtered.map((project) => project.id)} strategy={rectSortingStrategy}>
-                  <div className="research-admin-grid">{filtered.map((project, index) => <ResearchRow key={project.id} project={project} position={index} disabled={orderingDisabled} updating={updatingProjectId === project.id} onEdit={editProject} onSetExposure={setProjectExposure} />)}</div>
+                  <div className="research-admin-grid">{filtered.map((project) => <ResearchRow key={project.id} project={project} disabled={orderingDisabled} updating={updatingProjectId === project.id} onEdit={editProject} onSetExposure={setProjectExposure} />)}</div>
                 </SortableContext>
               </DndContext>
             )}

@@ -121,9 +121,14 @@ describe('Opportunity Assistant Core Functionality', () => {
             expect(isOpportunityAttention(opportunity({ deadline_at: '2026-10-02T00:00:00.000Z' }), now)).toBe(false);
         });
 
-        it('includes high priorities while excluding applied items', () => {
+        it('includes high priorities while excluding applied and expired items', () => {
             expect(isOpportunityAttention(opportunity({ is_high_priority: true }), now)).toBe(true);
             expect(isOpportunityAttention(opportunity({ is_high_priority: true, status: 'applied' }), now)).toBe(false);
+            expect(isOpportunityAttention(opportunity({
+                is_high_priority: true,
+                source_url: 'https://example.com/expired',
+                deadline_at: '2026-09-23T00:00:00.000Z',
+            }), now)).toBe(false);
         });
 
         it('identifies passed dates while preserving rolling and undated opportunities', () => {
@@ -144,12 +149,14 @@ describe('Opportunity Assistant Core Functionality', () => {
             expect(isOutstandingDirectTask({ ...directTask, source_url: 'https://example.com/open-call' })).toBe(false);
         });
 
-        it('puts the nearest high-priority work first', () => {
+        it('puts the nearest high-priority work first and upcoming deadlines ahead of undated priorities', () => {
             const selected = selectAttentionOpportunities([
+                opportunity({ id: 'undated-priority', is_high_priority: true }),
+                opportunity({ id: 'expired-priority', is_high_priority: true, source_url: 'https://example.com/old', deadline_at: '2026-09-20T00:00:00.000Z' }),
                 opportunity({ id: 'standard-soon', deadline_at: '2026-09-26T00:00:00.000Z' }),
                 opportunity({ id: 'priority-soon', is_high_priority: true, deadline_at: '2026-09-25T00:00:00.000Z' }),
             ], now);
-            expect(selected.map((item) => item.id)).toEqual(['priority-soon', 'standard-soon']);
+            expect(selected.map((item) => item.id)).toEqual(['priority-soon', 'standard-soon', 'undated-priority']);
         });
 
         it('ranks reviewing work ahead of already applied items', () => {

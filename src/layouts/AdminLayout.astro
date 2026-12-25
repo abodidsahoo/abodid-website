@@ -1,16 +1,14 @@
 ---
-import '../styles/global.css';
+import '../styles/admin-base.css';
 import '../styles/admin-global.css';
 import '../styles/admin-design-tokens.css';
 const { title, fullWidth = false } = Astro.props;
 const pagePath = Astro.url.pathname;
-import DesignTokenRuntime from "../components/DesignTokenRuntime.astro";
 import RouteLoadingOverlay from "../components/RouteLoadingOverlay.astro";
 ---
 
-<html lang="en" class="admin-document">
+<html lang="en" class="admin-document" data-theme="light">
   <head>
-    <DesignTokenRuntime />
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -18,6 +16,7 @@ import RouteLoadingOverlay from "../components/RouteLoadingOverlay.astro";
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f5f0e6" />
+    <meta name="color-scheme" content="light" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -26,28 +25,6 @@ import RouteLoadingOverlay from "../components/RouteLoadingOverlay.astro";
     <meta name="generator" content={Astro.generator} />
     <meta name="robots" content="noindex, nofollow" />
     <title>{title} | Admin</title>
-    <script is:inline>
-      (function () {
-        const prefersLight =
-          window.matchMedia &&
-          window.matchMedia("(prefers-color-scheme: light)").matches;
-
-        let nextTheme = prefersLight ? "light" : "dark";
-        try {
-          const savedTheme = localStorage.getItem("theme");
-          if (savedTheme === "light" || savedTheme === "dark") {
-            nextTheme = savedTheme;
-          } else {
-            localStorage.setItem("theme", nextTheme);
-          }
-        } catch (_error) {
-          // no-op
-        }
-
-        document.documentElement.setAttribute("data-theme", nextTheme);
-        document.documentElement.style.colorScheme = nextTheme;
-      })();
-    </script>
     <RouteLoadingOverlay />
   </head>
   <body data-page-path={pagePath}>
@@ -58,6 +35,9 @@ import RouteLoadingOverlay from "../components/RouteLoadingOverlay.astro";
 </html>
 
 <style define:vars={{ padding: fullWidth ? '0' : '2rem', maxWidth: fullWidth ? '100%' : 'var(--max-width)' }}>
+  html.admin-document {
+    color-scheme: light;
+  }
   html.admin-document,
   body {
     background-color: var(--bg-color);

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { adminLoginHref } from '../../lib/adminAuthRoutes';
 import {
@@ -6,6 +6,7 @@ import {
     pickNewsletterMedia,
 } from '../../lib/newsletter/media.js';
 import { prefetchNetworkIntelligence } from '../../lib/network/prefetch.js';
+import { clearPhotoStoryCache } from '../../lib/services/photoStoriesCache';
 import UserList from './UserList';
 import OpportunityAdminHub from './OpportunityAdminHub';
 import BrandManager from './BrandManager';
@@ -93,10 +94,10 @@ const NAV_GROUPS = [
             { id: 'photography', label: 'Photography', icon: Camera },
             { id: 'photo_stories', label: 'Photo Stories', icon: FileText },
             { id: 'films', label: 'Films', icon: Clapperboard },
-            { id: 'blog', label: 'Blog / Writing', icon: PenLine },
+            { id: 'blog', label: 'Blog', icon: PenLine },
             { id: 'research', label: 'Research', icon: FlaskConical },
             { id: 'lab_experiments', label: 'Lab', icon: FlaskConical },
-            { id: 'media_mentions', label: 'Press & Mentions', icon: Newspaper },
+            { id: 'media_mentions', label: 'Press', icon: Newspaper },
         ],
     },
     {
@@ -242,6 +243,8 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
     const moodboardFileInputRef = useRef(null);
     const authorizedUserIdRef = useRef(null);
     const signOutDestinationRef = useRef(null);
+    const allOpportunitiesRef = useRef([]);
+    const lastOpportunityFetchRef = useRef(0);
     const opportunityDragRef = useRef({
         active: false,
         pointerId: null,
@@ -357,6 +360,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
             const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
                 if (event === 'SIGNED_OUT') {
                     authorizedUserIdRef.current = null;
+                    clearPhotoStoryCache();
                     setSession(null);
                     window.location.href = signOutDestinationRef.current || '/admin/login';
                 } else if (nextSession?.user?.id === authorizedUserIdRef.current) {
@@ -432,46 +436,86 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
         };
     }, [session?.access_token]);
 
-    useEffect(() => {
+    const applyOpportunityFocus = useCallback((opportunities) => {
+        allOpportunitiesRef.current = opportunities;
+        const attentionItems = selectAttentionOpportunities(opportunities, Date.now());
+        setOpportunityFocus({
+            items: attentionItems.slice(0, 8),
+            total: attentionItems.length,
+            loading: false,
+            error: '',
+        });
+    }, []);
+
+    const authorizedOpportunityFetch = useCallback(async (url, options = {}) => {
         const accessToken = session?.access_token;
-        if (!accessToken || activeSection !== 'dashboard') return undefined;
+        if (!accessToken) {
+            throw new Error('Sign in required.');
+        }
 
-        const controller = new AbortController();
-        setOpportunityFocus((current) => ({ ...current, loading: true, error: '' }));
+        const send = (token) => fetch(url, {
+            ...options,
+            cache: 'no-store',
+            headers: {
+                ...(options.headers || {}),
+                Authorization: `Bearer ${token}`,
+            },
+        });
 
-        const loadOpportunityFocus = async () => {
-            const requestOpportunities = (token) => fetch(`/api/opportunities?refresh=${Date.now()}`, {
-                cache: 'no-store',
-                headers: { Authorization: `Bearer ${token}` },
-                signal: controller.signal,
+        let response = await send(accessToken);
+        if (response.status === 401) {
+            const { data, error: refreshError } = await supabase.auth.refreshSession();
+            const refreshedToken = data?.session?.access_token;
+            if (!refreshError && refreshedToken) {
+                response = await send(refreshedToken);
+            }
+        }
+        return response;
+    }, [session?.access_token]);
+
+    const loadOpportunityFocus = useCallback(async ({ silent = false, signal } = {}) => {
+        if (!session?.access_token) return;
+        lastOpportunityFetchRef.current = Date.now();
+        if (!silent) {
+            setOpportunityFocus((current) => ({ ...current, loading: true, error: '' }));
+        }
+
+        try {
+            const response = await authorizedOpportunityFetch(`/api/opportunities?refresh=${Date.now()}`, {
+                signal,
             });
-
-            try {
-                let response = await requestOpportunities(accessToken);
-                if (response.status === 401) {
-                    const { data, error: refreshError } = await supabase.auth.refreshSession();
-                    const refreshedToken = data?.session?.access_token;
-                    if (!refreshError && refreshedToken) response = await requestOpportunities(refreshedToken);
-                }
-
-                const payload = await response.json().catch(() => ({}));
-                if (!response.ok) throw new Error(payload.error || 'Could not load opportunities.');
-                const attentionItems = selectAttentionOpportunities(payload.opportunities || [], Date.now());
-                setOpportunityFocus({
-                    items: attentionItems.slice(0, 8),
-                    total: attentionItems.length,
-                    loading: false,
-                    error: '',
-                });
-            } catch (error) {
-                if (error.name === 'AbortError') return;
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.error || 'Could not load opportunities.');
+            applyOpportunityFocus(payload.opportunities || []);
+        } catch (error) {
+            if (error.name === 'AbortError') return;
+            if (!silent) {
                 setOpportunityFocus({ items: [], total: 0, loading: false, error: error.message });
             }
+        }
+    }, [applyOpportunityFocus, authorizedOpportunityFetch, session?.access_token]);
+
+    useEffect(() => {
+        if (!session?.access_token || activeSection !== 'dashboard') return undefined;
+
+        const controller = new AbortController();
+        void loadOpportunityFocus({ signal: controller.signal });
+
+        const refreshIfStale = () => {
+            if (document.visibilityState === 'hidden') return;
+            if (Date.now() - lastOpportunityFetchRef.current < 5000) return;
+            void loadOpportunityFocus({ silent: true, signal: controller.signal });
         };
 
-        void loadOpportunityFocus();
-        return () => controller.abort();
-    }, [activeSection, session?.access_token]);
+        window.addEventListener('focus', refreshIfStale);
+        document.addEventListener('visibilitychange', refreshIfStale);
+
+        return () => {
+            window.removeEventListener('focus', refreshIfStale);
+            document.removeEventListener('visibilitychange', refreshIfStale);
+            controller.abort();
+        };
+    }, [activeSection, loadOpportunityFocus, session?.access_token]);
 
     useEffect(() => {
         const accessToken = session?.access_token;
@@ -874,7 +918,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
             </aside>
 
             {/* Main Content Area */}
-            <main className={`main-content ${activeSection === 'dashboard' ? 'dashboard-main' : ''} ${activeSection === 'analytics' ? 'analytics-main' : ''} ${activeSection === 'feedback' || activeSection === 'analytics' || activeSection === 'reading_digest' || activeSection === 'network_intelligence' || activeSection === 'portfolio_projects' || activeSection === 'lab_experiments' || activeSection === 'media_mentions' || activeSection === 'home_cards' || activeSection === 'design_system' || activeSection === 'xr_showcase' || activeSection === 'hub_resources' || activeSection === 'media_library' || activeSection === 'instagram' || activeSection === 'opportunities' || activeSection === 'users' || activeSection === 'brands' || activeSection === 'photography' || activeSection === 'photo_stories' || activeSection === 'moodboard_items' || activeSection === 'films' || activeSection === 'blog' || activeSection === 'research' || activeSection === 'newsletter' || activeSection === 'page_metadata' ? 'admin-page-main' : ''}`}>
+            <main className={`main-content ${activeSection === 'dashboard' ? 'dashboard-main' : ''} ${activeSection === 'analytics' ? 'analytics-main' : ''} ${activeSection === 'photo_stories' ? 'photo-stories-main' : ''} ${activeSection === 'feedback' || activeSection === 'analytics' || activeSection === 'reading_digest' || activeSection === 'network_intelligence' || activeSection === 'portfolio_projects' || activeSection === 'lab_experiments' || activeSection === 'media_mentions' || activeSection === 'home_cards' || activeSection === 'design_system' || activeSection === 'xr_showcase' || activeSection === 'hub_resources' || activeSection === 'media_library' || activeSection === 'instagram' || activeSection === 'opportunities' || activeSection === 'users' || activeSection === 'brands' || activeSection === 'photography' || activeSection === 'photo_stories' || activeSection === 'moodboard_items' || activeSection === 'films' || activeSection === 'blog' || activeSection === 'research' || activeSection === 'newsletter' || activeSection === 'page_metadata' ? 'admin-page-main' : ''}`}>
                 <div className="mobile-studio-bar">
                     <button
                         type="button"
@@ -1187,7 +1231,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
 
                     {activeSection === 'photo_stories' && (
                         <SectionErrorBoundary>
-                            <PhotoStoryManager />
+                            <PhotoStoryManager userId={session?.user?.id} />
                         </SectionErrorBoundary>
                     )}
 
@@ -1237,65 +1281,93 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                 </div>
             </main>
 
-            {selectedOpportunity && (
-                <div className="opportunity-modal-host">
-                    <OpportunityDetailModal
-                        opportunity={selectedOpportunity}
-                        isOpen={true}
-                        isAuthenticated={Boolean(session)}
-                        onClose={() => setSelectedOpportunity(null)}
-                        onUpdateStatus={async (id, status) => {
-                            try {
-                                await fetch(`/api/opportunities/${id}`, {
+            {selectedOpportunity && (() => {
+                const selectedFocusIndex = opportunityFocus.items.findIndex((item) => item.id === selectedOpportunity.id);
+                const canNavigateFocus = selectedFocusIndex >= 0 && opportunityFocus.items.length > 1;
+                const replaceOpportunity = (updated) => {
+                    if (!updated?.id) return;
+                    const nextList = allOpportunitiesRef.current.some((item) => item.id === updated.id)
+                        ? allOpportunitiesRef.current.map((item) => (item.id === updated.id ? updated : item))
+                        : [...allOpportunitiesRef.current, updated];
+                    applyOpportunityFocus(nextList);
+                    setSelectedOpportunity((prev) => (prev?.id === updated.id ? updated : prev));
+                };
+
+                return (
+                    <div className="opportunity-modal-host">
+                        <OpportunityDetailModal
+                            opportunity={selectedOpportunity}
+                            isOpen={true}
+                            isAuthenticated={Boolean(session)}
+                            onClose={() => setSelectedOpportunity(null)}
+                            onUpdateStatus={async (id, status) => {
+                                try {
+                                    const response = await authorizedOpportunityFetch(`/api/opportunities/${id}`, {
+                                        method: 'PATCH',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ status }),
+                                    });
+                                    const payload = await response.json().catch(() => ({}));
+                                    if (!response.ok || !payload.opportunity) {
+                                        throw new Error(payload.error || 'Could not update status.');
+                                    }
+                                    replaceOpportunity(payload.opportunity);
+                                } catch (e) {
+                                    console.error('Failed to update status:', e);
+                                }
+                            }}
+                            onUpdateDeadline={async (id, deadline) => {
+                                const response = await authorizedOpportunityFetch(`/api/opportunities/${id}`, {
                                     method: 'PATCH',
                                     headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ status }),
+                                    body: JSON.stringify({ deadline }),
                                 });
-                                setSelectedOpportunity((prev) => (prev ? { ...prev, status } : null));
-                                setOpportunityFocus((prev) => ({
-                                    ...prev,
-                                    items: prev.items.map((item) => (item.id === id ? { ...item, status } : item)),
-                                }));
-                            } catch (e) {
-                                console.error('Failed to update status:', e);
-                            }
-                        }}
-                        onEdit={() => {}}
-                        onReExtract={async (id) => {
-                            try {
-                                await fetch(`/api/opportunities/${id}/reextract`, { method: 'POST' });
-                            } catch (e) {
-                                console.error('Failed to re-extract:', e);
-                            }
-                        }}
-                        onDelete={async (id) => {
-                            try {
-                                await fetch(`/api/opportunities/${id}`, { method: 'DELETE' });
+                                const payload = await response.json().catch(() => ({}));
+                                if (!response.ok || !payload.opportunity) {
+                                    throw new Error(payload.error || 'Deadline could not be saved.');
+                                }
+                                replaceOpportunity(payload.opportunity);
+                            }}
+                            onEdit={() => {}}
+                            onReExtract={async (id) => {
+                                try {
+                                    const response = await authorizedOpportunityFetch(`/api/opportunities/${id}/re-extract`, {
+                                        method: 'POST',
+                                    });
+                                    const payload = await response.json().catch(() => ({}));
+                                    if (!response.ok || !payload.opportunity) {
+                                        throw new Error(payload.error || 'Could not re-extract opportunity.');
+                                    }
+                                    replaceOpportunity(payload.opportunity);
+                                } catch (e) {
+                                    console.error('Failed to re-extract:', e);
+                                }
+                            }}
+                            onDelete={async (id) => {
+                                const response = await authorizedOpportunityFetch(`/api/opportunities/${id}`, {
+                                    method: 'DELETE',
+                                });
+                                if (!response.ok) {
+                                    const payload = await response.json().catch(() => ({}));
+                                    throw new Error(payload.error || 'Could not delete opportunity.');
+                                }
+                                applyOpportunityFocus(allOpportunitiesRef.current.filter((item) => item.id !== id));
                                 setSelectedOpportunity(null);
-                                setOpportunityFocus((prev) => ({
-                                    ...prev,
-                                    items: prev.items.filter((item) => item.id !== id),
-                                    total: Math.max(0, prev.total - 1),
-                                }));
-                            } catch (e) {
-                                console.error('Failed to delete opportunity:', e);
-                            }
-                        }}
-                        onNavigateNext={() => {
-                            const currentIndex = opportunityFocus.items.findIndex((item) => item.id === selectedOpportunity.id);
-                            const nextIndex = (currentIndex + 1) % opportunityFocus.items.length;
-                            setSelectedOpportunity(opportunityFocus.items[nextIndex]);
-                        }}
-                        onNavigatePrev={() => {
-                            const currentIndex = opportunityFocus.items.findIndex((item) => item.id === selectedOpportunity.id);
-                            const previousIndex = (currentIndex - 1 + opportunityFocus.items.length) % opportunityFocus.items.length;
-                            setSelectedOpportunity(opportunityFocus.items[previousIndex]);
-                        }}
-                        currentIndex={opportunityFocus.items.findIndex((item) => item.id === selectedOpportunity.id) + 1}
-                        totalCount={opportunityFocus.items.length}
-                    />
-                </div>
-            )}
+                            }}
+                            onNavigateNext={canNavigateFocus ? () => {
+                                const nextIndex = (selectedFocusIndex + 1) % opportunityFocus.items.length;
+                                setSelectedOpportunity(opportunityFocus.items[nextIndex]);
+                            } : undefined}
+                            onNavigatePrev={canNavigateFocus ? () => {
+                                const previousIndex = (selectedFocusIndex - 1 + opportunityFocus.items.length) % opportunityFocus.items.length;
+                                setSelectedOpportunity(opportunityFocus.items[previousIndex]);
+                            } : undefined}
+                            currentIndex={selectedFocusIndex >= 0 ? selectedFocusIndex + 1 : undefined}
+                            totalCount={selectedFocusIndex >= 0 ? opportunityFocus.items.length : undefined}
+                        />
+                    </div>
+                );
+            })()}
 
             <style>{`
                 :root {
@@ -1855,13 +1927,8 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                     border-color: color-mix(in srgb, var(--admin-cobalt) 28%, var(--border-subtle));
                     background: var(--admin-cobalt-soft); color: var(--admin-cobalt); font-weight: 690;
                 }
-                [data-theme="dark"] .nav-item.active {
-                    background: color-mix(in srgb, var(--admin-cobalt) 24%, var(--bg-surface));
-                    color: #aebcff;
-                }
-                .nav-item.active::before {
-                    content: ""; position: absolute; left: -0.8rem; top: 8px; bottom: 8px; width: 3px;
-                    border-radius: 0 3px 3px 0; background: var(--admin-cobalt);
+                @media (forced-colors: active) {
+                    .nav-item[aria-current="page"] { border-color: Highlight; }
                 }
                 .nav-icon { width: 18px; flex: 0 0 18px; color: var(--text-tertiary); }
                 .nav-item.active .nav-icon { color: currentColor; }
@@ -1888,6 +1955,29 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                 .main-content.dashboard-main {
                     height: auto; min-height: 100vh; overflow: visible;
                     padding: 0 clamp(1.25rem, 3vw, 3rem) 4rem;
+                }
+                .main-content.admin-page-main.photo-stories-main,
+                .main-content.photo-stories-main {
+                    height: 100dvh;
+                    overflow: hidden;
+                    padding-top: 1.25rem;
+                    padding-bottom: 1.25rem;
+                    display: flex;
+                    flex-direction: column;
+                }
+                .main-content.photo-stories-main .content-body {
+                    flex: 1 1 auto;
+                    min-height: 0;
+                    display: flex;
+                    flex-direction: column;
+                }
+                @media (max-width: 1100px) {
+                    .main-content.admin-page-main.photo-stories-main,
+                    .main-content.photo-stories-main {
+                        height: auto;
+                        overflow: visible;
+                        padding-bottom: 2.5rem;
+                    }
                 }
                 .dashboard-main .content-body { height: auto; overflow: visible; }
                 .mobile-studio-bar { display: none; }
@@ -1957,9 +2047,6 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                     border-radius: 11px; background: var(--admin-cobalt-soft); color: var(--admin-cobalt);
                 }
                 .studio-card-icon.is-inverted { background: color-mix(in srgb, var(--color-surface) 14%, transparent); color: var(--color-primary-text); }
-                [data-theme="dark"] .studio-card-icon:not(.is-inverted) {
-                    background: color-mix(in srgb, var(--admin-cobalt) 24%, var(--bg-surface)); color: #aebcff;
-                }
                 .studio-card-copy { display: grid; gap: 0.42rem; margin-top: 0.1rem; }
                 .studio-card-copy > span {
                     max-width: 36ch; margin-top: 0; color: var(--text-secondary);

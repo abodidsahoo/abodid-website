@@ -13,7 +13,7 @@ export const GET: APIRoute = async ({ request }) => {
     const term = (url.searchParams.get('q') || '').trim();
     if (!term || term.length > 100) return jsonResponse({ error: 'Enter a search term up to 100 characters.' }, 400);
     try {
-        if (!url.searchParams.get('folder')) return jsonResponse(await readAllLibraryFiles(authorization.supabase, url.searchParams));
+        if (!url.searchParams.get('folder') || url.searchParams.get('view') === 'all') return jsonResponse(await readAllLibraryFiles(authorization.supabase, url.searchParams));
         const search = await searchR2Folder(url.searchParams.get('folder') || '', term);
         await assertVisibleLibraryFolder(authorization.supabase, search.config.bucket, search.folderPath);
         const catalogue = await loadLibraryCatalogue(authorization.supabase, search.config.bucket, search.files.map((file) => file.objectKey), search.folderPath, true);

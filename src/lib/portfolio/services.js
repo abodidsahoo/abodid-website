@@ -310,7 +310,7 @@ export async function listAdminProjects() {
         id: project.id,
         title: document.title || project.title,
         one_line_description: document.oneLineDescription || "",
-        cover_url: document.coverUrl || "",
+        cover_url: document.coverUrl || document.coverMedia?.url || "",
         updated_at: project.updated_at,
         work_in_progress: document.workInProgress === true,
         lock_version: project.lock_version ?? 0,

@@ -21,3 +21,10 @@ size and weight hierarchy in `DESIGN_SYSTEM.md`; do not introduce local type
 scales to make text fit. Adjust wrapping and layout instead. Run
 `npm run check:typography` after typography changes, and add new standard
 components to its coverage. Keep intentional art-directed exceptions documented.
+
+## Creator Studio navigation
+
+Do not add vertical left-edge indicator bars (such as `::before` accent strips
+or side `border-left` stripes) to active or selected navigation items in Creator
+Studio. Indicate the active item through surface, border, and font-weight
+changes paired with `aria-current="page"`.

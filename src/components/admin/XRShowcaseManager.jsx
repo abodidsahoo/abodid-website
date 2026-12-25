@@ -825,7 +825,7 @@ export default function XRShowcaseManager({ accessToken }) {
         .xr-admin-form label>span,.xr-admin-image-controls label>span { color: var(--text-secondary); font-size:.75rem; font-weight:750; }
         .xr-admin-form input,.xr-admin-form textarea,.xr-admin-form select,.xr-admin-tag-editor { width:100%; border: 1px solid var(--border-subtle); border-radius:8px; padding:.72rem .8rem; background: var(--bg-color); color: var(--text-primary); font:500 .9rem/1.4 var(--font-sans); box-sizing:border-box; }
         .xr-admin-form textarea { resize:vertical; }
-        .xr-admin-form input:focus,.xr-admin-form textarea:focus,.xr-admin-form select:focus,.xr-admin-tag-editor:focus-within { outline: 2px solid var(--border-focus); outline-offset:2px; }
+        .xr-admin-form input:focus,.xr-admin-form textarea:focus,.xr-admin-form select:focus,.xr-admin-tag-editor:focus-within { outline: none; border-color: var(--admin-field-focus-border); box-shadow: var(--admin-field-focus-ring); }
         .xr-admin-form small { color: var(--text-tertiary); font-size:.72rem; line-height:1.4; }
         .xr-admin-wide { grid-column:1/-1; }
         .xr-admin-url-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.55rem; }

@@ -7,6 +7,7 @@ import {
     Copy,
     Download,
     ClipboardPaste,
+    Eye,
     Scissors,
     MoreHorizontal,
     ExternalLink,
@@ -34,6 +35,7 @@ import AdminPageHeader from './AdminPageHeader';
 import MediaLibraryMenu from './MediaLibraryMenu';
 import MediaLibraryDialog from './MediaLibraryDialog';
 import MediaLibraryFolderTree from './MediaLibraryFolderTree';
+import MediaLibraryQuickLook from './MediaLibraryQuickLook';
 import { filterLibraryFiles, mediaType } from '../../lib/media/libraryView';
 import { createLibraryCache } from '../../lib/media/libraryCache';
 import './media-library.css';
@@ -42,14 +44,77 @@ import { maxUploadBytes } from '../../lib/media/uploadPolicy';
 import { createLibraryArchive, saveLibraryBlob, uploadLibraryFile } from '../../lib/media/libraryTransfers';
 
 const LIBRARY_DRAG_TYPE = 'application/x-abodid-media-library';
-const listingUrl = (folder, { type = 'all', sort = 'date-desc', page = 0, term = '' } = {}) => {
-    // Folder endpoints return a complete listing; their filters/sort run locally.
-    const params = new URLSearchParams(folder ? {} : { type, sort, page: String(page) });
+const listingUrl = (folder, { type = 'all', sort = 'date-desc', page = 0, term = '', recursive = false } = {}) => {
+    // Root browse lists only root folders and root-level files instead of scanning
+    // every subfolder for recent uploads. Cross-folder listing runs for root search,
+    // root type filters, or when the user explicitly views all nested files in a folder.
+    const searchAll = (!folder && (Boolean(term) || type !== 'all')) || (Boolean(folder) && recursive);
+    const params = new URLSearchParams(searchAll ? { view: 'all', type, sort, page: String(page) } : {});
     if (folder) params.set('folder', folder);
-    else params.set('view', 'all');
+    else if (!searchAll) params.set('folder', '');
     if (term) params.set('q', term);
     return `/api/admin/media${term ? '/search' : ''}?${params}`;
 };
+
+const readFolderFromUrl = () => {
+    if (typeof window === 'undefined') return '';
+    return (new URLSearchParams(window.location.search).get('folder') || '').replace(/^\/+|\/+$/g, '');
+};
+
+const syncFolderToUrl = (folderPath, mode = 'push') => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    const currentParam = url.searchParams.get('folder') || '';
+    if (currentParam === folderPath) return;
+    if (folderPath) url.searchParams.set('folder', folderPath);
+    else url.searchParams.delete('folder');
+    window.history[mode === 'replace' ? 'replaceState' : 'pushState']({}, '', url);
+};
+
+const isContainImage = (file) => {
+    const mime = (file?.mimeType || '').toLowerCase();
+    const key = (file?.objectKey || file?.name || '').toLowerCase();
+    return /^image\/(png|svg\+xml|gif|x-icon|vnd\.microsoft\.icon)$/.test(mime)
+        || /\.(png|svg|gif|ico)(?:[?#]|$)/.test(key);
+};
+
+function MediaImagePreview({ file, inspector = false, index = 0, viewMode = 'grid' }) {
+    const primarySrc = inspector
+        ? file.variants?.['1600']?.url || file.variants?.['800']?.url || file.publicUrl
+        : file.variants?.['800']?.url || file.publicUrl;
+    const [loadState, setLoadState] = useState({ src: primarySrc, stage: 0 });
+    const stage = loadState.src === primarySrc ? loadState.stage : 0;
+    const fallbackSrc = primarySrc !== file.publicUrl ? file.publicUrl : '';
+    const activeSrc = stage === 0 ? primarySrc : stage === 1 ? fallbackSrc : '';
+    const failed = !activeSrc;
+    const contain = !failed && isContainImage(file);
+
+    return (
+        <span className={`file-visual is-image${contain ? ' is-contain' : ''}${failed ? ' is-broken' : ''}`}>
+            {failed ? (
+                <>
+                    <FileImage size={inspector ? 40 : viewMode === 'list' ? 20 : 36} className="image-fallback" aria-hidden="true" />
+                    {inspector && <span className="file-format">Preview unavailable</span>}
+                </>
+            ) : (
+                <img
+                    src={activeSrc}
+                    alt={inspector ? file.altText || '' : ''}
+                    width={file.width || undefined}
+                    height={file.height || undefined}
+                    loading={inspector || index < 8 ? 'eager' : 'lazy'}
+                    fetchPriority={inspector ? 'high' : undefined}
+                    decoding="async"
+                    draggable={false}
+                    onError={() => {
+                        const nextStage = stage === 0 && fallbackSrc ? 1 : 2;
+                        setLoadState({ src: primarySrc, stage: nextStage });
+                    }}
+                />
+            )}
+        </span>
+    );
+}
 
 const formatBytes = (value) => {
     const bytes = Number(value || 0);
@@ -147,18 +212,21 @@ export default function MediaLibrary({ accessToken }) {
     const [savingDetails, setSavingDetails] = useState(false);
     const [folders, setFolders] = useState([]);
     const [rootFolders, setRootFolders] = useState([]);
-    const [currentFolder, setCurrentFolder] = useState('');
+    const [currentFolder, setCurrentFolder] = useState(() => readFolderFromUrl());
+    const [includeSubfolders, setIncludeSubfolders] = useState(false);
     const [selectedKey, setSelectedKey] = useState('');
     const [selectedFolder, setSelectedFolder] = useState(null);
+    const [quickLookKey, setQuickLookKey] = useState('');
     const [organizeProgress, setOrganizeProgress] = useState('');
     const draggedFolder = useRef(null);
+    const rootLoadedRef = useRef(false);
     const [checkedFiles, setCheckedFiles] = useState(() => new Map());
     const [downloading, setDownloading] = useState(false);
     const [organizing, setOrganizing] = useState(false);
     const [clipboard, setClipboard] = useState(null);
     const [dropFolder, setDropFolder] = useState(null);
     const [contextMenu, setContextMenu] = useState(null);
-    const [refreshIndex, setRefreshIndex] = useState(0);
+    const [refreshSignal, setRefreshSignal] = useState({ id: 0, movedFrom: '', movedTo: '' });
     const organizeInFlight = useRef(false);
     const draggedFiles = useRef([]);
     const closeContextMenu = useCallback(() => setContextMenu(null), []);
@@ -211,7 +279,7 @@ export default function MediaLibrary({ accessToken }) {
         }
     }, [accessToken, listingCache]);
 
-    const loadFolder = useCallback(async (folderPath, { silent = false, page = 0, append = false, force = false } = {}) => {
+    const loadFolder = useCallback(async (folderPath, { silent = false, page = 0, append = false, force = false, treeMove = null } = {}) => {
         if (!accessToken) return;
         requestRef.current?.abort();
         const controller = new AbortController();
@@ -219,7 +287,8 @@ export default function MediaLibrary({ accessToken }) {
         const refresh = force || (!folderPath && indexNeedsRefresh.current);
         if (refresh) listingCache.clear();
         const term = query.trim();
-        const url = listingUrl(folderPath, { type: typeFilter, sort: sortBy, page, term });
+        const recursive = Boolean(folderPath) && includeSubfolders;
+        const url = listingUrl(folderPath, { type: typeFilter, sort: sortBy, page, term, recursive });
         const cached = listingCache.peek(url);
         if (append) setLoadingMore(true);
         else setLoading(!silent && !cached);
@@ -228,23 +297,26 @@ export default function MediaLibrary({ accessToken }) {
         const apply = (payload) => {
             if (controller.signal.aborted) return;
             setFiles((current) => append ? [...new Map([...current, ...(payload.files || [])].map((file) => [file.objectKey, file])).values()] : payload.files || []);
-            // Searches inside a folder retain its navigation cards.
-            if (!term || !folderPath) setFolders(payload.folders || []);
+            if (!recursive && (!term || !folderPath)) setFolders(payload.folders || []);
             setFolderMatches(payload.folderMatches || []);
             setTruncated(Boolean(payload.truncated));
             setHasMore(Boolean(payload.hasMore));
             setTotalCount(typeof payload.totalCount === 'number' ? payload.totalCount : null);
             setLoadedPage(page);
             setCatalogueReady(true);
-            if (force) setRefreshIndex((value) => value + 1);
-            if (!folderPath && (!term || payload.folders)) setRootFolders(payload.folders || []);
+            if (force) setRefreshSignal((prev) => ({ id: prev.id + 1, movedFrom: treeMove?.from || '', movedTo: treeMove?.to || '' }));
+            if (!folderPath && (!term || payload.folders)) {
+                rootLoadedRef.current = true;
+                setRootFolders(payload.folders || []);
+            }
             if (!append) setSelectedKey((current) => (payload.files || []).some((file) => file.objectKey === current) ? current : '');
         };
         try {
             if (cached) apply(cached.value);
             // Shared requests survive navigation so returning to a folder can
             // reuse an in-flight fetch. The controller guards UI updates only.
-            const payload = await listingCache.read(url, async () => readJsonResponse(await authorizedFetch(refresh ? `${url}&refresh=${refresh === true ? '1' : 'catalogue'}` : url)));
+            const requestUrl = refresh ? `${url}${url.includes('?') ? '&' : '?'}refresh=${refresh === true ? '1' : 'catalogue'}` : url;
+            const payload = await listingCache.read(url, async () => readJsonResponse(await authorizedFetch(requestUrl)));
             if (!folderPath && !controller.signal.aborted) indexNeedsRefresh.current = false;
             apply(payload);
         } catch (loadError) {
@@ -252,7 +324,7 @@ export default function MediaLibrary({ accessToken }) {
         } finally {
             if (requestRef.current === controller) { setLoading(false); setSearching(false); setLoadingMore(false); }
         }
-    }, [accessToken, authorizedFetch, listingCache, query, typeFilter, sortBy]);
+    }, [accessToken, authorizedFetch, includeSubfolders, listingCache, query, typeFilter, sortBy]);
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
@@ -269,6 +341,36 @@ export default function MediaLibrary({ accessToken }) {
         return payload.folders || [];
     }, [authorizedFetch, listingCache]);
 
+    // Populate the sidebar tree when loading directly into a deep ?folder= URL.
+    useEffect(() => {
+        if (!accessToken || !currentFolder || rootLoadedRef.current) return undefined;
+        let active = true;
+        fetchFolders('')
+            .then((rows) => {
+                if (!active) return;
+                rootLoadedRef.current = true;
+                setRootFolders(rows);
+            })
+            .catch(() => { /* Open-folder load surfaces connection errors. */ });
+        return () => { active = false; };
+    }, [accessToken, currentFolder, fetchFolders]);
+
+    useEffect(() => {
+        const onPopState = () => {
+            const nextFolder = readFolderFromUrl();
+            setSelectedKey('');
+            setSelectedFolder(null);
+            setDetailsOpen(false);
+            setQuickLookKey('');
+            setIncludeSubfolders(false);
+            setFolders([]);
+            setQuery('');
+            setCurrentFolder(nextFolder);
+        };
+        window.addEventListener('popstate', onPopState);
+        return () => window.removeEventListener('popstate', onPopState);
+    }, []);
+
     useEffect(() => {
         if (!movePicker) return undefined;
         let active = true;
@@ -284,9 +386,13 @@ export default function MediaLibrary({ accessToken }) {
         setSelectedKey('');
         setSelectedFolder(null);
         setDetailsOpen(false);
+        setQuickLookKey('');
         setMobileFoldersOpen(false);
+        setIncludeSubfolders(false);
+        if (currentFolder !== folderPath) setFolders([]);
         setQuery('');
         setNotice('');
+        syncFolderToUrl(folderPath, 'push');
         if (currentFolder === folderPath) loadFolder(folderPath);
         else setCurrentFolder(folderPath);
     };
@@ -312,6 +418,10 @@ export default function MediaLibrary({ accessToken }) {
     }, [folderMatchMap, folders, query, typeFilter]);
 
     const visibleFiles = useMemo(() => filterLibraryFiles(activeFiles, { type: typeFilter, sort: sortBy }), [activeFiles, typeFilter, sortBy]);
+    const quickLookFile = useMemo(
+        () => quickLookKey ? visibleFiles.find((file) => file.objectKey === quickLookKey) || null : null,
+        [quickLookKey, visibleFiles],
+    );
 
     const visibleCheckedCount = visibleFiles.filter((file) => checkedFiles.has(file.objectKey)).length;
     const allVisibleChecked = visibleFiles.length > 0 && visibleCheckedCount === visibleFiles.length;
@@ -499,11 +609,27 @@ export default function MediaLibrary({ accessToken }) {
         } catch (operationError) {
             failure = operationError.message;
         } finally {
-            // Folder moves may change the root sidebar as well as the open folder.
-            await loadFolder(currentFolder, { silent: true, force: true });
-            if (currentFolder) {
-                try { const root = await readJsonResponse(await authorizedFetch('/api/admin/media?')); setRootFolders(root.folders || []); } catch { /* Open-folder refresh already reports connection errors. */ }
+            // If the open folder (or one of its ancestors) moved or was renamed, follow it.
+            const moved = success && action === 'move' && !unchanged;
+            const nextCurrentFolder = moved && (currentFolder === folder.path || currentFolder.startsWith(`${folder.path}/`))
+                ? `${destination}${currentFolder.slice(folder.path.length)}`
+                : currentFolder;
+            if (nextCurrentFolder !== currentFolder) {
+                setCurrentFolder(nextCurrentFolder);
+                syncFolderToUrl(nextCurrentFolder, 'replace');
             }
+            if (nextCurrentFolder) {
+                try {
+                    const root = await readJsonResponse(await authorizedFetch('/api/admin/media?folder='));
+                    rootLoadedRef.current = true;
+                    setRootFolders(root.folders || []);
+                } catch { /* Open-folder refresh already reports connection errors. */ }
+            }
+            await loadFolder(nextCurrentFolder, {
+                silent: true,
+                force: true,
+                treeMove: moved ? { from: folder.path, to: destination } : null,
+            });
             if (failure) setError(failure);
             if (success) setNotice(unchanged && !destinationName ? 'This folder is already in that location.' : destinationName ? `Folder renamed to “${destination.split('/').pop()}”.` : `Folder “${folder.name}” ${action === 'copy' ? 'copied' : 'moved'} to ${destination || 'assets'}.`);
             organizeInFlight.current = false;
@@ -548,6 +674,16 @@ export default function MediaLibrary({ accessToken }) {
         setDragging(false);
     };
 
+    const endFolderDrag = () => {
+        draggedFolder.current = null;
+        setDropFolder(null);
+    };
+
+    const isInvalidFolderDrop = (targetPath) => {
+        const folder = draggedFolder.current;
+        return Boolean(folder && (targetPath === folder.path || targetPath.startsWith(`${folder.path}/`)));
+    };
+
     const startFileDrag = (event, file) => {
         draggedFolder.current = null;
         if (busy) { event.preventDefault(); return; }
@@ -584,6 +720,11 @@ export default function MediaLibrary({ accessToken }) {
             const internal = event.dataTransfer.types.includes(LIBRARY_DRAG_TYPE);
             const external = event.dataTransfer.types.includes('Files');
             if (busy || (!internal && !external)) return;
+            if (internal && draggedFolder.current && isInvalidFolderDrop(path)) {
+                event.dataTransfer.dropEffect = 'none';
+                setDropFolder((current) => current === path ? null : current);
+                return;
+            }
             event.preventDefault(); event.stopPropagation();
             event.dataTransfer.dropEffect = internal ? 'move' : 'copy';
             setDropFolder(path); setDragging(false);
@@ -594,8 +735,9 @@ export default function MediaLibrary({ accessToken }) {
             setDropFolder(null); setDragging(false);
             if (busy) return;
             if (event.dataTransfer.types.includes(LIBRARY_DRAG_TYPE)) {
-                if (draggedFolder.current) organizeFolder(draggedFolder.current, path, 'move');
-                else organizeFiles(draggedFiles.current, path, 'move');
+                if (draggedFolder.current) {
+                    if (!isInvalidFolderDrop(path)) organizeFolder(draggedFolder.current, path, 'move');
+                } else organizeFiles(draggedFiles.current, path, 'move');
                 draggedFiles.current = []; draggedFolder.current = null;
             } else if (event.dataTransfer.files.length) uploadFiles(event.dataTransfer.files, path);
         },
@@ -648,6 +790,7 @@ export default function MediaLibrary({ accessToken }) {
     const menuFolder = contextMenu?.folderItem || null;
     const menuItems = contextMenu ? [
         ...(menuFolder ? [{ label: 'Open folder', icon: <FolderOpen size={15} />, disabled: busy, run: () => navigateTo(menuFolder.path) }] : []),
+        ...(!menuFolder && contextMenu.files.length === 1 ? [{ label: 'Quick preview', icon: <Eye size={15} />, disabled: false, run: () => setQuickLookKey(contextMenu.files[0].objectKey) }] : []),
         { label: menuFolder ? 'Copy folder' : 'Copy files', icon: <Copy size={15} />, disabled: busy || (!menuFolder && !contextMenu.files.length), run: () => copyFiles(contextMenu.files, 'copy', menuFolder) },
         { label: menuFolder ? 'Cut folder' : 'Cut files', icon: <Scissors size={15} />, disabled: busy || (!menuFolder && !contextMenu.files.length), run: () => copyFiles(contextMenu.files, 'move', menuFolder) },
         { label: menuFolder ? 'Rename folder' : 'Rename file', icon: <Pencil size={15} />, disabled: busy || (!menuFolder && contextMenu.files.length !== 1), run: () => openRename(contextMenu.files[0], menuFolder) },
@@ -718,13 +861,41 @@ export default function MediaLibrary({ accessToken }) {
 
     const filePreview = (file, inspector = false, index = 0) => {
         const type = mediaType(file);
-        if (type === 'images') return <span className="file-visual is-image"><FileImage size={inspector ? 44 : 48} className="image-fallback" /><img src={inspector ? file.variants?.['1600']?.url || file.variants?.['800']?.url || file.publicUrl : file.variants?.['800']?.url || file.publicUrl} alt={inspector ? file.altText || '' : ''} loading={inspector || index < 4 ? 'eager' : 'lazy'} fetchPriority={index === 0 || inspector ? 'high' : 'auto'} decoding="async" draggable={false} onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} /></span>;
+        if (type === 'images') return <MediaImagePreview file={file} inspector={inspector} index={index} viewMode={viewMode} />;
         if (inspector && type === 'videos') return <video controls playsInline preload="metadata" src={file.publicUrl} aria-label={`Preview ${file.name}`} />;
         if (inspector && type === 'audio') return <div className="audio-preview"><Music size={40} /><audio controls preload="metadata" src={file.publicUrl} aria-label={`Preview ${file.name}`} /></div>;
         const Icon = type === 'videos' ? Film : type === 'audio' ? Music : File;
-        return <span className={`file-visual is-${type}`}><Icon size={inspector ? 44 : 56} /><span className="file-format">{fileKind(file)}</span></span>;
+        return <span className={`file-visual is-${type}`}><Icon size={inspector ? 44 : viewMode === 'list' ? 20 : 56} /><span className="file-format">{fileKind(file)}</span></span>;
     };
+    const itemCountLabel = (() => {
+        const fileLabel = totalCount === null
+            ? `${visibleFiles.length} ${visibleFiles.length === 1 ? 'file' : 'files'}`
+            : `${totalCount.toLocaleString()} ${totalCount === 1 ? 'file' : 'files'}`;
+        if (!currentFolder && !query.trim() && typeFilter === 'all' && visibleFiles.length === 0 && visibleFolders.length > 0) {
+            return `${visibleFolders.length} ${visibleFolders.length === 1 ? 'folder' : 'folders'}`;
+        }
+        return fileLabel;
+    })();
+    const showSelectionToolbar = visibleFiles.length > 0 || checkedFiles.size > 0 || Boolean(query.trim()) || typeFilter !== 'all' || includeSubfolders;
+    const showLocationSubline = !currentFolder || Boolean(query.trim()) || includeSubfolders;
+    const currentFolderLabel = currentFolder.split('/').pop() || currentFolder;
+    const currentListing = useMemo(
+        () => currentFolder && !includeSubfolders && !query.trim() ? { path: currentFolder, folders } : null,
+        [currentFolder, includeSubfolders, query, folders],
+    );
     const moveIntoSelf = Boolean(movePicker?.folder && (movePath === movePicker.folder.path || movePath.startsWith(`${movePicker.folder.path}/`)));
+
+    const selectRelativeFile = (offset) => {
+        if (!visibleFiles.length) return;
+        const activeKey = selectedFile?.objectKey || selectedKey;
+        const currentIndex = activeKey ? visibleFiles.findIndex((file) => file.objectKey === activeKey) : -1;
+        const nextIndex = currentIndex < 0 ? 0 : Math.max(0, Math.min(visibleFiles.length - 1, currentIndex + offset));
+        const nextFile = visibleFiles[nextIndex];
+        setSelectedFolder(null);
+        setSelectedKey(nextFile.objectKey);
+        setCheckedFiles(new Map([[nextFile.objectKey, nextFile]]));
+        setDetailsOpen(true);
+    };
 
     return (
         <section className="media-library" aria-labelledby="media-library-title" tabIndex={-1}
@@ -732,8 +903,22 @@ export default function MediaLibrary({ accessToken }) {
             onKeyDown={(event) => {
                 if (event.target.closest('textarea, select, input:not([type="checkbox"]), [contenteditable="true"], dialog')) return;
                 if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) { openContextMenu(event, selection, currentFolder, selectedFolder); return; }
+                if (event.key === ' ' && selectedFile && !event.target.closest('input, a, button:not(.file-item)')) {
+                    event.preventDefault();
+                    setQuickLookKey(selectedFile.objectKey);
+                    return;
+                }
+                if (!event.target.closest('.finder-sidebar') && visibleFiles.length) {
+                    if ((viewMode === 'list' && event.key === 'ArrowDown') || (viewMode === 'grid' && event.key === 'ArrowRight')) {
+                        event.preventDefault(); selectRelativeFile(1); return;
+                    }
+                    if ((viewMode === 'list' && event.key === 'ArrowUp') || (viewMode === 'grid' && event.key === 'ArrowLeft')) {
+                        event.preventDefault(); selectRelativeFile(-1); return;
+                    }
+                }
                 if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
                 const key = event.key.toLowerCase();
+                if (key === 'a' && visibleFiles.length && !event.target.closest('.finder-sidebar')) { event.preventDefault(); toggleVisibleFiles(true); return; }
                 if (['c', 'x'].includes(key) && (selection.length || selectedFolder)) { event.preventDefault(); copyFiles(selection, key === 'x' ? 'move' : 'copy', selectedFolder); }
                 if (key === 'v' && clipboardCount) { event.preventDefault(); pasteFiles(); }
             }}>
@@ -749,10 +934,26 @@ export default function MediaLibrary({ accessToken }) {
 
             <div className={`finder-window ${showInspector ? 'has-inspector' : ''} ${mobileFoldersOpen ? 'folders-open' : ''}`}>
                 <aside className="finder-sidebar" id="media-folder-navigation" aria-label="Media folders">
-                    <div className="sidebar-heading"><strong><Folder size={17} />Folders</strong><button type="button" className="icon-button" aria-label="Create a new folder" onClick={() => { setError(''); setNewFolderOpen(true); }} disabled={!canCreateFolder}><Plus size={16} /></button></div>
-                    <button type="button" className={`sidebar-location all-files-location ${!currentFolder ? 'is-active' : ''}`} onClick={() => navigateTo('')} disabled={busy} {...folderDropProps('')}><Grid2X2 size={16} /><span>All files</span></button>
+                    <div className="sidebar-heading"><strong><Folder size={17} />Folders</strong></div>
+                    <button type="button" className={`sidebar-location all-files-location ${!currentFolder ? 'is-active' : ''} ${dropFolder === '' ? 'is-drop-target' : ''}`} onClick={() => navigateTo('')} disabled={busy} {...folderDropProps('')}><Grid2X2 size={16} /><span>All files</span></button>
                     <div className="sidebar-folders">
-                        <MediaLibraryFolderTree key={refreshIndex} roots={rootFolders} currentFolder={currentFolder} busy={busy} fetchFolders={fetchFolders} navigateTo={navigateTo} folderDropProps={folderDropProps} openFolderMenu={openFolderMenu} dropFolder={dropFolder} />
+                        <MediaLibraryFolderTree
+                            roots={rootFolders}
+                            currentFolder={currentFolder}
+                            currentListing={currentListing}
+                            ready={Boolean(accessToken)}
+                            busy={busy}
+                            fetchFolders={fetchFolders}
+                            navigateTo={navigateTo}
+                            folderDropProps={folderDropProps}
+                            openFolderMenu={openFolderMenu}
+                            dropFolder={dropFolder}
+                            refreshSignal={refreshSignal}
+                            folderMatchMap={folderMatchMap}
+                            clipboard={clipboard}
+                            startFolderDrag={startFolderDrag}
+                            endFolderDrag={endFolderDrag}
+                        />
                         {!rootFolders.length && !loading && <p className="sidebar-empty">Create a folder to get organized.</p>}
                     </div>
                 </aside>
@@ -770,17 +971,18 @@ export default function MediaLibrary({ accessToken }) {
                         <input ref={fileInputRef} className="visually-hidden-file-input" type="file" multiple aria-label="Upload files" onChange={(event) => uploadFiles(event.target.files)} tabIndex={-1} />
                     </div>
                     <div className="finder-toolbar">
-                        <label className="search-field"><Search size={17} /><input type="search" aria-label="Search files" placeholder={currentFolder ? `Search ${currentFolder.split('/').pop()}` : 'Search all files…'} value={query} onChange={(event) => setQuery(event.target.value)} />{query && <button type="button" aria-label="Clear search" onClick={() => setQuery('')}><X size={14} /></button>}</label>
+                        <label className="search-field"><Search size={17} /><input type="search" aria-label="Search files" placeholder={currentFolder ? `Search ${currentFolder.split('/').pop()}` : 'Search all folders…'} value={query} onChange={(event) => setQuery(event.target.value)} />{query && <button type="button" aria-label="Clear search" onClick={() => setQuery('')}><X size={14} /></button>}</label>
                         <label className="filter-control"><span className="visually-hidden">File type</span><select name="mediaType" aria-label="File type" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}><option value="all">Type: All files</option><option value="images">Images</option><option value="videos">Videos</option><option value="documents">Documents</option><option value="audio">Audio</option><option value="other">Other files</option></select><ChevronDown className="filter-chevron" size={15} aria-hidden="true" /></label>
                         <label className="filter-control sort-control"><span className="visually-hidden">Sort media</span><select name="mediaSort" aria-label="Sort media" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="date-desc">Sort: Newest</option><option value="date-asc">Oldest first</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="size-desc">Largest first</option><option value="size-asc">Smallest first</option></select><ChevronDown className="filter-chevron" size={15} aria-hidden="true" /></label>
                         <div className="view-switcher" role="group" aria-label="View options"><button type="button" aria-label="Grid view" aria-pressed={viewMode === 'grid'} className={viewMode === 'grid' ? 'is-active' : ''} onClick={() => changeView('grid')}><Grid2X2 size={16} /></button><button type="button" aria-label="List view" aria-pressed={viewMode === 'list'} className={viewMode === 'list' ? 'is-active' : ''} onClick={() => changeView('list')}><LayoutList size={17} /></button></div>
                     </div>
-                    <div className="selection-toolbar">
+                    {showSelectionToolbar && <div className="selection-toolbar">
                         <label className="select-all-files"><input ref={selectAllRef} type="checkbox" aria-label="Select all shown" checked={allVisibleChecked} disabled={!visibleFiles.length || loading || searching || busy} onChange={(event) => toggleVisibleFiles(event.target.checked)} /><span>{checkedFiles.size ? `${checkedFiles.size} selected` : 'Select all shown'}</span></label>
                         {checkedFiles.size > 0 && <button type="button" className="text-button" onClick={() => { setCheckedFiles(new Map()); setSelectedKey(''); setDetailsOpen(false); }} disabled={busy}>Clear</button>}
+                        {includeSubfolders && currentFolder && <button type="button" className="text-button" onClick={() => setIncludeSubfolders(false)} disabled={busy}>Direct files only</button>}
                         {selectionCount > 0 && !showInspector && <button type="button" className="text-button" onClick={() => setDetailsOpen(true)}><Info size={14} />Details</button>}
-                        <span className="item-count" role="status">{totalCount === null ? `${visibleFiles.length} ${visibleFiles.length === 1 ? 'file' : 'files'}` : `${totalCount.toLocaleString()} ${totalCount === 1 ? 'file' : 'files'}`}</span>
-                    </div>
+                        <span className="item-count" role="status">{itemCountLabel}</span>
+                    </div>}
                     {(selectionCount > 0 || clipboardCount > 0) && <div className="file-action-toolbar">
                         {selectionCount > 0 && <>
                             <button type="button" className="secondary-button" disabled={busy} onClick={() => copyFiles(selection, 'copy', selectedFolder)}><Copy size={14} />{selectedFolder ? 'Copy folder' : 'Copy files'}</button>
@@ -795,31 +997,25 @@ export default function MediaLibrary({ accessToken }) {
                     {organizing && <div className="upload-strip" role="status"><LoaderCircle size={15} className="is-spinning" />{organizeProgress || 'Organizing files…'}</div>}
                     {truncated && <div className="limit-note">This view reached its browsing limit. Open a more specific folder to see the remaining files.</div>}
 
-                    <div className="browser-scroll" aria-busy={loading || searching}>
-                        {loading || searching ? <div className="browser-state"><LoaderCircle size={23} className="is-spinning" /><span>{searching ? 'Searching files…' : 'Loading files…'}</span></div> : visibleFolders.length || visibleFiles.length ? <>
+                    <div className={`browser-scroll${viewMode === 'list' ? ' is-list-scroll' : ''}`} aria-busy={loading || searching}>
+                        {loading || searching ? <div className="browser-state"><LoaderCircle size={23} className="is-spinning" /><span>{searching ? 'Searching files…' : 'Loading files…'}</span></div> : visibleFiles.length ? <>
                             {viewMode === 'list' && <div className="list-heading" aria-hidden="true"><span>Name</span><span>Size</span><span>Type</span><span>Modified</span></div>}
                             <div className={`finder-items is-${viewMode}`}>
-                                {visibleFolders.length > 0 && <div className="finder-folder-items">{visibleFolders.map((folder) => <div className="folder-entry" key={folder.path}>
-                                    <button type="button" className={`folder-item ${selectedFolder?.path === folder.path ? 'is-selected-folder' : ''} ${dropFolder === folder.path ? 'is-drop-target' : ''} ${clipboard?.mode === 'move' && clipboard.folders?.some((item) => item.path === folder.path) ? 'is-cut' : ''}`} draggable={!busy} onDragStart={(event) => startFolderDrag(event, folder)} onDragEnd={() => { draggedFolder.current = null; setDropFolder(null); }} {...folderDropProps(folder.path)} onClick={() => navigateTo(folder.path)} onContextMenu={(event) => openFolderMenu(event, folder)}>
-                                        <span className="folder-visual"><FolderOpen size={viewMode === 'grid' ? 40 : 20} /></span><span className="item-copy"><span className="item-name" title={folder.name}>{folder.name}</span><small>Folder{folder.matchCount ? ` · ${folder.matchCount} matches` : ''}</small></span>{viewMode === 'list' && <><span>—</span><span>Folder</span><span>—</span></>}
-                                    </button><button type="button" className="item-more" aria-label={`Actions for folder ${folder.name}`} onClick={(event) => openFolderMenu(event, folder)}><MoreHorizontal size={17} /></button>
-                                </div>)}</div>}
-                                <div className="finder-file-items">{visibleFiles.map((file, index) => <div className={`file-entry ${checkedFiles.has(file.objectKey) ? 'is-checked' : ''} ${clipboard?.mode === 'move' && clipboard.files.some((item) => item.objectKey === file.objectKey) ? 'is-cut' : ''}`} key={file.objectKey}
+                                <div className="finder-file-items">{visibleFiles.map((file, index) => <div className={`file-entry ${index >= 12 ? 'is-deferred' : ''} ${checkedFiles.has(file.objectKey) ? 'is-checked' : ''} ${clipboard?.mode === 'move' && clipboard.files.some((item) => item.objectKey === file.objectKey) ? 'is-cut' : ''}`} key={file.objectKey}
                                     onContextMenu={(event) => { const items = checkedFiles.has(file.objectKey) ? [...checkedFiles.values()] : [file]; if (!checkedFiles.has(file.objectKey)) setCheckedFiles(new Map([[file.objectKey, file]])); setSelectedFolder(null); setDetailsOpen(true); setSelectedKey(file.objectKey); openContextMenu(event, items); }}>
                                     <label className="file-selection" title={`Select ${file.name}`}><input type="checkbox" checked={checkedFiles.has(file.objectKey)} disabled={busy} onChange={(event) => toggleFile(file, event.target.checked)} /><span className="visually-hidden">Select {file.name}</span></label>
                                     <button type="button" className={`file-item ${selectedKey === file.objectKey ? 'is-selected' : ''}`} draggable={!busy} onDragStart={(event) => startFileDrag(event, file)} onDragEnd={() => { draggedFiles.current = []; setDropFolder(null); }}
-                                        onClick={(event) => { setSelectedFolder(null); setDetailsOpen(true); setSelectedKey(file.objectKey); if (event.ctrlKey || event.metaKey) toggleFile(file, !checkedFiles.has(file.objectKey)); else setCheckedFiles(new Map([[file.objectKey, file]])); }} onDoubleClick={() => window.open(file.publicUrl, '_blank', 'noopener,noreferrer')}>
-                                        {filePreview(file, false, index)}<span className="item-copy"><span className="item-name" title={file.name}>{file.name}</span><small>{fileKind(file)}{file.width && file.height ? ` · ${file.width} × ${file.height}` : ''} · {formatBytes(file.fileSize)}</small>{!currentFolder && <small className="item-location" title={file.folderPath}>{file.folderPath || 'Library root'}</small>}</span>
+                                        onClick={(event) => { setSelectedFolder(null); setDetailsOpen(true); setSelectedKey(file.objectKey); if (event.ctrlKey || event.metaKey) toggleFile(file, !checkedFiles.has(file.objectKey)); else setCheckedFiles(new Map([[file.objectKey, file]])); }} onDoubleClick={() => setQuickLookKey(file.objectKey)}>
+                                        {filePreview(file, false, index)}<span className="item-copy"><span className="item-name" title={file.name}>{file.name}</span><small>{fileKind(file)}{file.width && file.height ? ` · ${file.width} × ${file.height}` : ''} · {formatBytes(file.fileSize)}</small>{showLocationSubline && <small className="item-location" title={file.folderPath}>{file.folderPath || 'Library root'}</small>}</span>
                                         {viewMode === 'list' && <><span>{formatBytes(file.fileSize)}</span><span>{fileKind(file)}</span><span>{formatDate(file.updatedAt || file.createdAt)}</span></>}
                                     </button>
-                                    <button type="button" className="item-more" aria-label={`Actions for ${file.name}`} onClick={(event) => { const items = checkedFiles.has(file.objectKey) ? [...checkedFiles.values()] : [file]; setSelectedFolder(null); setDetailsOpen(true); setSelectedKey(file.objectKey); if (!checkedFiles.has(file.objectKey)) setCheckedFiles(new Map([[file.objectKey, file]])); openContextMenu(event, items); }}><MoreHorizontal size={17} /></button>
                                 </div>)}</div>
                             </div>
-                        </> : <div className="browser-state is-empty"><ImagePlus size={32} /><strong>{query || typeFilter !== 'all' ? 'No matching files' : 'This folder is empty'}</strong><span>{query || typeFilter !== 'all' ? 'Try a different search or file type.' : 'Drop files here or use Upload to add them.'}</span>{(query || typeFilter !== 'all') && <button type="button" className="secondary-button" onClick={() => { setQuery(''); setTypeFilter('all'); }}>Clear filters</button>}</div>}
+                        </> : query || typeFilter !== 'all' ? <div className="browser-state is-empty"><ImagePlus size={32} /><strong>No matching files</strong><span>Try a different search or file type.</span><button type="button" className="secondary-button" onClick={() => { setQuery(''); setTypeFilter('all'); }}>Clear filters</button></div> : !currentFolder ? <div className="browser-state is-empty"><FolderOpen size={32} /><strong>Choose a folder to browse</strong><span>Select a folder on the left to view its files, or search across every folder.</span></div> : !includeSubfolders && folders.length > 0 ? <div className="browser-state is-empty"><FolderOpen size={32} /><strong>{folders.length} {folders.length === 1 ? 'subfolder' : 'subfolders'} in “{currentFolderLabel}”</strong><span>No files sit directly at this path. Open a subfolder on the left, or view all nested files here.</span><div className="empty-state-actions"><button type="button" className="secondary-button mobile-subfolders-btn" onClick={() => setMobileFoldersOpen(true)}><PanelLeft size={15} />Browse subfolders</button><button type="button" className="secondary-button" onClick={() => setIncludeSubfolders(true)}>Show all files inside</button></div></div> : includeSubfolders ? <div className="browser-state is-empty"><FolderOpen size={32} /><strong>No files inside “{currentFolderLabel}”</strong><span>Subfolders under this path don’t contain any files yet.</span><button type="button" className="secondary-button" onClick={() => setIncludeSubfolders(false)}>Direct files only</button></div> : <div className="browser-state is-empty"><ImagePlus size={32} /><strong>This folder is empty</strong><span>Drop files here or use Upload to add them.</span></div>}
                         {hasMore && !loading && <div className="load-more"><button type="button" className="secondary-button" disabled={loadingMore} onClick={() => loadFolder(currentFolder, { page: loadedPage + 1, append: true })}>{loadingMore ? <LoaderCircle size={15} className="is-spinning" /> : <Plus size={15} />}Load more files</button><small>{files.length.toLocaleString()} of {totalCount?.toLocaleString()} shown</small></div>}
                     </div>
-                    <div className="browser-footer"><span>{currentFolder ? 'Search includes subfolders.' : 'Original files across every folder.'}</span><span>Images ≤20 MB · Other files ≤100 MB</span></div>
-                    {dragging && <div className="drop-overlay"><UploadCloud size={36} /><strong>Drop files into {currentFolder.split('/').pop() || 'the library'}</strong><span>Multiple files · All formats</span></div>}
+                    <div className="browser-footer"><span>{includeSubfolders && currentFolder ? `Showing all files inside ${currentFolder} and its subfolders.` : currentFolder ? 'Drag files onto a sidebar folder to move · Press Space to preview.' : query.trim() || typeFilter !== 'all' ? 'Matches across all folders · Press Space to preview.' : 'Select a folder on the left to browse · Search looks across every folder.'}</span>{visibleFiles.length > 0 && <span>{itemCountLabel}</span>}</div>
+                    {dragging && <div className="drop-overlay"><UploadCloud size={36} /><strong>Drop files into {currentFolder.split('/').pop() || 'the library'}</strong><span>Multiple files · Images ≤20 MB · Other files ≤100 MB</span></div>}
                 </main>
 
                 {showInspector && <aside className="finder-inspector" aria-label="Selected file details">
@@ -827,13 +1023,39 @@ export default function MediaLibrary({ accessToken }) {
                     {selectedFolder ? <><div className="inspector-preview is-folder"><FolderOpen size={54} /></div><h3 className="inspector-name">{selectedFolder.name}</h3><p className="inspector-note">Copy or move this folder with its files and subfolders.</p><div className="bulk-inspector-actions"><button type="button" className="secondary-button" disabled={busy} onClick={() => copyFiles([], 'copy', selectedFolder)}><Copy size={15} />Copy folder</button><button type="button" className="secondary-button" disabled={busy} onClick={() => openRename(null, selectedFolder)}><Pencil size={15} />Rename folder</button></div></> : checkedFiles.size > 1 ? <><div className="selection-preview"><File size={40} /><strong>{checkedFiles.size} files selected</strong><span>{formatBytes([...checkedFiles.values()].reduce((sum, file) => sum + Number(file.fileSize || 0), 0))} total</span></div><ul className="selected-file-names">{[...checkedFiles.values()].map((file) => <li key={file.objectKey} title={file.name}><File size={14} /><span>{file.name}</span></li>)}</ul><div className="bulk-inspector-actions"><button type="button" className="secondary-button" disabled={busy} onClick={() => copyFiles([...checkedFiles.values()])}><Copy size={15} />Copy files</button><button type="button" className="secondary-button" disabled={busy} onClick={copySelectionLinks}><ExternalLink size={15} />Copy public links</button></div></> : selectedFile && <>
                         <div className="inspector-preview">{filePreview(selectedFile, true)}</div><h3 className="inspector-name">{selectedFile.name}</h3>
                         <dl><div><dt>Type</dt><dd>{fileKind(selectedFile)}</dd></div>{selectedFile.width && selectedFile.height && <div><dt>Dimensions</dt><dd>{selectedFile.width} × {selectedFile.height} px</dd></div>}<div><dt>File size</dt><dd>{formatBytes(selectedFile.fileSize)}</dd></div><div><dt>Folder</dt><dd title={selectedFile.folderPath}>{selectedFile.folderPath || 'Library root'}</dd></div><div><dt>Added</dt><dd>{formatDate(selectedFile.createdAt)}</dd></div></dl>
-                        <div className="bulk-inspector-actions"><a className="secondary-button" href={selectedFile.publicUrl} target="_blank" rel="noreferrer"><ExternalLink size={15} />Open file</a><button type="button" className="secondary-button" disabled={busy} onClick={() => openRename(selectedFile)}><Pencil size={15} />Rename file</button></div>
+                        <div className="bulk-inspector-actions"><button type="button" className="secondary-button" onClick={() => setQuickLookKey(selectedFile.objectKey)}><Eye size={15} />Preview</button><a className="secondary-button" href={selectedFile.publicUrl} target="_blank" rel="noreferrer"><ExternalLink size={15} />Open file</a><button type="button" className="secondary-button" disabled={busy} onClick={() => openRename(selectedFile)}><Pencil size={15} />Rename file</button></div>
                         <div className="public-link-field"><label htmlFor="media-public-url">Public link</label><div><input id="media-public-url" value={selectedFile.publicUrl} readOnly onFocus={(event) => event.target.select()} /><button type="button" className="icon-button" aria-label="Copy public link" onClick={copyPublicUrl}><Copy size={15} /></button></div></div>
                         {mediaType(selectedFile) === 'images' && <form className="alt-text-form" onSubmit={saveAltText}><label htmlFor="media-alt-text">Image description</label><textarea id="media-alt-text" name="altText" rows={3} maxLength={2000} value={altDraft} onChange={(event) => setAltDraft(event.target.value)} placeholder="Describe the image for accessibility" /><button type="submit" className="secondary-button" disabled={busy || altDraft === (selectedFile.altText || '')}>{savingDetails ? 'Saving…' : 'Save description'}</button></form>}
                     </>}
                 </aside>}
             </div>
             <MediaLibraryMenu request={contextMenu} items={menuItems} onClose={closeContextMenu} />
+            {quickLookFile && (
+                <MediaLibraryQuickLook
+                    files={visibleFiles}
+                    file={quickLookFile}
+                    busy={busy}
+                    isContainImage={isContainImage}
+                    fileKind={fileKind}
+                    formatBytes={formatBytes}
+                    onSelect={(next) => {
+                        setQuickLookKey(next.objectKey);
+                        setSelectedKey(next.objectKey);
+                        setSelectedFolder(null);
+                        setCheckedFiles(new Map([[next.objectKey, next]]));
+                    }}
+                    onClose={() => setQuickLookKey('')}
+                    onCopyLink={async () => {
+                        try {
+                            await navigator.clipboard.writeText(quickLookFile.publicUrl);
+                            setNotice('Public link copied.');
+                        } catch {
+                            setError('Could not copy the link. Open the file and copy it from the browser.');
+                        }
+                    }}
+                    onDownload={() => downloadFiles([quickLookFile])}
+                />
+            )}
 
             {newFolderOpen && <MediaLibraryDialog title="New folder" description={`Create inside ${currentFolder || 'the library root'}.`} busy={creatingFolder} onClose={() => setNewFolderOpen(false)} onSubmit={createFolder}><label htmlFor="new-media-folder">Folder name</label><input id="new-media-folder" name="folderName" autoFocus required maxLength={100} value={newFolderName} onChange={(event) => setNewFolderName(event.target.value)} disabled={creatingFolder} placeholder="e.g. presentations" />{error && <p className="dialog-error" role="alert">{error}</p>}<div className="dialog-actions"><button type="button" className="secondary-button" disabled={creatingFolder} onClick={() => setNewFolderOpen(false)}>Cancel</button><button type="submit" className="primary-button" disabled={creatingFolder || !newFolderName.trim()}>{creatingFolder ? 'Creating…' : 'Create folder'}</button></div></MediaLibraryDialog>}
             {renameItem && <MediaLibraryDialog title={renameItem.kind === 'folder' ? 'Rename folder' : 'Rename file'} description="Existing public links will continue to work." busy={busy} onClose={() => setRenameItem(null)} onSubmit={submitRename}><label htmlFor="media-rename">{renameItem.kind === 'folder' ? 'Folder name' : 'File name'}</label><input id="media-rename" name="name" autoFocus required maxLength={renameItem.kind === 'folder' ? 100 : 255} value={renameValue} onChange={(event) => setRenameValue(event.target.value)} disabled={busy} />{error && <p className="dialog-error" role="alert">{error}</p>}<div className="dialog-actions"><button type="button" className="secondary-button" disabled={busy} onClick={() => setRenameItem(null)}>Cancel</button><button type="submit" className="primary-button" disabled={busy || !renameValue.trim()}>{busy ? 'Renaming…' : 'Rename'}</button></div></MediaLibraryDialog>}

@@ -751,3 +751,158 @@
 .design-specimen__type-role--lead { font: var(--type-role-lead-font); letter-spacing: var(--type-role-lead-track); }
 .design-specimen__type-role--ui { font: var(--type-role-ui-font); letter-spacing: var(--type-role-ui-track); }
 .design-token-field select { inline-size: 100%; min-block-size: 44px; font: var(--type-role-ui-font); color: var(--ui-field-text); background: var(--ui-field-bg); border: 1px solid var(--ui-field-border); border-radius: var(--design-radius-control); padding: .5rem; }
+
+/*
+ * Scoped Pop Editorial surface contracts for Design Studio & its live
+ * inspector preview. Because /admin is decoupled from global.css and
+ * DesignTokenRuntime, keeping these rules inside .design-studio lets the
+ * inspector preview draft tokens without leaking them onto the admin shell.
+ */
+.design-studio .design-inspector,
+.design-studio [data-pop-surface] {
+  --pop-foreground-on-light: var(--color-text);
+  --pop-foreground-on-deep: var(--color-primary-text);
+  --pop-secondary-on-light: color-mix(in srgb, var(--color-text) 82%, transparent);
+  --pop-tertiary-on-light: color-mix(in srgb, var(--color-text) 78%, transparent);
+  --pop-secondary-on-deep: color-mix(in srgb, var(--color-primary-text) 90%, transparent);
+  --pop-tertiary-on-deep: color-mix(in srgb, var(--color-primary-text) 84%, transparent);
+  --pop-selection-on-light-bg: var(--color-primary);
+  --pop-selection-on-light-fg: var(--color-primary-text);
+  --pop-selection-on-deep-bg: var(--color-button);
+  --pop-selection-on-deep-fg: var(--color-button-text);
+  --ui-button-bg: var(--color-button);
+  --ui-button-text: var(--color-button-text);
+  --ui-button-hover-bg: color-mix(in srgb, var(--color-button) 92%, var(--color-button-text));
+  --ui-button-active-bg: color-mix(in srgb, var(--color-button) 86%, var(--color-button-text));
+  --ui-primary-hover-bg: color-mix(in srgb, var(--color-primary) 92%, var(--color-primary-text));
+  --ui-primary-active-bg: color-mix(in srgb, var(--color-primary) 86%, var(--color-primary-text));
+  --ui-inverse-bg: var(--color-text);
+  --ui-inverse-text: var(--color-background);
+  --ui-text-muted: color-mix(in srgb, var(--color-text) 78%, var(--color-background));
+  --ui-border: color-mix(in srgb, var(--color-text) 35%, transparent);
+  --ui-border-strong: color-mix(in srgb, var(--color-text) 78%, transparent);
+  --ui-field-bg: var(--color-background);
+  --ui-field-text: var(--color-text);
+  --ui-field-border: var(--ui-border);
+  --design-grid-gap: calc(var(--ds-grid-gap) * 1px);
+  --design-page-gutter: clamp(calc(var(--ds-gutter-min) * 1px), calc(var(--ds-gutter-fluid) * 1vw), calc(var(--ds-gutter-max) * 1px));
+  --design-section-block: clamp(calc(var(--ds-section-block-min) * 1px), calc(var(--ds-section-block-fluid) * 1vw), calc(var(--ds-section-block-max) * 1px));
+  --design-radius-panel: calc(var(--ds-radius-panel) * 1px);
+  --design-radius-card: calc(var(--ds-radius-card) * 1px);
+  --design-radius-control: calc(var(--ds-radius-control) * 1px);
+  --design-radius-media: calc(var(--ds-radius-media) * 1px);
+  --design-card-inset: calc(var(--ds-card-inset) * 1px);
+  --type-role-display-size: clamp(calc(var(--ds-display-min) * 1rem), calc(1.5rem + var(--ds-display-fluid) * 1vw), calc(var(--ds-display-max) * 1rem));
+  --type-role-display-weight: var(--ds-display-weight);
+  --type-role-display-line: var(--ds-display-line);
+  --type-role-display-track: calc(var(--ds-display-track) * 1em);
+  --type-role-page-title-size: clamp(calc(var(--ds-page-title-min) * 1rem), calc(1.5rem + var(--ds-page-title-fluid) * 1vw), calc(var(--ds-page-title-max) * 1rem));
+  --type-role-page-title-weight: var(--ds-page-title-weight);
+  --type-role-page-title-line: var(--ds-page-title-line);
+  --type-role-page-title-track: calc(var(--ds-page-title-track) * 1em);
+  --type-role-section-title-size: clamp(calc(var(--ds-section-title-min) * 1rem), calc(1.5rem + var(--ds-section-title-fluid) * 1vw), calc(var(--ds-section-title-max) * 1rem));
+  --type-role-section-title-weight: var(--ds-section-title-weight);
+  --type-role-section-title-line: var(--ds-section-title-line);
+  --type-role-section-title-track: calc(var(--ds-section-title-track) * 1em);
+  --type-role-card-title-size: clamp(calc(var(--ds-card-title-min) * 1rem), calc(1rem + var(--ds-card-title-fluid) * 1vw), calc(var(--ds-card-title-max) * 1rem));
+  --type-role-card-title-weight: var(--ds-card-title-weight);
+  --type-role-card-title-line: var(--ds-card-title-line);
+  --type-role-card-title-track: calc(var(--ds-card-title-track) * 1em);
+  --type-role-lead-size: clamp(calc(var(--ds-lead-min) * 1rem), calc(1rem + var(--ds-lead-fluid) * 1vw), calc(var(--ds-lead-max) * 1rem));
+  --type-role-lead-weight: var(--ds-lead-weight);
+  --type-role-lead-line: var(--ds-lead-line);
+  --type-role-lead-track: calc(var(--ds-lead-track) * 1em);
+  --type-role-body-size: clamp(calc(var(--ds-body-min) * 1rem), calc(0rem + var(--ds-body-fluid) * 1vw), calc(var(--ds-body-max) * 1rem));
+  --type-role-body-weight: var(--ds-body-weight);
+  --type-role-body-line: var(--ds-body-line);
+  --type-role-body-track: calc(var(--ds-body-track) * 1em);
+  --type-role-reading-size: clamp(calc(var(--ds-reading-min) * 1rem), calc(0rem + var(--ds-reading-fluid) * 1vw), calc(var(--ds-reading-max) * 1rem));
+  --type-role-reading-weight: var(--ds-reading-weight);
+  --type-role-reading-line: var(--ds-reading-line);
+  --type-role-reading-track: calc(var(--ds-reading-track) * 1em);
+  --type-role-ui-size: calc(var(--ds-ui-size) * 1rem);
+  --type-role-ui-weight: var(--ds-ui-weight);
+  --type-role-ui-line: var(--ds-ui-line);
+  --type-role-ui-track: calc(var(--ds-ui-track) * 1em);
+  --type-role-label-size: calc(var(--ds-label-size) * 1rem);
+  --type-role-label-weight: var(--ds-label-weight);
+  --type-role-label-line: var(--ds-label-line);
+  --type-role-label-track: calc(var(--ds-label-track) * 1em);
+  --type-role-lead-font: var(--type-role-lead-weight) var(--type-role-lead-size)/var(--type-role-lead-line) var(--font-display);
+  --type-role-ui-font: var(--type-role-ui-weight) var(--type-role-ui-size)/var(--type-role-ui-line) var(--font-ui);
+}
+
+.design-studio :where(
+  [data-pop-surface="cream"],
+  [data-pop-surface="white"],
+  [data-pop-surface="pink"],
+  [data-pop-surface="yellow"],
+  [data-pop-surface="lime"],
+  [data-pop-surface="orange"],
+  [data-pop-surface="cyan"]
+) {
+  --surface-fg: var(--pop-foreground-on-light);
+  --surface-fg-secondary: var(--pop-secondary-on-light);
+  --surface-fg-tertiary: var(--pop-tertiary-on-light);
+  --surface-selection-bg: var(--pop-selection-on-light-bg);
+  --surface-selection-fg: var(--pop-selection-on-light-fg);
+  --text-primary: var(--surface-fg);
+  --text-secondary: var(--surface-fg-secondary);
+  --text-tertiary: var(--surface-fg-tertiary);
+  --type-h1-color: var(--surface-fg);
+  --type-h2-color: var(--surface-fg);
+  --type-h3-color: var(--surface-fg);
+  --type-h4-color: var(--surface-fg);
+  --type-h5-color: var(--surface-fg);
+  --type-h6-color: var(--surface-fg);
+  --type-paragraph-color: var(--surface-fg);
+  --type-small-color: var(--surface-fg-secondary);
+  --link-color: var(--surface-fg);
+  --link-hover-color: var(--surface-fg);
+  --border-focus: currentColor;
+  color: var(--surface-fg);
+}
+
+.design-studio :where([data-pop-surface="blue"], [data-pop-surface="purple"]) {
+  --surface-fg: var(--pop-foreground-on-deep);
+  --surface-fg-secondary: var(--pop-secondary-on-deep);
+  --surface-fg-tertiary: var(--pop-tertiary-on-deep);
+  --surface-selection-bg: var(--pop-selection-on-deep-bg);
+  --surface-selection-fg: var(--pop-selection-on-deep-fg);
+  --text-primary: var(--surface-fg);
+  --text-secondary: var(--surface-fg-secondary);
+  --text-tertiary: var(--surface-fg-tertiary);
+  --type-h1-color: var(--surface-fg);
+  --type-h2-color: var(--surface-fg);
+  --type-h3-color: var(--surface-fg);
+  --type-h4-color: var(--surface-fg);
+  --type-h5-color: var(--surface-fg);
+  --type-h6-color: var(--surface-fg);
+  --type-paragraph-color: var(--surface-fg);
+  --type-small-color: var(--surface-fg-secondary);
+  --link-color: var(--surface-fg);
+  --link-hover-color: var(--surface-fg);
+  --border-focus: currentColor;
+  color: var(--surface-fg);
+}
+
+.design-studio [data-pop-surface="cream"] { --surface-bg: var(--color-background); }
+.design-studio [data-pop-surface="white"] { --surface-bg: var(--color-surface); }
+.design-studio [data-pop-surface="pink"] { --surface-bg: var(--color-secondary); }
+.design-studio [data-pop-surface="yellow"] {
+  --surface-bg: var(--color-button);
+  --surface-fg: var(--color-button-text);
+  --text-primary: var(--color-button-text);
+  --link-color: var(--color-button-text);
+  --link-hover-color: var(--color-button-text);
+}
+.design-studio [data-pop-surface="lime"] { --surface-bg: var(--color-accent); }
+.design-studio [data-pop-surface="orange"] { --surface-bg: var(--color-additional-1); }
+.design-studio [data-pop-surface="cyan"] { --surface-bg: var(--color-additional-3); }
+.design-studio [data-pop-surface="blue"] { --surface-bg: var(--color-primary); }
+.design-studio [data-pop-surface="purple"] { --surface-bg: var(--color-additional-2); }
+
+.design-studio :where([data-pop-surface]) {
+  background-color: var(--surface-bg);
+  color: var(--surface-fg);
+}

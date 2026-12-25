@@ -653,7 +653,7 @@ export default function AdminResourceManager() {
                 .resource-card__footer span { display:inline-flex; align-items:center; gap:.25rem; color: var(--text-primary); font-size:.68rem; font-weight:800; }
                 .resource-library-controls { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
                 .resource-search { flex:1 1 300px; max-width:430px; display:flex; align-items:center; gap:.55rem; min-height:40px; padding:0 .75rem; border: 1px solid var(--border-subtle); border-radius:9px; background: var(--bg-surface); color: var(--text-tertiary); }
-                .resource-search:focus-within { outline: 2px solid var(--border-focus); outline-offset:2px; }
+                .resource-search:focus-within { outline: none; border-color: var(--admin-field-focus-border); box-shadow: var(--admin-field-focus-ring); }
                 .resource-search input { width:100%; border: 0; outline: 0; background: transparent; color: var(--text-primary); font:500 .8rem var(--font-sans); }
                 .resource-filter-tabs { display:flex; flex-wrap:wrap; gap:.45rem; }
                 .resource-filter-tabs button { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:42px; padding:.58rem .78rem; border: 1px solid var(--border-subtle); border-radius:10px; background: var(--bg-surface); color: var(--text-secondary); font:500 .78rem/1 var(--font-sans); cursor:pointer; transition:border-color .16s ease,background .16s ease,color .16s ease,transform .16s ease; }
@@ -681,7 +681,7 @@ export default function AdminResourceManager() {
                 .resource-editor label>span,.resource-editor__secondary-fields label>span { color: var(--text-secondary); font-size:.7rem; font-weight:750; }
                 .resource-editor input,.resource-editor textarea,.resource-editor select { width:100%; box-sizing:border-box; padding:.7rem .78rem; border: 1px solid var(--border-subtle); border-radius:8px; background: var(--bg-color); color: var(--text-primary); font:500 .86rem/1.4 var(--font-sans); }
                 .resource-editor textarea { resize:vertical; }
-                .resource-editor input:focus,.resource-editor textarea:focus,.resource-editor select:focus { outline: 2px solid var(--border-focus); outline-offset:2px; }
+                .resource-editor input:focus,.resource-editor textarea:focus,.resource-editor select:focus { outline: none; border-color: var(--admin-field-focus-border); box-shadow: var(--admin-field-focus-ring); }
                 .resource-editor input:disabled,.resource-editor textarea:disabled,.resource-editor select:disabled { opacity:.68; }
                 .resource-editor label small { color: var(--text-tertiary); font-size:.66rem; line-height:1.35; }
                 .resource-editor__wide { grid-column:1/-1; }

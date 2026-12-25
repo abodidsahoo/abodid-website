@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isExternalPortfolioHref, normalizePortfolioHref, serializeFilters } from "../../lib/portfolio/schema";
+import { isExternalPortfolioHref, isVideoMediaUrl, normalizePortfolioHref, serializeFilters } from "../../lib/portfolio/schema";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../../lib/imageOptimization.js";
 import { computeFloatingLayout, getFloatingImageSizePreset, getFloatingStageSize, hashString } from "../../lib/moodboardLayout.js";
 import UiIcon from "../ui/UiIcon.jsx";
@@ -177,7 +177,7 @@ function ProjectCoverImage({ project }) {
 function ProjectCoverMedia({ project }) {
   const source = project.coverMedia?.url || project.coverUrl;
   if (!source) return null;
-  if (/\.(?:mp4|webm|ogg)(?:\?.*)?$/i.test(source)) {
+  if (isVideoMediaUrl(source)) {
     return <video
       key={source}
       ref={(el) => {
@@ -891,25 +891,9 @@ function PopEditorialProject({ p, nextProject }) {
   const parsedVideo = useMemo(() => parseVideo(videoCandidate), [videoCandidate]);
 
   const rawCoverUrl = p.coverMedia?.url || p.coverUrl || (Array.isArray(p.images) ? p.images[0]?.src : "") || "";
-  const directVideoUrl = p.video || (typeof rawCoverUrl === "string" && (
-    rawCoverUrl.endsWith(".mp4") ||
-    rawCoverUrl.endsWith(".webm") ||
-    rawCoverUrl.endsWith(".mov") ||
-    rawCoverUrl.includes("/video-clips/") ||
-    rawCoverUrl.includes(".mp4?") ||
-    rawCoverUrl.includes(".webm?") ||
-    rawCoverUrl.includes(".mov?")
-  ) ? rawCoverUrl : null);
+  const directVideoUrl = p.video || (isVideoMediaUrl(rawCoverUrl) ? rawCoverUrl : null);
 
-  const isDirectVideoMedia = typeof directVideoUrl === "string" && !parsedVideo && (
-    directVideoUrl.endsWith(".mp4") ||
-    directVideoUrl.endsWith(".webm") ||
-    directVideoUrl.endsWith(".mov") ||
-    directVideoUrl.includes("/video-clips/") ||
-    directVideoUrl.includes(".mp4?") ||
-    directVideoUrl.includes(".webm?") ||
-    directVideoUrl.includes(".mov?")
-  );
+  const isDirectVideoMedia = !parsedVideo && isVideoMediaUrl(directVideoUrl);
 
   const coverMediaUrl = parsedVideo
     ? (rawCoverUrl && !rawCoverUrl.includes("youtube.com/watch") && !rawCoverUrl.includes("youtu.be/") ? rawCoverUrl : parsedVideo.poster)

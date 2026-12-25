@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { getR2Config, listAllR2Files } from './r2';
+import { getR2Config, listAllR2Files, normalizeR2FolderPath } from './r2';
 import { MEDIA_CATALOGUE_COLUMNS, mergeLibraryFiles } from './libraryCatalogue';
 import { filterLibraryFiles } from './libraryView';
 import { createLibraryCache } from './libraryCache';
@@ -57,12 +57,16 @@ async function readHiddenFolders(supabase: SupabaseClient, bucket: string) {
 export async function readAllLibraryFiles(supabase: SupabaseClient, params: URLSearchParams) {
     const config = getR2Config();
     if (params.get('refresh')) invalidateLibraryIndex(params.get('refresh') !== 'catalogue');
+    const folder = normalizeR2FolderPath(params.get('folder') || '');
     const index = await indexes.read(`${config.endpoint}/${config.bucket}`, () => buildLibraryIndex(supabase));
-    const sorted = filterLibraryFiles(index.files, { type: params.get('type') || 'all', sort: params.get('sort') || 'date-desc', query: params.get('q') || '' });
+    const scoped = folder
+        ? index.files.filter((file) => file.folderPath === folder || file.folderPath.startsWith(`${folder}/`))
+        : index.files;
+    const sorted = filterLibraryFiles(scoped, { type: params.get('type') || 'all', sort: params.get('sort') || 'date-desc', query: params.get('q') || '' });
     const page = Math.max(0, Math.floor(Number(params.get('page')) || 0));
     const pageSize = 120;
-    return { folderPath: '', files: sorted.slice(page * pageSize, (page + 1) * pageSize), totalCount: sorted.length,
-        folders: index.folders,
+    return { folderPath: folder, files: sorted.slice(page * pageSize, (page + 1) * pageSize), totalCount: sorted.length,
+        folders: folder ? [] : index.folders,
         hasMore: (page + 1) * pageSize < sorted.length, page,
         truncated: index.truncated };
 }

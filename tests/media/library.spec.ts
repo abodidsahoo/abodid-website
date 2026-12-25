@@ -130,6 +130,12 @@ test('mixed uploads bypass site body limits; checkboxes download complete ZIP in
     await page.getByRole('button', { name: 'List view' }).click();
     await page.getByRole('checkbox', { name: 'Select all shown' }).check();
     await expect(page.getByText('3 selected', { exact: true })).toBeVisible();
+    const listIconBox = (await page.locator('.is-list .file-visual > svg').first().boundingBox())!;
+    const listThumbBox = (await page.locator('.is-list .file-visual').first().boundingBox())!;
+    expect(Math.round(listIconBox.width)).toBe(20);
+    expect(Math.round(listIconBox.height)).toBe(20);
+    expect(listIconBox.y).toBeGreaterThanOrEqual(listThumbBox.y);
+    expect(listIconBox.y + listIconBox.height).toBeLessThanOrEqual(listThumbBox.y + listThumbBox.height);
     await page.screenshot({ path: testInfo.outputPath('media-library-desktop.png') });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('button', { name: 'Grid view' }).click();
@@ -148,12 +154,16 @@ test('drag selected files into presentations, then copy and cut using the previe
     const entries = files.slice(0, 2).map((file) => ({ ...file, objectKey: `${root}/${file.name.toLowerCase()}`, folderPath: root }));
     const operations: any[] = [];
     await page.route('**/api/admin/media?*', (route) => {
-        const folder = new URL(route.request().url()).searchParams.get('folder') || '';
+        const params = new URL(route.request().url()).searchParams;
+        const folder = params.get('folder') || '';
         const children: Record<string, any[]> = {
             '': [{ name: 'documents', path: 'documents' }],
             documents: [{ name: '2026', path: root }],
             [root]: [{ name: 'presentations', path: target }],
         };
+        if (params.get('foldersOnly') === '1') {
+            return route.fulfill({ json: { folderPath: folder, folders: children[folder] || [] } });
+        }
         return route.fulfill({ json: { folderPath: folder, files: entries.filter((file) => file.folderPath === folder), folders: children[folder] || [] } });
     });
     await page.route('**/api/admin/media/organize', (route) => {
@@ -174,15 +184,18 @@ test('drag selected files into presentations, then copy and cut using the previe
     await expect.poll(async () => (await page.request.get('/media-library-qa')).status(), { timeout: 15000 }).toBe(200);
     await page.goto('/media-library-qa');
     await expect(page.getByText('Library connected', { exact: true })).toBeVisible();
-    await page.locator('.finder-items .folder-item').filter({ hasText: 'documents' }).click();
-    await page.locator('.finder-items .folder-item').filter({ hasText: '2026' }).click();
+    await expect(page.locator('.finder-folder-items')).toHaveCount(0);
+    const sidebar = page.getByRole('complementary', { name: 'Media folders' });
+    await sidebar.getByRole('button', { name: 'Expand documents', exact: true }).click();
+    await sidebar.getByRole('button', { name: 'Expand 2026', exact: true }).click();
+    await sidebar.getByRole('button', { name: '2026', exact: true }).click();
     await page.getByRole('checkbox', { name: 'Select all shown' }).check();
     await expect(page.getByText('2 files selected', { exact: true })).toBeVisible();
-    await page.locator('.file-item').filter({ hasText: 'Book.pdf' }).dragTo(page.locator('.folder-item').filter({ hasText: 'presentations' }));
+    await page.locator('.file-item').filter({ hasText: 'Book.pdf' }).dragTo(sidebar.getByRole('button', { name: 'presentations', exact: true }));
     await expect(page.getByText(`2 files moved to ${target}.`, { exact: true })).toBeVisible();
     expect(operations[0]).toMatchObject({ action: 'move', destinationFolder: target, objectKeys: entries.slice(0, 2).map((file) => file.objectKey) });
     await expect(page.locator('.file-entry')).toHaveCount(0);
-    await page.locator('.folder-item').filter({ hasText: 'presentations' }).click();
+    await sidebar.getByRole('button', { name: 'presentations', exact: true }).click();
     await expect(page.locator('.file-entry')).toHaveCount(2);
     await page.getByRole('checkbox', { name: 'Select all shown' }).check();
     await page.getByRole('complementary', { name: 'Selected file details' }).getByRole('button', { name: 'Copy files', exact: true }).click();
@@ -199,7 +212,7 @@ test('drag selected files into presentations, then copy and cut using the previe
     await page.getByRole('checkbox', { name: 'Select all shown' }).check();
     await page.locator('.file-item').filter({ hasText: 'Book.pdf' }).click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Cut files' }).click();
-    await page.locator('.folder-item').filter({ hasText: 'presentations' }).click();
+    await sidebar.getByRole('button', { name: 'presentations', exact: true }).click();
     await page.getByRole('button', { name: 'Paste here (2)' }).click();
     await expect(page.locator('.file-entry')).toHaveCount(4);
     await expect(page.getByText(`2 files moved to ${target}.`, { exact: true })).toBeVisible();
@@ -220,7 +233,7 @@ test('drag selected files into presentations, then copy and cut using the previe
     await page.keyboard.press('Control+c');
     await expect(page.getByText('4 files copied. Open a folder and choose Paste.')).toBeVisible();
     await page.locator('.breadcrumbs button').filter({ hasText: /^2026$/ }).click();
-    await page.locator('.folder-item').filter({ hasText: 'presentations' }).click({ button: 'right' });
+    await sidebar.getByRole('button', { name: 'presentations', exact: true }).click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Paste into this folder' }).click();
     await expect(page.getByText(`4 files copied to ${target}.`, { exact: true })).toBeVisible();
     expect(operations.at(-1).destinationFolder).toBe(target);
@@ -248,8 +261,12 @@ test('folder Copy and Cut include nested files and empty subfolders, with collis
     const operations: any[] = [];
     const isVisible = (path: string) => ![...hidden].some((source) => path === source || path.startsWith(`${source}/`));
     await page.route('**/api/admin/media?*', (route) => {
-        const folder = new URL(route.request().url()).searchParams.get('folder') || '';
+        const params = new URL(route.request().url()).searchParams;
+        const folder = params.get('folder') || '';
         const children = [...folderPaths].filter((path) => path.split('/').slice(0, -1).join('/') === folder && isVisible(path));
+        if (params.get('foldersOnly') === '1') {
+            return route.fulfill({ json: { folderPath: folder, folders: children.map((path) => ({ name: path.split('/').pop(), path })) } });
+        }
         return route.fulfill({ json: { folderPath: folder, files: entries.filter((file) => file.folderPath === folder), folders: children.map((path) => ({ name: path.split('/').pop(), path })) } });
     });
     await page.route('**/api/admin/media/folder-organize', (route) => {
@@ -287,46 +304,52 @@ test('folder Copy and Cut include nested files and empty subfolders, with collis
     });
     await expect.poll(async () => (await page.request.get('/media-library-qa')).status(), { timeout: 15000 }).toBe(200);
     await page.goto('/media-library-qa');
-    await page.locator('.finder-items .folder-item').filter({ has: page.locator('.item-name').filter({ hasText: /^documents$/ }) }).click();
-    await page.locator('.folder-item').filter({ has: page.locator('.item-name').filter({ hasText: /^presentations$/ }) }).click({ button: 'right' });
+    const sidebar = page.getByRole('complementary', { name: 'Media folders' });
+    await sidebar.getByRole('button', { name: 'Expand documents', exact: true }).click();
+    await sidebar.getByRole('button', { name: 'documents', exact: true }).click();
+    await sidebar.getByRole('button', { name: 'presentations', exact: true }).click({ button: 'right' });
     await expect(page.getByRole('menuitem', { name: 'Copy folder', exact: true })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Cut folder', exact: true })).toBeVisible();
     await page.getByRole('menuitem', { name: 'Copy folder', exact: true }).click();
-    await page.locator('.sidebar-location').filter({ hasText: /^archive$/ }).click();
+    await sidebar.getByRole('button', { name: 'archive', exact: true }).click();
     await page.getByRole('button', { name: 'Paste here (1)' }).click();
     await expect(page.getByText('Folder “presentations” copied to archive/presentations.', { exact: true })).toBeVisible();
     expect(folderPaths.has('archive/presentations/empty')).toBe(true);
     expect(entries.filter((file) => file.folderPath.startsWith('documents/presentations'))).toHaveLength(2);
     expect(entries.filter((file) => file.folderPath.startsWith('archive/presentations'))).toHaveLength(2);
-    await page.locator('.folder-item').filter({ has: page.locator('.item-name').filter({ hasText: /^presentations$/ }) }).click({ button: 'right' });
+    // archive auto-expands after gaining its new subfolder.
+    await expect(sidebar.locator('[data-folder-path="archive/presentations"]')).toBeVisible();
+    await sidebar.locator('[data-folder-path="archive/presentations"]').click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Cut folder', exact: true }).click();
-    await page.locator('.sidebar-location').filter({ hasText: /^documents$/ }).click();
+    await sidebar.getByRole('button', { name: 'documents', exact: true }).click();
     await page.getByRole('button', { name: 'Paste here (1)' }).click();
     await expect(page.getByText('Folder “presentations” moved to documents/presentations-2.', { exact: true })).toBeVisible();
-    await expect(page.locator('.folder-item')).toHaveCount(2);
+    await expect(sidebar.locator('[data-folder-path="documents/presentations-2"]')).toBeVisible();
     expect(hidden.has('archive/presentations')).toBe(true);
     expect(folderPaths.has('documents/presentations-2/empty')).toBe(true);
     expect(operations.some((operation) => operation.phase === 'finish')).toBe(true);
-    // A copied folder can also be moved by dragging, with stable file keys.
+    // Dragging a folder right in the sidebar moves it with stable file keys.
     const copiedKeys = entries.slice(2).map((file) => file.objectKey);
-    await page.locator('.folder-item').filter({ has: page.locator('.item-name').filter({ hasText: /^presentations-2$/ }) }).dragTo(page.locator('.sidebar-location').filter({ hasText: /^archive$/ }));
+    await sidebar.locator('[data-folder-path="documents/presentations-2"]').dragTo(sidebar.getByRole('button', { name: 'archive', exact: true }));
     await expect(page.getByText('Folder “presentations-2” moved to archive/presentations-2.', { exact: true })).toBeVisible();
     expect(entries.slice(2).map((file) => file.objectKey)).toEqual(copiedKeys);
-    const sourceFolder = page.locator('.folder-item').filter({ has: page.locator('.item-name').filter({ hasText: /^presentations$/ }) });
+    // Self-drop is ignored safely without an API error.
+    const opsBeforeSelfDrop = operations.length;
+    await sidebar.locator('[data-folder-path="documents/presentations"]').dragTo(sidebar.locator('[data-folder-path="documents/presentations"]'));
+    expect(operations.length).toBe(opsBeforeSelfDrop);
+    // Renaming the currently open folder keeps you inside it at its new path.
+    const originalKeys = entries.slice(0, 2).map((file) => file.objectKey);
+    const sourceFolder = sidebar.locator('[data-folder-path="documents/presentations"]');
+    await sourceFolder.click();
+    await expect(page).toHaveURL(/folder=documents%2Fpresentations/);
     await sourceFolder.focus();
     await page.keyboard.press('Shift+F10');
-    await expect(page.getByRole('menuitem', { name: 'Copy folder', exact: true })).toBeVisible();
-    await page.getByRole('menuitem', { name: 'Copy folder', exact: true }).click();
-    await sourceFolder.click({ button: 'right' });
-    await page.getByRole('menuitem', { name: 'Paste into this folder' }).click();
-    await expect(page.getByRole('alert')).toContainText('A folder cannot be pasted into itself');
-    await expect(sourceFolder).toBeVisible();
-    const originalKeys = entries.slice(0, 2).map((file) => file.objectKey);
-    await sourceFolder.click({ button: 'right' });
+    await expect(page.getByRole('menuitem', { name: 'Rename folder', exact: true })).toBeVisible();
     await page.getByRole('menuitem', { name: 'Rename folder', exact: true }).click();
     await page.getByRole('textbox', { name: 'Folder name', exact: true }).fill('Updated talks');
     await page.getByRole('button', { name: 'Rename', exact: true }).click();
     await expect(page.getByText('Folder renamed to “updated-talks”.', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/folder=documents%2Fupdated-talks/);
     expect(entries.slice(0, 2).map((file) => file.objectKey)).toEqual(originalKeys);
 });
 
@@ -415,8 +438,9 @@ test('clean browsing layout supports type filters, rename, details, Move picker 
     await page.getByRole('textbox', { name: 'Folder name', exact: true }).fill('New presentations');
     await page.getByRole('button', { name: 'Create folder', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.locator('.folder-item').filter({ has: page.locator('.item-name').filter({ hasText: /^new-presentations$/ }) })).toBeVisible();
     const sidebar = page.getByRole('complementary', { name: 'Media folders' });
+    await expect(sidebar.getByRole('button', { name: 'new-presentations', exact: true })).toBeVisible();
+    await expect(page.locator('.finder-folder-items')).toHaveCount(0);
     await sidebar.getByRole('button', { name: 'Expand documents', exact: true }).click();
     await expect(sidebar.getByRole('button', { name: 'slides', exact: true })).toBeVisible();
     await page.getByRole('checkbox', { name: 'Select Installation final.jpg', exact: true }).check();
@@ -429,4 +453,125 @@ test('clean browsing layout supports type filters, rename, details, Move picker 
     await expect(sidebar).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath('media-library-redesign-mobile.png') });
+});
+
+test('root browse skips recursive recent files and transparent icons render without fallback icon overlay', async ({ page }, testInfo) => {
+    const requests: string[] = [];
+    const svgIcon = (shape: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="#111" stroke-width="6">${shape}</svg>`)}`;
+    const iconFiles = [
+        { objectKey: 'web-assets/apps/opportunity-tracker/open-call.png', name: 'open-call.png', folderPath: 'web-assets/apps/opportunity-tracker', mimeType: 'image/png', fileSize: 173_000, width: 1254, height: 1254, publicUrl: svgIcon('<polygon points="22,68 88,36 88,92 22,68"/><path d="M40 76v22"/>') },
+        { objectKey: 'web-assets/apps/opportunity-tracker/residency.png', name: 'residency.png', folderPath: 'web-assets/apps/opportunity-tracker', mimeType: 'image/png', fileSize: 168_000, width: 1254, height: 1254, publicUrl: svgIcon('<path d="M22 58 60 28l38 30v38H22z"/><circle cx="78" cy="78" r="14"/>') },
+        { objectKey: 'web-assets/apps/opportunity-tracker/broken.png', name: 'broken-icon-with-a-longer-descriptive-filename-v2.png', folderPath: 'web-assets/apps/opportunity-tracker', mimeType: 'image/png', fileSize: 90_000, width: 1254, height: 1254, publicUrl: 'http://127.0.0.1:4321/__missing-preview.png', variants: { '800': { url: 'http://127.0.0.1:4321/__missing-variant.png' } } },
+    ];
+    await page.route('**/__missing-*.png', (route) => route.fulfill({ status: 404, body: '' }));
+    await page.route('**/api/admin/media?*', (route) => {
+        const url = new URL(route.request().url());
+        requests.push(`${url.pathname}${url.search}`);
+        const view = url.searchParams.get('view');
+        const folder = url.searchParams.get('folder') || '';
+        const foldersMap: Record<string, any[]> = {
+            '': [{ name: 'photos', path: 'photos' }, { name: 'web-assets', path: 'web-assets' }],
+            'web-assets': [{ name: 'apps', path: 'web-assets/apps' }],
+            'web-assets/apps': [{ name: 'opportunity-tracker', path: 'web-assets/apps/opportunity-tracker' }],
+            'web-assets/apps/opportunity-tracker': [],
+        };
+        if (url.searchParams.get('foldersOnly') === '1') {
+            return route.fulfill({ json: { folderPath: folder, folders: foldersMap[folder] || [] } });
+        }
+        if (view === 'all') {
+            return route.fulfill({ json: { folderPath: '', files: iconFiles, folders: foldersMap[''], totalCount: iconFiles.length } });
+        }
+        if (folder === 'web-assets/apps/opportunity-tracker') {
+            return route.fulfill({ json: { folderPath: folder, files: iconFiles, folders: [] } });
+        }
+        return route.fulfill({ json: { folderPath: folder, files: [], folders: foldersMap[folder] || [] } });
+    });
+    await page.route('**/api/admin/media/search?*', (route) => {
+        const url = new URL(route.request().url());
+        requests.push(`${url.pathname}${url.search}`);
+        return route.fulfill({ json: { folderPath: '', files: [iconFiles[0]], folders: [{ name: 'web-assets', path: 'web-assets' }], folderMatches: [{ path: 'web-assets', count: 1 }], totalCount: 1 } });
+    });
+    await expect.poll(async () => (await page.request.get('/media-library-qa')).status(), { timeout: 15000 }).toBe(200);
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto('/media-library-qa');
+    await expect(page.locator('.finder-folder-items')).toHaveCount(0);
+    await expect(page.locator('.selection-toolbar')).toHaveCount(0);
+    await expect(page.getByText('Choose a folder to browse', { exact: true })).toBeVisible();
+    await expect(page.locator('.file-entry')).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath('media-library-root-folders.png') });
+    expect(requests[0]).toBe('/api/admin/media?folder=');
+
+    // Search at root still scans across all folders and shows sidebar match badge.
+    await page.getByRole('searchbox', { name: 'Search files', exact: true }).fill('open-call');
+    await expect(page.locator('.file-entry')).toHaveCount(1);
+    await expect(page.locator('.folder-tree-badge')).toHaveText('1');
+    await expect.poll(() => requests.some((req) => req.startsWith('/api/admin/media/search?view=all&'))).toBe(true);
+    await page.getByRole('button', { name: 'Clear search' }).click();
+    await expect(page.locator('.file-entry')).toHaveCount(0);
+
+    // Navigate via the sidebar tree; deep folder syncs to the URL.
+    const sidebar = page.getByRole('complementary', { name: 'Media folders' });
+    await sidebar.getByRole('button', { name: 'Expand web-assets', exact: true }).click();
+    await sidebar.getByRole('button', { name: 'Expand apps', exact: true }).click();
+    await sidebar.getByRole('button', { name: 'opportunity-tracker', exact: true }).click();
+    await expect(page).toHaveURL(/folder=web-assets%2Fapps%2Fopportunity-tracker/);
+    await expect(page.locator('.file-entry')).toHaveCount(3);
+    const openCall = page.locator('.file-entry').filter({ hasText: 'open-call.png' });
+    await expect(openCall.locator('.file-visual')).toHaveClass(/is-contain/);
+    await expect(openCall.locator('.image-fallback')).toHaveCount(0);
+    const broken = page.locator('.file-entry').filter({ hasText: 'broken-icon' });
+    await expect(broken.locator('.file-visual')).toHaveClass(/is-broken/);
+    await expect(broken.locator('.image-fallback')).toHaveCount(1);
+    const openCallBox = (await openCall.locator('.file-visual').boundingBox())!;
+    expect(Math.abs(openCallBox.width / openCallBox.height - 4 / 3)).toBeLessThan(0.05);
+    // Hovering an active sidebar folder keeps a single uniform background with no native tooltip.
+    const activeSidebarBtn = sidebar.getByRole('button', { name: 'opportunity-tracker', exact: true });
+    expect(await activeSidebarBtn.getAttribute('title')).toBeNull();
+    await activeSidebarBtn.hover();
+    expect(await activeSidebarBtn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+    await page.screenshot({ path: testInfo.outputPath('media-library-icons-light.png') });
+
+    // Spacebar Quick Look opens, ArrowRight steps to next file, Escape closes.
+    // Sidebar position and width must remain identical before and after selecting an item.
+    const sidebarBoxBefore = (await sidebar.boundingBox())!;
+    await openCall.locator('.file-item').click();
+    const sidebarBoxAfter = (await sidebar.boundingBox())!;
+    expect(sidebarBoxAfter.x).toBe(sidebarBoxBefore.x);
+    expect(sidebarBoxAfter.width).toBe(sidebarBoxBefore.width);
+    await openCall.locator('.file-item').focus();
+    await page.keyboard.press('Space');
+    const quickLook = page.locator('dialog.media-quicklook-dialog');
+    await expect(quickLook).toBeVisible();
+    await expect(quickLook.locator('h3')).toHaveText('open-call.png');
+    const qlMediaBox = (await quickLook.locator('.quicklook-media').boundingBox())!;
+    const qlImgBox = (await quickLook.locator('.quicklook-media img').boundingBox())!;
+    expect(qlImgBox.height).toBeLessThanOrEqual(qlMediaBox.height + 1);
+    expect(qlImgBox.width).toBeLessThanOrEqual(qlMediaBox.width + 1);
+    expect(await quickLook.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+    await page.screenshot({ path: testInfo.outputPath('media-library-quicklook.png') });
+    await page.keyboard.press('ArrowRight');
+    await expect(quickLook.locator('h3')).toHaveText('residency.png');
+    await page.keyboard.press('Escape');
+    await expect(quickLook).toHaveCount(0);
+
+    // Clicking a path-only folder (like photos/originals) auto-expands it in the sidebar
+    // and offers "Show all files inside" instead of saying "This folder is empty".
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    await sidebar.getByRole('button', { name: 'apps', exact: true }).click();
+    await expect(page.getByText('1 subfolder in “apps”', { exact: true })).toBeVisible();
+    await expect(page.getByText('This folder is empty')).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath('media-library-subfolder-only.png') });
+    await page.getByRole('button', { name: 'Show all files inside', exact: true }).click();
+    await expect(page.locator('.file-entry')).toHaveCount(3);
+    await expect.poll(() => requests.some((req) => req.includes('view=all') && req.includes('folder=web-assets%2Fapps'))).toBe(true);
+    await page.getByRole('button', { name: 'Direct files only', exact: true }).click();
+    await expect(page.getByText('1 subfolder in “apps”', { exact: true })).toBeVisible();
+
+    // Reloading the deep ?folder= URL loads the sidebar and auto-expands ancestors.
+    await sidebar.getByRole('button', { name: 'opportunity-tracker', exact: true }).click();
+    await page.reload();
+    await expect(sidebar.getByRole('button', { name: 'opportunity-tracker', exact: true })).toBeVisible();
+    await expect(page.locator('.file-entry')).toHaveCount(3);
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    await page.screenshot({ path: testInfo.outputPath('media-library-icons-dark.png') });
 });

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { slugify } from "../../lib/portfolio/schema";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { isVideoMediaUrl, slugify } from "../../lib/portfolio/schema";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../../lib/imageOptimization.js";
 import "../../styles/portfolio.css";
 
@@ -24,6 +24,60 @@ const permanentCoverSources = (project) => {
 };
 
 const yearLabel = (card) => card.yearStart;
+
+function WorkCardMedia({ project, permanentCover }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+  const videoRef = useRef(null);
+  const coverUrl = project.coverMedia?.url || project.coverUrl;
+  const isVideo = isVideoMediaUrl(coverUrl);
+
+  useEffect(() => {
+    if (!isVideo || !videoRef.current) return;
+    const video = videoRef.current;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      video.pause();
+      return;
+    }
+    video.muted = true;
+    video.play().catch(() => {});
+  }, [isVideo, coverUrl]);
+
+  if (!coverUrl || failedSrc === coverUrl) return null;
+
+  const objectPosition = `${project.coverFocalX ?? 50}% ${project.coverFocalY ?? 50}%`;
+  if (isVideo) {
+    return (
+      <video
+        key={coverUrl}
+        ref={videoRef}
+        src={coverUrl}
+        aria-label={project.coverAlt || project.title}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        width="1200"
+        height="900"
+        style={{ objectPosition }}
+        onError={() => setFailedSrc(coverUrl)}
+      />
+    );
+  }
+  return (
+    <img
+      src={permanentCover?.src || getOptimizedImageUrl(coverUrl, { width: 1200, quality: 74 })}
+      srcSet={permanentCover?.srcSet || getOptimizedImageSrcSet(coverUrl, { widths: [480, 800, 1200], quality: 74 })}
+      sizes="(max-width: 760px) calc(100vw - 36px), 50vw"
+      alt={project.coverAlt || ""}
+      loading="lazy"
+      decoding="async"
+      width="1200"
+      height="900"
+      style={{ objectPosition }}
+      onError={() => setFailedSrc(coverUrl)}
+    />
+  );
+}
 
 export default function WorkIndex({ projects = [] }) {
   const [orderedProjects, setOrderedProjects] = useState(projects);
@@ -142,20 +196,8 @@ export default function WorkIndex({ projects = [] }) {
             const permanentCover = permanentCoverSources(project);
             return (
               <article className="work-card" key={project.id || project.slug}>
-                <a href={`/work/${project.slug}`} className="work-card-image">
-                  {project.coverUrl && (
-                    <img
-                      src={permanentCover?.src || getOptimizedImageUrl(project.coverUrl, { width: 1200, quality: 74 })}
-                      srcSet={permanentCover?.srcSet || getOptimizedImageSrcSet(project.coverUrl, { widths: [480, 800, 1200], quality: 74 })}
-                      sizes="(max-width: 760px) calc(100vw - 36px), 50vw"
-                      alt={project.coverAlt || ""}
-                      loading="lazy"
-                      decoding="async"
-                      width="1200"
-                      height="900"
-                      style={{ objectPosition: `${project.coverFocalX ?? 50}% ${project.coverFocalY ?? 50}%` }}
-                    />
-                  )}
+                <a href={`/work/${project.slug}`} className="work-card-image" aria-label={project.title}>
+                  <WorkCardMedia project={project} permanentCover={permanentCover} />
                 </a>
                 <div className="work-card-body">
                   <div className="work-card-meta">

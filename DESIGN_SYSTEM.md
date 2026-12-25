@@ -62,7 +62,7 @@ theme paint transform otherwise maps ordinary solid backgrounds to paper, which
 can hide a thumb against its track. Toggles also show their state through position
 and an On/Off label, including when sharp corners are selected.
 
-The light/dark canvas, surface and text controls remain distinct. Their secondary text, hover surfaces, borders, header and footer values derive from those mode controls. Admin and Land layouts load the published palette too. The global surface contract applies to each surface itself, allowing a nested action or paper panel to own its foreground.
+The light/dark canvas, surface and text controls remain distinct. Their secondary text, hover surfaces, borders, header and footer values derive from those mode controls. The Land layout loads the published palette too, while the Admin layout is intentionally decoupled (`src/styles/admin-base.css`, no `DesignTokenRuntime`, locked to light mode with no dark-mode toggle) so public themes, corners, colours, and Design Studio changes do not affect `/admin`. Live project previews under `/admin/projects/preview` and `SiteThemeStudio` iframes render as separate documents and still reflect the published site styling. The global surface contract applies to each surface itself, allowing a nested action or paper panel to own its foreground.
 
 ## Typography roles
 

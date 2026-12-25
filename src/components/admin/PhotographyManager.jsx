@@ -17,6 +17,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { supabase } from "../../lib/supabaseClient";
+import { markPhotoStoryCacheStale } from "../../lib/services/photoStoriesCache";
 import { uploadPortfolioImage } from "../../lib/portfolio/services";
 import AdminPageHeader from "./AdminPageHeader";
 import { PortfolioImageUploader } from "../portfolio/admin/PortfolioBlockEditor";
@@ -390,6 +391,7 @@ export default function PhotographyManager() {
     }
 
     const saved = normalizeProject(data);
+    markPhotoStoryCacheStale();
     setForm(saved);
     setDirty(false);
     setVisibility((current) => ({ ...current, [publish ? "published" : "archived"]: true }));
@@ -422,6 +424,7 @@ export default function PhotographyManager() {
       return;
     }
 
+    markPhotoStoryCacheStale();
     setVisibility((current) => ({ ...current, [nextPublished ? "published" : "archived"]: true }));
     setDirty(false);
     await loadItems({ selectId: data.id });
@@ -441,6 +444,7 @@ export default function PhotographyManager() {
       setSaving(false);
       return;
     }
+    markPhotoStoryCacheStale();
     setForm(EMPTY_PROJECT);
     updateUrl();
     await loadItems();
@@ -474,8 +478,11 @@ export default function PhotographyManager() {
         await loadItems({ selectId: form.id });
         await refreshPublicListing();
         setError(`Could not save the series order: ${failed.error.message}`);
-      } else if (await refreshPublicListing()) {
-        setNotice("Series order saved.");
+      } else {
+        markPhotoStoryCacheStale();
+        if (await refreshPublicListing()) {
+          setNotice("Series order saved.");
+        }
       }
     } catch {
       await loadItems({ selectId: form.id });
@@ -913,14 +920,14 @@ export default function PhotographyManager() {
         .photography-admin-form label>span,.photography-tag-field>label { color: var(--text-secondary); font-size:.73rem; font-weight:750; }
         .photography-admin-form input,.photography-admin-form textarea,.photography-tag-editor { width:100%; border: 1px solid var(--border-subtle); border-radius:8px; padding:.7rem .78rem; background: var(--bg-color); color: var(--text-primary); font:500 .88rem/1.45 var(--font-sans); box-sizing:border-box; }
         .photography-admin-form .photography-primary-title-field input { padding:0 0 .18rem; border: 0; border-bottom: 1px solid transparent; border-radius:0; background: transparent; font-size:clamp(1.65rem,3vw,2.6rem); font-weight:620; line-height:1.08; letter-spacing:-.04em; }
-        .photography-admin-form .photography-primary-title-field input:hover,.photography-admin-form .photography-primary-title-field input:focus { border-bottom-color: var(--border-strong); outline: 0; }
+        .photography-admin-form .photography-primary-title-field input:hover,.photography-admin-form .photography-primary-title-field input:focus { border-bottom-color: var(--border-strong); outline: 0; box-shadow: none; }
         .photography-admin-form .photography-primary-title-field input::placeholder { color: var(--text-tertiary); }
         .photography-visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border: 0; }
         .photography-admin-form textarea { resize:vertical; }
-        .photography-admin-form input:focus,.photography-admin-form textarea:focus,.photography-tag-editor:focus-within { outline: 2px solid var(--border-focus); outline-offset:2px; }
+        .photography-admin-form input:focus,.photography-admin-form textarea:focus,.photography-tag-editor:focus-within { outline: none; border-color: var(--admin-field-focus-border); box-shadow: var(--admin-field-focus-ring); }
         .photography-admin-form .wide { grid-column:1/-1; }
         .photography-tag-editor { display:grid; gap:.5rem; padding:.5rem; }
-        .photography-tag-editor>input { border: 0; padding:.3rem; outline: 0!important; background: transparent; }
+        .photography-tag-editor>input { border: 0; padding:.3rem; outline: 0!important; box-shadow: none!important; background: transparent; }
         .photography-tag-list { display:flex; flex-wrap:wrap; gap:.32rem; }
         .photography-tag { display:inline-flex; gap:.28rem; align-items:center; border-radius:999px; padding:.28rem .42rem .28rem .58rem; background: var(--text-primary); color: var(--bg-color); font-size:.7rem; font-weight:700; }
         .photography-tag button { display:grid; place-items:center; border: 0; padding:0; background: transparent; color: inherit; cursor:pointer; }

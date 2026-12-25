@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { isVideoMediaUrl } from "../../../lib/portfolio/schema";
 import { archivePortfolioProject, createPortfolioProject, listAdminProjects, reorderPortfolioProjects } from "../../../lib/portfolio/services";
 import AdminPageHeader from "../../admin/AdminPageHeader";
 import "../../../styles/portfolio-admin.css";
@@ -23,6 +24,44 @@ function announcePublicOrder(ids) {
   }
 }
 
+function ProjectThumb({ coverUrl }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+  const videoRef = useRef(null);
+  const isVideo = isVideoMediaUrl(coverUrl);
+
+  useEffect(() => {
+    if (!isVideo || !videoRef.current) return;
+    const video = videoRef.current;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      video.pause();
+      return;
+    }
+    video.muted = true;
+    video.play().catch(() => {});
+  }, [isVideo, coverUrl]);
+
+  if (!coverUrl) return <span>No cover</span>;
+  if (failedSrc === coverUrl) {
+    return <span title="Cover media failed to load" aria-label="Cover media failed to load">Missing</span>;
+  }
+  if (isVideo) {
+    return (
+      <video
+        key={coverUrl}
+        ref={videoRef}
+        src={coverUrl}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+        onError={() => setFailedSrc(coverUrl)}
+      />
+    );
+  }
+  return <img src={coverUrl} alt="" loading="lazy" decoding="async" onError={() => setFailedSrc(coverUrl)} />;
+}
+
 function ProjectRow({ project, disabled }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: project.id, disabled });
   const title = project.draft?.title || "Untitled project";
@@ -30,7 +69,7 @@ function ProjectRow({ project, disabled }) {
     <article ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? .55 : 1 }} className="portfolio-admin-row">
       <button type="button" className="drag-handle" {...attributes} {...listeners} disabled={disabled} aria-label={`Reorder ${title}`}>⋮⋮</button>
       <a className="admin-project-link" href={`/admin/projects/${project.slug}`} aria-label={`View and edit ${title}`}>
-        <div className="admin-project-thumb">{project.draft?.cover_url ? <img src={project.draft.cover_url} alt="" /> : <span>No cover</span>}</div>
+        <div className="admin-project-thumb"><ProjectThumb coverUrl={project.draft?.cover_url} /></div>
         <div className="admin-project-main">
           <h2>{title}</h2>
           <p>{project.draft?.one_line_description || "No proposition yet"}</p>

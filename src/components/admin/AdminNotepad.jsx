@@ -303,10 +303,14 @@ export default function AdminNotepad({ accessToken = '' }) {
                     background: var(--bg-surface-hover);
                     color: var(--text-primary);
                 }
-                .admin-notepad-switch:focus-visible,
-                .admin-notepad-form textarea:focus-visible {
+                .admin-notepad-switch:focus-visible {
                     outline: 2px solid var(--border-focus);
                     outline-offset: 2px;
+                }
+                .admin-notepad-form textarea:focus-visible {
+                    outline: none;
+                    border-color: var(--admin-field-focus-border);
+                    box-shadow: var(--admin-field-focus-ring);
                 }
                 .admin-notepad-space { min-height: 0; }
                 .admin-notepad-form { position: relative; }

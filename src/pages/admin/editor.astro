@@ -1,7 +1,6 @@
 ---
 export const prerender = false;
 import AdminLayout from "../../layouts/AdminLayout.astro";
-import ThemeToggle from "../../components/ThemeToggle.astro";
 import ContentEditor from "../../components/admin/ContentEditor.jsx";
 import BlogStudio from "../../components/admin/BlogStudio.jsx";
 
@@ -49,11 +48,6 @@ if (!table || !id) {
   {table === 'blog' ? (
     <BlogStudio client:only="react" id={id} />
   ) : (
-    <>
-      <div style="position: absolute; top: 1rem; right: 1rem; z-index: 100;">
-        <ThemeToggle />
-      </div>
-      <ContentEditor client:only="react" table={table} id={id} />
-    </>
+    <ContentEditor client:only="react" table={table} id={id} />
   )}
 </AdminLayout>

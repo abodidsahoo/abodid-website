@@ -295,6 +295,145 @@ const errorCode = (error: unknown) => {
     return 'CAPTURE_FAILED';
 };
 
+const cleanErrorDetail = (message: string, fallback: string) => {
+    const normalized = message.replace(/\s+/g, ' ').trim();
+    return (normalized || fallback).slice(0, 600);
+};
+
+const isUserFacingCaptureError = (error: unknown): error is Error => (
+    error instanceof OpportunityCaptureError
+    || error instanceof OpportunityInputExtractionError
+    || error instanceof OpportunityCreateError
+);
+
+const telegramFailure = (title: string, detail: string) => `⚠️ ${title} · Not saved\n\n${detail}`;
+
+/**
+ * Formats capture failures into prominent, user-safe Telegram messages so
+ * quota, capacity, file, and link errors are never masked as clarification prompts.
+ */
+export const formatTelegramCaptureFailureMessage = (error: unknown): string => {
+    const code = errorCode(error);
+    const status = errorStatus(error);
+    const rawMessage = error instanceof Error ? error.message : '';
+
+    switch (code) {
+        case 'AI_MONTHLY_LIMIT_REACHED':
+            return telegramFailure(
+                'Monthly AI limit reached',
+                'You have used this month’s AI captures. Your allowance resets on the 1st of next month (UTC), and your saved opportunities and reminders are still available.\n\nRequest more credits from the dashboard or email hello@abodid.com.',
+            );
+        case 'SAVED_CAPACITY_REACHED':
+            return telegramFailure(
+                'Saved limit reached (100/100)',
+                'Your radar already has 100 saved opportunities. Delete one to make room, or contact hello@abodid.com, then resend this message.',
+            );
+        case 'CAPTURE_AUTH_REQUIRED':
+            return telegramFailure(
+                'Sign-in required',
+                'Sign in with Google in Opportunity Tracker, then resend this message.',
+            );
+        case 'CAPTURE_LIMIT_REACHED':
+            return telegramFailure(
+                'Capture paused',
+                cleanErrorDetail(rawMessage, 'Another capture is being processed. Please try again shortly.'),
+            );
+        case 'CAPTURE_QUOTA_UNAVAILABLE':
+            return telegramFailure(
+                'Processing unavailable',
+                'Processing is temporarily unavailable. Please try again shortly.',
+            );
+        case 'TELEGRAM_FILE_TOO_LARGE':
+        case 'ATTACHMENT_TOO_LARGE':
+        case 'ATTACHMENTS_TOO_LARGE':
+            return telegramFailure(
+                'File too large',
+                cleanErrorDetail(rawMessage, 'This file exceeds the allowed size limit.'),
+            );
+        case 'UNSUPPORTED_ATTACHMENT':
+            return telegramFailure(
+                'Unsupported file type',
+                cleanErrorDetail(rawMessage, 'Send a PDF, image, voice note, link, or written note instead.'),
+            );
+        case 'TOO_MANY_ATTACHMENTS':
+        case 'INVALID_ATTACHMENT':
+        case 'EMPTY_CAPTURE':
+            return telegramFailure(
+                'Could not read attachment',
+                cleanErrorDetail(rawMessage, 'Check the attachment and try again.'),
+            );
+        case 'PDF_TOO_LONG':
+        case 'PDF_TEXT_INSUFFICIENT':
+        case 'VIDEO_FRAMES_UNREADABLE':
+            return telegramFailure(
+                'Could not read file',
+                cleanErrorDetail(rawMessage, 'Send clearer images or text instead.'),
+            );
+        case 'VIDEO_ANALYSIS_UNAVAILABLE':
+            return telegramFailure(
+                'Video analysis unavailable',
+                'Send a screenshot or text instead.',
+            );
+        case 'INVALID_URL':
+        case 'INVALID_SOURCE_URL':
+            return telegramFailure(
+                'Invalid link',
+                cleanErrorDetail(rawMessage, 'Enter a valid HTTP or HTTPS link and try again.'),
+            );
+        case 'PAGE_FETCH_FAILED':
+        case 'PAGE_CONTENT_INSUFFICIENT':
+            return telegramFailure(
+                'Could not read link',
+                cleanErrorDetail(rawMessage, 'Paste its description or send a screenshot instead.'),
+            );
+        case 'INVALID_OPPORTUNITY':
+            return `⚠️ Could not save opportunity\n\n${cleanErrorDetail(rawMessage, 'Check the details and try again.')}`;
+        case 'AUDIO_TRANSCRIPTION_NOT_CONFIGURED':
+            return telegramFailure(
+                'Voice transcription unavailable',
+                'Send text, a link, or a screenshot instead.',
+            );
+        case 'AUDIO_TRANSCRIPTION_FAILED':
+            if (status === 422) {
+                return telegramFailure(
+                    'Could not hear speech',
+                    cleanErrorDetail(rawMessage, 'The voice note did not contain recognisable speech. Try again or send text.'),
+                );
+            }
+            return telegramFailure(
+                'Voice note failed',
+                'Please try again or send text instead.',
+            );
+        case 'TELEGRAM_FILE_UNAVAILABLE':
+            return telegramFailure(
+                'Download failed',
+                'Telegram did not return a downloadable file. Please resend it.',
+            );
+        case 'OPPORTUNITY_STORAGE_UPDATING':
+            return telegramFailure(
+                'Storage updating',
+                'Opportunity Tracker was being updated. Please try again shortly.',
+            );
+        case 'EXTRACTION_FAILED':
+        case 'INPUT_EXTRACTION_FAILED':
+            return telegramFailure(
+                'Extraction failed',
+                cleanErrorDetail(rawMessage, 'The opportunity details could not be extracted. Try again.'),
+            );
+        default:
+            if (isUserFacingCaptureError(error) && status >= 400 && status < 500) {
+                return telegramFailure(
+                    'Capture failed',
+                    cleanErrorDetail(rawMessage, 'Please review what you sent and try again.'),
+                );
+            }
+            return telegramFailure(
+                'Capture failed',
+                'This could not be processed. Please try again in a few minutes.',
+            );
+    }
+};
+
 const isRetryableCaptureError = (error: unknown) => {
     if (errorCode(error) === 'AI_MONTHLY_LIMIT_REACHED') return false;
     const status = errorStatus(error);
@@ -327,10 +466,19 @@ const processCapturedInput = async (
     const audioAttachments = attachments.filter((attachment) => attachment.type.startsWith('audio/'));
     const readableAttachments = attachments.filter((attachment) => !attachment.type.startsWith('audio/'));
     const allowance = await consumeOpportunityAiLimit(serviceClient, job.user_id);
-    if (!allowance.allowed) throw new OpportunityInputExtractionError(
-        allowance.message || 'Processing is temporarily unavailable. Please try again shortly.',
-        allowance.unavailable ? 503 : allowance.status || 429,
-        allowance.code || 'CAPTURE_QUOTA_UNAVAILABLE', allowance.retryAfter);
+    if (!allowance.allowed) {
+        const retryMinutes = Math.max(1, Math.ceil((allowance.retryAfter || 60) / 60));
+        throw new OpportunityInputExtractionError(
+            allowance.message || (
+                allowance.unavailable
+                    ? 'Processing is temporarily unavailable. Please try again shortly.'
+                    : `Capture limit reached. Try again in ${retryMinutes} minute${retryMinutes === 1 ? '' : 's'}.`
+            ),
+            allowance.unavailable ? 503 : allowance.status || 429,
+            allowance.code || (allowance.unavailable ? 'CAPTURE_QUOTA_UNAVAILABLE' : 'CAPTURE_LIMIT_REACHED'),
+            allowance.retryAfter,
+        );
+    }
     let extraction: Awaited<ReturnType<typeof extractOpportunityFromInput>>;
     let capturedText = '';
     try {
@@ -483,9 +631,7 @@ const processClaimedJob = async (
                     serviceClient,
                     jobId: job.id,
                     messagingEventId: job.messaging_event_id,
-                    failedMessage: errorStatus(error) >= 400 && errorStatus(error) < 500
-                        ? 'I need one clarification. Send a little more context and try again.'
-                        : 'This could not be processed. Try again.',
+                    failedMessage: formatTelegramCaptureFailureMessage(error),
                 });
             } catch (notificationError) {
                 console.error('Telegram capture failure message deferred', {
