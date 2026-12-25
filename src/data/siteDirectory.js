@@ -71,6 +71,7 @@ export const siteDirectory = [
 export const knowledgeLinks = [
   link('Explore public notes', '/notes'),
   link('Obsidian coaching & vault setup', '/obsidian-coaching'),
+  link('Book a 30-minute call', '/book'),
   link('Obsidian Vault overview', '/obsidian-vault'),
   link('Complete vault directory', '/obsidian-vault/directory'),
   link('Abodid System Manual', '/system-manual'),

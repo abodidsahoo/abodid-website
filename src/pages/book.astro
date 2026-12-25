@@ -1,0 +1,247 @@
+---
+export const prerender = true;
+import BaseLayout from "../layouts/BaseLayout.astro";
+import TextLink from "../components/ui/TextLink.astro";
+import UiIcon from "../components/ui/UiIcon.astro";
+import { coachingBooking } from "../data/obsidianCoaching.js";
+import "../styles/book.css";
+
+const pageTitle = "Book a 30-Minute Call | Abodid Sahoo";
+const description =
+  "Pick a time for a free 30-minute introductory call with Abodid Sahoo on Google Meet. Built for Obsidian coaching, second-brain setups, and creative systems.";
+const canonicalUrl = "https://abodid.com/book";
+const emailHref = `mailto:${coachingBooking.email}?subject=30-minute%20Obsidian%20intro%20call`;
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${canonicalUrl}#webpage`,
+    url: canonicalUrl,
+    name: pageTitle,
+    description,
+    mainEntity: {
+      "@type": "Service",
+      name: "Free 30-minute Obsidian introductory call",
+      serviceType: "Personal knowledge management consultation",
+      provider: {
+        "@type": "Person",
+        name: "Abodid Sahoo",
+        url: "https://abodid.com",
+      },
+      areaServed: "Worldwide",
+      potentialAction: {
+        "@type": "ReserveAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: coachingBooking.url,
+          inLanguage: "en",
+          actionPlatform: [
+            "https://schema.org/DesktopWebPlatform",
+            "https://schema.org/MobileWebPlatform",
+          ],
+        },
+      },
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://abodid.com/" },
+      { "@type": "ListItem", position: 2, name: "Book a call", item: canonicalUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  structuredData={structuredData}
+  fullWidth={true}
+  showNewsletterPopup={false}
+  showGlobalGrid={false}
+  showCursorFollower={false}
+  bodyClass="book-page"
+>
+  <meta slot="head" name="color-scheme" content="light dark" />
+  <link slot="head" rel="preconnect" href="https://app.cal.com" crossorigin />
+  <link slot="head" rel="dns-prefetch" href="https://app.cal.com" />
+
+  <div class="book-shell" data-book-page data-book-cal-link="abodid/30min">
+    <section class="book-hero" aria-labelledby="book-page-title">
+      <div class="book-hero__heading">
+        <p class="book-kicker">Free intro call · {coachingBooking.durationMinutes} min · Google Meet</p>
+        <h1 id="book-page-title" class="book-title">Book a 30&#8209;minute call.</h1>
+      </div>
+
+      <div class="book-hero__details">
+        <p class="book-intro">
+          Coming from the Obsidian ad? Choose a time below for a free 30-minute conversation on Google Meet. We’ll look at how you capture notes and research today, and map out a clear next step.
+        </p>
+
+        <ul class="book-facts" aria-label="Call details">
+          <li class="book-fact">
+            <UiIcon name="clock" size={16} />
+            <span>{coachingBooking.durationMinutes} minutes</span>
+          </li>
+          <li class="book-fact">
+            <svg class="ui-control-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <rect x="2" y="6" width="14" height="12" rx="2" />
+              <path d="m16 10 6-3v10l-6-3z" />
+            </svg>
+            <span>Google Meet</span>
+          </li>
+          <li class="book-fact">
+            <UiIcon name="check" size={16} />
+            <span>Free · no prep needed</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="book-calendar-section" id="calendar" aria-label="Select a date and time for a 30-minute call">
+      <div class="book-confirmation" data-book-confirmation role="status" aria-live="polite" hidden>
+        <p class="book-confirmation__title">
+          <UiIcon name="check" size={20} />
+          <span>Your 30-minute call is booked.</span>
+        </p>
+        <p class="book-confirmation__body">
+          Check your email inbox for the calendar invite and Google Meet link. Need to adjust it? Use the reschedule link in that email or write to <a class="book-inline-link" href={emailHref}>{coachingBooking.email}</a>.
+        </p>
+      </div>
+
+      <div class="book-calendar-frame" data-calendar-state="loading">
+        <div class="book-calendar-loading" data-book-loading aria-live="polite">
+          <span class="book-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <p class="book-loading-title">Loading calendar…</p>
+          <p class="book-loading-copy">Fetching open 30-minute Google Meet slots.</p>
+        </div>
+
+        <div class="book-calendar-redirect" data-book-redirect role="status" aria-live="polite" hidden>
+          <p class="book-kicker">Direct booking</p>
+          <h2 class="book-redirect-title" data-book-redirect-title>Opening the booking calendar…</h2>
+          <p class="book-redirect-copy" data-book-redirect-copy>
+            Taking you straight to Cal.com to pick your 30-minute Google Meet slot.
+          </p>
+          <div class="book-redirect-actions">
+            <a
+              class="book-primary-btn"
+              href={coachingBooking.url}
+              data-book-external
+              data-book-redirect-link
+            >
+              <span>Open Cal.com now</span>
+              <UiIcon name="arrow-up-right" size={18} />
+            </a>
+            <button type="button" class="book-retry-btn" data-book-cancel-redirect>
+              <span>Stay on this page</span>
+            </button>
+            <button type="button" class="book-retry-btn" data-book-retry hidden>
+              <span>Try loading again</span>
+            </button>
+            <TextLink href={emailHref} icon={false} variant="inline">Email {coachingBooking.email}</TextLink>
+          </div>
+        </div>
+
+        <div
+          id="book-cal-inline-30min"
+          class="book-cal-embed"
+          data-book-embed
+        ></div>
+
+        <div class="book-cal-direct" data-book-direct hidden></div>
+      </div>
+
+      <div class="book-calendar-bar">
+        <p class="book-timezone" data-book-timezone data-start-hour={coachingBooking.proposedStartHour} data-end-hour={coachingBooking.proposedEndHour}>
+          All times in the calendar adjust automatically to your local time zone.
+        </p>
+        <div class="book-bar-actions">
+          <TextLink href={coachingBooking.url} target="_blank" rel="noopener noreferrer" data-book-external>
+            Open on Cal.com
+          </TextLink>
+          <TextLink href={emailHref} icon={false} variant="inline">
+            {coachingBooking.email}
+          </TextLink>
+        </div>
+      </div>
+    </section>
+
+    <section class="book-expectations" aria-labelledby="book-expectations-title">
+      <div class="book-expectations__header">
+        <p class="book-kicker">Before we meet</p>
+        <h2 id="book-expectations-title" class="book-section-heading">What to expect in 30 minutes.</h2>
+      </div>
+
+      <div class="book-expectations__grid">
+        <article class="book-step">
+          <p class="book-step__num" aria-hidden="true">01</p>
+          <h3 class="book-step__title">Look at your setup</h3>
+          <p class="book-step__body">
+            We’ll talk through how you currently capture notes, meetings, and research — and where things are getting scattered or hard to find.
+          </p>
+        </article>
+
+        <article class="book-step">
+          <p class="book-step__num" aria-hidden="true">02</p>
+          <h3 class="book-step__title">Join via Google Meet</h3>
+          <p class="book-step__body">
+            As soon as you pick a time, Cal.com sends a calendar invite with your Google Meet link included. No extra apps or accounts needed.
+          </p>
+        </article>
+
+        <article class="book-step">
+          <p class="book-step__num" aria-hidden="true">03</p>
+          <h3 class="book-step__title">Clear next steps</h3>
+          <p class="book-step__body">
+            Whether you’re brand new to Obsidian or untangling an existing vault, you’ll leave with practical clarity — zero pressure or package required.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="book-explore" aria-labelledby="book-explore-title">
+      <div class="book-explore__header">
+        <p class="book-kicker">Explore first</p>
+        <h2 id="book-explore-title" class="book-explore__title">Want context before our call?</h2>
+      </div>
+
+      <div class="book-explore__grid">
+        <a class="book-explore-card" href="/obsidian-coaching">
+          <span class="book-explore-card__title">
+            <span>1:1 Obsidian coaching</span>
+            <UiIcon name="arrow-right" size={18} />
+          </span>
+          <span class="book-explore-card__body">
+            How coaching works for founders, directors, researchers, and writers building a quiet second brain.
+          </span>
+        </a>
+
+        <a class="book-explore-card" href="/obsidian-tutoring">
+          <span class="book-explore-card__title">
+            <span>Tutoring &amp; workshops</span>
+            <UiIcon name="arrow-right" size={18} />
+          </span>
+          <span class="book-explore-card__body">
+            Session formats, pricing details, and tailored vault workflows across disciplines.
+          </span>
+        </a>
+
+        <a class="book-explore-card" href="/notes">
+          <span class="book-explore-card__title">
+            <span>Public notes archive</span>
+            <UiIcon name="arrow-right" size={18} />
+          </span>
+          <span class="book-explore-card__body">
+            Browse my real published Obsidian notes to see how ideas, projects, and references connect in practice.
+          </span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script src="../scripts/book.js"></script>
+</BaseLayout>
