@@ -42,6 +42,7 @@ const files = [
   'src/components/MoodboardPolaroidViewer.jsx',
   'src/styles/vault-answer-live.css',
   'src/styles/obsidian-coaching.css',
+  'src/styles/outreach-dossier.css',
   'src/styles/book.css',
 ];
 const failures = [];

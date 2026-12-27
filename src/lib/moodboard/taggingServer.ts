@@ -69,8 +69,8 @@ export const requestMasterTags = async (input: MasterTagRequest) => {
         body: JSON.stringify({
             model,
             temperature: 0.2,
-            max_tokens: 500,
-            reasoning: { max_tokens: 0 },
+            max_tokens: 1500,
+            reasoning: { effort: "minimal" },
             response_format: {
                 type: "json_schema",
                 json_schema: {

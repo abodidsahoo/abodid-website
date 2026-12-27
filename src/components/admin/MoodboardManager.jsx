@@ -1,15 +1,157 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ArrowUpRight, Check, CornerDownLeft, Eye, EyeOff, Loader2, RotateCw, Sparkles, X } from 'lucide-react';
+import React, { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, ArrowUpRight, Check, Loader2, RotateCw, X } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { extractMoodboardPaletteInBrowser } from '../../lib/moodboard/paletteBrowser';
 import AdminPageHeader from './AdminPageHeader';
+import MoodboardLibraryCard, { normalizeTagArray } from './MoodboardLibraryCard';
+import { createTagEditQueue } from '../../lib/moodboard/tagEditQueue';
+import { createMasterTagQueue } from '../../lib/moodboard/masterTagQueue';
 
 const MOODBOARD_BUCKET = 'moodboard-assets';
 const R2_BUCKET = 'assets';
 const MOODBOARD_R2_FOLDER = 'photos/originals/moodboard';
 const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
-const MOODBOARD_PAGE_SIZE = 1000;
-const MOODBOARD_SELECT_FIELDS = 'id, image_url, storage_path, title, tags, published, image_width, image_height, aspect_ratio, source_url, artist_name, palette, created_at, updated_at';
+const INITIAL_FETCH_COUNT = 10;
+const SCROLL_BATCH_SIZE = 48;
+const SEARCH_BATCH_SIZE = 500;
+const TAG_STATS_PAGE_SIZE = 1000;
+const DEFERRED_CARD_START_INDEX = 12;
+const SCROLL_PREFETCH_MARGIN = '1600px 0px';
+const MOODBOARD_SELECT_FIELDS = 'id, image_url, storage_path, title, tags, published, image_width, image_height, source_url, artist_name, created_at, updated_at';
+
+function computeUniqueTagCount(tagMap) {
+    const tagSet = new Set();
+    for (const tags of tagMap.values()) {
+        for (const tag of tags) {
+            tagSet.add(tag.toLowerCase());
+        }
+    }
+    return tagSet.size;
+}
+
+function scheduleIdleWork(callback) {
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        const id = window.requestIdleCallback(callback, { timeout: 600 });
+        return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(callback, 120);
+    return () => window.clearTimeout(timer);
+}
+
+const RapidCounter = React.memo(function RapidCounter({
+    value,
+    step = 10,
+    resolved = false,
+    preSpinStep = step,
+    preSpinIntervalMs = 36,
+    preSpinSoftCap = 2000,
+    onMidway,
+    onComplete,
+}) {
+    const prefersReducedMotion = typeof window !== 'undefined'
+        && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    const initialValue = prefersReducedMotion ? null : step;
+    const [displayed, setDisplayed] = useState(initialValue);
+    const displayedRef = useRef(initialValue ?? 0);
+    const midwayRef = useRef(false);
+    const completedRef = useRef(false);
+
+    useEffect(() => {
+        if (resolved) return undefined;
+        if (prefersReducedMotion) {
+            displayedRef.current = 0;
+            setDisplayed(null);
+            return undefined;
+        }
+
+        // Start counting immediately on mount so the user never sees a static 0
+        // while the real database count is still arriving.
+        let timerId = 0;
+        let cancelled = false;
+
+        const scheduleNext = () => {
+            if (cancelled) return;
+            const current = displayedRef.current;
+            const delay = current >= preSpinSoftCap ? preSpinIntervalMs * 4 : preSpinIntervalMs;
+            timerId = window.setTimeout(() => {
+                if (cancelled) return;
+                const next = displayedRef.current + preSpinStep;
+                displayedRef.current = next;
+                setDisplayed(next);
+                scheduleNext();
+            }, delay);
+        };
+
+        scheduleNext();
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timerId);
+        };
+    }, [resolved, prefersReducedMotion, preSpinStep, preSpinIntervalMs, preSpinSoftCap]);
+
+    useEffect(() => {
+        if (!resolved) return undefined;
+
+        const start = displayedRef.current;
+        const target = value;
+        const diff = target - start;
+        const absDiff = Math.abs(diff);
+
+        const triggerMidway = () => {
+            if (!midwayRef.current) {
+                midwayRef.current = true;
+                onMidway?.();
+            }
+        };
+
+        const finish = () => {
+            triggerMidway();
+            displayedRef.current = target;
+            setDisplayed(target);
+            if (!completedRef.current) {
+                completedRef.current = true;
+                onComplete?.();
+            }
+        };
+
+        if (diff === 0 || prefersReducedMotion || absDiff < step) {
+            finish();
+            return undefined;
+        }
+
+        const duration = Math.min(480, Math.max(180, absDiff * 0.22));
+        const startedAt = performance.now();
+        let frameId = 0;
+
+        const tick = (now) => {
+            const progress = Math.min(1, (now - startedAt) / duration);
+            if (progress >= 1) {
+                finish();
+                return;
+            }
+
+            const raw = start + diff * progress;
+            if (target > 0 && raw >= target * 0.5) {
+                triggerMidway();
+            }
+
+            const quantized = diff > 0
+                ? Math.min(target, Math.floor(raw / step) * step)
+                : Math.max(target, Math.ceil(raw / step) * step);
+
+            if (quantized !== displayedRef.current) {
+                displayedRef.current = quantized;
+                setDisplayed(quantized);
+            }
+            frameId = window.requestAnimationFrame(tick);
+        };
+
+        frameId = window.requestAnimationFrame(tick);
+        return () => window.cancelAnimationFrame(frameId);
+    }, [resolved, value, step, prefersReducedMotion, onMidway, onComplete]);
+
+    return <span className="upload-stat-number">{displayed === null ? '—' : displayed}</span>;
+});
 
 function buildQueueId() {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -29,11 +171,6 @@ function isImageFile(file) {
     return /\.(gif|jpe?g|png|webp|avif)$/i.test(file.name || '');
 }
 
-function isGifAsset(item) {
-    const url = item?.image_url || '';
-    const path = item?.storage_path || '';
-    return /\.gif(\?|$)/i.test(url) || /\.gif$/i.test(path);
-}
 
 function isFileSizeAllowed(file) {
     if (!file || typeof file.size !== 'number') return false;
@@ -47,12 +184,6 @@ function titleFromFilename(fileName) {
         .trim();
 }
 
-function normalizeTagArray(rawTags) {
-    if (!Array.isArray(rawTags)) return [];
-    return rawTags
-        .map((tag) => (typeof tag === 'string' ? tag.trim() : ''))
-        .filter(Boolean);
-}
 
 function readImageDimensions(file) {
     return new Promise((resolve, reject) => {
@@ -121,15 +252,42 @@ export default function MoodboardManager({
     const [loading, setLoading] = useState(true);
     const [isDragOver, setIsDragOver] = useState(false);
     const [savingTagItemIds, setSavingTagItemIds] = useState([]);
-    const [analyzingTagItemIds, setAnalyzingTagItemIds] = useState([]);
+    const [masterTagStatuses, setMasterTagStatuses] = useState({});
     const [errorMsg, setErrorMsg] = useState('');
     const [notice, setNotice] = useState('');
     const [libraryFilter, setLibraryFilter] = useState('');
-    const [libraryTagDrafts, setLibraryTagDrafts] = useState({});
+    const libraryTagDraftsRef = useRef({});
+    const tagEditQueueRef = useRef(null);
+    const masterTagQueueRef = useRef(null);
+    const accessTokenRef = useRef(accessToken);
+    const deletedItemIdsRef = useRef(new Set());
     const [imageLoadErrors, setImageLoadErrors] = useState({});
+
+    accessTokenRef.current = accessToken;
 
     const [items, setItems] = useState([]);
     const [totalItemCount, setTotalItemCount] = useState(0);
+    const [uniqueTagCount, setUniqueTagCount] = useState(0);
+    const [imagesLoaded, setImagesLoaded] = useState(false);
+    const [tagStatsLoaded, setTagStatsLoaded] = useState(false);
+    const [imagesMidway, setImagesMidway] = useState(false);
+    const [hasMoreItems, setHasMoreItems] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
+
+    const handleImagesMidway = useCallback(() => {
+        setImagesMidway(true);
+    }, []);
+
+    const sentinelRef = useRef(null);
+    const nextOffsetRef = useRef(0);
+    const hasMoreItemsRef = useRef(false);
+    const loadingMoreRef = useRef(false);
+    const hasScrollIntentRef = useRef(false);
+    const loadGenerationRef = useRef(0);
+    const loadingAllForSearchRef = useRef(false);
+    const itemTagsByIdRef = useRef(new Map());
+    const searchTextCacheRef = useRef(new WeakMap());
+    const cancelStatsIdleRef = useRef(null);
 
     // Live Upload Pipeline State
     const [uploadSession, setUploadSession] = useState({
@@ -157,42 +315,310 @@ export default function MoodboardManager({
         };
     }, []);
 
-    const loadItems = useCallback(async () => {
-        setLoading(true);
-        setErrorMsg('');
-
-        try {
-            const loadedItems = [];
-            let exactCount = null;
-
-            for (let from = 0; ; from += MOODBOARD_PAGE_SIZE) {
-                const { data, error, count } = await supabase
-                    .from('moodboard_items')
-                    .select(MOODBOARD_SELECT_FIELDS, { count: from === 0 ? 'exact' : undefined })
-                    .order('created_at', { ascending: false })
-                    .range(from, from + MOODBOARD_PAGE_SIZE - 1);
-
-                if (error) throw error;
-
-                const page = data || [];
-                loadedItems.push(...page);
-                if (from === 0 && typeof count === 'number') exactCount = count;
-                if (page.length < MOODBOARD_PAGE_SIZE) break;
-            }
-
-            setItems(loadedItems);
-            setTotalItemCount(exactCount ?? loadedItems.length);
-        } catch (error) {
-            console.error(error);
-            setErrorMsg(error?.message || 'Failed to load moodboard items.');
-        } finally {
-            setLoading(false);
+    const refreshUniqueTagCount = useCallback((immediate = false) => {
+        const nextCount = computeUniqueTagCount(itemTagsByIdRef.current);
+        if (immediate) {
+            setUniqueTagCount(nextCount);
+        } else {
+            startTransition(() => setUniqueTagCount(nextCount));
         }
     }, []);
 
+    const mergeFetchedItems = useCallback((page) => {
+        if (!page.length) return;
+        const deleted = deletedItemIdsRef.current;
+        const tagMap = itemTagsByIdRef.current;
+        let tagsChanged = false;
+
+        page.forEach((row) => {
+            if (!deleted.has(row.id) && !tagMap.has(row.id)) {
+                tagMap.set(row.id, normalizeTagArray(row.tags));
+                tagsChanged = true;
+            }
+        });
+
+        startTransition(() => {
+            setItems((previous) => {
+                const seen = new Set(previous.map((entry) => entry.id));
+                const additions = [];
+                for (const row of page) {
+                    if (deleted.has(row.id) || seen.has(row.id)) continue;
+                    seen.add(row.id);
+                    additions.push(row);
+                }
+                return additions.length ? [...previous, ...additions] : previous;
+            });
+            if (tagsChanged) {
+                setUniqueTagCount(computeUniqueTagCount(tagMap));
+            }
+        });
+    }, []);
+
+    const loadTagStatsInBackground = useCallback(async (generation) => {
+        try {
+            for (let from = 0; ; from += TAG_STATS_PAGE_SIZE) {
+                if (loadGenerationRef.current !== generation) return;
+                const { data, error } = await supabase
+                    .from('moodboard_items')
+                    .select('id, tags')
+                    .range(from, from + TAG_STATS_PAGE_SIZE - 1);
+
+                if (error) throw error;
+                if (loadGenerationRef.current !== generation) return;
+
+                const page = data || [];
+                const deleted = deletedItemIdsRef.current;
+                const tagMap = itemTagsByIdRef.current;
+                let changed = false;
+
+                for (const row of page) {
+                    if (deleted.has(row.id) || tagMap.has(row.id)) continue;
+                    tagMap.set(row.id, normalizeTagArray(row.tags));
+                    changed = true;
+                }
+
+                if (changed) {
+                    refreshUniqueTagCount();
+                }
+
+                if (page.length < TAG_STATS_PAGE_SIZE) break;
+                await new Promise((resolve) => {
+                    window.setTimeout(resolve, 0);
+                });
+            }
+        } catch (error) {
+            console.error('Background moodboard tag count failed:', error);
+        } finally {
+            if (loadGenerationRef.current === generation) {
+                setTagStatsLoaded(true);
+            }
+        }
+    }, [refreshUniqueTagCount]);
+
+    const loadNextBatch = useCallback(async (batchSize = SCROLL_BATCH_SIZE) => {
+        if (!hasMoreItemsRef.current || loadingMoreRef.current) return false;
+
+        const generation = loadGenerationRef.current;
+        const from = nextOffsetRef.current;
+        loadingMoreRef.current = true;
+        setLoadingMore(true);
+
+        try {
+            const { data, error } = await supabase
+                .from('moodboard_items')
+                .select(MOODBOARD_SELECT_FIELDS)
+                .order('created_at', { ascending: false })
+                .order('id', { ascending: false })
+                .range(from, from + batchSize - 1);
+
+            if (error) throw error;
+            if (loadGenerationRef.current !== generation) return false;
+
+            const page = data || [];
+            nextOffsetRef.current = from + page.length;
+            const nextHasMore = page.length === batchSize;
+            hasMoreItemsRef.current = nextHasMore;
+            setHasMoreItems(nextHasMore);
+            mergeFetchedItems(page);
+            return nextHasMore;
+        } catch (error) {
+            console.error('Failed to load more moodboard items:', error);
+            return false;
+        } finally {
+            if (loadGenerationRef.current === generation) {
+                loadingMoreRef.current = false;
+                setLoadingMore(false);
+            }
+        }
+    }, [mergeFetchedItems]);
+
+    const ensureAllItemsLoaded = useCallback(async () => {
+        if (loadingAllForSearchRef.current || !hasMoreItemsRef.current) return;
+        const generation = loadGenerationRef.current;
+        loadingAllForSearchRef.current = true;
+
+        try {
+            while (hasMoreItemsRef.current && loadGenerationRef.current === generation) {
+                if (loadingMoreRef.current) {
+                    await new Promise((resolve) => {
+                        window.setTimeout(resolve, 40);
+                    });
+                    continue;
+                }
+                const stillMore = await loadNextBatch(SEARCH_BATCH_SIZE);
+                if (!stillMore) break;
+                await new Promise((resolve) => {
+                    window.setTimeout(resolve, 0);
+                });
+            }
+        } finally {
+            loadingAllForSearchRef.current = false;
+        }
+    }, [loadNextBatch]);
+
+    const loadItems = useCallback(async () => {
+        const generation = loadGenerationRef.current + 1;
+        loadGenerationRef.current = generation;
+        cancelStatsIdleRef.current?.();
+        cancelStatsIdleRef.current = null;
+        loadingMoreRef.current = false;
+        loadingAllForSearchRef.current = false;
+        hasScrollIntentRef.current = false;
+        setLoading(true);
+        setLoadingMore(false);
+        setImagesLoaded(false);
+        setTagStatsLoaded(false);
+        setImagesMidway(false);
+        setErrorMsg('');
+
+        try {
+            const { data, error, count } = await supabase
+                .from('moodboard_items')
+                .select(MOODBOARD_SELECT_FIELDS, { count: 'exact' })
+                .order('created_at', { ascending: false })
+                .order('id', { ascending: false })
+                .range(0, INITIAL_FETCH_COUNT - 1);
+
+            if (error) throw error;
+            if (loadGenerationRef.current !== generation) return;
+
+            const initialItems = data || [];
+            const exactCount = typeof count === 'number' ? count : initialItems.length;
+            const nextHasMore = exactCount > initialItems.length;
+            const nextTagMap = new Map();
+            initialItems.forEach((row) => {
+                nextTagMap.set(row.id, normalizeTagArray(row.tags));
+            });
+
+            itemTagsByIdRef.current = nextTagMap;
+            nextOffsetRef.current = initialItems.length;
+            hasMoreItemsRef.current = nextHasMore;
+
+            setItems(initialItems);
+            setTotalItemCount(exactCount);
+            setUniqueTagCount(computeUniqueTagCount(nextTagMap));
+            setImagesLoaded(true);
+            setHasMoreItems(nextHasMore);
+            setLoading(false);
+
+            if (nextHasMore) {
+                cancelStatsIdleRef.current = scheduleIdleWork(() => {
+                    void loadTagStatsInBackground(generation);
+                });
+            } else {
+                setTagStatsLoaded(true);
+            }
+        } catch (error) {
+            if (loadGenerationRef.current !== generation) return;
+            console.error(error);
+            setErrorMsg(error?.message || 'Failed to load moodboard items.');
+            setImagesLoaded(true);
+            setTagStatsLoaded(true);
+            setLoading(false);
+        }
+    }, [loadTagStatsInBackground]);
+
     useEffect(() => {
         loadItems();
+        return () => {
+            loadGenerationRef.current += 1;
+            cancelStatsIdleRef.current?.();
+        };
     }, [loadItems]);
+
+    // Prefetch ahead of scroll once the user signals scroll intent so the initial
+    // paint stays capped at the first 10 items while scrolling stays seamless.
+    useEffect(() => {
+        if (loading || !hasMoreItems) return undefined;
+
+        const isNearSentinel = () => {
+            const node = sentinelRef.current;
+            if (!node) return false;
+            return node.getBoundingClientRect().top <= window.innerHeight + 1600;
+        };
+
+        const markScrollIntentAndPrefetch = () => {
+            hasScrollIntentRef.current = true;
+            if (!loadingMoreRef.current && hasMoreItemsRef.current) {
+                void loadNextBatch(SCROLL_BATCH_SIZE);
+            }
+        };
+
+        const handleWheel = (event) => {
+            if (event.deltaY > 0) markScrollIntentAndPrefetch();
+        };
+
+        const handleScroll = () => {
+            if (window.scrollY > 0 || hasScrollIntentRef.current) {
+                hasScrollIntentRef.current = true;
+                if (isNearSentinel()) {
+                    void loadNextBatch(SCROLL_BATCH_SIZE);
+                }
+            }
+        };
+
+        const handleTouchMove = () => {
+            markScrollIntentAndPrefetch();
+        };
+
+        const handleKeyDown = (event) => {
+            const target = event.target;
+            if (
+                target instanceof HTMLElement
+                && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+            ) {
+                return;
+            }
+            if (
+                event.key === 'ArrowDown'
+                || event.key === 'PageDown'
+                || event.key === 'End'
+                || (event.key === ' ' && !event.shiftKey)
+            ) {
+                markScrollIntentAndPrefetch();
+            }
+        };
+
+        const observer = typeof IntersectionObserver !== 'undefined' && sentinelRef.current
+            ? new IntersectionObserver(
+                (entries) => {
+                    if (!hasScrollIntentRef.current) return;
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        void loadNextBatch(SCROLL_BATCH_SIZE);
+                    }
+                },
+                { rootMargin: SCROLL_PREFETCH_MARGIN },
+            )
+            : null;
+
+        if (observer && sentinelRef.current) {
+            observer.observe(sentinelRef.current);
+        }
+
+        if (hasScrollIntentRef.current && !loadingMore && isNearSentinel()) {
+            void loadNextBatch(SCROLL_BATCH_SIZE);
+        }
+
+        window.addEventListener('wheel', handleWheel, { passive: true });
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('touchmove', handleTouchMove, { passive: true });
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener('wheel', handleWheel);
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('touchmove', handleTouchMove);
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [loading, hasMoreItems, loadingMore, loadNextBatch]);
+
+    // When searching, load remaining rows in the background so older items are searchable.
+    useEffect(() => {
+        if (!libraryFilter.trim() || !hasMoreItemsRef.current || loading) return;
+        hasScrollIntentRef.current = true;
+        void ensureAllItemsLoaded();
+    }, [libraryFilter, loading, ensureAllItemsLoaded]);
 
     useEffect(() => {
         if (!notice) return undefined;
@@ -285,8 +711,11 @@ export default function MoodboardManager({
                     }
 
                     // Immediately prepend newly uploaded image to the library grid
+                    nextOffsetRef.current += 1;
+                    itemTagsByIdRef.current.set(insertedItem.id, normalizeTagArray(insertedItem.tags));
                     setItems((prev) => [insertedItem, ...prev.filter((it) => it.id !== insertedItem.id)]);
                     setTotalItemCount((previous) => previous + 1);
+                    refreshUniqueTagCount();
 
                     // Mark as success
                     setUploadSession((prev) => {
@@ -414,7 +843,7 @@ export default function MoodboardManager({
         });
     };
 
-    const handleDeleteItem = async (item) => {
+    const handleDeleteItem = useCallback(async (item) => {
         const confirmDelete = window.confirm('Remove this image from the mood board? This cannot be undone.');
         if (!confirmDelete) return;
 
@@ -431,16 +860,27 @@ export default function MoodboardManager({
                 }
             }
 
+            deletedItemIdsRef.current.add(item.id);
+            masterTagQueueRef.current?.cancel(item.id);
+            itemTagsByIdRef.current.delete(item.id);
+            nextOffsetRef.current = Math.max(0, nextOffsetRef.current - 1);
+            setMasterTagStatuses((previous) => {
+                if (!(item.id in previous)) return previous;
+                const next = { ...previous };
+                delete next[item.id];
+                return next;
+            });
             setItems((previous) => previous.filter((entry) => entry.id !== item.id));
             setTotalItemCount((previous) => Math.max(0, previous - 1));
+            refreshUniqueTagCount();
             setNotice('Image removed from the mood board.');
         } catch (error) {
             console.error(error);
             setErrorMsg(error?.message || 'Failed to remove the moodboard image.');
         }
-    };
+    }, []);
 
-    const togglePublished = async (item) => {
+    const togglePublished = useCallback(async (item) => {
         const nextPublished = !item.published;
 
         setItems((previous) =>
@@ -463,34 +903,46 @@ export default function MoodboardManager({
             );
             setErrorMsg(error.message || 'Failed to update visibility.');
         }
-    };
+    }, []);
 
+    const deferredLibraryFilter = useDeferredValue(libraryFilter);
     const filteredLibraryItems = useMemo(() => {
-        const q = libraryFilter.trim().toLowerCase();
+        const q = deferredLibraryFilter.trim().toLowerCase();
         if (!q) return items;
 
+        const cache = searchTextCacheRef.current;
         return items.filter((item) => {
-            const tags = normalizeTagArray(item.tags).join(' ');
-            const title = (item.title || '').toLowerCase();
-            return `${title} ${tags}`.includes(q);
+            let searchText = cache.get(item);
+            if (searchText === undefined) {
+                const tags = normalizeTagArray(item.tags).join(' ').toLowerCase();
+                const title = (item.title || '').toLowerCase();
+                searchText = `${title} ${tags}`;
+                cache.set(item, searchText);
+            }
+            return searchText.includes(q);
         });
-    }, [items, libraryFilter]);
+    }, [items, deferredLibraryFilter]);
 
-    const uniqueTagCount = useMemo(() => {
-        const tagSet = new Set();
-        items.forEach((item) => {
-            normalizeTagArray(item.tags).forEach((tag) => tagSet.add(tag.toLowerCase()));
+    const updateLibraryTagDraft = useCallback((itemId, value) => {
+        libraryTagDraftsRef.current[itemId] = value;
+    }, []);
+
+    const handleImageError = useCallback((itemId, event) => {
+        const preview = localPreviewsRef.current[itemId];
+        if (preview && event.currentTarget.src !== preview) {
+            event.currentTarget.src = preview;
+        } else {
+            setImageLoadErrors((previous) => ({ ...previous, [itemId]: true }));
+        }
+    }, []);
+
+    const retryImage = useCallback((itemId) => {
+        setImageLoadErrors((previous) => {
+            const next = { ...previous };
+            delete next[itemId];
+            return next;
         });
-        return tagSet.size;
-    }, [items]);
-
-    const updateLibraryTagDraft = (itemId, value) => {
-        setLibraryTagDrafts((previous) => ({ ...previous, [itemId]: value }));
-    };
-
-    const focusTagInput = (itemId) => {
-        window.requestAnimationFrame(() => tagInputRefs.current.get(itemId)?.focus());
-    };
+    }, []);
 
     const persistLatestTags = async (item, transform) => {
         let latest = item;
@@ -524,124 +976,149 @@ export default function MoodboardManager({
         throw new Error('Tags changed in another session. Retry your edit.');
     };
 
-    // Auto-save tag addition on Enter or button click
-    const addLibraryTag = async (item) => {
-        const draft = libraryTagDrafts[item.id] || '';
-        if (!draft.trim()) return;
+    if (!tagEditQueueRef.current) {
+        tagEditQueueRef.current = createTagEditQueue({
+            persist: persistLatestTags,
+            onChange: (updated) => {
+                itemTagsByIdRef.current.set(updated.id, normalizeTagArray(updated.tags));
+                startTransition(() => {
+                    setItems((previous) => previous.map((entry) => (
+                        entry.id === updated.id
+                            ? { ...entry, tags: updated.tags, updated_at: updated.updated_at }
+                            : entry
+                    )));
+                    setUniqueTagCount(computeUniqueTagCount(itemTagsByIdRef.current));
+                });
+            },
+            onSavingChange: (itemId, saving) => setSavingTagItemIds((previous) => (
+                saving ? [...previous, itemId] : previous.filter((id) => id !== itemId)
+            )),
+            onError: (error, retryDraft, itemId) => {
+                console.error('Failed to save tags:', error);
+                if (retryDraft) {
+                    // Restore failed text without discarding the next tag being typed
+                    // or stealing focus from a different image.
+                    const input = tagInputRefs.current.get(itemId);
+                    const currentDraft = libraryTagDraftsRef.current[itemId] || '';
+                    const prefix = currentDraft ? `${retryDraft}, ` : retryDraft;
+                    const restored = prefix + currentDraft;
+                    libraryTagDraftsRef.current[itemId] = restored;
+                    if (input) {
+                        const start = input.selectionStart;
+                        const end = input.selectionEnd;
+                        input.value = restored;
+                        if (document.activeElement === input && start !== null && end !== null) {
+                            input.setSelectionRange(start + prefix.length, end + prefix.length);
+                        }
+                    }
+                }
+                setErrorMsg(`${error.message || 'Failed to save tags.'}${retryDraft ? ' Your text is preserved; press Enter to retry.' : ''}`);
+            },
+        });
+    }
 
-        // Support single tag or comma-separated tags e.g. "silhouette, people"
-        const enteredTags = draft
-            .split(',')
-            .map((t) => normalizeTag(t))
-            .filter(Boolean);
+    if (!masterTagQueueRef.current) {
+        masterTagQueueRef.current = createMasterTagQueue({
+            run: async (itemId) => {
+                const token = accessTokenRef.current
+                    || (await supabase.auth.getSession()).data.session?.access_token;
+                if (!token) throw new Error('Your admin session has expired. Sign in again before tagging.');
 
+                const response = await fetch('/api/admin/moodboard/tag', {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ itemId }),
+                });
+                const payload = await response.json();
+                if (!response.ok) {
+                    const error = new Error(payload?.error || 'Could not build tags.');
+                    error.status = response.status;
+                    throw error;
+                }
+                return payload;
+            },
+            onStatusChange: (itemId, status) => {
+                setMasterTagStatuses((previous) => {
+                    if (status === 'idle') {
+                        if (!(itemId in previous)) return previous;
+                        const next = { ...previous };
+                        delete next[itemId];
+                        return next;
+                    }
+                    if (previous[itemId] === status) return previous;
+                    return { ...previous, [itemId]: status };
+                });
+            },
+            onSuccess: (itemId, payload) => {
+                if (deletedItemIdsRef.current.has(itemId) || !payload?.item) return;
+                if (!tagEditQueueRef.current.applyServerItem(payload.item)) {
+                    itemTagsByIdRef.current.set(itemId, normalizeTagArray(payload.item.tags));
+                    startTransition(() => {
+                        setItems((previous) => previous.map((entry) => (
+                            entry.id === itemId ? { ...entry, ...payload.item } : entry
+                        )));
+                        setUniqueTagCount(computeUniqueTagCount(itemTagsByIdRef.current));
+                    });
+                }
+            },
+            onError: (itemId, error) => {
+                if (deletedItemIdsRef.current.has(itemId)) return;
+                console.error('Master Tag Builder failed:', error);
+                setErrorMsg(error.message || 'Could not build tags.');
+            },
+        });
+    }
+
+    useEffect(() => {
+        const warnBeforeLeaving = (event) => {
+            if (!tagEditQueueRef.current.hasPending() && !masterTagQueueRef.current?.hasPending()) return;
+            event.preventDefault();
+            event.returnValue = '';
+        };
+        window.addEventListener('beforeunload', warnBeforeLeaving);
+        return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+    }, []);
+
+    const addLibraryTag = useCallback((item) => {
+        const draft = libraryTagDraftsRef.current[item.id] || '';
+        const enteredTags = draft.split(',').map(normalizeTag).filter(Boolean);
         if (!enteredTags.length) return;
 
-        const currentTags = normalizeTagArray(item.tags);
+        // Clear immediately and leave the native input focused and enabled while
+        // the per-image queue saves. A response must never clear newer typing.
+        libraryTagDraftsRef.current[item.id] = '';
+        const input = tagInputRefs.current.get(item.id);
+        if (input) input.value = '';
+        setErrorMsg('');
+
         const appendEnteredTags = (storedTags) => {
-            const nextTags = [...storedTags];
+            const nextTags = normalizeTagArray(storedTags);
             enteredTags.forEach((tag) => {
                 if (!nextTags.some((existing) => existing.toLowerCase() === tag)) nextTags.push(tag);
             });
             return nextTags;
         };
-        const newTagsToAdd = appendEnteredTags(currentTags).slice(currentTags.length);
+        void tagEditQueueRef.current.enqueue(item, appendEnteredTags, draft);
+    }, []);
 
-        if (newTagsToAdd.length === 0) {
-            setLibraryTagDrafts((previous) => ({ ...previous, [item.id]: '' }));
-            focusTagInput(item.id);
-            return;
-        }
-
-        const nextTags = appendEnteredTags(currentTags);
-
-        // Optimistic update
-        setSavingTagItemIds((previous) => [...previous, item.id]);
-        setItems((previous) =>
-            previous.map((entry) => (entry.id === item.id ? { ...entry, tags: nextTags } : entry)),
-        );
-        try {
-            const updated = await persistLatestTags(item, appendEnteredTags);
-            setItems((previous) =>
-                previous.map((entry) => (entry.id === item.id ? updated : entry)),
-            );
-            setLibraryTagDrafts((previous) => ({ ...previous, [item.id]: '' }));
-            setErrorMsg('');
-        } catch (error) {
-            console.error('Failed to add tag:', error);
-            setItems((previous) =>
-                previous.map((entry) => (entry.id === item.id ? { ...entry, tags: currentTags } : entry)),
-            );
-            setErrorMsg(`${error.message || 'Failed to add tag.'} Your text is preserved; press Enter to retry.`);
-        }
-
-        setSavingTagItemIds((previous) => previous.filter((id) => id !== item.id));
-        focusTagInput(item.id);
-    };
-
-    // Auto-save tag removal on tag pill cross click
-    const removeLibraryTag = async (item, tagToRemove) => {
-        const currentTags = normalizeTagArray(item.tags);
-        const nextTags = currentTags.filter((t) => t.toLowerCase() !== tagToRemove.toLowerCase());
-
-        setSavingTagItemIds((previous) => [...previous, item.id]);
-        setItems((previous) =>
-            previous.map((entry) => (entry.id === item.id ? { ...entry, tags: nextTags } : entry)),
-        );
-
-        try {
-            const updated = await persistLatestTags(
-                item,
-                (storedTags) => storedTags.filter((tag) => tag.toLowerCase() !== tagToRemove.toLowerCase()),
-            );
-            setItems((previous) =>
-                previous.map((entry) => (entry.id === item.id ? updated : entry)),
-            );
-            setErrorMsg('');
-        } catch (error) {
-            console.error('Failed to remove tag:', error);
-            setItems((previous) =>
-                previous.map((entry) => (entry.id === item.id ? { ...entry, tags: currentTags } : entry)),
-            );
-            setErrorMsg(error.message || 'Failed to remove tag.');
-        }
-
-        setSavingTagItemIds((previous) => previous.filter((id) => id !== item.id));
-    };
-
-    const buildMasterTags = async (item) => {
-        setAnalyzingTagItemIds((previous) => [...new Set([...previous, item.id])]);
+    const removeLibraryTag = useCallback((item, tagToRemove) => {
         setErrorMsg('');
+        void tagEditQueueRef.current.enqueue(
+            item,
+            (storedTags) => normalizeTagArray(storedTags).filter(
+                (tag) => tag.toLowerCase() !== tagToRemove.toLowerCase(),
+            ),
+        );
+    }, []);
 
-        try {
-            const token = accessToken || (await supabase.auth.getSession()).data.session?.access_token;
-            if (!token) throw new Error('Your admin session has expired. Sign in again before tagging.');
-
-            const response = await fetch('/api/admin/moodboard/tag', {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ itemId: item.id }),
-            });
-            const payload = await response.json();
-            if (!response.ok) throw new Error(payload?.error || 'Could not build tags.');
-
-            setItems((previous) => previous.map((entry) => (
-                entry.id === item.id ? { ...entry, ...payload.item } : entry
-            )));
-            const count = Array.isArray(payload.appended) ? payload.appended.length : 0;
-            setNotice(count > 0
-                ? `Master Tag Builder added ${count} tag${count === 1 ? '' : 's'}.`
-                : 'The existing tags already covered the model suggestions.');
-        } catch (error) {
-            console.error('Master Tag Builder failed:', error);
-            setErrorMsg(error.message || 'Could not build tags. Retry when ready.');
-        } finally {
-            setAnalyzingTagItemIds((previous) => previous.filter((id) => id !== item.id));
-        }
-    };
+    const buildMasterTags = useCallback((item) => {
+        if (!item?.id) return;
+        if (!masterTagQueueRef.current?.hasPending()) setErrorMsg('');
+        masterTagQueueRef.current?.enqueue(item.id);
+    }, []);
 
     // Progress computation
     const uploadTotal = uploadSession.total || 0;
@@ -717,11 +1194,26 @@ export default function MoodboardManager({
                     {/* Resized, high-contrast, prominent stats */}
                     <div className="upload-stats" aria-label="Moodboard totals">
                         <div className="upload-stat">
-                            <span className="upload-stat-number">{totalItemCount}</span>
+                            <RapidCounter
+                                value={totalItemCount}
+                                step={100}
+                                preSpinStep={100}
+                                preSpinIntervalMs={38}
+                                preSpinSoftCap={2200}
+                                resolved={imagesLoaded}
+                                onMidway={handleImagesMidway}
+                            />
                             <span className="upload-stat-label">Images</span>
                         </div>
                         <div className="upload-stat">
-                            <span className="upload-stat-number">{uniqueTagCount}</span>
+                            <RapidCounter
+                                value={uniqueTagCount}
+                                step={10}
+                                preSpinStep={60}
+                                preSpinIntervalMs={28}
+                                preSpinSoftCap={3200}
+                                resolved={imagesMidway && tagStatsLoaded}
+                            />
                             <span className="upload-stat-label">Unique Tags</span>
                         </div>
                     </div>
@@ -842,174 +1334,41 @@ export default function MoodboardManager({
                 {loading ? (
                     <div className="library-loading">Loading moodboard items...</div>
                 ) : filteredLibraryItems.length === 0 ? (
-                    <div className="library-empty">No moodboard images match this filter.</div>
-                ) : (
-                    <div className="library-grid">
-                        {filteredLibraryItems.map((item) => {
-                            const tags = normalizeTagArray(item.tags);
-                            const displaySrc = localPreviewsRef.current[item.id] || item.image_url;
-                            const isFailed = imageLoadErrors[item.id] && !localPreviewsRef.current[item.id];
-                            const isGif = isGifAsset(item);
-
-                            return (
-                                <article key={item.id} className={`library-card ${item.published ? '' : 'is-hidden'}`}>
-                                    <div className="library-image-wrap">
-                                        <img
-                                            className="library-image"
-                                            src={displaySrc}
-                                            alt={item.title || 'Moodboard image'}
-                                            loading="lazy"
-                                            onError={(e) => {
-                                                if (localPreviewsRef.current[item.id] && e.currentTarget.src !== localPreviewsRef.current[item.id]) {
-                                                    e.currentTarget.src = localPreviewsRef.current[item.id];
-                                                } else {
-                                                    setImageLoadErrors((prev) => ({ ...prev, [item.id]: true }));
-                                                }
-                                            }}
-                                        />
-
-                                        {/* GIF badge for animated GIF assets */}
-                                        {isGif && (
-                                            <span className="library-gif-badge" title="Animated GIF image">GIF</span>
-                                        )}
-
-                                        {isFailed && (
-                                            <div className="library-image-fallback">
-                                                <AlertCircle size={22} className="fallback-alert-icon" />
-                                                <span>Loading image...</span>
-                                                <button
-                                                    type="button"
-                                                    className="fallback-retry-btn"
-                                                    onClick={() => {
-                                                        setImageLoadErrors((prev) => {
-                                                            const copy = { ...prev };
-                                                            delete copy[item.id];
-                                                            return copy;
-                                                        });
-                                                    }}
-                                                >
-                                                    <RotateCw size={12} /> Reload
-                                                </button>
-                                            </div>
-                                        )}
-
-                                        <button
-                                            type="button"
-                                            className="library-remove-btn"
-                                            onClick={() => handleDeleteItem(item)}
-                                            aria-label="Remove image from mood board"
-                                            title="Remove from mood board"
-                                        >
-                                            <X size={17} aria-hidden="true" />
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            className="library-visibility-btn"
-                                            onClick={() => togglePublished(item)}
-                                            aria-label={item.published ? 'Hide image from mood board' : 'Show image on mood board'}
-                                            title={item.published ? 'Hide from mood board' : 'Show on mood board'}
-                                        >
-                                            {item.published
-                                                ? <EyeOff size={14} aria-hidden="true" />
-                                                : <Eye size={14} aria-hidden="true" />}
-                                            <span>{item.published ? 'Hide' : 'Show'}</span>
-                                        </button>
-                                    </div>
-
-                                    {/* Redesigned Clean Tag Area (Add tag input first, tag list below) */}
-                                    <div className="library-meta">
-                                        {item.source_url && (
-                                            <a
-                                                className="library-source-link"
-                                                href={item.source_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                title={item.source_url}
-                                            >
-                                                {item.artist_name ? `Credit: ${item.artist_name}` : 'View original source'} ↗
-                                            </a>
-                                        )}
-
-                                        {/* Clean, compact tag input pill at top of card meta */}
-                                        <div className="library-tag-input-pill">
-                                            <input
-                                                ref={(node) => {
-                                                    if (node) tagInputRefs.current.set(item.id, node);
-                                                    else tagInputRefs.current.delete(item.id);
-                                                }}
-                                                className="library-tag-input"
-                                                value={libraryTagDrafts[item.id] || ''}
-                                                placeholder="Add tag..."
-                                                onChange={(event) => updateLibraryTagDraft(item.id, event.target.value)}
-                                                onKeyDown={(event) => {
-                                                    if (event.key === 'Enter' && !event.isComposing) {
-                                                        event.preventDefault();
-                                                        addLibraryTag(item);
-                                                    }
-                                                    if (event.key === 'Escape') {
-                                                        event.preventDefault();
-                                                        updateLibraryTagDraft(item.id, '');
-                                                    }
-                                                }}
-                                                disabled={savingTagItemIds.includes(item.id)}
-                                            />
-                                            {savingTagItemIds.includes(item.id) ? (
-                                                <span className="tag-enter-badge saving" title="Saving tag...">
-                                                    <Loader2 size={11} className="tag-save-spin" />
-                                                </span>
-                                            ) : (
-                                                <kbd className="tag-enter-badge" title="Press Enter to auto-save">
-                                                    <CornerDownLeft size={11} strokeWidth={2.4} aria-hidden="true" />
-                                                </kbd>
-                                            )}
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            className="library-master-tag-btn"
-                                            onClick={() => buildMasterTags(item)}
-                                            disabled={
-                                                analyzingTagItemIds.includes(item.id)
-                                                || savingTagItemIds.includes(item.id)
-                                            }
-                                            aria-label={`Build Master tags for ${item.title || 'this image'}`}
-                                        >
-                                            {analyzingTagItemIds.includes(item.id) ? (
-                                                <Loader2 size={12} className="tag-save-spin" aria-hidden="true" />
-                                            ) : (
-                                                <Sparkles size={12} aria-hidden="true" />
-                                            )}
-                                            <span>{analyzingTagItemIds.includes(item.id) ? 'Building tags…' : 'Build Master tags'}</span>
-                                        </button>
-
-                                        {/* Tag chips below input in uniform container */}
-                                        <div className="library-tag-list" aria-label="Image tags">
-                                            {tags.length > 0 ? (
-                                                tags.map((tag) => (
-                                                    <span key={`${item.id}-${tag}`} className="library-tag-chip">
-                                                        <span className="library-tag-name">{tag}</span>
-                                                        <button
-                                                            type="button"
-                                                            className="library-tag-remove-btn"
-                                                            onClick={() => removeLibraryTag(item, tag)}
-                                                            title={`Remove "${tag}"`}
-                                                            aria-label={`Remove tag ${tag}`}
-                                                            disabled={savingTagItemIds.includes(item.id)}
-                                                        >
-                                                            <X size={10} aria-hidden="true" />
-                                                        </button>
-                                                    </span>
-                                                ))
-                                            ) : (
-                                                <span className="library-tags-empty">No tags yet</span>
-                                            )}
-                                        </div>
-                                    </div>
-                                </article>
-                            );
-                        })}
+                    <div className="library-empty">
+                        {libraryFilter.trim() && hasMoreItems
+                            ? 'Searching remaining moodboard images...'
+                            : 'No moodboard images match this filter.'}
                     </div>
+                ) : (
+                    <>
+                        <div className="library-grid">
+                            {filteredLibraryItems.map((item, index) => (
+                                <MoodboardLibraryCard
+                                    key={item.id}
+                                    item={item}
+                                    displaySrc={localPreviewsRef.current[item.id] || item.image_url}
+                                    isFailed={Boolean(imageLoadErrors[item.id] && !localPreviewsRef.current[item.id])}
+                                    isSaving={savingTagItemIds.includes(item.id)}
+                                    masterTagStatus={masterTagStatuses[item.id] || 'idle'}
+                                    isDeferred={index >= DEFERRED_CARD_START_INDEX}
+                                    isEagerImage={index < DEFERRED_CARD_START_INDEX}
+                                    tagDraftsRef={libraryTagDraftsRef}
+                                    tagInputRefs={tagInputRefs}
+                                    onDraftChange={updateLibraryTagDraft}
+                                    onAddTag={addLibraryTag}
+                                    onRemoveTag={removeLibraryTag}
+                                    onDelete={handleDeleteItem}
+                                    onTogglePublished={togglePublished}
+                                    onBuildMasterTags={buildMasterTags}
+                                    onImageError={handleImageError}
+                                    onImageRetry={retryImage}
+                                />
+                            ))}
+                        </div>
+                        {hasMoreItems && (
+                            <div ref={sentinelRef} className="library-load-sentinel" aria-hidden="true" />
+                        )}
+                    </>
                 )}
             </section>
 
@@ -1496,6 +1855,24 @@ export default function MoodboardManager({
                     background: var(--bg-surface);
                     box-shadow: 0 1px 4px color-mix(in srgb, var(--ui-shadow-color) 4%, transparent);
                     transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+                    contain: layout style;
+                }
+
+                .library-card.is-deferred {
+                    content-visibility: auto;
+                    contain-intrinsic-size: auto none auto 410px;
+                }
+
+                @supports not (content-visibility: auto) {
+                    .library-card.is-deferred {
+                        contain: layout style paint;
+                    }
+                }
+
+                .library-load-sentinel {
+                    width: 100%;
+                    height: 1px;
+                    pointer-events: none;
                 }
 
                 .library-card:hover {
@@ -1543,7 +1920,6 @@ export default function MoodboardManager({
                     padding: 0.18rem 0.42rem;
                     border-radius: 4px;
                     border: 1px solid color-mix(in srgb, var(--color-surface) 24%, transparent);
-                    backdrop-filter: blur(6px);
                     box-shadow: 0 2px 6px color-mix(in srgb, var(--ui-shadow-color) 25%, transparent);
                 }
 
@@ -1597,7 +1973,6 @@ export default function MoodboardManager({
                     background: rgba(15, 15, 15, 0.78);
                     color: color-mix(in srgb, var(--color-surface) 95%, transparent);
                     box-shadow: 0 4px 12px color-mix(in srgb, var(--ui-shadow-color) 22%, transparent);
-                    backdrop-filter: blur(8px);
                     cursor: pointer;
                 }
 
@@ -1638,6 +2013,7 @@ export default function MoodboardManager({
                     opacity: 1;
                     pointer-events: auto;
                     transform: translateY(0);
+                    backdrop-filter: blur(8px);
                 }
 
                 .library-visibility-btn:hover {
@@ -1787,6 +2163,32 @@ export default function MoodboardManager({
                     opacity: 0.62;
                 }
 
+                .library-master-tag-btn.is-queued:disabled {
+                    opacity: 0.72;
+                }
+
+                .library-master-tag-btn.is-done {
+                    color: var(--text-primary);
+                    border-color: var(--border-subtle);
+                }
+
+                .library-master-tag-btn.is-done:disabled {
+                    cursor: default;
+                    opacity: 0.88;
+                }
+
+                .master-tag-check-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 14px;
+                    height: 14px;
+                    border-radius: 50%;
+                    background: #2cc689;
+                    color: var(--color-surface);
+                    flex-shrink: 0;
+                }
+
                 @media (pointer: coarse) {
                     .library-tag-input-pill {
                         min-height: 48px;
@@ -1813,6 +2215,7 @@ export default function MoodboardManager({
                     gap: 0.28rem;
                     scrollbar-width: thin;
                     scrollbar-color: var(--border-subtle) transparent;
+                    contain: layout style paint;
                 }
 
                 .library-tag-list::-webkit-scrollbar {

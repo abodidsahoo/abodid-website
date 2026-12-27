@@ -1,5 +1,5 @@
 export const MASTER_TAGGING_VERSION = "1.1.0";
-export const DEFAULT_MOODBOARD_TAGGING_MODEL = "google/gemini-2.5-flash";
+export const DEFAULT_MOODBOARD_TAGGING_MODEL = "google/gemini-3.1-flash-lite";
 export const MASTER_TAG_TARGET = 30;
 export const MASTER_TAG_NORMAL_MIN = 25;
 export const MASTER_TAG_NORMAL_MAX = 35;

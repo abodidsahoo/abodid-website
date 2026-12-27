@@ -13,8 +13,15 @@ import { requestMasterTags } from "../../../../lib/moodboard/taggingServer";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ITEM_FIELDS = "id,image_url,title,tags,artist_name,updated_at";
 const MAX_MERGE_ATTEMPTS = 3;
+const VOCAB_CACHE_TTL_MS = 60_000;
 
-const readVocabularyRows = async (supabase: SupabaseClient) => {
+let cachedVocabulary: { hints: string[]; expiresAt: number } | null = null;
+
+const readVocabularyHints = async (supabase: SupabaseClient) => {
+    if (cachedVocabulary && cachedVocabulary.expiresAt > Date.now()) {
+        return cachedVocabulary.hints;
+    }
+
     const rows: Array<{ tags?: unknown }> = [];
     const pageSize = 1_000;
     for (let from = 0; ; from += pageSize) {
@@ -26,7 +33,10 @@ const readVocabularyRows = async (supabase: SupabaseClient) => {
         rows.push(...(data || []));
         if ((data || []).length < pageSize) break;
     }
-    return rows;
+
+    const hints = buildVocabularyHints(rows);
+    cachedVocabulary = { hints, expiresAt: Date.now() + VOCAB_CACHE_TTL_MS };
+    return hints;
 };
 
 export const POST: APIRoute = async ({ request }) => {
@@ -40,13 +50,13 @@ export const POST: APIRoute = async ({ request }) => {
             return jsonResponse({ error: "Choose a valid moodboard image." }, 400);
         }
 
-        const [{ data: item, error: itemError }, vocabularyRows] = await Promise.all([
+        const [{ data: item, error: itemError }, vocabularyHints] = await Promise.all([
             authorization.supabase
                 .from("moodboard_items")
                 .select(ITEM_FIELDS)
                 .eq("id", itemId)
                 .single(),
-            readVocabularyRows(authorization.supabase),
+            readVocabularyHints(authorization.supabase),
         ]);
         if (itemError || !item) {
             return jsonResponse({ error: "The moodboard image was not found." }, 404);
@@ -57,7 +67,7 @@ export const POST: APIRoute = async ({ request }) => {
             title: item.title,
             artistName: item.artist_name,
             existingTags: item.tags,
-            vocabularyHints: buildVocabularyHints(vocabularyRows),
+            vocabularyHints,
         });
 
         for (let attempt = 0; attempt < MAX_MERGE_ATTEMPTS; attempt += 1) {

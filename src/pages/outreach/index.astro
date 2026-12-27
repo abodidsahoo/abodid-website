@@ -1,0 +1,1707 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  COMMUNITIES,
+  DOSSIER_META,
+  ENTRY_MATRIX,
+  HUB_CONCENTRATION,
+  OUTREACH_COMPANIES,
+  PITCH_ARCHETYPES,
+  STRUCTURAL_PATTERNS,
+  TOP_16_READINESS_SUMMARY,
+  type OutreachCompany,
+} from "../../data/outreach/januaryDossier";
+import { breadcrumbJsonLd, personJsonLd, seoIdentity } from "../../lib/seoData";
+import "../../styles/outreach-dossier.css";
+
+const pagePath = "/outreach";
+const pageTitle = "January Startup Brand Leadership Dossier — Abodid Sahoo";
+const pageDescription = DOSSIER_META.purpose;
+
+const indiaCompanies = OUTREACH_COMPANIES.filter((c) => c.cohort === "india");
+const intlCompanies = OUTREACH_COMPANIES.filter((c) => c.cohort === "international");
+const top16Companies = OUTREACH_COMPANIES.filter((c) => Boolean(c.dossier)).sort(
+  (a, b) => (a.dossier?.dossierRank ?? 99) - (b.dossier?.dossierRank ?? 99)
+);
+const indiaTop7 = top16Companies.filter((c) => c.cohort === "india");
+const intlTop9 = top16Companies.filter((c) => c.cohort === "international");
+
+const directEmailCount = OUTREACH_COMPANIES.filter(
+  (c) => c.contactReadiness === "direct_email"
+).length;
+const verifiedSocialCount = OUTREACH_COMPANIES.filter(
+  (c) => c.contactReadiness === "verified_social"
+).length;
+const officialInboxCount = OUTREACH_COMPANIES.filter(
+  (c) => c.contactReadiness === "official_inbox"
+).length;
+
+const readinessLabel = (company: OutreachCompany) => {
+  if (company.contactReadiness === "direct_email") return "Direct Email";
+  if (company.contactReadiness === "verified_social") return "Verified LI / X";
+  return "Official / Alt";
+};
+
+const regionLabel = (region: OutreachCompany["region"]) => {
+  if (region === "india") return "India";
+  if (region === "uk") return "UK";
+  return "US";
+};
+
+const maxHubTotal = Math.max(...HUB_CONCENTRATION.map((h) => h.total));
+
+const buildSearchText = (c: OutreachCompany) =>
+  [
+    c.name,
+    c.city,
+    c.locationDetail,
+    c.region,
+    c.cohort,
+    c.stageDisplay,
+    c.roundSummary,
+    c.investors,
+    c.coreProduct,
+    c.buyingSignal,
+    c.entryTrack,
+    c.primaryFounder,
+    c.warmAlternates,
+    c.xHandle ?? "",
+    c.companyXHandle ?? "",
+    c.emailDomainOnly ?? "",
+    ...c.emails.map((e) => e.address),
+    ...c.tags,
+  ]
+    .join(" ")
+    .toLowerCase();
+
+const structuredData = [
+  personJsonLd(),
+  breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Outreach", path: pagePath },
+  ]),
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalUrl={`${seoIdentity.siteUrl}${pagePath}`}
+  structuredData={structuredData}
+  noindex={true}
+  fullWidth={true}
+  navigationVariant="next"
+  showGlobalGrid={false}
+  showNewsletterPopup={false}
+  showFooterNavigation={false}
+  bodyClass="outreach-dossier-page"
+>
+  <div class="dossier-hub" data-pop-surface="cream" data-pop-page="true" data-dossier-root>
+    <!-- Header / Masthead -->
+    <header class="dossier-header" aria-labelledby="dossier-page-title">
+      <div class="dossier-container">
+        <div class="dossier-header__top">
+          <p class="dossier-kicker">Personal Outreach &amp; Intelligence Hub · Q1 2027</p>
+          <a class="dossier-playbook-link" href="/outreach/obsidian">
+            <span class="dossier-playbook-link__text">Obsidian Outreach Playbook</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="dossier-header__grid">
+          <h1 id="dossier-page-title" class="dossier-title">{DOSSIER_META.title}</h1>
+          <p class="dossier-purpose">{DOSSIER_META.purpose}</p>
+        </div>
+
+        <div class="dossier-meta-strip" aria-label="Portfolio summary">
+          <span class="dossier-meta-item"><strong>33</strong> Verified Targets (15 India · 18 Intl)</span>
+          <span class="dossier-meta-item"><strong>26</strong> Series B · <strong>7</strong> Series A</span>
+          <span class="dossier-meta-item"><strong>{directEmailCount}</strong> Direct Emails · <strong>{verifiedSocialCount}</strong> Verified LI / X · <strong>{officialInboxCount}</strong> Official / Alt</span>
+          <span class="dossier-meta-item"><strong>28</strong> Rounds in 2026 (10 Oct–Dec)</span>
+          <span class="dossier-meta-item"><strong>5</strong> UK Visa Sponsors · <strong>5</strong> UK Research Links</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Minimalist Tab Bar -->
+    <div class="dossier-tabbar-sticky" data-sticky-tabbar>
+      <div class="dossier-tabbar-surface">
+        <div class="dossier-tablist-wrap">
+          <div
+            class="dossier-tablist"
+            role="tablist"
+            focusgroup="tablist nomemory"
+            aria-label="Outreach dossier sections"
+            data-dossier-tablist
+          >
+            <button
+              type="button"
+              role="tab"
+              id="tab-directory"
+              class="dossier-tab"
+              aria-selected="true"
+              tabindex="0"
+              focusgroupstart
+              data-tab-target="directory"
+            >
+              <span>Contact Directory</span>
+              <span class="dossier-tab__count">33</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-dossiers"
+              class="dossier-tab"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab-target="dossiers"
+            >
+              <span>Top Action Dossiers</span>
+              <span class="dossier-tab__count">16</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-india"
+              class="dossier-tab"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab-target="india"
+            >
+              <span>India Cohort</span>
+              <span class="dossier-tab__count">15</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-international"
+              class="dossier-tab"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab-target="international"
+            >
+              <span>International Cohort</span>
+              <span class="dossier-tab__count">18</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-overview"
+              class="dossier-tab"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab-target="overview"
+            >
+              <span>Overview &amp; Strategy</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-communities"
+              class="dossier-tab"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab-target="communities"
+            >
+              <span>In-Person Communities</span>
+              <span class="dossier-tab__count">8</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Panels (same grid cell, no box styling on panel itself) -->
+    <div class="dossier-panels">
+      <!-- ==================== TAB 1: CONTACT DIRECTORY (33) ==================== -->
+      <div
+        role="tabpanel"
+        id="panel-directory"
+        class="dossier-panel"
+        aria-labelledby="tab-directory"
+        data-panel="directory"
+      >
+        <div class="dossier-panel-inner">
+          <div class="dossier-section-intro">
+            <div class="dossier-section-intro__copy">
+              <h2 class="dossier-h2">Founder Contact Directory</h2>
+              <p class="dossier-body dossier-body--muted">
+                All 33 startups with verified contact channels, website and social links, specialty, and funding up front. Expand any card for buying signals, pitch concepts, and copy-ready outreach hooks.
+              </p>
+            </div>
+          </div>
+
+          <div class="dossier-toolbar" data-filter-scope="directory">
+            <div class="dossier-toolbar__row">
+              <div class="dossier-search-wrap">
+                <label class="dossier-sr-only" for="dir-search">Search companies, founders, cities, investors, or specialties</label>
+                <svg class="dossier-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input
+                  id="dir-search"
+                  class="dossier-search"
+                  type="search"
+                  placeholder="Search company, founder, city, specialty..."
+                  autocomplete="off"
+                  data-filter-search
+                />
+              </div>
+
+              <div class="dossier-results-bar">
+                <p class="dossier-result-count" role="status" aria-live="polite" data-result-count>
+                  Showing 33 of 33 startups
+                </p>
+                <button type="button" class="dossier-chip-reset" hidden data-filter-reset>
+                  Clear filters
+                </button>
+              </div>
+            </div>
+
+            <div class="dossier-filters-stack">
+              <div class="dossier-filter-group" role="group" aria-label="Filter by region">
+                <span class="dossier-filter-label">Cohort</span>
+                <button type="button" class="dossier-chip" aria-pressed="true" data-filter-key="region" data-filter-val="all">All (33)</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="region" data-filter-val="india">India (15)</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="region" data-filter-val="uk">UK (13)</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="region" data-filter-val="us">US (5)</button>
+              </div>
+
+              <div class="dossier-filter-group" role="group" aria-label="Filter by funding stage">
+                <span class="dossier-filter-label">Stage</span>
+                <button type="button" class="dossier-chip" aria-pressed="true" data-filter-key="stage" data-filter-val="all">All</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="stage" data-filter-val="Series B">Series B (26)</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="stage" data-filter-val="Series A">Series A (7)</button>
+              </div>
+
+              <div class="dossier-filter-group" role="group" aria-label="Filter by entry track">
+                <span class="dossier-filter-label">Entry Track</span>
+                <button type="button" class="dossier-chip" aria-pressed="true" data-filter-key="track" data-filter-val="all">All</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="track" data-filter-val="Founder's Office">Founder's Office</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="track" data-filter-val="Creative Director">Creative Director</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="track" data-filter-val="30-Day Experiential Wedge">30-Day Wedge</button>
+              </div>
+
+              <div class="dossier-filter-group" role="group" aria-label="Filter by contact readiness">
+                <span class="dossier-filter-label">Readiness</span>
+                <button type="button" class="dossier-chip" aria-pressed="true" data-filter-key="readiness" data-filter-val="all">All</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="readiness" data-filter-val="direct_email">Direct Email ({directEmailCount})</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="readiness" data-filter-val="verified_social">Verified LI / X ({verifiedSocialCount})</button>
+                <button type="button" class="dossier-chip" aria-pressed="false" data-filter-key="readiness" data-filter-val="official_inbox">Official / Alt ({officialInboxCount})</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dossier-card-list" data-filter-list="directory">
+            {OUTREACH_COMPANIES.map((c) => {
+              const primaryDirectEmail = c.emails.find((e) => e.kind === "direct");
+              const primaryEmail = primaryDirectEmail ?? c.emails[0];
+              const copyHookId = `dir-hook-${c.id}`;
+              return (
+                <article
+                  id={`dir-${c.id}`}
+                  class={`dossier-card ${c.contactReadiness === "direct_email" ? "dossier-card--highlight" : ""}`}
+                  data-filter-item
+                  data-region={c.region}
+                  data-stage={c.stage}
+                  data-track={c.entryTrack}
+                  data-readiness={c.contactReadiness}
+                  data-search={buildSearchText(c)}
+                >
+                  <div class="dossier-card__head">
+                    <div class="dossier-card__title-group">
+                      <div class="dossier-card__eyebrow">
+                        <span>{c.cohort === "india" ? `India #${c.cohortRank}` : `${regionLabel(c.region)} · Intl #${c.cohortRank}`}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{c.locationDetail}</span>
+                      </div>
+                      <div class="dossier-card__title-row">
+                        <h3 class="dossier-h3">{c.name}</h3>
+                        {c.dossier && (
+                          <span class="dossier-pill dossier-pill--strong">Top 16 #{c.dossier.dossierRank}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div class="dossier-pills">
+                      <span
+                        class={`dossier-pill ${
+                          c.contactReadiness === "direct_email" ? "dossier-pill--accent" : ""
+                        }`}
+                      >
+                        {readinessLabel(c)}
+                      </span>
+                      <span class="dossier-pill">{c.stageDisplay}</span>
+                      <span class="dossier-pill">{c.fitScore}/10 Fit</span>
+                      <span class="dossier-pill dossier-pill--subtle">{c.entryTrack}</span>
+                      {c.tags.map((tag) => (
+                        <span class="dossier-pill dossier-pill--subtle">{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div class="dossier-card__summary-grid">
+                    {/* Specialty & Funding */}
+                    <div class="dossier-field">
+                      <span class="dossier-field__label">Specialty</span>
+                      <p class="dossier-field__value">{c.coreProduct}</p>
+                      <span class="dossier-field__label" style="margin-top: 0.75rem;">Funding</span>
+                      <p class="dossier-field__value--compact dossier-field__value">
+                        {c.stageDisplay} · {c.roundSummary}
+                      </p>
+                      <p class="dossier-field__sub">{c.investors}</p>
+                    </div>
+
+                    {/* Contact Details */}
+                    <div class="dossier-field">
+                      <span class="dossier-field__label">Primary Contact</span>
+                      <p class="dossier-field__value dossier-field__value--compact">{c.primaryFounder}</p>
+                      {c.founderNote && <p class="dossier-field__sub">{c.founderNote}</p>}
+
+                      {c.emails.length > 0 ? (
+                        <div class="dossier-email-list">
+                          {c.emails.map((em, idx) => {
+                            const emailValId = `dir-email-${c.id}-${idx}`;
+                            return (
+                              <div class="dossier-email-row">
+                                <a class="dossier-email-link" href={`mailto:${em.address}`}>
+                                  <span id={emailValId}>{em.address}</span>
+                                </a>
+                                <span class="dossier-pill dossier-pill--subtle">{em.label}</span>
+                                <span class="dossier-copy">
+                                  <button
+                                    type="button"
+                                    class="dossier-copy-btn dossier-copy-btn--compact"
+                                    command="--copy"
+                                    commandfor={emailValId}
+                                    aria-label={`Copy ${em.address}`}
+                                  >
+                                    <svg class="dossier-icon dossier-copy-icon--copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                      <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                                    </svg>
+                                    <svg class="dossier-icon dossier-copy-icon--check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                      <path d="M20 6 9 17l-5-5"></path>
+                                    </svg>
+                                  </button>
+                                  <span class="dossier-copy-tip" role="status"></span>
+                                </span>
+                                {em.sourceNote && <span class="dossier-field__sub">({em.sourceNote})</span>}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p class="dossier-field__sub">
+                          No public personal email listed{c.emailDomainOnly ? ` · Domain: ${c.emailDomainOnly}` : ""}
+                        </p>
+                      )}
+
+                      <p class="dossier-field__sub" style="margin-top: 0.45rem;">
+                        Warm alt: {c.warmAlternates}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="dossier-card__footer">
+                    <div class="dossier-actions" aria-label={`Quick actions for ${c.name}`}>
+                      <a
+                        class="dossier-action-link"
+                        href={c.websiteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <svg class="dossier-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                          <path d="M2 12h20"></path>
+                        </svg>
+                        <span>{c.websiteLabel}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+
+                      {c.linkedinUrl && (
+                        <a
+                          class="dossier-action-link dossier-action-link--primary"
+                          href={c.linkedinUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>Founder LinkedIn</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+
+                      {!c.linkedinUrl && c.companyLinkedinUrl && (
+                        <a
+                          class="dossier-action-link dossier-action-link--company"
+                          href={c.companyLinkedinUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>Company LinkedIn</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+
+                      {c.xUrl && c.xHandle && (
+                        <a
+                          class="dossier-action-link dossier-action-link--primary"
+                          href={c.xUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>X {c.xHandle}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+
+                      {!c.xUrl && c.companyXUrl && c.companyXHandle && (
+                        <a
+                          class="dossier-action-link dossier-action-link--company"
+                          href={c.companyXUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>Company X {c.companyXHandle}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+
+                      {primaryEmail && (
+                        <a
+                          class={`dossier-action-link ${primaryDirectEmail ? "dossier-action-link--primary" : ""}`}
+                          href={`mailto:${primaryEmail.address}`}
+                        >
+                          <svg class="dossier-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                          </svg>
+                          <span>{primaryDirectEmail ? "Email Founder" : `Email (${primaryEmail.label})`}</span>
+                        </a>
+                      )}
+                    </div>
+
+                    {c.dossier && (
+                      <span class="dossier-copy">
+                        <button
+                          type="button"
+                          class="dossier-copy-btn"
+                          command="--copy"
+                          commandfor={copyHookId}
+                          aria-label={`Copy outreach hook for ${c.name}`}
+                        >
+                          <svg class="dossier-icon dossier-copy-icon--copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                          </svg>
+                          <svg class="dossier-icon dossier-copy-icon--check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5"></path>
+                          </svg>
+                          <span>Copy Hook</span>
+                        </button>
+                        <span class="dossier-copy-tip" role="status"></span>
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Progressive Disclosure */}
+                  <details class="dossier-disclosure" data-disclosure-item>
+                    <summary class="dossier-summary">
+                      <span>{c.dossier ? "Signals, pitch concept & outreach hook" : "Buying signal, latest appearance & source notes"}</span>
+                      <span class="dossier-summary__meta">· {c.altLabel}</span>
+                    </summary>
+                    <div class="dossier-disclosure__body">
+                      <div class="dossier-intel-block">
+                        <span class="dossier-field__label">Key Buying Signal</span>
+                        <p class="dossier-body">{c.buyingSignal}</p>
+                      </div>
+
+                      <div class="dossier-intel-block">
+                        <span class="dossier-field__label">Latest Signal / Appearance</span>
+                        <p class="dossier-body dossier-body--muted">{c.latestSignal}</p>
+                      </div>
+
+                      <div class="dossier-intel-block">
+                        <span class="dossier-field__label">Alt Reference</span>
+                        <p class="dossier-note">{c.altLabel}</p>
+                      </div>
+
+                      {c.dossier && (
+                        <>
+                          <div class="dossier-intel-block">
+                            <span class="dossier-field__label">Why Experiential &amp; Audience Psychology Matter Right Now</span>
+                            <p class="dossier-body"><strong>Verified:</strong> {c.dossier.whyVerified}</p>
+                            <p class="dossier-body dossier-body--muted"><strong>Strategic Inference:</strong> {c.dossier.whyInference}</p>
+                          </div>
+
+                          <div class="dossier-intel-block">
+                            <span class="dossier-field__label">Concrete Experiential Concept to Pitch</span>
+                            <p class="dossier-body"><strong>{c.dossier.conceptTitle}:</strong> {c.dossier.conceptBody}</p>
+                          </div>
+
+                          <div class="dossier-intel-block">
+                            <span class="dossier-field__label">Exact Opener Signal</span>
+                            <p class="dossier-body dossier-body--muted">{c.dossier.openerSignal}</p>
+                            <div class="dossier-inline-refs">
+                              {c.dossier.openerRefs.map((ref) =>
+                                ref.url ? (
+                                  <a class="dossier-inline-ref" href={ref.url} target="_blank" rel="noopener noreferrer">
+                                    {ref.text} ↗
+                                  </a>
+                                ) : (
+                                  <span class="dossier-note">{ref.text}</span>
+                                )
+                              )}
+                            </div>
+                          </div>
+
+                          <div class="dossier-hook-box">
+                            <div class="dossier-hook-box__head">
+                              <span class="dossier-field__label">Cold Email / LinkedIn DM Hook</span>
+                              <span class="dossier-copy">
+                                <button
+                                  type="button"
+                                  class="dossier-copy-btn"
+                                  command="--copy"
+                                  commandfor={copyHookId}
+                                  aria-label={`Copy outreach hook for ${c.name}`}
+                                >
+                                  <svg class="dossier-icon dossier-copy-icon--copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                                  </svg>
+                                  <svg class="dossier-icon dossier-copy-icon--check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5"></path>
+                                  </svg>
+                                  <span>Copy Hook</span>
+                                </button>
+                                <span class="dossier-copy-tip" role="status"></span>
+                              </span>
+                            </div>
+                            <p id={copyHookId} class="dossier-hook-text">{c.dossier.hookText}</p>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </details>
+                </article>
+              );
+            })}
+
+            <p class="dossier-empty" hidden data-filter-empty>
+              No startups match the active search and filters. Clear filters to view all 33 companies.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: TOP 16 ACTION DOSSIERS ==================== -->
+      <div
+        role="tabpanel"
+        id="panel-dossiers"
+        class="dossier-panel"
+        aria-labelledby="tab-dossiers"
+        hidden="until-found"
+        data-panel="dossiers"
+      >
+        <div class="dossier-panel-inner">
+          <div class="dossier-split">
+            <aside class="dossier-rail dossier-rail--scroll-list" aria-label="Jump to priority dossier">
+              <h2 class="dossier-h2">Top 16 Action Dossiers</h2>
+              <p class="dossier-note">
+                Priority outreach cards with high-signal metadata at rest and progressive disclosure for rationale, pitch concept, opener signal, and copy-ready hooks.
+              </p>
+
+              <button
+                type="button"
+                class="dossier-toggle-all"
+                commandfor="top16-accordion-group"
+                command="--toggle-all"
+                aria-expanded="false"
+                data-toggle-all-btn
+              >
+                <span class="label-expand">Expand all briefs</span>
+                <span class="label-collapse">Collapse all briefs</span>
+              </button>
+
+              <p class="dossier-rail-group-label">India Top 7 · $428.3M</p>
+              <ul class="dossier-jump-list">
+                {indiaTop7.map((c) => (
+                  <li>
+                    <a class="dossier-jump-link" href={`#dossier-${c.id}`}>
+                      <span>{c.dossier?.dossierRank}. {c.name}</span>
+                      <span class="dossier-jump-link__meta">{c.fitScore}/10</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              <p class="dossier-rail-group-label">International Top 9 · $958.0M</p>
+              <ul class="dossier-jump-list">
+                {intlTop9.map((c) => (
+                  <li>
+                    <a class="dossier-jump-link" href={`#dossier-${c.id}`}>
+                      <span>{c.dossier?.dossierRank}. {c.name}</span>
+                      <span class="dossier-jump-link__meta">{c.fitScore}/10</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+
+            <div class="dossier-card-list" id="top16-accordion-group">
+              {top16Companies.map((c) => {
+                const d = c.dossier!;
+                const primaryDirectEmail = c.emails.find((e) => e.kind === "direct");
+                const primaryEmail = primaryDirectEmail ?? c.emails[0];
+                const hookElId = `top16-hook-${c.id}`;
+                return (
+                  <article id={`dossier-${c.id}`} class="dossier-card">
+                    <div class="dossier-card__head">
+                      <div class="dossier-card__title-group">
+                        <div class="dossier-card__eyebrow">
+                          <span>#{d.dossierRank} · {d.cohortLabel}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{c.locationDetail}</span>
+                        </div>
+                        <h3 class="dossier-h3">{c.name}</h3>
+                      </div>
+
+                      <div class="dossier-pills">
+                        <span
+                          class={`dossier-pill ${
+                            c.contactReadiness === "direct_email" ? "dossier-pill--accent" : ""
+                          }`}
+                        >
+                          {readinessLabel(c)}
+                        </span>
+                        <span class="dossier-pill dossier-pill--strong">{c.fitScore}/10 Fit</span>
+                        <span class="dossier-pill">{c.entryTrack}</span>
+                        {c.tags.map((tag) => (
+                          <span class="dossier-pill dossier-pill--subtle">{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div class="dossier-card__summary-grid">
+                      <div class="dossier-field">
+                        <span class="dossier-field__label">Funding</span>
+                        <p class="dossier-field__value dossier-field__value--compact">
+                          {c.stageDisplay} · {c.roundSummary}
+                        </p>
+                        <p class="dossier-field__sub">{c.investors}</p>
+                        <span class="dossier-field__label" style="margin-top: 0.65rem;">Specialty</span>
+                        <p class="dossier-field__sub">{c.coreProduct}</p>
+                      </div>
+
+                      <div class="dossier-field">
+                        <span class="dossier-field__label">Primary Contact</span>
+                        <p class="dossier-field__value dossier-field__value--compact">{c.primaryFounder}</p>
+                        {c.founderNote && <p class="dossier-field__sub">{c.founderNote}</p>}
+                        {c.emails.length > 0 ? (
+                          <p class="dossier-field__sub">
+                            {c.emails.map((em) => `${em.label}: ${em.address}`).join(" · ")}
+                          </p>
+                        ) : (
+                          <p class="dossier-field__sub">
+                            Domain: {c.emailDomainOnly ?? "Not publicly listed"}
+                          </p>
+                        )}
+                        <p class="dossier-field__sub">Warm alt: {c.warmAlternates}</p>
+                      </div>
+                    </div>
+
+                    <div class="dossier-card__footer">
+                      <div class="dossier-actions">
+                        <a class="dossier-action-link" href={c.websiteUrl} target="_blank" rel="noopener noreferrer">
+                          <span>{c.websiteLabel}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                        {c.linkedinUrl && (
+                          <a class="dossier-action-link dossier-action-link--primary" href={c.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                            <span>LinkedIn</span>
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        )}
+                        {c.xUrl && c.xHandle && (
+                          <a class="dossier-action-link dossier-action-link--primary" href={c.xUrl} target="_blank" rel="noopener noreferrer">
+                            <span>X {c.xHandle}</span>
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        )}
+                        {primaryEmail && (
+                          <a
+                            class={`dossier-action-link ${primaryDirectEmail ? "dossier-action-link--primary" : ""}`}
+                            href={`mailto:${primaryEmail.address}`}
+                          >
+                            <span>{primaryDirectEmail ? primaryEmail.address : primaryEmail.label}</span>
+                          </a>
+                        )}
+                      </div>
+
+                      <span class="dossier-copy">
+                        <button
+                          type="button"
+                          class="dossier-copy-btn"
+                          command="--copy"
+                          commandfor={hookElId}
+                          aria-label={`Copy cold outreach hook for ${c.name}`}
+                        >
+                          <svg class="dossier-icon dossier-copy-icon--copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                          </svg>
+                          <svg class="dossier-icon dossier-copy-icon--check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5"></path>
+                          </svg>
+                          <span>Copy Hook</span>
+                        </button>
+                        <span class="dossier-copy-tip" role="status"></span>
+                      </span>
+                    </div>
+
+                    <details class="dossier-disclosure" data-top16-disclosure>
+                      <summary class="dossier-summary">
+                        <span>Read full dossier</span>
+                        <span class="dossier-summary__meta">· Why now, pitch concept, opener signal &amp; DM hook</span>
+                      </summary>
+                      <div class="dossier-disclosure__body">
+                        <div class="dossier-intel-block">
+                          <span class="dossier-field__label">Why Experiential &amp; Audience Psychology Matter Right Now</span>
+                          <p class="dossier-body"><strong>Verified:</strong> {d.whyVerified}</p>
+                          <p class="dossier-body dossier-body--muted"><strong>Strategic Inference:</strong> {d.whyInference}</p>
+                        </div>
+
+                        <div class="dossier-intel-block">
+                          <span class="dossier-field__label">Concrete Experiential Concept to Pitch</span>
+                          <p class="dossier-body"><strong>{d.conceptTitle}:</strong> {d.conceptBody}</p>
+                        </div>
+
+                        <div class="dossier-intel-block">
+                          <span class="dossier-field__label">Exact Opener Signal</span>
+                          <p class="dossier-body dossier-body--muted">{d.openerSignal}</p>
+                          <div class="dossier-inline-refs">
+                            {d.openerRefs.map((ref) =>
+                              ref.url ? (
+                                <a class="dossier-inline-ref" href={ref.url} target="_blank" rel="noopener noreferrer">
+                                  {ref.text} ↗
+                                </a>
+                              ) : (
+                                <span class="dossier-note">{ref.text}</span>
+                              )
+                            )}
+                          </div>
+                        </div>
+
+                        <div class="dossier-hook-box">
+                          <div class="dossier-hook-box__head">
+                            <span class="dossier-field__label">Cold Email / LinkedIn DM Hook</span>
+                            <span class="dossier-copy">
+                              <button
+                                type="button"
+                                class="dossier-copy-btn"
+                                command="--copy"
+                                commandfor={hookElId}
+                                aria-label={`Copy cold outreach hook for ${c.name}`}
+                              >
+                                <svg class="dossier-icon dossier-copy-icon--copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                                </svg>
+                                <svg class="dossier-icon dossier-copy-icon--check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <path d="M20 6 9 17l-5-5"></path>
+                                </svg>
+                                <span>Copy Hook</span>
+                              </button>
+                              <span class="dossier-copy-tip" role="status"></span>
+                            </span>
+                          </div>
+                          <p id={hookElId} class="dossier-hook-text">{d.hookText}</p>
+                        </div>
+                      </div>
+                    </details>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: INDIA COHORT (15) ==================== -->
+      <div
+        role="tabpanel"
+        id="panel-india"
+        class="dossier-panel"
+        aria-labelledby="tab-india"
+        hidden="until-found"
+        data-panel="india"
+      >
+        <div class="dossier-panel-inner">
+          <div class="dossier-section-intro">
+            <div class="dossier-section-intro__copy">
+              <h2 class="dossier-h2">Cohort A — India Master Table (15 Companies)</h2>
+              <p class="dossier-body dossier-body--muted">
+                Bengaluru (11) and Mumbai (4) Series A &amp; B startups with website, founder contacts, specialty, funding, and dated buying signals.
+              </p>
+            </div>
+          </div>
+
+          <div class="dossier-table-wrap dossier-table-wrap--stack" role="region" tabindex="0" aria-labelledby="india-table-caption">
+            <table class="dossier-table">
+              <caption id="india-table-caption">Cohort A India Master Table: 15 companies in Bengaluru and Mumbai</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Company &amp; Links</th>
+                  <th scope="col">Founder &amp; Contact</th>
+                  <th scope="col">Stage &amp; Funding</th>
+                  <th scope="col">Specialty &amp; Buying Signal</th>
+                  <th scope="col">Track</th>
+                  <th scope="col" class="dossier-table__num">Fit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {indiaCompanies.map((c) => (
+                  <tr>
+                    <th scope="row">
+                      <p class="dossier-table__company-name">{c.cohortRank}. {c.name}</p>
+                      <p class="dossier-table__sub">{c.locationDetail}</p>
+                      <div class="dossier-table__links">
+                        <a class="dossier-table__link" href={c.websiteUrl} target="_blank" rel="noopener noreferrer">
+                          {c.websiteLabel} ↗
+                        </a>
+                        <button type="button" class="dossier-entity-jump" data-jump-company={c.id}>
+                          Card
+                        </button>
+                      </div>
+                      <p class="dossier-table__sub" style="margin-top: 0.25rem;">Alt: {c.altLabel}</p>
+                    </th>
+                    <td data-label="Founder">
+                      <p class="dossier-table__company-name">{c.primaryFounder}</p>
+                      <div class="dossier-table__links">
+                        {c.linkedinUrl && (
+                          <a class="dossier-table__link" href={c.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                        )}
+                        {c.xUrl && c.xHandle && (
+                          <a class="dossier-table__link" href={c.xUrl} target="_blank" rel="noopener noreferrer">{c.xHandle} ↗</a>
+                        )}
+                        {c.emails.map((em) => (
+                          <a class="dossier-table__link" href={`mailto:${em.address}`}>{em.address}</a>
+                        ))}
+                      </div>
+                      {c.emails.length === 0 && c.emailDomainOnly && (
+                        <p class="dossier-table__sub">Domain: {c.emailDomainOnly}</p>
+                      )}
+                    </td>
+                    <td data-label="Funding">
+                      <span class="dossier-pill">{c.stageDisplay}</span>
+                      <p class="dossier-table__sub" style="margin-top: 0.35rem;">{c.roundSummary}</p>
+                      <p class="dossier-table__sub">{c.investors}</p>
+                    </td>
+                    <td data-label="Specialty" class="dossier-table__product">
+                      <p style="margin: 0;">{c.coreProduct}</p>
+                      <details class="dossier-disclosure" style="margin-top: 0.5rem;">
+                        <summary class="dossier-summary" style="min-block-size: 40px; padding-block: 0.25rem;">
+                          <span>Buying signal</span>
+                        </summary>
+                        <div class="dossier-disclosure__body" style="padding-block: 0.25rem 0.5rem;">
+                          <p class="dossier-table__sub">{c.buyingSignal}</p>
+                        </div>
+                      </details>
+                    </td>
+                    <td data-label="Entry Track">{c.entryTrack}</td>
+                    <td data-label="Fit" class="dossier-table__num">
+                      <span class="dossier-pill dossier-pill--strong">{c.fitScore}/10</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: INTERNATIONAL COHORT (18) ==================== -->
+      <div
+        role="tabpanel"
+        id="panel-international"
+        class="dossier-panel"
+        aria-labelledby="tab-international"
+        hidden="until-found"
+        data-panel="international"
+      >
+        <div class="dossier-panel-inner">
+          <div class="dossier-section-intro">
+            <div class="dossier-section-intro__copy">
+              <h2 class="dossier-h2">Cohort B — International Master Table (18 Companies)</h2>
+              <p class="dossier-body dossier-body--muted">
+                UK-primary (13: London, Cambridge, Edinburgh, Bristol, Oxford, Manchester) alongside San Francisco (3) and New York City (2).
+              </p>
+            </div>
+          </div>
+
+          <div class="dossier-table-wrap dossier-table-wrap--stack" role="region" tabindex="0" aria-labelledby="intl-table-caption">
+            <table class="dossier-table">
+              <caption id="intl-table-caption">Cohort B International Master Table: 18 companies across UK, NYC, and SF</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Company &amp; Links</th>
+                  <th scope="col">Founder &amp; Contact</th>
+                  <th scope="col">Stage &amp; Funding</th>
+                  <th scope="col">Specialty &amp; Buying Signal</th>
+                  <th scope="col">Track</th>
+                  <th scope="col" class="dossier-table__num">Fit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {intlCompanies.map((c) => (
+                  <tr>
+                    <th scope="row">
+                      <p class="dossier-table__company-name">{c.cohortRank}. {c.name}</p>
+                      <p class="dossier-table__sub">{c.locationDetail}</p>
+                      <div class="dossier-table__links">
+                        <a class="dossier-table__link" href={c.websiteUrl} target="_blank" rel="noopener noreferrer">
+                          {c.websiteLabel} ↗
+                        </a>
+                        <button type="button" class="dossier-entity-jump" data-jump-company={c.id}>
+                          Card
+                        </button>
+                      </div>
+                      <p class="dossier-table__sub" style="margin-top: 0.25rem;">Alt: {c.altLabel}</p>
+                      {c.tags.length > 0 && (
+                        <div class="dossier-pills" style="margin-top: 0.4rem;">
+                          {c.tags.map((tag) => (
+                            <span class="dossier-pill dossier-pill--subtle">{tag}</span>
+                          ))}
+                        </div>
+                      )}
+                    </th>
+                    <td data-label="Founder">
+                      <p class="dossier-table__company-name">{c.primaryFounder}</p>
+                      <div class="dossier-table__links">
+                        {c.linkedinUrl && (
+                          <a class="dossier-table__link" href={c.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                        )}
+                        {c.xUrl && c.xHandle && (
+                          <a class="dossier-table__link" href={c.xUrl} target="_blank" rel="noopener noreferrer">{c.xHandle} ↗</a>
+                        )}
+                        {c.emails.map((em) => (
+                          <a class="dossier-table__link" href={`mailto:${em.address}`}>{em.address}</a>
+                        ))}
+                      </div>
+                      {c.emails.length === 0 && c.emailDomainOnly && (
+                        <p class="dossier-table__sub">Domain: {c.emailDomainOnly}</p>
+                      )}
+                    </td>
+                    <td data-label="Funding">
+                      <span class="dossier-pill">{c.stageDisplay}</span>
+                      <p class="dossier-table__sub" style="margin-top: 0.35rem;">{c.roundSummary}</p>
+                      <p class="dossier-table__sub">{c.investors}</p>
+                    </td>
+                    <td data-label="Specialty" class="dossier-table__product">
+                      <p style="margin: 0;">{c.coreProduct}</p>
+                      <details class="dossier-disclosure" style="margin-top: 0.5rem;">
+                        <summary class="dossier-summary" style="min-block-size: 40px; padding-block: 0.25rem;">
+                          <span>Buying signal</span>
+                        </summary>
+                        <div class="dossier-disclosure__body" style="padding-block: 0.25rem 0.5rem;">
+                          <p class="dossier-table__sub">{c.buyingSignal}</p>
+                        </div>
+                      </details>
+                    </td>
+                    <td data-label="Entry Track">{c.entryTrack}</td>
+                    <td data-label="Fit" class="dossier-table__num">
+                      <span class="dossier-pill dossier-pill--strong">{c.fitScore}/10</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 5: OVERVIEW & STRATEGY ==================== -->
+      <div
+        role="tabpanel"
+        id="panel-overview"
+        class="dossier-panel"
+        aria-labelledby="tab-overview"
+        hidden="until-found"
+        data-panel="overview"
+      >
+        <div class="dossier-panel-inner">
+          <!-- KPIs -->
+          <section class="dossier-section" aria-labelledby="ov-kpis-heading">
+            <div class="dossier-split">
+              <div class="dossier-rail">
+                <h2 id="ov-kpis-heading" class="dossier-h2">Key Portfolio Metrics</h2>
+                <p class="dossier-body dossier-body--muted">
+                  Snapshot across all 33 verified Series A and Series B targets tracked for Q1 2027 outreach.
+                </p>
+              </div>
+
+              <div class="dossier-kpi-grid">
+                {DOSSIER_META.kpis.map((kpi) => (
+                  <div class="dossier-kpi">
+                    <p class="dossier-kpi__value">{kpi.value}</p>
+                    <p class="dossier-kpi__label">{kpi.label}</p>
+                    <p class="dossier-kpi__detail">{kpi.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <!-- Hub Concentration -->
+          <section class="dossier-section" aria-labelledby="ov-hubs-heading">
+            <div class="dossier-split">
+              <div class="dossier-rail">
+                <h2 id="ov-hubs-heading" class="dossier-h2">Target Concentration by Hub &amp; Funding Stage</h2>
+                <p class="dossier-body dossier-body--muted">
+                  Geographic distribution across India, UK, and US hubs.
+                </p>
+              </div>
+
+              <div class="dossier-table-wrap dossier-table-wrap--stack" role="region" tabindex="0" aria-labelledby="hubs-table-caption">
+                <table class="dossier-table">
+                  <caption id="hubs-table-caption">Target concentration by hub and funding stage</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Hub</th>
+                      <th scope="col" class="dossier-table__num">Total</th>
+                      <th scope="col" class="dossier-table__num">Series B</th>
+                      <th scope="col" class="dossier-table__num">Series A</th>
+                      <th scope="col">Region</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {HUB_CONCENTRATION.map((row) => (
+                      <tr>
+                        <th scope="row">
+                          <p class="dossier-table__company-name">{row.hub}</p>
+                          {row.hubDetail && <p class="dossier-table__sub">{row.hubDetail}</p>}
+                          <div class="dossier-hub-bar-track" aria-hidden="true">
+                            <span
+                              class="dossier-hub-bar-fill"
+                              style={`inline-size: ${(row.total / maxHubTotal) * 100}%`}
+                            ></span>
+                          </div>
+                        </th>
+                        <td data-label="Total" class="dossier-table__num">{row.total}</td>
+                        <td data-label="Series B" class="dossier-table__num">{row.seriesB}</td>
+                        <td data-label="Series A" class="dossier-table__num">{row.seriesA}</td>
+                        <td data-label="Region">{row.region}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Entry-Track Matrix -->
+          <section class="dossier-section" aria-labelledby="ov-matrix-heading">
+            <div class="dossier-split">
+              <div class="dossier-rail">
+                <h2 id="ov-matrix-heading" class="dossier-h2">Entry-Track &amp; Fit-Score Prioritization Matrix</h2>
+                <p class="dossier-note">
+                  Individual dossier cards reflect the primary recommended entry wedge per company. Select any company to jump straight to its contact card.
+                </p>
+              </div>
+
+              <div class="dossier-table-wrap dossier-table-wrap--stack" role="region" tabindex="0" aria-labelledby="matrix-table-caption">
+                <table class="dossier-table">
+                  <caption id="matrix-table-caption">Entry-track and fit-score prioritization matrix</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Fit Score</th>
+                      <th scope="col">Founder's Office (11)</th>
+                      <th scope="col">Creative Director (12)</th>
+                      <th scope="col">30-Day Experiential Wedge (10)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ENTRY_MATRIX.map((row) => (
+                      <tr>
+                        <th scope="row">{row.fitBand}</th>
+                        <td data-label="Founder's Office">
+                          <div class="dossier-matrix-list">
+                            {row.foundersOffice.map((item) => (
+                              <button type="button" class="dossier-entity-jump" data-jump-company={item.companyId}>
+                                <span>{item.name}</span>
+                                {item.badges && <span class="dossier-entity-tag">{item.badges.join(", ")}</span>}
+                              </button>
+                            ))}
+                          </div>
+                        </td>
+                        <td data-label="Creative Director">
+                          <div class="dossier-matrix-list">
+                            {row.creativeDirector.map((item) => (
+                              <button type="button" class="dossier-entity-jump" data-jump-company={item.companyId}>
+                                <span>{item.name}</span>
+                                {item.badges && <span class="dossier-entity-tag">{item.badges.join(", ")}</span>}
+                              </button>
+                            ))}
+                          </div>
+                        </td>
+                        <td data-label="30-Day Wedge">
+                          <div class="dossier-matrix-list">
+                            {row.wedge.map((item) => (
+                              <button type="button" class="dossier-entity-jump" data-jump-company={item.companyId}>
+                                <span>{item.name}</span>
+                                {item.badges && <span class="dossier-entity-tag">{item.badges.join(", ")}</span>}
+                              </button>
+                            ))}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Structural Patterns -->
+          <section class="dossier-section" aria-labelledby="ov-patterns-heading">
+            <div class="dossier-split">
+              <div class="dossier-rail">
+                <h2 id="ov-patterns-heading" class="dossier-h2">Two Structural Patterns</h2>
+                <p class="dossier-body dossier-body--muted">
+                  How round recency and organizational maturity shape the outreach wedge.
+                </p>
+              </div>
+
+              <div class="dossier-patterns">
+                {STRUCTURAL_PATTERNS.map((pattern, i) => (
+                  <div class="dossier-pattern">
+                    <h3 class="dossier-h3">{i + 1}. {pattern.title}</h3>
+                    {pattern.body && <p class="dossier-body">{pattern.body}</p>}
+                    {pattern.items && (
+                      <ul class="dossier-pattern-list">
+                        {pattern.items.map((item) => (
+                          <li>
+                            <strong>{item.label}:</strong> {item.detail}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <!-- Top 16 Readiness & 2x2 Archetype Board -->
+          <section class="dossier-section" aria-labelledby="ov-board-heading">
+            <div class="dossier-split">
+              <div class="dossier-rail">
+                <h2 id="ov-board-heading" class="dossier-h2">Top 16 Outreach Readiness &amp; Pitch Archetypes</h2>
+                <p class="dossier-body dossier-body--muted">
+                  Grouping priority startups by contact readiness and recommended experiential pitch format.
+                </p>
+              </div>
+
+              <div>
+                <div class="dossier-readiness-row">
+                  {TOP_16_READINESS_SUMMARY.map((bucket) => (
+                    <div class="dossier-readiness-card">
+                      <span class="dossier-field__label">{bucket.label}</span>
+                      <p class="dossier-note">{bucket.companies.join(", ")}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div class="dossier-board-grid">
+                  {PITCH_ARCHETYPES.map((arch) => (
+                    <article class="dossier-board-cell">
+                      <div class="dossier-board-cell__head">
+                        <h3 class="dossier-h3">{arch.title}</h3>
+                        <span class="dossier-pill">{arch.count} targets</span>
+                      </div>
+                      <p class="dossier-note">{arch.description}</p>
+                      <ul class="dossier-board-list">
+                        {arch.targets.map((target) => (
+                          <li class="dossier-board-item">
+                            <button type="button" class="dossier-entity-jump" data-jump-dossier={target.companyId}>
+                              {target.name}
+                            </button>
+                            <span class="dossier-note">{target.meta}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 6: IN-PERSON COMMUNITIES (8) ==================== -->
+      <div
+        role="tabpanel"
+        id="panel-communities"
+        class="dossier-panel"
+        aria-labelledby="tab-communities"
+        hidden="until-found"
+        data-panel="communities"
+      >
+        <div class="dossier-panel-inner">
+          <div class="dossier-section-intro">
+            <div class="dossier-section-intro__copy">
+              <h2 class="dossier-h2">Ecosystem Entry — In-Person Communities &amp; Event Series</h2>
+              <p class="dossier-body dossier-body--muted">
+                8 builder networks, symposia, and demo-day circuits across India, the UK, and the US for warm founder access.
+              </p>
+            </div>
+          </div>
+
+          <div class="dossier-toolbar" data-filter-scope="communities">
+            <div class="dossier-filter-group" role="group" aria-label="Filter communities by region">
+              <span class="dossier-filter-label">Region</span>
+              <button type="button" class="dossier-chip" aria-pressed="true" data-comm-region="all">All (8)</button>
+              <button type="button" class="dossier-chip" aria-pressed="false" data-comm-region="India">India (3)</button>
+              <button type="button" class="dossier-chip" aria-pressed="false" data-comm-region="UK">UK (3)</button>
+              <button type="button" class="dossier-chip" aria-pressed="false" data-comm-region="US">US (2)</button>
+            </div>
+          </div>
+
+          <div class="dossier-community-grid" data-comm-list>
+            {COMMUNITIES.map((comm) => (
+              <article class="dossier-community-card" data-comm-item data-comm-region={comm.regionGroup}>
+                <div class="dossier-card__head">
+                  <div class="dossier-card__title-group">
+                    <div class="dossier-card__eyebrow">
+                      <span>#{comm.rank}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{comm.regionLabel}</span>
+                    </div>
+                    <h3 class="dossier-h3">{comm.name}</h3>
+                  </div>
+                  <span class="dossier-pill">{comm.regionGroup}</span>
+                </div>
+
+                <div class="dossier-community-card__body">
+                  <div class="dossier-field">
+                    <span class="dossier-field__label">Cadence &amp; Format</span>
+                    <p class="dossier-body dossier-body--muted">{comm.cadenceFormat}</p>
+                  </div>
+
+                  <div class="dossier-field">
+                    <span class="dossier-field__label">Why Founders Attend &amp; How to Use It</span>
+                    <p class="dossier-body">{comm.whyAndHow}</p>
+                  </div>
+                </div>
+
+                <div class="dossier-card__footer">
+                  <a class="dossier-action-link dossier-action-link--primary" href={comm.url} target="_blank" rel="noopener noreferrer">
+                    <span>{comm.urlLabel}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+
+                  {comm.targetOverlaps.length > 0 && (
+                    <div class="dossier-matrix-list" aria-label="Overlapping target startups">
+                      {comm.targetOverlaps.map((target) => (
+                        <button type="button" class="dossier-entity-jump" data-jump-company={target.companyId}>
+                          {target.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const TAB_IDS = ["directory", "dossiers", "india", "international", "overview", "communities"] as const;
+  type TabId = (typeof TAB_IDS)[number];
+
+  let lastCopyMessage = "";
+  const copyTimers = new WeakMap<HTMLElement, number>();
+  let globalListenersAttached = false;
+
+  function legacyCopy(text: string) {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const field = Object.assign(document.createElement("textarea"), { value: text });
+    field.setAttribute("readonly", "");
+    field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+    document.body.append(field);
+    field.select();
+    try {
+      return document.execCommand("copy");
+    } finally {
+      field.remove();
+      previousFocus?.focus({ preventScroll: true });
+    }
+  }
+
+  function reportCopy(button: HTMLButtonElement, ok: boolean) {
+    const tip = button.nextElementSibling as HTMLElement | null;
+    clearTimeout(copyTimers.get(button));
+    button.removeAttribute("data-copied");
+    button.removeAttribute("data-failed");
+    let message = ok ? "Copied" : "Copy failed";
+    if (message === lastCopyMessage) message += "\u00A0";
+    lastCopyMessage = message;
+    if (tip) tip.textContent = "";
+    void button.offsetWidth;
+    button.setAttribute(ok ? "data-copied" : "data-failed", "");
+    if (tip) {
+      requestAnimationFrame(() => {
+        tip.textContent = message;
+      });
+    }
+    copyTimers.set(
+      button,
+      window.setTimeout(() => {
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+        if (tip) tip.textContent = "";
+      }, 2000)
+    );
+  }
+
+  async function runCopy(button: HTMLButtonElement, target: HTMLElement) {
+    const text = target.matches("input, textarea")
+      ? (target as HTMLInputElement).value
+      : (target.textContent ?? "").trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      reportCopy(button, true);
+    } catch {
+      reportCopy(button, legacyCopy(text));
+    }
+  }
+
+  function syncToggleAllState(accordion: HTMLElement) {
+    const btn = document.querySelector<HTMLButtonElement>(
+      `[commandfor="${CSS.escape(accordion.id)}"][command="--toggle-all"]`
+    );
+    if (!btn) return;
+    const items = accordion.querySelectorAll<HTMLDetailsElement>("details[data-top16-disclosure]");
+    const allOpen = items.length > 0 && Array.from(items).every((d) => d.open);
+    btn.setAttribute("aria-expanded", String(allOpen));
+  }
+
+  function toggleAllInGroup(accordion: HTMLElement, btn: HTMLButtonElement) {
+    const expand = btn.getAttribute("aria-expanded") !== "true";
+    accordion.querySelectorAll<HTMLDetailsElement>("details[data-top16-disclosure]").forEach((d) => {
+      d.open = expand;
+    });
+    btn.setAttribute("aria-expanded", String(expand));
+  }
+
+  function attachGlobalListeners() {
+    if (globalListenersAttached) return;
+    globalListenersAttached = true;
+
+    if ("CommandEvent" in window) {
+      document.addEventListener(
+        "command",
+        (event: Event) => {
+          const cmdEvent = event as Event & {
+            command: string;
+            source: HTMLElement;
+            target: HTMLElement;
+          };
+          if (cmdEvent.command === "--copy" && cmdEvent.source instanceof HTMLButtonElement) {
+            runCopy(cmdEvent.source, cmdEvent.target);
+          } else if (cmdEvent.command === "--toggle-all" && cmdEvent.source instanceof HTMLButtonElement) {
+            toggleAllInGroup(cmdEvent.target, cmdEvent.source);
+          }
+        },
+        true
+      );
+    } else {
+      document.addEventListener("click", (event) => {
+        if (event.defaultPrevented) return;
+        const target = event.target as HTMLElement | null;
+        if (!target) return;
+        const copyBtn = target.closest<HTMLButtonElement>('button[command="--copy"]');
+        if (copyBtn) {
+          const el = document.getElementById(copyBtn.getAttribute("commandfor") || "");
+          if (el) runCopy(copyBtn, el);
+          return;
+        }
+        const toggleBtn = target.closest<HTMLButtonElement>('button[command="--toggle-all"]');
+        if (toggleBtn) {
+          const group = document.getElementById(toggleBtn.getAttribute("commandfor") || "");
+          if (group) toggleAllInGroup(group, toggleBtn);
+        }
+      });
+    }
+
+    document.addEventListener(
+      "toggle",
+      (event) => {
+        const el = event.target as HTMLElement | null;
+        if (el?.matches("details[data-top16-disclosure]")) {
+          const accordion = el.closest<HTMLElement>("#top16-accordion-group");
+          if (accordion) syncToggleAllState(accordion);
+        }
+      },
+      true
+    );
+  }
+
+  function initOutreachDossier() {
+    const root = document.querySelector<HTMLElement>("[data-dossier-root]");
+    if (!root || root.dataset.initialized === "true") return;
+    root.dataset.initialized = "true";
+
+    attachGlobalListeners();
+
+    const tablist = root.querySelector<HTMLElement>("[data-dossier-tablist]");
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-tab-target]"));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-panel]"));
+
+    const selectTab = (tabId: TabId, options: { updateHash?: boolean; scrollTab?: boolean } = {}) => {
+      const { updateHash = false, scrollTab = true } = options;
+      let activeTab: HTMLButtonElement | undefined;
+      for (const tab of tabs) {
+        const match = tab.dataset.tabTarget === tabId;
+        tab.setAttribute("aria-selected", String(match));
+        tab.tabIndex = match ? 0 : -1;
+        tab.toggleAttribute("focusgroupstart", match);
+        if (match) activeTab = tab;
+      }
+      for (const panel of panels) {
+        const match = panel.dataset.panel === tabId;
+        if (match) {
+          panel.removeAttribute("hidden");
+        } else {
+          panel.setAttribute("hidden", "until-found");
+        }
+      }
+      if (scrollTab && activeTab) {
+        activeTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" } as ScrollIntoViewOptions);
+      }
+      if (updateHash) {
+        history.replaceState(null, "", `#${tabId}`);
+      }
+    };
+
+    const resolveInitialTab = (): TabId => {
+      const rawHash = window.location.hash.replace(/^#/, "");
+      if ((TAB_IDS as readonly string[]).includes(rawHash)) return rawHash as TabId;
+      if (rawHash.startsWith("dossier-")) return "dossiers";
+      if (rawHash.startsWith("dir-")) return "directory";
+      return "directory";
+    };
+
+    selectTab(resolveInitialTab(), { updateHash: false, scrollTab: false });
+
+    // If initial hash points to a specific card, scroll & open it
+    const rawHash = window.location.hash.replace(/^#/, "");
+    if (rawHash.startsWith("dossier-") || rawHash.startsWith("dir-")) {
+      const target = document.getElementById(rawHash);
+      if (target) {
+        requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+      }
+    }
+
+    // Tab click + fallback keyboard roving tabindex when focusgroup is unsupported
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tabTarget as TabId | undefined;
+        if (target) selectTab(target, { updateHash: true });
+      });
+
+      if (!Object.hasOwn(HTMLElement.prototype, "focusGroup")) {
+        tab.addEventListener("keydown", (event) => {
+          let nextIndex: number | null = null;
+          if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+          else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") nextIndex = 0;
+          else if (event.key === "End") nextIndex = tabs.length - 1;
+          if (nextIndex !== null) {
+            event.preventDefault();
+            const nextTab = tabs[nextIndex];
+            nextTab.focus();
+            const target = nextTab.dataset.tabTarget as TabId | undefined;
+            if (target) selectTab(target, { updateHash: true });
+          }
+        });
+      }
+    });
+
+    // Sync active tab when native Find-in-Page matches hidden content
+    panels.forEach((panel) => {
+      panel.addEventListener("beforematch", () => {
+        const id = panel.dataset.panel as TabId | undefined;
+        if (id) selectTab(id, { updateHash: true });
+      });
+    });
+
+    // Cross-tab jumps from Overview matrix, Archetype board, Tables, and Communities
+    const dirFilters: Record<string, string> = {
+      region: "all",
+      stage: "all",
+      track: "all",
+      readiness: "all",
+    };
+
+    const dirScope = root.querySelector<HTMLElement>('[data-filter-scope="directory"]');
+    const dirSearch = dirScope?.querySelector<HTMLInputElement>("[data-filter-search]");
+    const dirCount = dirScope?.querySelector<HTMLElement>("[data-result-count]");
+    const dirReset = dirScope?.querySelector<HTMLButtonElement>("[data-filter-reset]");
+    const dirItems = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-list="directory"] [data-filter-item]'));
+    const dirEmpty = root.querySelector<HTMLElement>("[data-filter-empty]");
+
+    const applyDirFilters = () => {
+      const q = (dirSearch?.value ?? "").trim().toLowerCase();
+      let visible = 0;
+      for (const item of dirItems) {
+        const matchesRegion = dirFilters.region === "all" || item.dataset.region === dirFilters.region;
+        const matchesStage = dirFilters.stage === "all" || item.dataset.stage === dirFilters.stage;
+        const matchesTrack = dirFilters.track === "all" || item.dataset.track === dirFilters.track;
+        const matchesReadiness = dirFilters.readiness === "all" || item.dataset.readiness === dirFilters.readiness;
+        const matchesQuery = !q || (item.dataset.search ?? "").includes(q);
+        const show = matchesRegion && matchesStage && matchesTrack && matchesReadiness && matchesQuery;
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+      if (dirCount) {
+        dirCount.textContent = `Showing ${visible} of ${dirItems.length} startups`;
+      }
+      if (dirEmpty) {
+        dirEmpty.hidden = visible > 0;
+      }
+      const anyActive = q !== "" || Object.values(dirFilters).some((v) => v !== "all");
+      if (dirReset) {
+        dirReset.hidden = !anyActive;
+      }
+    };
+
+    const resetDirFilters = () => {
+      dirFilters.region = "all";
+      dirFilters.stage = "all";
+      dirFilters.track = "all";
+      dirFilters.readiness = "all";
+      if (dirSearch) dirSearch.value = "";
+      dirScope?.querySelectorAll<HTMLButtonElement>("[data-filter-key]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.filterVal === "all"));
+      });
+      applyDirFilters();
+    };
+
+    dirScope?.addEventListener("click", (event) => {
+      const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-filter-key]");
+      if (!btn) return;
+      const key = btn.dataset.filterKey!;
+      const val = btn.dataset.filterVal!;
+      dirFilters[key] = val;
+      dirScope.querySelectorAll<HTMLButtonElement>(`[data-filter-key="${CSS.escape(key)}"]`).forEach((b) => {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      applyDirFilters();
+    });
+
+    dirSearch?.addEventListener("input", applyDirFilters);
+    dirReset?.addEventListener("click", resetDirFilters);
+
+    // Community region filter
+    const commScope = root.querySelector<HTMLElement>('[data-filter-scope="communities"]');
+    const commItems = Array.from(root.querySelectorAll<HTMLElement>("[data-comm-item]"));
+    commScope?.addEventListener("click", (event) => {
+      const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-comm-region]");
+      if (!btn) return;
+      const region = btn.dataset.commRegion!;
+      commScope.querySelectorAll<HTMLButtonElement>("[data-comm-region]").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      commItems.forEach((item) => {
+        item.hidden = region !== "all" && item.dataset.commRegion !== region;
+      });
+    });
+
+    // Cross-link jumps
+    root.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement | null;
+      const jumpCompany = target?.closest<HTMLElement>("[data-jump-company]");
+      if (jumpCompany) {
+        const id = jumpCompany.dataset.jumpCompany!;
+        resetDirFilters();
+        selectTab("directory", { updateHash: false });
+        const card = document.getElementById(`dir-${id}`);
+        if (card) {
+          requestAnimationFrame(() => {
+            card.scrollIntoView({ behavior: "smooth", block: "start" });
+            const det = card.querySelector<HTMLDetailsElement>("details");
+            if (det) det.open = true;
+          });
+        }
+        return;
+      }
+
+      const jumpDossier = target?.closest<HTMLElement>("[data-jump-dossier]");
+      if (jumpDossier) {
+        const id = jumpDossier.dataset.jumpDossier!;
+        selectTab("dossiers", { updateHash: false });
+        const card = document.getElementById(`dossier-${id}`);
+        if (card) {
+          requestAnimationFrame(() => {
+            card.scrollIntoView({ behavior: "smooth", block: "start" });
+            const det = card.querySelector<HTMLDetailsElement>("details");
+            if (det) det.open = true;
+          });
+        }
+      }
+    });
+
+    // Fallback IntersectionObserver for sticky tab bar state when scroll-state queries unsupported
+    const stickyBar = root.querySelector<HTMLElement>("[data-sticky-tabbar]");
+    if (stickyBar && !CSS.supports("container-type", "scroll-state")) {
+      const headerHeight = parseFloat(getComputedStyle(stickyBar).top) || 68;
+      const stuckObserver = new IntersectionObserver(
+        ([entry]) => {
+          stickyBar.classList.toggle("is-stuck", entry.intersectionRatio < 1);
+        },
+        { threshold: [1], rootMargin: `-${headerHeight + 1}px 0px 0px 0px` }
+      );
+      stuckObserver.observe(stickyBar);
+    }
+
+    // Fallback IntersectionObserver for tablist horizontal edge fades when scroll-driven animations unsupported
+    if (tablist && !CSS.supports("animation-timeline", "scroll()")) {
+      const first = tablist.firstElementChild;
+      const last = tablist.lastElementChild;
+      if (first && last) {
+        const fadeObserver = new IntersectionObserver(
+          (entries) => {
+            for (const { target, intersectionRatio } of entries) {
+              tablist.classList.toggle(target === first ? "more-start" : "more-end", intersectionRatio < 1);
+            }
+          },
+          { root: tablist, threshold: 1, rootMargin: "1px" }
+        );
+        fadeObserver.observe(first);
+        fadeObserver.observe(last);
+      }
+    }
+
+    // Fallback for hidden="until-found" unsupported browsers (Safari)
+    if (!("onbeforematch" in HTMLElement.prototype)) {
+      panels.forEach((panel) => {
+        if (panel.hasAttribute("hidden")) {
+          panel.setAttribute("hidden", "");
+        }
+      });
+    }
+  }
+
+  initOutreachDossier();
+  document.addEventListener("astro:page-load", initOutreachDossier);
+</script>
