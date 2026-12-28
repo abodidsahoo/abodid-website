@@ -723,7 +723,7 @@ export default function FilmManager() {
                 .film-token-field { grid-column:1/-1; }
                 .film-token-field>label,.film-admin-form label>span { color: var(--text-secondary); font-size:.7rem; font-weight:750; }
                 .film-token-editor,.film-admin-form input,.film-admin-form textarea { width:100%; padding:.68rem .75rem; border: 1px solid var(--border-subtle); border-radius:8px; outline: 0; background: var(--bg-surface); color: var(--text-primary); font:500 .82rem/1.4 var(--font-sans); }
-                .film-token-editor:focus-within,.film-admin-form input:focus,.film-admin-form textarea:focus { border-color: var(--border-focus); box-shadow: 0 0 0 2px color-mix(in srgb,var(--border-focus) 25%,transparent); }
+                .film-token-editor:focus-within,.film-admin-form input:focus,.film-admin-form textarea:focus { outline: none; border-color: var(--admin-field-focus-border); box-shadow: none; }
                 .film-token-editor { min-height:2.65rem; display:grid; grid-template-columns:minmax(0,1fr) 2rem; align-items:center; gap:.4rem; padding:.28rem .35rem .28rem .7rem; background: var(--bg-surface); }
                 .film-token-editor>input { min-width:0; padding:0; border: 0; border-radius:0; background: transparent; box-shadow: none!important; }
                 .film-token-editor>input::placeholder { color: var(--text-tertiary); }

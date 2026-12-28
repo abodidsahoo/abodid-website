@@ -11,7 +11,7 @@ import {
     uploadBlogImage,
 } from "../../lib/blogAdmin";
 
-const SAVE_LABELS = { idle: "All changes saved", unsaved: "Unsaved changes", saving: "Saving…", error: "Save failed" };
+const SAVE_LABELS = { idle: "All changes saved", saved: "Saved", unsaved: "Unsaved changes", saving: "Saving…", error: "Save failed" };
 const DESIGN_SECTIONS = ["basics", "content", "media"];
 const PUBLIC_BLOG_CHANNEL = "blog-public-update";
 
@@ -402,13 +402,20 @@ export default function BlogStudio({ id }) {
         try {
             await saveBlogDraft(id, draft);
             saveState.onSuccess();
-        } catch (e) { saveState.mark("error"); setError(e.message); }
+            return true;
+        } catch (e) {
+            saveState.mark("error");
+            setError(e.message || "Could not save draft before publishing.");
+            return false;
+        }
     };
 
     const handlePublish = async () => {
         setPublishing(true);
+        setError("");
         try {
-            await saveNow();
+            const saved = await saveNow();
+            if (!saved) return;
             await publishBlogPost(id);
             setDraft(prev => ({ ...prev, published: true, published_at: new Date().toISOString() }));
             setHasPendingEdits(false);

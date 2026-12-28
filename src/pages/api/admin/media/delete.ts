@@ -5,6 +5,7 @@ import {
     authorizeAdminRequest,
     jsonResponse,
 } from "../../../../lib/admin/serverAuth";
+import { readMediaAssetUsage } from "../../../../lib/media/assetUsage";
 import { deleteR2Objects } from "../../../../lib/media/r2";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -22,20 +23,19 @@ export const POST: APIRoute = async ({ request }) => {
 
         const { data: asset, error: assetError } = await authorization.supabase
             .from("media_assets")
-            .select("id,storage_provider,object_key,media_variants(object_key)")
+            .select("id,storage_provider,object_key,public_url,media_variants(object_key,public_url)")
             .eq("id", assetId)
             .maybeSingle();
         if (assetError) throw assetError;
         if (!asset) return jsonResponse({ deleted: false, reason: "missing" });
 
-        const { data: referenceCount, error: usageError } = await authorization.supabase
-            .rpc("portfolio_media_reference_count", { p_asset_id: assetId });
-        if (usageError) throw usageError;
-        if (Number(referenceCount || 0) > 0) {
+        const usage = await readMediaAssetUsage(authorization.supabase, asset);
+        if (usage.total > 0) {
             return jsonResponse({
                 deleted: false,
                 reason: "referenced",
-                referenceCount: Number(referenceCount || 0),
+                referenceCount: usage.total,
+                sources: usage.sources,
             }, 409);
         }
 

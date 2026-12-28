@@ -10,6 +10,7 @@ type List = (input: { Prefix: string; Delimiter?: string; MaxKeys: number; Conti
 export async function scanLibraryOriginals(list: List, limit: number) {
     const files: Array<{ objectKey: string; fileSize: number; etag: string | null; lastModified: string | null }> = [];
     const roots = new Set<string>();
+    const skippedFolders = new Set<string>();
     const queue: string[] = [];
     let scanned = 0;
     let truncated = false;
@@ -21,7 +22,8 @@ export async function scanLibraryOriginals(list: List, limit: number) {
             for (const { Prefix: child } of response.CommonPrefixes || []) {
                 if (!child) continue;
                 if (!prefix) roots.add(child.slice(0, -1));
-                if (!/^(?:photos\/)?variants\/$/.test(child)) queue.push(child);
+                if (/^(?:photos\/)?variants\/$/.test(child)) skippedFolders.add(child.slice(0, -1));
+                else queue.push(child);
             }
             for (const object of response.Contents || []) {
                 const key = object.Key || '';
@@ -42,5 +44,5 @@ export async function scanLibraryOriginals(list: List, limit: number) {
             await scan(prefix, prefix === 'photos/' ? '/' : undefined);
         }
     }));
-    return { files: files.sort((a, b) => a.objectKey.localeCompare(b.objectKey)), roots: [...roots].sort(), truncated };
+    return { files: files.sort((a, b) => a.objectKey.localeCompare(b.objectKey)), roots: [...roots].sort(), skippedFolders: [...skippedFolders].sort(), truncated };
 }

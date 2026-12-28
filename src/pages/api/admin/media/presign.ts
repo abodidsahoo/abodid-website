@@ -12,6 +12,15 @@ import {
     normalizeR2FolderPath,
 } from "../../../../lib/media/r2";
 
+const resolveUploadFolder = (rawFolder: unknown, now = new Date()) => {
+    const normalized = normalizeR2FolderPath(rawFolder);
+    if (normalized) return normalized;
+    // Unsorted uploads from root land in a clean date-based folder (uploads/YYYY/MM).
+    const year = String(now.getUTCFullYear());
+    const month = String(now.getUTCMonth() + 1).padStart(2, "0");
+    return `uploads/${year}/${month}`;
+};
+
 export const POST: APIRoute = async ({ request }) => {
     const authorization = await authorizeAdminRequest(request);
     if (!authorization.ok) return authorization.response;
@@ -22,7 +31,8 @@ export const POST: APIRoute = async ({ request }) => {
         const contentType =
             normalizeUploadContentType(body?.contentType);
         const size = Number(body?.size);
-        const folder = normalizeR2FolderPath(body?.folder);
+        const requestedFolder = normalizeR2FolderPath(body?.folder);
+        const folder = resolveUploadFolder(body?.folder);
 
         if (!filename || filename.length > 255) {
             return jsonResponse({ error: "Choose a media file with a valid filename." }, 400);
@@ -40,6 +50,8 @@ export const POST: APIRoute = async ({ request }) => {
             filename,
             contentType,
             size,
+            folderPath: folder,
+            autoRouted: !requestedFolder,
             ...signedUpload,
         });
     } catch (error) {

@@ -15,10 +15,11 @@ export async function uploadLibraryFile(file, folder, dimensions, authorizedFetc
     // admin bearer token to the signed R2 URL.
     const response = await fetch(signed.uploadUrl, { method: 'PUT', headers: signed.requiredHeaders, body: file });
     if (!response.ok) throw new Error(`Cloudflare rejected the upload with status ${response.status}.`);
-    return readMediaResponse(await authorizedFetch('/api/admin/media/complete', {
+    const completed = await readMediaResponse(await authorizedFetch('/api/admin/media/complete', {
         method: 'POST',
         body: JSON.stringify({ objectKey: signed.objectKey, originalFilename: file.name, expectedSize: file.size, ...dimensions }),
     }));
+    return { ...completed, folderPath: signed.folderPath || folder, autoRouted: Boolean(signed.autoRouted) };
 }
 
 // Flatten folders into one ZIP, disambiguating duplicate names without losing

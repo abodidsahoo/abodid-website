@@ -510,11 +510,19 @@ textarea {
 
 a:focus-visible,
 button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible,
+input[type="range"]:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):is(:focus, :focus-visible),
+select:is(:focus, :focus-visible),
+textarea:is(:focus, :focus-visible) {
+  outline: none;
+  box-shadow: none;
+  border-color: var(--admin-field-focus-border, var(--border-strong));
 }
 
 @media (max-width: 768px) {

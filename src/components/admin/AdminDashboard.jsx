@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { adminLoginHref } from '../../lib/adminAuthRoutes';
 import {
@@ -7,33 +7,8 @@ import {
 } from '../../lib/newsletter/media.js';
 import { prefetchNetworkIntelligence } from '../../lib/network/prefetch.js';
 import { clearPhotoStoryCache } from '../../lib/services/photoStoriesCache';
-import UserList from './UserList';
-import OpportunityAdminHub from './OpportunityAdminHub';
-import BrandManager from './BrandManager';
-import NewsletterSender from './NewsletterSender';
-import PhotoStoryManager from './PhotoStoryManager';
-import MoodboardManager from './MoodboardManager';
-import ListView from './ListView';
-import SeoStudio from './SeoStudio';
-import AnalyticsDashboard from './AnalyticsDashboardV2';
 import AdminPageHeader from './AdminPageHeader';
-import MediaLibrary from './MediaLibrary';
-import InstagramPublisher from './InstagramPublisher';
-import XRShowcaseManager from './XRShowcaseManager';
-import AdminResourceManager from './AdminResourceManager';
-import PhotographyManager from './PhotographyManager';
-import FilmManager from './FilmManager';
-import ResearchManager from './ResearchManager';
-import NetworkIntelligence from './NetworkIntelligence';
-import PortfolioAdminList from '../portfolio/admin/PortfolioAdminList';
-import ReadingDigestManager from './ReadingDigestManager';
-import BlogAdminList from './BlogAdminList';
-import HomeCardsManager from './HomeCardsManager';
-import LabExperimentsManager from './LabExperimentsManager';
-import DesignStudio from './DesignStudio';
-import MediaMentionsManager from './MediaMentionsManager';
-import FeedbackAdminHub from './FeedbackAdminHub';
-import { OpportunityDetailModal } from '../opportunities/OpportunityDetailModal';
+import CreatorStudioSidebar from './CreatorStudioSidebar';
 import { getOpportunityActionAt, selectAttentionOpportunities } from '../../lib/opportunities/attention';
 import { formatDaysRemaining, formatOpportunityTitle } from '../../lib/opportunities/ui-helpers';
 import {
@@ -41,10 +16,10 @@ import {
     getRecentVisitorCount,
     selectRecentHumanVisitors,
 } from '../../lib/analytics/recent-visitors';
-import '../../styles/opportunities-editorial.css';
 import {
     ArrowUpRight,
     BookOpen,
+    BriefcaseBusiness,
     CalendarClock,
     ChartNoAxesCombined,
     Camera,
@@ -53,17 +28,21 @@ import {
     FlaskConical,
     FolderOpen,
     FolderKanban,
+    Globe,
     Images,
     Instagram,
     LayoutTemplate,
     Library,
-    LogOut,
     Mail,
     Menu,
     MessageSquareQuote,
+    Microscope,
     PenLine,
     Palette,
     ScanSearch,
+    Send,
+    ShieldCheck,
+    Sparkles,
     Globe2,
     Glasses,
     Home,
@@ -74,82 +53,212 @@ import {
     Sunrise,
     Sunset,
     Tags,
+    Users,
     UsersRound,
-    X,
 } from 'lucide-react';
+
+const SECTION_LOADERS = {
+    feedback: () => import('./FeedbackAdminHub'),
+    users: () => import('./UserList'),
+    opportunities: () => import('./OpportunityAdminHub'),
+    analytics: () => import('./AnalyticsDashboardV2'),
+    reading_digest: () => import('./ReadingDigestManager'),
+    network_intelligence: () => import('./NetworkIntelligence'),
+    portfolio_projects: () => import('../portfolio/admin/PortfolioAdminList'),
+    lab_experiments: () => import('./LabExperimentsManager'),
+    media_mentions: () => import('./MediaMentionsManager'),
+    home_cards: () => import('./HomeCardsManager'),
+    design_system: () => import('./DesignStudio'),
+    xr_showcase: () => import('./XRShowcaseManager'),
+    hub_resources: () => import('./AdminResourceManager'),
+    photography: () => import('./PhotographyManager'),
+    media_library: () => import('./MediaLibrary'),
+    instagram: () => import('./InstagramPublisher'),
+    brands: () => import('./BrandManager'),
+    newsletter: () => import('./NewsletterSender'),
+    photo_stories: () => import('./PhotoStoryManager'),
+    moodboard_items: () => import('./MoodboardManager'),
+    films: () => import('./FilmManager'),
+    research: () => import('./ResearchManager'),
+    page_metadata: () => import('./SeoStudio'),
+    blog: () => import('./BlogAdminList'),
+    list_view: () => import('./ListView'),
+};
+
+const loadOpportunityDetailModal = () => import('./AdminOpportunityDetailModal');
+
+const FeedbackAdminHub = lazy(SECTION_LOADERS.feedback);
+const UserList = lazy(SECTION_LOADERS.users);
+const OpportunityAdminHub = lazy(SECTION_LOADERS.opportunities);
+const AnalyticsDashboard = lazy(SECTION_LOADERS.analytics);
+const ReadingDigestManager = lazy(SECTION_LOADERS.reading_digest);
+const NetworkIntelligence = lazy(SECTION_LOADERS.network_intelligence);
+const PortfolioAdminList = lazy(SECTION_LOADERS.portfolio_projects);
+const LabExperimentsManager = lazy(SECTION_LOADERS.lab_experiments);
+const MediaMentionsManager = lazy(SECTION_LOADERS.media_mentions);
+const HomeCardsManager = lazy(SECTION_LOADERS.home_cards);
+const DesignStudio = lazy(SECTION_LOADERS.design_system);
+const XRShowcaseManager = lazy(SECTION_LOADERS.xr_showcase);
+const AdminResourceManager = lazy(SECTION_LOADERS.hub_resources);
+const PhotographyManager = lazy(SECTION_LOADERS.photography);
+const MediaLibrary = lazy(SECTION_LOADERS.media_library);
+const InstagramPublisher = lazy(SECTION_LOADERS.instagram);
+const BrandManager = lazy(SECTION_LOADERS.brands);
+const NewsletterSender = lazy(SECTION_LOADERS.newsletter);
+const PhotoStoryManager = lazy(SECTION_LOADERS.photo_stories);
+const MoodboardManager = lazy(SECTION_LOADERS.moodboard_items);
+const FilmManager = lazy(SECTION_LOADERS.films);
+const ResearchManager = lazy(SECTION_LOADERS.research);
+const SeoStudio = lazy(SECTION_LOADERS.page_metadata);
+const BlogAdminList = lazy(SECTION_LOADERS.blog);
+const ListView = lazy(SECTION_LOADERS.list_view);
+const AdminOpportunityDetailModal = lazy(loadOpportunityDetailModal);
+
+const prefetchedSections = new Set();
+const prefetchSection = (sectionId) => {
+    const loader = SECTION_LOADERS[sectionId] || SECTION_LOADERS.list_view;
+    const key = SECTION_LOADERS[sectionId] ? sectionId : 'list_view';
+    if (prefetchedSections.has(key)) return;
+    prefetchedSections.add(key);
+    loader().catch(() => {
+        prefetchedSections.delete(key);
+    });
+};
+
+let opportunityModalPrefetched = false;
+const prefetchOpportunityDetailModal = () => {
+    if (opportunityModalPrefetched) return;
+    opportunityModalPrefetched = true;
+    loadOpportunityDetailModal().catch(() => {
+        opportunityModalPrefetched = false;
+    });
+};
+
+function SectionLoadingState({ label }) {
+    return (
+        <div className="section-loading" role="status" aria-live="polite">
+            <span className="section-loading__spinner" aria-hidden="true" />
+            <span>Loading {label}…</span>
+        </div>
+    );
+}
+
+const ALWAYS_VISIBLE_NAV = [
+    { id: 'dashboard', label: 'Studio Home', icon: Home, groupId: 'home', groupLabel: 'Home' },
+    { id: 'media_library', label: 'Media Library', icon: FolderOpen, groupId: 'home', groupLabel: 'Home' },
+];
+
+const PERSONAL_OPPORTUNITIES_ITEM = {
+    id: 'personal_opportunities',
+    label: 'Opportunities',
+    icon: CalendarClock,
+    externalHref: '/opportunities',
+    groupId: 'connections',
+    groupLabel: 'Connections',
+};
 
 const NAV_GROUPS = [
     {
-        id: 'home',
-        label: 'Home',
-        sections: [
-            { id: 'dashboard', label: 'Studio Home', icon: Home },
-        ],
-    },
-    {
-        id: 'publish',
-        label: 'Publish',
+        id: 'portfolio',
+        label: 'Portfolio',
+        icon: BriefcaseBusiness,
         sections: [
             { id: 'portfolio_projects', label: 'Projects', icon: FolderKanban },
             { id: 'photography', label: 'Photography', icon: Camera },
             { id: 'photo_stories', label: 'Photo Stories', icon: FileText },
             { id: 'films', label: 'Films', icon: Clapperboard },
-            { id: 'blog', label: 'Blog', icon: PenLine },
-            { id: 'research', label: 'Research', icon: FlaskConical },
-            { id: 'lab_experiments', label: 'Lab', icon: FlaskConical },
-            { id: 'media_mentions', label: 'Press', icon: Newspaper },
         ],
     },
     {
-        id: 'discover',
-        label: 'Discover & Research',
+        id: 'lab',
+        label: 'Lab',
+        icon: FlaskConical,
         sections: [
-            { id: 'hub_resources', label: 'Resources', icon: Library },
-            { id: 'xr_showcase', label: 'XR References', icon: Glasses },
+            { id: 'lab_experiments', label: 'Experiments', icon: FlaskConical },
+            { id: 'research', label: 'Research', icon: Microscope },
+        ],
+    },
+    {
+        id: 'curation',
+        label: 'Curation',
+        icon: Sparkles,
+        sections: [
             { id: 'moodboard_items', label: 'Moodboard', icon: Images },
-            { id: 'reading_digest', label: 'Reading Digest', icon: BookOpen },
+            { id: 'hub_resources', label: 'Useful Links', icon: Library },
+            { id: 'reading_digest', label: 'Morning Digest', icon: BookOpen },
+            { id: 'xr_showcase', label: 'XR Showcase', icon: Glasses },
         ],
     },
     {
-        id: 'connect',
-        label: 'Connect',
+        id: 'publishing',
+        label: 'Publishing',
+        icon: Send,
         sections: [
-            { id: 'feedback', label: 'Feedback', icon: MessageSquareQuote },
-            { id: 'network_intelligence', label: 'Contacts', icon: Network },
-            { id: 'newsletter', label: 'Newsletters', icon: Mail },
-            { id: 'opportunities', label: 'Opportunity Tracker', icon: CalendarClock },
-            { id: 'users', label: 'Members & Access', icon: UsersRound },
-        ],
-    },
-    {
-        id: 'social',
-        label: 'Social',
-        sections: [
+            { id: 'blog', label: 'Blog', icon: PenLine },
+            { id: 'newsletter', label: 'Newsletter', icon: Mail },
             { id: 'instagram', label: 'Instagram', icon: Instagram },
+        ],
+    },
+    {
+        id: 'connections',
+        label: 'Connections',
+        icon: Users,
+        sections: [
+            { id: 'network_intelligence', label: 'Contacts', icon: Network },
+            PERSONAL_OPPORTUNITIES_ITEM,
+            { id: 'feedback', label: 'Feedback', icon: MessageSquareQuote },
         ],
     },
     {
         id: 'website',
         label: 'Website',
+        icon: Globe,
         sections: [
-            { id: 'home_cards', label: 'Featured Projects', icon: LayoutTemplate },
-            { id: 'brands', label: 'Clients & Collaborators', icon: Tags },
-            { id: 'media_library', label: 'Media Library', icon: FolderOpen },
-            { id: 'page_metadata', label: 'Search & Social', icon: ScanSearch },
-            { id: 'design_system', label: 'Site Design', icon: Palette },
-        ],
-    },
-    {
-        id: 'understand',
-        label: 'Understand',
-        sections: [
-            { id: 'analytics', label: 'Analytics', icon: ChartNoAxesCombined },
+            { id: 'home_cards', label: 'Featured Work', icon: LayoutTemplate },
+            { id: 'brands', label: 'Clients', icon: Tags },
+            { id: 'media_mentions', label: 'Press', icon: Newspaper },
+            { id: 'design_system', label: 'Appearance', icon: Palette },
+            { id: 'page_metadata', label: 'SEO', icon: ScanSearch },
         ],
     },
 ];
-const SECTIONS = NAV_GROUPS.flatMap((group) => (
-    group.sections.map((section) => ({ ...section, groupId: group.id, groupLabel: group.label }))
-));
+
+const INSIGHTS_NAV_ITEM = {
+    id: 'analytics',
+    label: 'Insights',
+    icon: ChartNoAxesCombined,
+    groupId: 'insights',
+    groupLabel: 'Insights',
+};
+
+const SETTINGS_NAV_ITEMS = [
+    { id: 'users', label: 'Members & Access', icon: UsersRound, groupId: 'settings', groupLabel: 'Settings' },
+    { id: 'opportunities', label: 'Opportunity Administration', icon: ShieldCheck, groupId: 'settings', groupLabel: 'Settings' },
+];
+
+const WORKSPACE_GROUPS = NAV_GROUPS.map((group) => ({
+    id: group.id,
+    label: group.label,
+    icon: group.icon,
+    items: group.sections,
+}));
+
+const PINNABLE_NAV_ITEMS = [
+    ...NAV_GROUPS.flatMap((group) => group.sections),
+    INSIGHTS_NAV_ITEM,
+    ...SETTINGS_NAV_ITEMS,
+];
+
+const SECTIONS = [
+    ...ALWAYS_VISIBLE_NAV,
+    ...NAV_GROUPS.flatMap((group) => (
+        group.sections
+            .filter((section) => !section.externalHref)
+            .map((section) => ({ ...section, groupId: group.id, groupLabel: group.label }))
+    )),
+    INSIGHTS_NAV_ITEM,
+    ...SETTINGS_NAV_ITEMS,
+];
 const VALID_SECTION_IDS = new Set(SECTIONS.map((section) => section.id));
 const SECTION_PATHS = {
     dashboard: '/admin/dashboard',
@@ -262,6 +371,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
     const [connectionError, setConnectionError] = useState(null);
     const [accessDenied, setAccessDenied] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [newsletterExhibition, setNewsletterExhibition] = useState({
         sample: null,
         media: [],
@@ -283,10 +393,9 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
     });
     const [recentVisitorIndex, setRecentVisitorIndex] = useState(0);
     const activeDestination = SECTIONS.find((section) => section.id === activeSection) || SECTIONS[0];
-    const activeNavGroup = NAV_GROUPS.find((group) => group.id === activeDestination.groupId) || NAV_GROUPS[0];
+    const activeNavGroup = { id: activeDestination.groupId, label: activeDestination.groupLabel };
 
     useEffect(() => {
-        console.log("AdminDashboard: Mounted");
         // URL State Sync
         setActiveSection(getSectionFromLocation(initialSection));
 
@@ -383,7 +492,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
             const nextSection = getSectionFromLocation(initialSection);
             setActiveSection(nextSection);
             if (nextSection !== 'opportunities') {
-                const nextTitle = SECTIONS.find((section) => section.id === nextSection)?.label || 'Creator Studio';
+                const nextTitle = SECTIONS.find((section) => section.id === nextSection)?.label || 'House of Abodid';
                 document.title = `${nextTitle} | Admin`;
             }
         };
@@ -718,7 +827,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
         if (id === 'opportunities') {
             window.dispatchEvent(new CustomEvent('admin:route-change'));
         } else {
-            const nextTitle = SECTIONS.find((section) => section.id === id)?.label || 'Creator Studio';
+            const nextTitle = SECTIONS.find((section) => section.id === id)?.label || 'House of Abodid';
             document.title = `${nextTitle} | Admin`;
         }
     };
@@ -837,95 +946,32 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
     }
 
     return (
-        <div className={`admin-layout ${sidebarOpen ? 'sidebar-open' : ''}`}>
-            <button
-                type="button"
-                className="sidebar-backdrop"
-                aria-label="Close admin navigation"
-                tabIndex={sidebarOpen ? 0 : -1}
-                onClick={() => setSidebarOpen(false)}
+        <div className={`admin-layout ${sidebarOpen ? 'sidebar-open' : ''} ${sidebarCollapsed ? 'is-sidebar-collapsed' : ''}`}>
+            <CreatorStudioSidebar
+                userId={session?.user?.id || 'default'}
+                activeSection={activeSection}
+                alwaysVisibleItems={ALWAYS_VISIBLE_NAV}
+                workspaceGroups={WORKSPACE_GROUPS}
+                insightsItem={INSIGHTS_NAV_ITEM}
+                settingsItems={SETTINGS_NAV_ITEMS}
+                pinnableItems={PINNABLE_NAV_ITEMS}
+                mobileOpen={sidebarOpen}
+                onMobileClose={() => setSidebarOpen(false)}
+                onNavigate={handleNav}
+                onPrefetch={prefetchSection}
+                onLogout={handleLogout}
+                onCollapsedChange={setSidebarCollapsed}
             />
 
-            {/* Sidebar Navigation */}
-            <aside id="admin-sidebar" className={`sidebar ${sidebarOpen ? 'is-open' : ''}`}>
-                <div className="sidebar-header">
-                    <button type="button" className="brand-title" onClick={() => handleNav('dashboard')}>
-                        <span className="brand-mark" aria-hidden="true">A</span>
-                        <span className="brand-copy">
-                            <strong>Creator Studio</strong>
-                            <small>Abodid Sahoo</small>
-                        </span>
-                    </button>
-                    <button
-                        type="button"
-                        className="sidebar-toggle"
-                        aria-controls="admin-sidebar"
-                        aria-expanded={sidebarOpen}
-                        aria-label={sidebarOpen ? 'Collapse admin navigation' : 'Expand admin navigation'}
-                        title={sidebarOpen ? 'Collapse navigation' : 'Expand navigation'}
-                        onClick={() => setSidebarOpen((open) => !open)}
-                    >
-                        {sidebarOpen
-                            ? <X size={19} strokeWidth={1.8} aria-hidden="true" />
-                            : <Menu size={19} strokeWidth={1.8} aria-hidden="true" />}
-                    </button>
-                </div>
-
-                <nav className="sidebar-nav" aria-label="Creator Studio">
-                    {NAV_GROUPS.map((group) => {
-                        const groupIsActive = group.id === activeDestination.groupId;
-                        return (
-                            <section
-                                key={group.id}
-                                className={`nav-group ${groupIsActive ? 'is-current' : ''}`}
-                                aria-labelledby={`nav-group-${group.id}`}
-                            >
-                                <h2 id={`nav-group-${group.id}`} className="nav-group-label">
-                                    {group.label}
-                                    {groupIsActive && <span className="sr-only">, current group</span>}
-                                </h2>
-                                <div className="nav-group-items">
-                                    {group.sections.map((section) => (
-                                        <button
-                                            key={section.id}
-                                            type="button"
-                                            onClick={() => handleNav(section.id)}
-                                            className={`nav-item ${activeSection === section.id ? 'active' : ''}`}
-                                            aria-current={activeSection === section.id ? 'page' : undefined}
-                                            aria-label={section.label}
-                                            title={section.label}
-                                        >
-                                            <span className="nav-icon" aria-hidden="true"><LineIcon icon={section.icon} /></span>
-                                            <span className="nav-label">{section.label}</span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </section>
-                        );
-                    })}
-                </nav>
-
-                <div className="sidebar-footer">
-                    <a href="/resources" target="_blank" rel="noreferrer" className="btn-curator-link" aria-label="View Curation by Abodid">
-                        <Library size={15} strokeWidth={1.7} aria-hidden="true" />
-                        <span>View Resource Hub</span>
-                    </a>
-                    <button onClick={handleLogout} className="btn-logout-sidebar" aria-label="Sign out">
-                        <LogOut size={15} strokeWidth={1.7} aria-hidden="true" />
-                        <span>Sign Out</span>
-                    </button>
-                </div>
-            </aside>
-
             {/* Main Content Area */}
-            <main className={`main-content ${activeSection === 'dashboard' ? 'dashboard-main' : ''} ${activeSection === 'analytics' ? 'analytics-main' : ''} ${activeSection === 'photo_stories' ? 'photo-stories-main' : ''} ${activeSection === 'feedback' || activeSection === 'analytics' || activeSection === 'reading_digest' || activeSection === 'network_intelligence' || activeSection === 'portfolio_projects' || activeSection === 'lab_experiments' || activeSection === 'media_mentions' || activeSection === 'home_cards' || activeSection === 'design_system' || activeSection === 'xr_showcase' || activeSection === 'hub_resources' || activeSection === 'media_library' || activeSection === 'instagram' || activeSection === 'opportunities' || activeSection === 'users' || activeSection === 'brands' || activeSection === 'photography' || activeSection === 'photo_stories' || activeSection === 'moodboard_items' || activeSection === 'films' || activeSection === 'blog' || activeSection === 'research' || activeSection === 'newsletter' || activeSection === 'page_metadata' ? 'admin-page-main' : ''}`}>
+            <main className={`main-content ${activeSection === 'dashboard' ? 'dashboard-main' : 'admin-page-main'} ${activeSection === 'analytics' ? 'analytics-main' : ''} ${activeSection === 'photo_stories' ? 'photo-stories-main' : ''}`}>
                 <div className="mobile-studio-bar">
                     <button
                         type="button"
                         className="mobile-menu-button"
                         aria-controls="admin-sidebar"
                         aria-expanded={sidebarOpen}
-                        aria-label="Open Creator Studio navigation"
+                        aria-label="Open House of Abodid navigation"
                         onClick={() => setSidebarOpen(true)}
                     >
                         <Menu size={19} strokeWidth={1.8} aria-hidden="true" />
@@ -942,7 +988,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                                 <AdminPageHeader
                                     className="dashboard-greeting"
                                     headingId="dashboard-greeting"
-                                    title="Abodid's Creator Studio"
+                                    title="House of Abodid"
                                     description="This is where the magic happens."
                                 />
                             </section>
@@ -984,6 +1030,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                                             <OpportunityFocusRow
                                                 key={opportunity.id}
                                                 opportunity={opportunity}
+                                                onPrefetch={prefetchOpportunityDetailModal}
                                                 onOpen={() => {
                                                     if (opportunityDragRef.current.moved) {
                                                         return;
@@ -1005,7 +1052,13 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                                         <h2>Media Library</h2>
                                         <span>Find, upload and reuse your visual assets.</span>
                                     </div>
-                                    <button type="button" className="studio-card-button is-on-cobalt" onClick={() => handleNav('media_library')}>
+                                    <button
+                                        type="button"
+                                        className="studio-card-button is-on-cobalt"
+                                        onClick={() => handleNav('media_library')}
+                                        onMouseEnter={() => prefetchSection('media_library')}
+                                        onFocus={() => prefetchSection('media_library')}
+                                    >
                                         Open Media Library
                                         <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
                                     </button>
@@ -1034,7 +1087,13 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                                                 handleNav('moodboard_items', 'upload');
                                             }}
                                         />
-                                        <button type="button" className="studio-card-button is-on-cobalt" onClick={() => moodboardFileInputRef.current?.click()}>
+                                        <button
+                                            type="button"
+                                            className="studio-card-button is-on-cobalt"
+                                            onClick={() => moodboardFileInputRef.current?.click()}
+                                            onMouseEnter={() => prefetchSection('moodboard_items')}
+                                            onFocus={() => prefetchSection('moodboard_items')}
+                                        >
                                             Add images
                                             <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
                                         </button>
@@ -1063,7 +1122,13 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                                         </p>
                                     </div>
                                     <div className="studio-card-actions">
-                                        <button type="button" className="studio-card-button" onClick={() => handleNav('analytics')}>
+                                        <button
+                                            type="button"
+                                            className="studio-card-button"
+                                            onClick={() => handleNav('analytics')}
+                                            onMouseEnter={() => prefetchSection('analytics')}
+                                            onFocus={() => prefetchSection('analytics')}
+                                        >
                                             View Analytics
                                             <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
                                         </button>
@@ -1102,7 +1167,13 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                                         <span>Manage the resources collected for your public hub.</span>
                                     </div>
                                     <div className="studio-card-actions">
-                                        <button type="button" className="studio-card-button" onClick={() => handleNav('hub_resources')}>
+                                        <button
+                                            type="button"
+                                            className="studio-card-button"
+                                            onClick={() => handleNav('hub_resources')}
+                                            onMouseEnter={() => prefetchSection('hub_resources')}
+                                            onFocus={() => prefetchSection('hub_resources')}
+                                        >
                                             Open Dashboard
                                         </button>
                                         <a className="studio-card-text-button" href="/resources" target="_blank" rel="noreferrer">
@@ -1116,166 +1187,85 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                         </div>
                     )}
 
-                    {activeSection === 'feedback' && (
-                        <SectionErrorBoundary>
-                            <FeedbackAdminHub accessToken={session?.access_token} />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'users' && (
-                        <SectionErrorBoundary>
-                            <UserList />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'opportunities' && (
-                        <SectionErrorBoundary>
-                            <OpportunityAdminHub accessToken={session?.access_token} />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'analytics' && (
-                        <SectionErrorBoundary>
-                            <AnalyticsDashboard accessToken={session?.access_token} />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'reading_digest' && (
-                        <SectionErrorBoundary>
-                            <ReadingDigestManager />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'network_intelligence' && (
-                        <SectionErrorBoundary>
-                            <NetworkIntelligence accessToken={session?.access_token} />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'portfolio_projects' && (
-                        <SectionErrorBoundary>
-                            <PortfolioAdminList embedded />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'lab_experiments' && (
-                        <SectionErrorBoundary>
-                            <LabExperimentsManager />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'media_mentions' && (
-                        <SectionErrorBoundary>
-                            <MediaMentionsManager />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'home_cards' && (
-                        <SectionErrorBoundary>
-                            <HomeCardsManager />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'design_system' && (
-                        <SectionErrorBoundary>
-                            <DesignStudio />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'xr_showcase' && (
-                        <SectionErrorBoundary>
-                            <XRShowcaseManager accessToken={session?.access_token} />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'hub_resources' && (
-                        <SectionErrorBoundary>
-                            <AdminResourceManager />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'photography' && (
-                        <SectionErrorBoundary>
-                            <PhotographyManager />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'media_library' && (
-                        <SectionErrorBoundary>
-                            <MediaLibrary accessToken={session?.access_token} />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'instagram' && (
-                        <SectionErrorBoundary>
-                            <InstagramPublisher accessToken={session?.access_token} />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'brands' && (
-                        <SectionErrorBoundary>
-                            <BrandManager />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'newsletter' && (
-                        <div className="newsletter-section">
-                            <NewsletterSender
-                                accessToken={session?.access_token}
-                                exhibitionSample={newsletterExhibition.sample}
-                                exhibitionMedia={newsletterExhibition.media}
-                                exhibitionMediaReady={newsletterExhibition.ready}
-                            />
-                        </div>
-                    )}
-
-                    {activeSection === 'photo_stories' && (
-                        <SectionErrorBoundary>
-                            <PhotoStoryManager userId={session?.user?.id} />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'moodboard_items' && (
-                        <SectionErrorBoundary>
-                            <MoodboardManager
-                                accessToken={session?.access_token}
-                                initialFiles={moodboardInitialFiles}
-                                onInitialFilesConsumed={() => setMoodboardInitialFiles([])}
-                            />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'films' && (
-                        <SectionErrorBoundary>
-                            <FilmManager />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'research' && (
-                        <SectionErrorBoundary>
-                            <ResearchManager />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'page_metadata' && (
-                        <SectionErrorBoundary>
-                            <SeoStudio />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection === 'blog' && (
-                        <SectionErrorBoundary>
-                            <BlogAdminList />
-                        </SectionErrorBoundary>
-                    )}
-
-                    {activeSection !== 'dashboard' && activeSection !== 'feedback' && activeSection !== 'analytics' && activeSection !== 'reading_digest' && activeSection !== 'network_intelligence' && activeSection !== 'portfolio_projects' && activeSection !== 'lab_experiments' && activeSection !== 'media_mentions' && activeSection !== 'home_cards' && activeSection !== 'design_system' && activeSection !== 'xr_showcase' && activeSection !== 'hub_resources' && activeSection !== 'photography' && activeSection !== 'media_library' && activeSection !== 'instagram' && activeSection !== 'opportunities' && activeSection !== 'users' && activeSection !== 'brands' && activeSection !== 'newsletter' && activeSection !== 'photo_stories' && activeSection !== 'moodboard_items' && activeSection !== 'films' && activeSection !== 'research' && activeSection !== 'page_metadata' && activeSection !== 'blog' && (
+                    {activeSection !== 'dashboard' && (
                         <SectionErrorBoundary key={activeSection}>
-                            <ListView
-                                table={activeSection}
-                                title={SECTIONS.find(s => s.id === activeSection)?.label}
-                                onCreate={null}
-                            />
+                            <Suspense fallback={<SectionLoadingState label={activeDestination.label} />}>
+                                {(() => {
+                                    switch (activeSection) {
+                                        case 'feedback':
+                                            return <FeedbackAdminHub accessToken={session?.access_token} />;
+                                        case 'users':
+                                            return <UserList />;
+                                        case 'opportunities':
+                                            return <OpportunityAdminHub accessToken={session?.access_token} />;
+                                        case 'analytics':
+                                            return <AnalyticsDashboard accessToken={session?.access_token} />;
+                                        case 'reading_digest':
+                                            return <ReadingDigestManager />;
+                                        case 'network_intelligence':
+                                            return <NetworkIntelligence accessToken={session?.access_token} />;
+                                        case 'portfolio_projects':
+                                            return <PortfolioAdminList embedded />;
+                                        case 'lab_experiments':
+                                            return <LabExperimentsManager />;
+                                        case 'media_mentions':
+                                            return <MediaMentionsManager />;
+                                        case 'home_cards':
+                                            return <HomeCardsManager />;
+                                        case 'design_system':
+                                            return <DesignStudio />;
+                                        case 'xr_showcase':
+                                            return <XRShowcaseManager accessToken={session?.access_token} />;
+                                        case 'hub_resources':
+                                            return <AdminResourceManager />;
+                                        case 'photography':
+                                            return <PhotographyManager />;
+                                        case 'media_library':
+                                            return <MediaLibrary accessToken={session?.access_token} />;
+                                        case 'instagram':
+                                            return <InstagramPublisher accessToken={session?.access_token} />;
+                                        case 'brands':
+                                            return <BrandManager />;
+                                        case 'newsletter':
+                                            return (
+                                                <div className="newsletter-section">
+                                                    <NewsletterSender
+                                                        accessToken={session?.access_token}
+                                                        exhibitionSample={newsletterExhibition.sample}
+                                                        exhibitionMedia={newsletterExhibition.media}
+                                                        exhibitionMediaReady={newsletterExhibition.ready}
+                                                    />
+                                                </div>
+                                            );
+                                        case 'photo_stories':
+                                            return <PhotoStoryManager userId={session?.user?.id} />;
+                                        case 'moodboard_items':
+                                            return (
+                                                <MoodboardManager
+                                                    accessToken={session?.access_token}
+                                                    initialFiles={moodboardInitialFiles}
+                                                    onInitialFilesConsumed={() => setMoodboardInitialFiles([])}
+                                                />
+                                            );
+                                        case 'films':
+                                            return <FilmManager />;
+                                        case 'research':
+                                            return <ResearchManager />;
+                                        case 'page_metadata':
+                                            return <SeoStudio />;
+                                        case 'blog':
+                                            return <BlogAdminList />;
+                                        default:
+                                            return (
+                                                <ListView
+                                                    table={activeSection}
+                                                    title={SECTIONS.find((s) => s.id === activeSection)?.label}
+                                                    onCreate={null}
+                                                />
+                                            );
+                                    }
+                                })()}
+                            </Suspense>
                         </SectionErrorBoundary>
                     )}
                 </div>
@@ -1295,76 +1285,80 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
 
                 return (
                     <div className="opportunity-modal-host">
-                        <OpportunityDetailModal
-                            opportunity={selectedOpportunity}
-                            isOpen={true}
-                            isAuthenticated={Boolean(session)}
-                            onClose={() => setSelectedOpportunity(null)}
-                            onUpdateStatus={async (id, status) => {
-                                try {
-                                    const response = await authorizedOpportunityFetch(`/api/opportunities/${id}`, {
-                                        method: 'PATCH',
-                                        headers: { 'Content-Type': 'application/json' },
-                                        body: JSON.stringify({ status }),
-                                    });
-                                    const payload = await response.json().catch(() => ({}));
-                                    if (!response.ok || !payload.opportunity) {
-                                        throw new Error(payload.error || 'Could not update status.');
-                                    }
-                                    replaceOpportunity(payload.opportunity);
-                                } catch (e) {
-                                    console.error('Failed to update status:', e);
-                                }
-                            }}
-                            onUpdateDeadline={async (id, deadline) => {
-                                const response = await authorizedOpportunityFetch(`/api/opportunities/${id}`, {
-                                    method: 'PATCH',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ deadline }),
-                                });
-                                const payload = await response.json().catch(() => ({}));
-                                if (!response.ok || !payload.opportunity) {
-                                    throw new Error(payload.error || 'Deadline could not be saved.');
-                                }
-                                replaceOpportunity(payload.opportunity);
-                            }}
-                            onEdit={() => {}}
-                            onReExtract={async (id) => {
-                                try {
-                                    const response = await authorizedOpportunityFetch(`/api/opportunities/${id}/re-extract`, {
-                                        method: 'POST',
-                                    });
-                                    const payload = await response.json().catch(() => ({}));
-                                    if (!response.ok || !payload.opportunity) {
-                                        throw new Error(payload.error || 'Could not re-extract opportunity.');
-                                    }
-                                    replaceOpportunity(payload.opportunity);
-                                } catch (e) {
-                                    console.error('Failed to re-extract:', e);
-                                }
-                            }}
-                            onDelete={async (id) => {
-                                const response = await authorizedOpportunityFetch(`/api/opportunities/${id}`, {
-                                    method: 'DELETE',
-                                });
-                                if (!response.ok) {
-                                    const payload = await response.json().catch(() => ({}));
-                                    throw new Error(payload.error || 'Could not delete opportunity.');
-                                }
-                                applyOpportunityFocus(allOpportunitiesRef.current.filter((item) => item.id !== id));
-                                setSelectedOpportunity(null);
-                            }}
-                            onNavigateNext={canNavigateFocus ? () => {
-                                const nextIndex = (selectedFocusIndex + 1) % opportunityFocus.items.length;
-                                setSelectedOpportunity(opportunityFocus.items[nextIndex]);
-                            } : undefined}
-                            onNavigatePrev={canNavigateFocus ? () => {
-                                const previousIndex = (selectedFocusIndex - 1 + opportunityFocus.items.length) % opportunityFocus.items.length;
-                                setSelectedOpportunity(opportunityFocus.items[previousIndex]);
-                            } : undefined}
-                            currentIndex={selectedFocusIndex >= 0 ? selectedFocusIndex + 1 : undefined}
-                            totalCount={selectedFocusIndex >= 0 ? opportunityFocus.items.length : undefined}
-                        />
+                        <SectionErrorBoundary key={`opportunity-modal-${selectedOpportunity.id}`}>
+                            <Suspense fallback={null}>
+                                <AdminOpportunityDetailModal
+                                    opportunity={selectedOpportunity}
+                                    isOpen={true}
+                                    isAuthenticated={Boolean(session)}
+                                    onClose={() => setSelectedOpportunity(null)}
+                                    onUpdateStatus={async (id, status) => {
+                                        try {
+                                            const response = await authorizedOpportunityFetch(`/api/opportunities/${id}`, {
+                                                method: 'PATCH',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ status }),
+                                            });
+                                            const payload = await response.json().catch(() => ({}));
+                                            if (!response.ok || !payload.opportunity) {
+                                                throw new Error(payload.error || 'Could not update status.');
+                                            }
+                                            replaceOpportunity(payload.opportunity);
+                                        } catch (e) {
+                                            console.error('Failed to update status:', e);
+                                        }
+                                    }}
+                                    onUpdateDeadline={async (id, deadline) => {
+                                        const response = await authorizedOpportunityFetch(`/api/opportunities/${id}`, {
+                                            method: 'PATCH',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ deadline }),
+                                        });
+                                        const payload = await response.json().catch(() => ({}));
+                                        if (!response.ok || !payload.opportunity) {
+                                            throw new Error(payload.error || 'Deadline could not be saved.');
+                                        }
+                                        replaceOpportunity(payload.opportunity);
+                                    }}
+                                    onEdit={() => {}}
+                                    onReExtract={async (id) => {
+                                        try {
+                                            const response = await authorizedOpportunityFetch(`/api/opportunities/${id}/re-extract`, {
+                                                method: 'POST',
+                                            });
+                                            const payload = await response.json().catch(() => ({}));
+                                            if (!response.ok || !payload.opportunity) {
+                                                throw new Error(payload.error || 'Could not re-extract opportunity.');
+                                            }
+                                            replaceOpportunity(payload.opportunity);
+                                        } catch (e) {
+                                            console.error('Failed to re-extract:', e);
+                                        }
+                                    }}
+                                    onDelete={async (id) => {
+                                        const response = await authorizedOpportunityFetch(`/api/opportunities/${id}`, {
+                                            method: 'DELETE',
+                                        });
+                                        if (!response.ok) {
+                                            const payload = await response.json().catch(() => ({}));
+                                            throw new Error(payload.error || 'Could not delete opportunity.');
+                                        }
+                                        applyOpportunityFocus(allOpportunitiesRef.current.filter((item) => item.id !== id));
+                                        setSelectedOpportunity(null);
+                                    }}
+                                    onNavigateNext={canNavigateFocus ? () => {
+                                        const nextIndex = (selectedFocusIndex + 1) % opportunityFocus.items.length;
+                                        setSelectedOpportunity(opportunityFocus.items[nextIndex]);
+                                    } : undefined}
+                                    onNavigatePrev={canNavigateFocus ? () => {
+                                        const previousIndex = (selectedFocusIndex - 1 + opportunityFocus.items.length) % opportunityFocus.items.length;
+                                        setSelectedOpportunity(opportunityFocus.items[previousIndex]);
+                                    } : undefined}
+                                    currentIndex={selectedFocusIndex >= 0 ? selectedFocusIndex + 1 : undefined}
+                                    totalCount={selectedFocusIndex >= 0 ? opportunityFocus.items.length : undefined}
+                                />
+                            </Suspense>
+                        </SectionErrorBoundary>
                     </div>
                 );
             })()}
@@ -1418,6 +1412,37 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                     cursor: pointer;
                     font-size: 0.85rem;
                     padding: 0.55rem 0.9rem;
+                }
+
+                .section-loading {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.65rem;
+                    min-height: 200px;
+                    padding: 1.5rem 0.25rem;
+                    color: var(--text-secondary);
+                    font-size: var(--admin-type-500, 0.875rem);
+                    font-weight: 500;
+                }
+
+                .section-loading__spinner {
+                    width: 16px;
+                    height: 16px;
+                    border: 2px solid var(--border-subtle);
+                    border-top-color: var(--accent-primary);
+                    border-radius: 999px;
+                    animation: admin-section-spin 0.7s linear infinite;
+                    flex-shrink: 0;
+                }
+
+                @keyframes admin-section-spin {
+                    to { transform: rotate(360deg); }
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    .section-loading__spinner {
+                        animation: none;
+                    }
                 }
 
                 /* Sidebar Styles */
@@ -1495,6 +1520,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                     min-width: 0;
                     margin-left: var(--sidebar-width);
                     padding: 2rem 3rem;
+                    transition: margin-left 180ms cubic-bezier(0.2, 0, 0, 1), width 180ms cubic-bezier(0.2, 0, 0, 1), flex-basis 180ms cubic-bezier(0.2, 0, 0, 1);
                 }
                 .content-body,
                 .main-content .newsletter-section { width: 100%; min-width: 0; }
@@ -1878,74 +1904,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                 }
 
                 /* Creator Studio shell refresh */
-                :root { --sidebar-width: 276px; }
-
                 .admin-layout { background: var(--bg-color); }
-                .sidebar {
-                    width: var(--sidebar-width);
-                    background: var(--bg-surface);
-                    border-color: var(--border-subtle);
-                }
-                .sidebar-header {
-                    min-height: 82px;
-                    padding: 1.1rem 1rem 0.8rem;
-                    align-items: center;
-                }
-                .brand-title {
-                    width: 100%; min-width: 0; display: flex; align-items: center; gap: 0.75rem;
-                    padding: 0.45rem; border: 0; border-radius: 11px; background: transparent;
-                    color: var(--text-primary); cursor: pointer; text-align: left;
-                }
-                .brand-title:hover { background: var(--bg-surface-hover); }
-                .brand-mark {
-                    width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center;
-                    border-radius: 10px; background: var(--admin-cobalt); color: var(--color-primary-text);
-                    font-size: 1rem; font-weight: 750; letter-spacing: -0.04em;
-                    box-shadow: 0 7px 18px rgba(36, 68, 202, 0.2);
-                }
-                .brand-copy { min-width: 0; display: grid; gap: 0.05rem; }
-                .brand-copy strong { font-size: 0.92rem; font-weight: 700; letter-spacing: -0.025em; }
-                .brand-copy small { color: var(--text-tertiary); font-size: 0.66rem; font-weight: 550; letter-spacing: 0.025em; }
-
-                .sidebar-nav {
-                    gap: 1.05rem; padding: 0.65rem 0.8rem 1.4rem; scrollbar-gutter: stable;
-                }
-                .nav-group { display: grid; gap: 0.35rem; }
-                .nav-group-label {
-                    margin: 0; padding: 0 0.65rem; color: var(--text-tertiary);
-                    font-size: 0.61rem; font-weight: 750; line-height: 1.4;
-                    letter-spacing: 0.105em; text-transform: uppercase;
-                }
-                .nav-group.is-current .nav-group-label { color: var(--admin-cobalt); }
-                .nav-group-items { display: grid; gap: 0.16rem; }
-                .nav-item {
-                    position: relative; width: 100%; min-height: 36px; gap: 0.66rem; padding: 0.48rem 0.62rem;
-                    border-radius: 9px; color: var(--text-secondary); font-size: 0.79rem; font-weight: 520;
-                }
-                .nav-item:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
-                .nav-item.active {
-                    border-color: color-mix(in srgb, var(--admin-cobalt) 28%, var(--border-subtle));
-                    background: var(--admin-cobalt-soft); color: var(--admin-cobalt); font-weight: 690;
-                }
-                @media (forced-colors: active) {
-                    .nav-item[aria-current="page"] { border-color: Highlight; }
-                }
-                .nav-icon { width: 18px; flex: 0 0 18px; color: var(--text-tertiary); }
-                .nav-item.active .nav-icon { color: currentColor; }
-
-                .sidebar-footer {
-                    display: grid; grid-template-columns: 1fr auto; gap: 0.45rem; padding: 0.8rem;
-                    background: var(--bg-surface); border-color: var(--border-subtle);
-                }
-                .btn-curator-link, .btn-logout-sidebar {
-                    min-height: 38px; margin: 0; border: 1px solid var(--border-subtle); border-radius: 9px;
-                    background: transparent; color: var(--text-secondary); font-size: 0.71rem;
-                    font-weight: 620; letter-spacing: 0; text-transform: none;
-                }
-                .btn-curator-link:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
-                .btn-logout-sidebar { width: 38px; padding: 0; }
-                .btn-logout-sidebar span { display: none; }
-                .btn-logout-sidebar:hover { border-color: #d7a7a1; background: #fff0ee; color: var(--admin-danger); }
 
                 .main-content {
                     flex-basis: calc(100vw - var(--sidebar-width)); width: calc(100vw - var(--sidebar-width));
@@ -2251,7 +2210,7 @@ function LineIcon({ icon: Icon, size = 18 }) {
 }
 
 
-function OpportunityFocusRow({ opportunity, onOpen }) {
+function OpportunityFocusRow({ opportunity, onOpen, onPrefetch }) {
     const actionAt = getOpportunityActionAt(opportunity);
     const remaining = formatDaysRemaining(actionAt, opportunity.deadline_confidence);
     const sourceUrl = getOpportunitySourceUrl(opportunity);
@@ -2262,6 +2221,8 @@ function OpportunityFocusRow({ opportunity, onOpen }) {
             className="opportunity-focus-row"
             role="button"
             tabIndex={0}
+            onMouseEnter={onPrefetch}
+            onFocus={onPrefetch}
             onClick={(event) => {
                 if (event.target.closest('a')) return;
                 onOpen();

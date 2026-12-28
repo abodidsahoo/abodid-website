@@ -1,4 +1,9 @@
 ---
+export const prerender = false;
+import { getPublishedPortfolioProject } from "../../../lib/portfolio/services";
+if (await getPublishedPortfolioProject("image-flick")) {
+  return Astro.rewrite("/work/image-flick");
+}
 import LabCaseStudy from "../../../components/lab/LabCaseStudy.astro";
 import {
   GESTURE_CONTROL_HERO_GIF_URL,

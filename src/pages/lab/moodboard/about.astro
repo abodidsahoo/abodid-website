@@ -1,4 +1,9 @@
 ---
+export const prerender = false;
+import { getPublishedPortfolioProject } from "../../../lib/portfolio/services";
+if (await getPublishedPortfolioProject("moodboard")) {
+  return Astro.rewrite("/work/moodboard");
+}
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 
 const title = "Moodboard Capture — Abodid Sahoo";

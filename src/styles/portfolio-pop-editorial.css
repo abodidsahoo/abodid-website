@@ -188,7 +188,7 @@ body.work-project-page .page-content-full { padding: 0; }
   color: var(--pe-ink, var(--color-text));
 }
 
-.rp-case__body :not(.rp-case__trio-card--blue, [data-pop-surface="blue"], [data-pop-surface="purple"], .rp-case__trio-card--blue *):is(h2, h3, h4, p, li, dt, dd, span, strong, em, b, figcaption) {
+.rp-case__body :not(.rp-case__trio-card--blue, [data-pop-surface="blue"], [data-pop-surface="purple"], .rp-case__trio-card--blue *, .portfolio-lightbox, .portfolio-lightbox *, .portfolio-lightbox-cover > button, .portfolio-lightbox-cover > button *, .portfolio-media-zoom, .portfolio-media-zoom *):is(h2, h3, h4, p, li, dt, dd, span, strong, em, b, figcaption) {
   color: var(--pe-ink, var(--color-text));
 }
 /* Pop-Editorial Cards (3-block for Work, 2-block for Research) */
@@ -616,6 +616,18 @@ body.work-project-page .page-content-full { padding: 0; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.pe-shell .portfolio-image-grid.columns-3,
+.rp-case .portfolio-image-grid.columns-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .pe-shell .portfolio-image-grid.columns-3,
+  .rp-case .portfolio-image-grid.columns-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 768px) {
   .rp-case__gallery,
   .rp-case__gallery--duo,
@@ -625,6 +637,15 @@ body.work-project-page .page-content-full { padding: 0; }
   }
   .rp-case__gallery figure {
     grid-column: 1 / -1 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .pe-shell .portfolio-image-grid.columns-2,
+  .rp-case .portfolio-image-grid.columns-2,
+  .pe-shell .portfolio-image-grid.columns-3,
+  .rp-case .portfolio-image-grid.columns-3 {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -813,8 +834,9 @@ body.work-project-page .page-content-full { padding: 0; }
 
 /* ─── Pop Editorial Content Blocks (Careers-derived rhythm & typography) ─── */
 .rp-case__blocks {
-  width: min(100%, 680px) !important;
-  margin: clamp(2.5rem, 6vw, 4.5rem) auto 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: clamp(2.5rem, 6vw, 4.5rem) 0 0 !important;
   display: flex !important;
   flex-direction: column !important;
   box-sizing: border-box !important;
@@ -829,7 +851,7 @@ body.work-project-page .page-content-full { padding: 0; }
   padding: 0 !important;
 }
 
-/* Reset all legacy portfolio spacing on individual blocks */
+/* Reset legacy portfolio spacing on individual blocks; keep prose at the 680px reading measure */
 .rp-case__blocks .portfolio-block,
 .rp-case__blocks .portfolio-block.spacing-compact,
 .rp-case__blocks .portfolio-block.spacing-default,
@@ -838,12 +860,94 @@ body.work-project-page .page-content-full { padding: 0; }
 .rp-case__blocks .portfolio-block.width-standard,
 .rp-case__blocks .portfolio-block.width-wide,
 .rp-case__blocks .portfolio-block.width-full {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
+  width: min(100%, 680px) !important;
+  max-width: 680px !important;
+  margin: 0 auto !important;
   padding: 0 !important;
   border: none !important;
   box-sizing: border-box !important;
+}
+
+/* Honor width settings on media and multi-column blocks inside Pop Editorial case studies:
+   - Narrow: ~half of the 680px prose width for single media; multi-column layouts fill 680px
+   - Standard: matches the 680px prose reading column
+   - Wide: 960px centered (moderately wider than standard)
+   - Full: breaks out past body padding to the full case card width */
+.rp-case__blocks .portfolio-block:is(
+  .portfolio-block-image_grid,
+  .portfolio-block-image_gallery,
+  .portfolio-block-single_image,
+  .portfolio-block-video_embed
+).width-narrow {
+  width: min(100%, 360px) !important;
+  max-width: 360px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.rp-case__blocks .portfolio-block:is(
+  .portfolio-block-image_grid,
+  .portfolio-block-image_gallery
+).width-narrow:has(.columns-2, .columns-3),
+.rp-case__blocks .portfolio-block:is(
+  .portfolio-block-media_text,
+  .portfolio-block-two_columns
+).width-narrow {
+  width: min(100%, 680px) !important;
+  max-width: 680px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.rp-case__blocks .portfolio-block:is(
+  .portfolio-block-image_grid,
+  .portfolio-block-image_gallery,
+  .portfolio-block-single_image,
+  .portfolio-block-video_embed,
+  .portfolio-block-media_text,
+  .portfolio-block-two_columns
+).width-standard {
+  width: min(100%, 680px) !important;
+  max-width: 680px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.rp-case__blocks .portfolio-block:is(
+  .portfolio-block-image_grid,
+  .portfolio-block-image_gallery,
+  .portfolio-block-single_image,
+  .portfolio-block-video_embed,
+  .portfolio-block-media_text,
+  .portfolio-block-two_columns
+).width-wide {
+  width: min(100%, 960px) !important;
+  max-width: 960px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Keep 3-column grids inside the 680px measure balanced without cramped card frames */
+.rp-case__blocks .portfolio-block:is(.width-narrow, .width-standard) .portfolio-image-grid.columns-3 {
+  gap: clamp(0.65rem, 1.2vw, 0.9rem);
+}
+
+.rp-case__blocks .portfolio-block:is(.width-narrow, .width-standard) .portfolio-image-grid.columns-3 .portfolio-media-figure {
+  padding: clamp(6px, 0.8vw, 8px);
+  border-radius: 16px;
+}
+
+.rp-case__blocks .portfolio-block:is(.width-narrow, .width-standard) .portfolio-image-grid.columns-3 .rp-case__media,
+.rp-case__blocks .portfolio-block:is(.width-narrow, .width-standard) .portfolio-image-grid.columns-3 img {
+  border-radius: 10px;
+}
+
+.rp-case__blocks .portfolio-block.width-full {
+  width: calc(100% + (var(--pe-pad) * 2)) !important;
+  max-width: none !important;
+  margin-left: calc(var(--pe-pad) * -1) !important;
+  margin-right: calc(var(--pe-pad) * -1) !important;
+  padding-inline: clamp(8px, 1vw, 12px) !important;
 }
 
 /* Vertical Rhythm & Section Dividers (matching careers.css .career-prose section) */
@@ -990,36 +1094,44 @@ body.work-project-page .page-content-full { padding: 0; }
   font-weight: var(--type-weight-bold) !important;
 }
 
-/* Highlights / Callouts */
+/* Highlights — clean left vertical rule, transparent surface, theme-aligned text */
 .rp-case__blocks .portfolio-highlight {
-  background: var(--color-surface) !important;
-  border: 1.5px solid var(--pe-ink, var(--color-text)) !important;
-  border-left: 6px solid var(--pe-blue, var(--color-primary)) !important;
-  border-radius: 14px !important;
-  padding: clamp(1.25rem, 3vw, 1.75rem) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.5rem !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 3px solid var(--pe-purple, var(--color-additional-2)) !important;
+  border-radius: 0 !important;
+  padding: 0.35rem 0 0.35rem clamp(1.25rem, 2.5vw, 1.85rem) !important;
   margin: 1.75rem 0 !important;
-  box-shadow: 0 3px 0 var(--pe-ink, var(--color-text)) !important;
+  box-shadow: none !important;
   color: var(--pe-ink, var(--color-text)) !important;
 }
 
-.rp-case__blocks .portfolio-highlight__title {
-  margin: 0 0 0.5rem !important;
-  color: var(--pe-ink, var(--color-text)) !important;
-  font: var(--type-role-card-title-font) !important;
-  letter-spacing: var(--type-role-card-title-track) !important;
+.rp-case__blocks .portfolio-highlight__kicker {
+  margin: 0 !important;
+  color: color-mix(in srgb, var(--pe-ink, var(--color-text)) 68%, transparent) !important;
+  text-transform: uppercase !important;
+  font: var(--type-role-label-font) !important;
+  letter-spacing: calc(var(--type-role-label-track) + 0.05em) !important;
 }
 
 .rp-case__blocks .portfolio-highlight__text {
   margin: 0 !important;
+  max-inline-size: var(--type-measure-lead) !important;
   color: var(--pe-ink, var(--color-text)) !important;
-  font: var(--type-role-body-font) !important;
-  letter-spacing: var(--type-role-body-track) !important;
+  text-wrap: pretty !important;
+  font: var(--type-role-lead-compact-font) !important;
+  letter-spacing: var(--type-role-lead-track) !important;
 }
 
-/* Research notes use an even keyline, without the coloured rail and raised
-   shadow used by the work portfolio. All edges follow the shared UI role. */
+/* Research notes share the same clean left-rule highlight. */
 .rp-case[data-project-kind="research"] .rp-case__blocks .portfolio-highlight {
-  border: 1px solid var(--ui-border) !important;
+  background: transparent !important;
+  color: var(--pe-ink, var(--color-text)) !important;
+  border: 0 !important;
+  border-left: 3px solid var(--ui-border-strong) !important;
   box-shadow: none !important;
 }
 
@@ -1051,10 +1163,139 @@ body.work-project-page .page-content-full { padding: 0; }
   letter-spacing: var(--type-role-label-track) !important;
 }
 
+/* Contextual Metadata Blocks (Collaborators, Organisations, External Links, Outcomes, Testimonials) */
+.rp-case__blocks .portfolio-block.portfolio-block-collaborator,
+.rp-case__blocks .portfolio-block.portfolio-block-organisation,
+.rp-case__blocks .portfolio-block.portfolio-block-external_link,
+.rp-case__blocks .portfolio-block.portfolio-block-outcome,
+.rp-case__blocks .portfolio-block.portfolio-block-testimonial {
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem) !important;
+}
+
+.rp-case__blocks .portfolio-block.portfolio-block-collaborator:first-child,
+.rp-case__blocks .portfolio-block.portfolio-block-organisation:first-child,
+.rp-case__blocks .portfolio-block.portfolio-block-external_link:first-child,
+.rp-case__blocks .portfolio-block.portfolio-block-outcome:first-child,
+.rp-case__blocks .portfolio-block.portfolio-block-testimonial:first-child {
+  margin-top: 0 !important;
+}
+
+.rp-case__blocks .portfolio-meta-kicker {
+  margin: 0 0 0.7rem !important;
+  color: color-mix(in srgb, var(--pe-ink, var(--color-text)) 68%, transparent) !important;
+}
+
+.rp-case__blocks .portfolio-meta-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.rp-case__blocks .portfolio-profile-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1.5px solid var(--pe-ink, var(--color-text));
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--pe-ink, var(--color-text));
+  overflow: hidden;
+}
+
+.rp-case[data-project-kind="research"] .rp-case__blocks .portfolio-profile-list {
+  border: 1px solid var(--ui-border);
+  box-shadow: none;
+}
+
+.rp-case__blocks .portfolio-profile-row + .portfolio-profile-row {
+  border-top: 1px solid color-mix(in srgb, var(--pe-ink, var(--color-text)) 16%, transparent);
+}
+
+.rp-case__blocks .portfolio-profile-row__link,
+.rp-case__blocks .portfolio-profile-row__static {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.2rem;
+  color: var(--pe-ink, var(--color-text));
+  text-decoration: none;
+}
+
+.rp-case__blocks .portfolio-profile-row__link {
+  transition: background-color 150ms ease;
+}
+
+.rp-case__blocks .portfolio-profile-row__link:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--pe-yellow, var(--color-button)) 24%, var(--color-surface));
+  outline: none;
+}
+
+.rp-case__blocks .portfolio-profile-row__link:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--pe-ink, var(--color-text));
+}
+
+.rp-case__blocks .portfolio-profile-row__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.rp-case__blocks .portfolio-profile-row__name {
+  color: var(--pe-ink, var(--color-text));
+  font: var(--type-role-ui-font);
+  letter-spacing: var(--type-role-ui-track);
+  font-weight: var(--type-weight-semibold, 650);
+}
+
+.rp-case__blocks .portfolio-profile-row__link:hover .portfolio-profile-row__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rp-case__blocks .portfolio-profile-row__detail {
+  color: color-mix(in srgb, var(--pe-ink, var(--color-text)) 68%, transparent);
+  font: var(--type-role-label-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.rp-case__blocks .portfolio-profile-row__arrow {
+  flex: 0 0 auto;
+  color: var(--pe-ink, var(--color-text));
+  transition: transform 150ms ease;
+}
+
+.rp-case__blocks .portfolio-profile-row__link:hover .portfolio-profile-row__arrow {
+  transform: translate(2px, -2px);
+}
+
+.rp-case__blocks .portfolio-external-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.rp-case__blocks .portfolio-outcome-block {
+  padding-top: clamp(1.35rem, 3vw, 2rem);
+  border-top: 1px solid var(--pe-line, color-mix(in srgb, var(--color-text) 22%, transparent));
+}
+
+.rp-case__blocks .portfolio-contextual-block .portfolio-testimonial {
+  margin-top: 0 !important;
+}
+
+.rp-case__blocks .portfolio-testimonial cite a {
+  color: var(--pe-ink, var(--color-text)) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Buttons and Links */
 .rp-case__blocks .portfolio-external-link,
 .rp-case__blocks .portfolio-column-button {
   display: inline-flex !important;
+  width: auto !important;
   align-items: center !important;
   gap: 8px !important;
   padding: 0.65rem 1.1rem !important;
@@ -1120,7 +1361,8 @@ body.work-project-page .page-content-full { padding: 0; }
   }
 
   .rp-case__body {
-    padding: 2.5rem 1.25rem;
+    --pe-pad: 1.25rem;
+    padding: 2.5rem var(--pe-pad);
   }
 }
 

@@ -64,6 +64,21 @@ and an On/Off label, including when sharp corners are selected.
 
 The light/dark canvas, surface and text controls remain distinct. Their secondary text, hover surfaces, borders, header and footer values derive from those mode controls. The Land layout loads the published palette too, while the Admin layout is intentionally decoupled (`src/styles/admin-base.css`, no `DesignTokenRuntime`, locked to light mode with no dark-mode toggle) so public themes, corners, colours, and Design Studio changes do not affect `/admin`. Live project previews under `/admin/projects/preview` and `SiteThemeStudio` iframes render as separate documents and still reflect the published site styling. The global surface contract applies to each surface itself, allowing a nested action or paper panel to own its foreground.
 
+## Media Library Inspector
+
+The Media Library uses a scoped compact Inter treatment requested for its file
+browser: 28px folder headings, 14px navigation and file labels, 16px search and
+13px metadata. `src/styles/media-library-tokens.css` owns these semantic
+`--type-role-media-*-font` and tracking roles; its locally hosted fonts include
+their OFL licence. This is an intentional operational UI exception to the
+ordinary Satoshi hierarchy. Surrounding Creator Studio pages retain their
+existing typography and controls.
+
+The library consumes the admin's primary, surface, text, success and error
+roles. Dividers, pale folder surfaces and selected states derive from those
+roles rather than adding a parallel palette. Its navigation uses surface and
+weight changes with `aria-current="page"`, without left-edge accent strips.
+
 ## Typography roles
 
 Typography contract **v2** uses Satoshi upright throughout ordinary site UI. The

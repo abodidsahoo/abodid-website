@@ -23,7 +23,7 @@ export async function readLibraryPickerFolder(supabase: SupabaseClient, folder: 
         if (error) throw error;
         for (const row of data || []) {
             const asset = row.media_assets as any;
-            if (!asset) continue;
+            if (!asset || asset.deleted_at) continue;
             const source = mergeLibraryFiles([{
                 objectKey: asset.object_key, fileSize: asset.file_size,
                 etag: asset.etag, lastModified: asset.updated_at,

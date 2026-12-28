@@ -7,9 +7,9 @@ import PortfolioDraftPreview from "../../../components/portfolio/admin/Portfolio
 const projectId = Astro.url.searchParams.get("project") || "";
 ---
 
-<html lang="en">
+<html lang="en" data-site-theme-enabled>
   <head>
-    <DesignTokenRuntime cornersOnly />
+    <DesignTokenRuntime />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
@@ -36,7 +36,7 @@ const projectId = Astro.url.searchParams.get("project") || "";
     width: 100%;
     min-height: 100%;
     margin: 0;
-    overflow-x: hidden;
+    overflow-x: clip;
     background: var(--bg-color);
   }
   main { width: 100%; min-height: 100vh; }

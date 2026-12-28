@@ -1,5 +1,6 @@
+import { maxUploadBytes, normalizeUploadContentType } from "../media/uploadPolicy";
 import { supabase } from "../supabaseClient";
-import { slugify, toSavePayload } from "./schema";
+import { normalizeCaseStudyConfig, slugify, toSavePayload } from "./schema";
 
 const cleanArray = (value) => Array.isArray(value) ? value : [];
 
@@ -42,14 +43,15 @@ const mapBlock = (block = {}) => {
   const storedSettings = block.settings || block.settings_jsonb || {};
   const legacyLightbox = storedType === "image_gallery";
   const isMultiImage = legacyLightbox || storedType === "image_grid";
-  const { lightbox: legacyLightboxSetting, ...normalizedSettings } = storedSettings;
-  const displayMode = storedSettings.displayMode || (legacyLightbox || legacyLightboxSetting ? "lightbox" : "grid");
+  const { lightbox: legacyLightboxSetting, imageSize: _legacyImageSize, ...normalizedSettings } = storedSettings;
+  const rawDisplayMode = storedSettings.displayMode || (legacyLightbox || legacyLightboxSetting ? "lightbox" : "grid");
+  const displayMode = rawDisplayMode === "lightbox" ? "lightbox" : "grid";
   return {
     id: block.id,
     blockType: legacyLightbox ? "image_grid" : storedType,
     content: block.content || block.content_jsonb || {},
     settings: isMultiImage
-      ? { ...normalizedSettings, columns: Number(storedSettings.columns) || 2, displayMode, imageSize: storedSettings.imageSize || "medium" }
+      ? { ...normalizedSettings, columns: Number(storedSettings.columns) || 2, displayMode }
       : storedSettings,
     visible: block.visible !== false,
     position: block.position || 0,
@@ -60,6 +62,10 @@ const hydrateMediaValue = (value, manifests) => {
   if (!value || typeof value !== "object") return value;
   const manifest = manifests.get(value.id || value.assetId);
   if (!manifest) return value;
+  const isDecorative = value.decorative === true;
+  const localAlt = typeof value.alt === "string" ? value.alt.trim() : "";
+  const defaultAlt = typeof manifest.alt === "string" ? manifest.alt.trim() : "";
+  const resolvedAlt = isDecorative ? "" : (localAlt || defaultAlt);
   return {
     ...manifest,
     ...value,
@@ -69,6 +75,9 @@ const hydrateMediaValue = (value, manifests) => {
     storagePath: manifest.storagePath || value.storagePath,
     variants: manifest.variants || value.variants || {},
     processingStatus: manifest.processingStatus || value.processingStatus,
+    alt: resolvedAlt,
+    defaultAlt,
+    decorative: isDecorative,
   };
 };
 
@@ -163,7 +172,8 @@ const mapStoredProjectDocument = (document = {}, project = {}, mediaManifests = 
     socialImageUrl: document.socialImageUrl || "",
     socialImageMedia: document.socialImageMedia ? hydrateMediaValue(document.socialImageMedia, mediaManifests) : null,
     searchVisible: document.searchVisible !== false,
-    layoutStyle: document.layoutStyle || 1,
+    layoutStyle: document.layoutStyle || 2,
+    caseStudyConfig: normalizeCaseStudyConfig(document.caseStudyConfig),
     blocks,
     taxonomies: cleanArray(document.taxonomies).map(mapTaxonomy),
     organisations: cleanArray(document.organisations).map(mapOrganisation),
@@ -216,7 +226,8 @@ export function mapPublicProject(row = {}) {
     socialImageUrl: row.social_image_url || row.socialImageUrl || "",
     socialImageMedia: row.social_image_media ? hydrateMediaValue(row.social_image_media, mediaManifests) : null,
     searchVisible: row.search_visible ?? row.searchVisible ?? true,
-    layoutStyle: row.layout_style ?? row.layoutStyle ?? 1,
+    layoutStyle: row.layout_style ?? row.layoutStyle ?? 2,
+    caseStudyConfig: normalizeCaseStudyConfig(row.case_study_config || row.caseStudyConfig),
     revisionNumber: row.revision_number || row.revisionNumber || 1,
     taxonomies: cleanArray(row.taxonomies).map(mapTaxonomy),
     organisations: cleanArray(row.organisations).map(mapOrganisation),
@@ -304,6 +315,10 @@ export async function listAdminProjects() {
       ...cleanArray(document.organisations).map((item) => item.name),
       ...cleanArray(document.collaborators).flatMap((item) => [item.name, item.roleLabel]),
     ].filter(Boolean).join(" ");
+    const taxonomies = cleanArray(document.taxonomies).map(mapTaxonomy);
+    const projectTypeTerm = taxonomies.find((item) => item.groupType === "project_type")
+      || taxonomies.find((item) => item.groupType === "genre")
+      || null;
     return {
       ...project,
       draft: {
@@ -311,6 +326,9 @@ export async function listAdminProjects() {
         title: document.title || project.title,
         one_line_description: document.oneLineDescription || "",
         cover_url: document.coverUrl || document.coverMedia?.url || "",
+        cover_alt: document.coverAlt || "",
+        year_start: document.yearStart ?? null,
+        project_type: projectTypeTerm?.label || "",
         updated_at: project.updated_at,
         work_in_progress: document.workInProgress === true,
         lock_version: project.lock_version ?? 0,
@@ -448,6 +466,10 @@ export async function archivePortfolioProject(projectId) {
 }
 
 const mediaDimensions = (file) => new Promise((resolve) => {
+  if (!file.type?.startsWith("image/") && !file.type?.startsWith("video/")) {
+    resolve({ width: null, height: null });
+    return;
+  }
   const objectUrl = URL.createObjectURL(file);
   const isVideo = file.type?.startsWith("video/");
   if (isVideo) {
@@ -489,11 +511,9 @@ const mediaDimensions = (file) => new Promise((resolve) => {
 
 export async function uploadPortfolioImage(project, file, metadata = {}) {
   const session = await requirePortfolioAdmin();
-  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
-  if (!allowed.includes(file.type)) throw new Error("Use a JPEG, PNG, WebP, GIF, MP4, WebM or MOV file.");
-  const isVideo = file.type?.startsWith("video/");
-  const maxLimit = isVideo ? 100 * 1024 * 1024 : 20 * 1024 * 1024;
-  if (file.size > maxLimit) throw new Error(`Files must be ${isVideo ? "100 MB" : "20 MB"} or smaller.`);
+  const contentType = normalizeUploadContentType(file.type);
+  const maxLimit = maxUploadBytes(contentType);
+  if (file.size > maxLimit) throw new Error(`Files must be ${maxLimit / (1024 * 1024)} MB or smaller.`);
   const storageFolder = slugify(project.storage_folder || project.slug) || "project";
   const folder = `photos/originals/${storageFolder}`;
   const dimensionsPromise = mediaDimensions(file);
@@ -506,7 +526,7 @@ export async function uploadPortfolioImage(project, file, metadata = {}) {
     headers,
     body: JSON.stringify({
       filename: file.name,
-      contentType: file.type,
+      contentType,
       size: file.size,
       folder,
     }),
@@ -539,6 +559,7 @@ export async function uploadPortfolioImage(project, file, metadata = {}) {
   return {
     ...complete.asset,
     id: complete.asset.id,
+    mimeType: contentType,
     url: complete.asset.publicUrl,
     originalUrl: complete.asset.publicUrl,
     storagePath: complete.asset.objectKey,
@@ -599,6 +620,42 @@ const mapLibraryAsset = (asset) => ({
   }])),
 });
 
+const MEDIA_TREE_CACHE_KEY = "abodid-media-tree-v2";
+const MEDIA_CACHE_TTL_MS = 5 * 60 * 1000;
+const MEDIA_FOLDER_CACHE_TTL_MS = 60 * 1000;
+const mediaFolderCache = new Map();
+let mediaSearchIndexCache = { savedAt: 0, data: null, promise: null };
+
+const readSharedTreeCache = () => {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(MEDIA_TREE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.savedAt || Date.now() - parsed.savedAt > MEDIA_CACHE_TTL_MS || !Array.isArray(parsed.data?.nodes)) return null;
+    return parsed.data;
+  } catch {
+    return null;
+  }
+};
+
+const writeSharedTreeCache = (data) => {
+  if (typeof window === "undefined" || !Array.isArray(data?.nodes)) return;
+  try {
+    window.sessionStorage.setItem(MEDIA_TREE_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data }));
+  } catch {
+    // Ignore storage quota errors.
+  }
+};
+
+export function clearPortfolioMediaCache() {
+  mediaFolderCache.clear();
+  mediaSearchIndexCache = { savedAt: 0, data: null, promise: null };
+  if (typeof window !== "undefined") {
+    try { window.sessionStorage.removeItem(MEDIA_TREE_CACHE_KEY); } catch {}
+  }
+}
+
 const mapBrowserAsset = (asset) => ({
   id: asset.id,
   url: asset.publicUrl,
@@ -606,26 +663,85 @@ const mapBrowserAsset = (asset) => ({
   publicUrl: asset.publicUrl,
   storagePath: asset.objectKey,
   objectKey: asset.objectKey,
+  folderPath: asset.folderPath ?? (asset.objectKey?.includes("/") ? asset.objectKey.split("/").slice(0, -1).join("/") : ""),
   originalFilename: asset.name,
   mimeType: asset.mimeType,
   fileSize: asset.fileSize,
   width: asset.width,
   height: asset.height,
   alt: asset.altText || "",
+  altText: asset.altText || "",
   caption: asset.caption || "",
   credit: asset.credit || "",
   focalX: 50,
   focalY: 50,
+  createdAt: asset.createdAt || asset.updatedAt || null,
+  updatedAt: asset.updatedAt || asset.createdAt || null,
   catalogued: Boolean(asset.catalogued),
-  processingStatus: asset.processingStatus || "uncatalogued",
+  processingStatus: asset.processingStatus || (asset.catalogued ? "ready" : "uncatalogued"),
   processingError: asset.processingError || null,
   variants: asset.variants || {},
 });
 
-export async function browsePortfolioMediaFolder(folder = "", { signal } = {}) {
+export async function fetchMediaLibraryTree({ refresh = false, signal } = {}) {
+  if (!refresh) {
+    const cached = readSharedTreeCache();
+    if (cached) return cached;
+  }
   const session = await requirePortfolioAdmin();
-  const params = new URLSearchParams({ view: "picker" });
+  const params = new URLSearchParams({ view: "tree" });
+  if (refresh) params.set("refresh", "1");
+  const response = await fetch(`/api/admin/media?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${session.access_token}` },
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20_000)]) : AbortSignal.timeout(20_000),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.error || "Could not load folder tree.");
+  writeSharedTreeCache(payload);
+  return payload;
+}
+
+export async function fetchMediaLibrarySearchIndex({ refresh = false, signal } = {}) {
+  if (!refresh && mediaSearchIndexCache.data && Date.now() - mediaSearchIndexCache.savedAt < MEDIA_CACHE_TTL_MS) {
+    return mediaSearchIndexCache.data;
+  }
+  if (!refresh && mediaSearchIndexCache.promise) {
+    return mediaSearchIndexCache.promise;
+  }
+  const loader = (async () => {
+    const session = await requirePortfolioAdmin();
+    const params = new URLSearchParams({ view: "search-index" });
+    if (refresh) params.set("refresh", "1");
+    const response = await fetch(`/api/admin/media?${params.toString()}`, {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30_000)]) : AbortSignal.timeout(30_000),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || "Could not load media index.");
+    const mapped = {
+      ...payload,
+      files: (payload.files || []).map(mapBrowserAsset),
+    };
+    mediaSearchIndexCache = { savedAt: Date.now(), data: mapped, promise: null };
+    return mapped;
+  })().catch((err) => {
+    mediaSearchIndexCache = { ...mediaSearchIndexCache, promise: null };
+    throw err;
+  });
+  mediaSearchIndexCache.promise = loader;
+  return loader;
+}
+
+export async function browsePortfolioMediaFolder(folder = "", { refresh = false, signal, imagesOnly = true } = {}) {
+  const cacheKey = `${folder}::${imagesOnly ? "img" : "all"}`;
+  if (!refresh) {
+    const entry = mediaFolderCache.get(cacheKey);
+    if (entry && Date.now() - entry.savedAt < MEDIA_FOLDER_CACHE_TTL_MS) return entry.data;
+  }
+  const session = await requirePortfolioAdmin();
+  const params = new URLSearchParams();
   if (folder) params.set("folder", folder);
+  if (refresh) params.set("refresh", "1");
   const query = params.toString();
   const response = await fetch(`/api/admin/media${query ? `?${query}` : ""}`, {
     headers: { Authorization: `Bearer ${session.access_token}` },
@@ -633,14 +749,17 @@ export async function browsePortfolioMediaFolder(folder = "", { signal } = {}) {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error || "Could not browse the Media Library.");
-  return {
+  const data = {
     folderPath: payload.folderPath ?? folder,
     folders: payload.folders || [],
     files: (payload.files || [])
-      .filter((asset) => asset.mimeType?.startsWith("image/"))
+      .filter((asset) => !imagesOnly || asset.mimeType?.startsWith("image/") || asset.mimeType?.startsWith("video/"))
       .map(mapBrowserAsset),
     truncated: Boolean(payload.truncated),
   };
+  mediaFolderCache.set(cacheKey, { savedAt: Date.now(), data });
+  if (mediaFolderCache.size > 40) mediaFolderCache.delete(mediaFolderCache.keys().next().value);
+  return data;
 }
 
 export async function searchPortfolioMediaAssets(search = "") {

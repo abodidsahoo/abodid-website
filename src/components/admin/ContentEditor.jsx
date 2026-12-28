@@ -159,7 +159,11 @@ export default function ContentEditor({ table, id }) {
         if (error) {
             notify('error', error.message);
         } else {
-            const msg = publishStatus === true ? 'Published Live 🟢' : 'Draft Saved 💾';
+            const msg = publishStatus === true
+                ? 'Published Live 🟢'
+                : publishStatus === false
+                    ? (formData.published ? 'Unpublished to draft' : 'Draft Saved 💾')
+                    : 'Changes saved';
             notify('success', msg);
             if (isNew && data) {
                 window.location.href = `/admin/editor?table=${table}&id=${data[0].id}`;
@@ -283,8 +287,17 @@ export default function ContentEditor({ table, id }) {
                         {formData.title || formData.page_title || 'Untitled Project'}
                     </div>
                     <div className="btn-group">
-                        <button className="btn sec" onClick={() => handleSave(false)}>Save Draft</button>
-                        <button className="btn pri" onClick={() => handleSave(true)}>{formData.published ? 'Update Live' : 'Publish'}</button>
+                        {formData.published ? (
+                            <>
+                                <button className="btn sec" disabled={saving} onClick={() => handleSave(false)}>Unpublish to draft</button>
+                                <button className="btn pri" disabled={saving} onClick={() => handleSave(true)}>Update Live</button>
+                            </>
+                        ) : (
+                            <>
+                                <button className="btn sec" disabled={saving} onClick={() => handleSave(false)}>Save Draft</button>
+                                <button className="btn pri" disabled={saving} onClick={() => handleSave(true)}>Publish</button>
+                            </>
+                        )}
                     </div>
                 </header>
 
@@ -690,7 +703,7 @@ export default function ContentEditor({ table, id }) {
 
             {/* STYLES */}
             <style>{`
-                /* Themes - Variables will come from global.css, mapped here for component specifics */
+                /* Creator Studio theme tokens are provided by admin-base.css and admin-global.css */
                 .cms-shell {
                     display: flex; height: 100vh;
                     width: 100%; /* Respect layout */
@@ -792,7 +805,7 @@ export default function ContentEditor({ table, id }) {
                     border-radius: 6px; padding: 0.8rem 1rem; color: var(--text-primary);
                     font-size: 0.95rem; width: 100%; outline: none; transition: 0.2s;
                 }
-                .box-input:focus { border-color: var(--text-primary); background: var(--bg-color); box-shadow: 0 0 0 2px rgba(var(--text-primary-rgb), 0.05); }
+                .box-input:focus { border-color: var(--text-primary); background: var(--bg-color); box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-primary) 5%, transparent); }
                 .box-input.large { font-size: 1.25rem; padding: 1rem; font-weight: 500; }
                 .box-input.content-area { min-height: 400px; line-height: 1.7; font-size: 1.05rem; font-family: var(--font-mono); color: var(--text-primary); }
                 .box-input.content-area-compact { min-height: 150px; line-height: 1.6; font-size: 0.95rem; font-family: var(--font-sans); }
@@ -839,12 +852,11 @@ export default function ContentEditor({ table, id }) {
                 .preview-fit { width: 100%; height: 100%; position: relative; }
                 .preview-fit img, .preview-fit iframe { width: 100%; height: 100%; object-fit: cover; }
                 .btn-mini-remove {
-                    position: absolute; top: 12px; right: 12px; background: color-mix(in srgb, var(--ui-shadow-color) 60%, transparent); color: white;
-                    border: none; width: 28px; height: 28px; border-radius: 50%; backdrop-filter: blur(4px);
-                    font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;
+                    position: absolute; top: 12px; right: 12px; background: color-mix(in srgb, var(--ui-shadow-color) 68%, transparent); color: white;
+                    border: none; min-height: 28px; padding: 0 10px; border-radius: 999px; backdrop-filter: blur(4px);
+                    font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: 0.2s;
                 }
-                .btn-mini-remove:hover { background: color-mix(in srgb, var(--ui-shadow-color) 90%, transparent); transform: scale(1.1); }
-                .btn-mini-remove::after { content: "×"; }
+                .btn-mini-remove:hover { background: color-mix(in srgb, var(--ui-shadow-color) 90%, transparent); }
 
                 /* MEDIA ROW (Films) - STACKED NOW */
                 .media-stack { display: flex; flex-direction: column; gap: 1.5rem; }
@@ -867,7 +879,7 @@ export default function ContentEditor({ table, id }) {
                     border: 1px solid var(--border-subtle);
                     transition: 0.2s;
                 }
-                .stream-item:hover { transform: translateY(-2px); shadow: 0 4px 12px rgba(0,0,0,0.1); }
+                .stream-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
                 .stream-item img { width: 100%; height: 100%; object-fit: cover; }
                 .item-overlay {
                     position: absolute; inset: 0; background: color-mix(in srgb, var(--ui-shadow-color) 40%, transparent); opacity: 0;

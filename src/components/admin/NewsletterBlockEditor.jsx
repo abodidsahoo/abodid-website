@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Copy, SlidersHorizontal, Trash2 } from 'lucide-react';
+import ContextualAltControl from './ContextualAltControl';
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -380,8 +381,19 @@ function ColumnItemFields({ blockId, columnId, item, updateItem, mediaAccessToke
                 </div>
                 <div className="control-grid">
                     <label className="field-group compact-field"><span>Caption</span><input className="box-input" value={item.caption || ''} onChange={(event) => updateItem({ caption: event.target.value })} placeholder="Optional caption" /></label>
-                    <label className="field-group compact-field"><span>Alt text</span><input className="box-input" value={item.alt} onChange={(event) => updateItem({ alt: event.target.value })} placeholder="Describe the image" /></label>
                 </div>
+                <ContextualAltControl
+                    placementKey={blockId && item?.id ? `newsletter:${blockId}:${item.id}` : ""}
+                    area="newsletter"
+                    entityId={blockId || ""}
+                    slot={item?.id || ""}
+                    imageUrl={item.imageUrl || item.previewImageUrl || ""}
+                    value={item.alt || ""}
+                    decorative={Boolean(item.decorative)}
+                    context={{ caption: item.caption || "" }}
+                    label="Alt text"
+                    onChange={({ alt, decorative }) => updateItem({ alt, decorative })}
+                />
                 {showCustomization && <div className="control-grid column-item-customization">
                     <NumberControl label="Image width" value={item.widthPercent} min={20} max={100} step={5} suffix="%" onChange={(value) => updateItem({ widthPercent: value })} />
                     <SelectControl label="Alignment" value={item.align} onChange={(value) => updateItem({ align: value })} options={alignmentOptions} />

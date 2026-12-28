@@ -1,3 +1,8 @@
 ---
+export const prerender = false;
+import { getPublishedPortfolioProject } from "../../../lib/portfolio/services";
+if (await getPublishedPortfolioProject("art-in-every-corner")) {
+  return Astro.rewrite("/work/art-in-every-corner");
+}
 return Astro.redirect("/lab/art-in-every-corner", 301);
 ---

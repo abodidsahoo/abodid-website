@@ -104,7 +104,7 @@ html:has(.portfolio-editor-shell), body:has(.portfolio-editor-shell) { width: 10
 .editor-field { display: grid; gap: .38rem; margin: 1rem 0; min-width: 0; color: var(--text-secondary); font-size: .72rem; text-transform: capitalize; }
 .editor-field b { color: #ef4444; }
 .editor-field input, .editor-field textarea, .editor-field select, .portfolio-editor-block footer select, .property-panel select { width: 100%; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--bg-color); color: var(--text-primary); padding: .72rem .75rem; font: inherit; font-size: .83rem; text-transform: none; resize: vertical; }
-.editor-field input:focus, .editor-field textarea:focus, .editor-field select:focus { outline: 2px solid color-mix(in srgb, var(--text-primary) 55%, transparent); outline-offset: 1px; }
+.editor-field input:focus, .editor-field textarea:focus, .editor-field select:focus { outline: none; border-color: var(--admin-field-focus-border, var(--border-strong)); box-shadow: none; }
 .field-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; }
 .portfolio-columns-editor { display: grid; gap: .85rem; margin: .4rem 0; }
 .portfolio-column-selector { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }
@@ -280,7 +280,7 @@ html:has(.portfolio-editor-shell), body:has(.portfolio-editor-shell) { width: 10
 .portfolio-inline-preview .preview-fullscreen-button:hover, .portfolio-inline-preview .preview-fullscreen-button:focus-visible { border-color: var(--text-primary); background: var(--bg-surface-hover); outline: none; }
 .preview-layout-control { display: grid; gap: .3rem; min-width: min(240px, 100%); color: var(--text-tertiary); font-size: .64rem; text-transform: uppercase; letter-spacing: .08em; }
 .preview-layout-control select { min-height: 36px; border: 1px solid var(--border-subtle); border-radius: 7px; background: var(--bg-color); color: var(--text-primary); padding: .48rem 2rem .48rem .65rem; font: inherit; font-size: .72rem; text-transform: none; letter-spacing: normal; cursor: pointer; }
-.preview-layout-control select:focus-visible { border-color: var(--text-primary); outline: 2px solid color-mix(in srgb, var(--text-primary) 18%, transparent); outline-offset: 1px; }
+.preview-layout-control select:focus-visible { outline: none; border-color: var(--admin-field-focus-border, var(--border-strong)); box-shadow: none; }
 .portfolio-inline-preview-device { width: 100%; height: calc(100vh - 225px); min-height: 560px; margin: 0 auto; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-color); transition: width .28s ease, border-radius .28s ease; }
 .portfolio-inline-preview-device.is-tablet { width: min(768px, 100%); border: 9px solid #1c1c1e; border-radius: 22px; }
 .portfolio-inline-preview-device.is-phone { width: min(390px, 100%); border: 9px solid #1c1c1e; border-radius: 30px; }
@@ -399,13 +399,12 @@ html:has(.portfolio-editor-shell), body:has(.portfolio-editor-shell) { width: 10
 .multi-image-mode-column > h4 { color: var(--text-secondary); }
 .multi-image-mode-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
 .multi-image-mode-row h4 { margin: 0; font-size: .85rem; }
-.multi-image-mode-switch { position: relative; display: grid; grid-template-columns: repeat(3, minmax(60px, 1fr)); width: 100%; max-width: 280px; min-height: 38px; border: 1px solid var(--border-subtle); border-radius: 7px; background: var(--bg-surface); padding: 3px; overflow: hidden; }
+.multi-image-mode-switch { position: relative; display: grid; grid-template-columns: repeat(2, minmax(76px, 1fr)); width: 100%; max-width: 220px; min-height: 38px; border: 1px solid var(--border-subtle); border-radius: 7px; background: var(--bg-surface); padding: 3px; overflow: hidden; }
 .multi-image-mode-switch > button { position: relative; z-index: 2; min-width: 0; border: 0; background: transparent; color: var(--text-secondary); padding: .38rem .45rem; font: inherit; font-size: .66rem; font-weight: 700; cursor: pointer; transition: color .18s ease; text-align: center; }
 .multi-image-mode-switch > button:hover, .multi-image-mode-switch > button:focus-visible { color: var(--text-primary); outline: none; }
 .multi-image-mode-switch > button.is-active { color: var(--color-primary-text); }
-.multi-image-mode-switch > span { position: absolute; top: 3px; bottom: 3px; left: 3px; z-index: 1; width: calc((100% - 6px) / 3); border-radius: 5px; background: var(--work-accent, #a30021); box-shadow: 0 3px 9px color-mix(in srgb, var(--work-accent, #a30021) 22%, transparent); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.multi-image-mode-switch > span { position: absolute; top: 3px; bottom: 3px; left: 3px; z-index: 1; width: calc((100% - 6px) / 2); border-radius: 5px; background: var(--work-accent, #a30021); box-shadow: 0 3px 9px color-mix(in srgb, var(--work-accent, #a30021) 22%, transparent); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
 .multi-image-mode-switch[data-active="lightbox"] > span { transform: translateX(100%); }
-.multi-image-mode-switch[data-active="floating"] > span { transform: translateX(200%); }
 .multi-image-settings-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem; }
 .media-choice-label { padding-top: .9rem; color: var(--text-tertiary); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; }
 .portfolio-image-uploader { display: grid; grid-template-columns: 2.25rem minmax(0,1fr) auto; align-items: center; gap: .8rem; min-height: 104px; margin-top: .85rem; padding: 1rem; border: 1px dashed color-mix(in srgb, var(--text-secondary) 46%, var(--border-subtle)); border-radius: 8px; background: var(--bg-surface); color: var(--text-primary); transition: border-color .16s ease, background-color .16s ease, opacity .16s ease, transform .16s ease; }
@@ -709,10 +708,9 @@ html:has(.portfolio-editor-shell), body:has(.portfolio-editor-shell) { width: 10
   .portfolio-editor-shell { --editor-gutter: .75rem; }
   .multi-image-display-control { grid-template-columns: 1fr; }
   .multi-image-mode-column { padding: .55rem 0 0; border-top: 1px solid var(--border-subtle); border-left: 0; }
-  .multi-image-mode-switch { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: 1fr; min-height: 36px; }
-  .multi-image-mode-switch > span { top: 3px; right: auto; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); height: auto; }
+  .multi-image-mode-switch { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: 1fr; min-height: 36px; }
+  .multi-image-mode-switch > span { top: 3px; right: auto; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); height: auto; }
   .multi-image-mode-switch[data-active="lightbox"] > span { transform: translateX(100%); }
-  .multi-image-mode-switch[data-active="floating"] > span { transform: translateX(200%); }
   .portfolio-editor-topbar { padding-block: .75rem; }
   .topbar-main-actions { grid-template-columns: minmax(0, 1fr) auto; row-gap: .65rem; }
   .topbar-main-actions .admin-back-button { justify-self: start; }

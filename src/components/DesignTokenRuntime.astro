@@ -201,6 +201,8 @@ const cornerFields = SITE_CORNER_FIELDS.map(({ name, min, max }) => ({ name, min
       }
     };
 
+    window.addEventListener("design-tokens:refresh", refresh);
+
     document.addEventListener("astro:before-swap", (event) => {
       // Astro replaces root attributes, including inline palette tokens. Prepare
       // the incoming root before it is attached: loading cleanup reads layout

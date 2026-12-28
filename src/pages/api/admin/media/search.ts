@@ -2,7 +2,7 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { authorizeAdminRequest, jsonResponse } from '../../../../lib/admin/serverAuth';
 import { assertVisibleLibraryFolder } from '../../../../lib/media/libraryFolders';
-import { readAllLibraryFiles } from '../../../../lib/media/libraryIndex';
+import { readAllLibraryFiles, readExistingR2KeysIfNeeded } from '../../../../lib/media/libraryIndex';
 import { searchR2Folder } from '../../../../lib/media/r2';
 import { loadLibraryCatalogue, mergeLibraryFiles } from '../../../../lib/media/libraryCatalogue';
 
@@ -17,7 +17,8 @@ export const GET: APIRoute = async ({ request }) => {
         const search = await searchR2Folder(url.searchParams.get('folder') || '', term);
         await assertVisibleLibraryFolder(authorization.supabase, search.config.bucket, search.folderPath);
         const catalogue = await loadLibraryCatalogue(authorization.supabase, search.config.bucket, search.files.map((file) => file.objectKey), search.folderPath, true);
-        const merged = mergeLibraryFiles(search.files, catalogue.rows, search.folderPath, search.config, term);
+        const existingKeys = await readExistingR2KeysIfNeeded(new Set(search.files.map((file) => file.objectKey)), catalogue.rows);
+        const merged = mergeLibraryFiles(search.files, catalogue.rows, search.folderPath, search.config, term, { existingKeys });
         return jsonResponse({ folderPath: search.folderPath, files: merged.files, folderMatches: merged.folderMatches,
             scannedObjects: search.scannedObjects, truncated: search.truncated || catalogue.truncated || merged.truncated });
     } catch (error) {

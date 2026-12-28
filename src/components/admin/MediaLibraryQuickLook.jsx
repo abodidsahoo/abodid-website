@@ -96,7 +96,7 @@ export default function MediaLibraryQuickLook({
                                 <img
                                     key={activeSrc}
                                     src={activeSrc}
-                                    alt={file.altText || file.name || ''}
+                                    alt={file.altText || ''}
                                     decoding="async"
                                     onError={() => setLoadState({ src: primarySrc, stage: stage === 0 && fallbackSrc ? 1 : 2 })}
                                 />

@@ -181,7 +181,7 @@
 .av2-sort-field { position: relative; display: block; }
 .av2-sort select { appearance: none; width: 210px; min-height: 46px; padding: 12px 44px 12px 15px; font: inherit; font-size: 12px; border: 1px solid var(--av2-color-border); border-radius: 10px; color: var(--av2-color-text); background: var(--av2-color-surface); cursor: pointer; }
 .av2-sort-field > svg { position: absolute; inset-inline-end: 15px; top: 15px; pointer-events: none; }
-.av2-sort select:focus-visible { outline: 2px solid var(--av2-color-focus); outline-offset: 3px; }
+.av2-sort select:focus-visible { outline: none; border-color: var(--admin-field-focus-border, var(--av2-color-border)); }
 @supports (appearance: base-select) {
     .av2-sort select, .av2-sort select::picker(select) { appearance: base-select; }
     .av2-sort select { padding: 12px 15px; }

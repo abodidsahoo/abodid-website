@@ -81,7 +81,8 @@ export const GET: APIRoute = async ({ request, url }) => {
                 thumbnailUrl: variant800?.public_url || variant1600?.public_url || asset.public_url,
                 width: variant1600?.actual_width || asset.width,
                 height: variant1600?.actual_height || asset.height,
-                altText: asset.alt_text || asset.caption || asset.original_filename,
+                altText: asset.alt_text || '',
+                altTextMissing: !String(asset.alt_text || '').trim(),
                 isPhotography: photographyScore(asset) > 0,
                 catalogued: true,
                 variants: Object.fromEntries(variants.map((variant: any) => [variant.variant_key, {

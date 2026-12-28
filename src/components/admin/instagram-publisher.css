@@ -31,7 +31,7 @@
 .ig-photo-remove { right: .42rem; }
 .ig-field textarea, .ig-date-row input { width: 100%; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-color); color: var(--text-primary); }
 .ig-field textarea { resize: vertical; min-height: 86px; padding: .8rem .9rem; font: inherit; font-size: .86rem; line-height: 1.55; }
-.ig-field textarea:focus, .ig-date-row input:focus { border-color: var(--admin-cobalt); outline: 2px solid color-mix(in srgb, var(--admin-cobalt) 18%, transparent); }
+.ig-field textarea:focus, .ig-date-row input:focus { border-color: var(--admin-field-focus-border); outline: none; box-shadow: none; }
 .ig-inline-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 .ig-inline-actions button, .ig-text-button { padding: 0; border: 0; background: transparent; color: var(--admin-cobalt); font: inherit; font-size: .69rem; font-weight: 700; cursor: pointer; }
 .ig-inline-actions button:disabled { color: var(--text-tertiary); cursor: not-allowed; }

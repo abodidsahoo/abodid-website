@@ -308,8 +308,8 @@
 .seo-page-row {
   align-items: center;
   background: transparent;
-  border: 0;
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: var(--text-primary);
   cursor: pointer;
   display: flex;
@@ -318,20 +318,8 @@
   padding: 0.72rem 1rem 0.72rem 1.05rem;
   position: relative;
   text-align: left;
-  transition: background-color 130ms ease;
+  transition: background-color 130ms ease, border-color 130ms ease;
   width: 100%;
-}
-
-.seo-page-row::before {
-  background: var(--text-primary);
-  bottom: 0.55rem;
-  content: "";
-  left: 0;
-  opacity: 0;
-  position: absolute;
-  top: 0.55rem;
-  transition: opacity 130ms ease;
-  width: 2.5px;
 }
 
 .seo-page-row:hover {
@@ -340,10 +328,8 @@
 
 .seo-page-row.is-selected {
   background: color-mix(in srgb, var(--text-primary) 6%, transparent);
-}
-
-.seo-page-row.is-selected::before {
-  opacity: 1;
+  border-color: var(--border-strong);
+  font-weight: 650;
 }
 
 .seo-page-row:focus-visible {
@@ -874,8 +860,8 @@
 
 .seo-field input:focus,
 .seo-field textarea:focus {
-  border-color: var(--text-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-primary) 12%, transparent);
+  border-color: var(--admin-field-focus-border);
+  box-shadow: none;
 }
 
 .seo-field small {

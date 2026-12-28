@@ -76,5 +76,5 @@ export default function MediaLibraryMenu({ request, items, onClose }) {
                 </button>)}
             </div>
         </div>
-    </>, request.source?.closest('.media-library') || document.body);
+    </>, request.source?.closest('[aria-modal="true"]') || request.source?.closest('.media-library') || document.body);
 }

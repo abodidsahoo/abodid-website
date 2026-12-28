@@ -310,7 +310,7 @@ export default function LoginForm() {
           border-color: var(--text-primary);
           background: var(--bg-color);
           outline: none;
-          box-shadow: 0 0 0 2px rgba(var(--text-primary-rgb), 0.1);
+          box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-primary) 10%, transparent);
         }
 
         .btn-login {

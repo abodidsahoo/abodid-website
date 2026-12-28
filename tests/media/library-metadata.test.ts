@@ -27,7 +27,12 @@ describe('file details and rename', () => {
     });
     it('saves an image description without overwriting the filename or other metadata', async () => {
         expect((await POST(context({ objectKey: 'photos/a.jpg', altText: 'A photo' }))).status).toBe(200);
-        expect(mocks.update).toHaveBeenCalledWith({ alt_text: 'A photo' });
+        expect(mocks.update).toHaveBeenCalledWith({
+            alt_text: 'A photo',
+            alt_text_source: 'manual',
+            alt_text_status: 'idle',
+            alt_text_error: null,
+        });
     });
     it('does not offer an image description for a non-image file', async () => {
         mocks.head.mockResolvedValue({ object: { ContentLength: 8, ContentType: 'application/pdf' } });

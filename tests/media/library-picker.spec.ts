@@ -17,7 +17,7 @@ export default function MediaPickerQA() {
   supabase.auth.getSession = async () => ({ data: { session: { access_token: 'qa-admin', user: { id: 'qa-user' } } }, error: null });
   setReady(true);
  }, []);
- return <>{ready && <PortfolioMediaPicker open={open} multiple allowUncatalogued={new URLSearchParams(location.search).has('stored')} onClose={() => setOpen(false)} onSelect={setSelected} />}<output data-testid="selection">{JSON.stringify(selected)}</output></>;
+ return <>{ready && <PortfolioMediaPicker open={open} mediaTypes={new URLSearchParams(location.search).has('all-types') ? 'all' : 'visual'} multiple allowUncatalogued={new URLSearchParams(location.search).has('stored')} onClose={() => setOpen(false)} onSelect={setSelected} />}<output data-testid="selection">{JSON.stringify(selected)}</output></>;
 }`);
     await writeFile(pageFixture, `---
 import MediaPickerQA from '../components/MediaPickerQA.jsx';
@@ -29,6 +29,8 @@ export const prerender = false;
 });
 test.afterAll(async () => { await Promise.all([unlink(pageFixture), unlink(componentFixture)]); });
 test.beforeEach(async ({ page }) => {
+    // Astro's route watcher may still be registering the temporary QA page.
+    await expect.poll(async () => (await page.request.get('/media-picker-qa')).status(), { timeout: 15000 }).toBe(200);
     await page.route('**/rest/v1/profiles?*', (route) => route.fulfill({ json: { role: 'admin' } }));
     await page.route('https://assets.example.com/**', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" />' }));
 });
@@ -105,4 +107,27 @@ test('reports loading failures and supports retry without closing the picker', a
     await page.getByRole('button', { name: 'Refresh Media Library', exact: true }).click();
     await expect(page.getByText('Catalogue unavailable', { exact: true })).toHaveCount(0);
     await expect(page.locator('.portfolio-media-picker-grid > button')).toHaveCount(2);
+});
+
+
+test('audio and documents can be reused by ID through the Portfolio media picker', async ({ page }) => {
+    const media = [
+        { id: 'audio-id', objectKey: 'recordings/interview.mp3', name: 'interview.mp3', publicUrl: 'https://assets.example.com/interview.mp3', mimeType: 'audio/mpeg', catalogued: true, processingStatus: 'ready' },
+        { id: 'document-id', objectKey: 'documents/research.pdf', name: 'research.pdf', publicUrl: 'https://assets.example.com/research.pdf', mimeType: 'application/pdf', catalogued: true, processingStatus: 'ready' },
+    ];
+    await page.route('**/api/admin/media**', (route) => {
+        const view = new URL(route.request().url()).searchParams.get('view');
+        return route.fulfill({ json: view === 'tree' ? { nodes: [] } : { files: media, folders: [] } });
+    });
+    await page.goto('/media-picker-qa?all-types');
+    await expect(page.getByRole('heading', { name: 'Choose media' })).toBeVisible();
+    const cards = page.locator('.pmp-asset-grid > button');
+    await expect(cards).toHaveCount(2);
+    await cards.nth(0).click();
+    await cards.nth(1).click();
+    await page.getByRole('button', { name: 'Use 2 files', exact: true }).click();
+    const selected = JSON.parse(await page.getByTestId('selection').textContent() || '[]');
+    expect(selected.map((item: any) => item.id)).toEqual(['audio-id', 'document-id']);
+    expect(selected[0].mimeType).toBe('audio/mpeg');
+    expect(selected[1].storagePath).toBe('documents/research.pdf');
 });

@@ -10,6 +10,7 @@ export default function BrandManager() {
     const [brands, setBrands] = useState([]);
     const [selectedBrandId, setSelectedBrandId] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [fetchError, setFetchError] = useState('');
     const [saveStatus, setSaveStatus] = useState('');
     const saveStatusTimerRef = useRef(null);
     const saveQueueRef = useRef(Promise.resolve());
@@ -37,13 +38,18 @@ export default function BrandManager() {
 
     const fetchBrands = async () => {
         setLoading(true);
+        setFetchError('');
         const { data, error } = await supabase
             .from('brands')
             .select('*')
             .order('created_at', { ascending: false });
 
-        if (error) console.error('Error fetching brands:', error);
-        else setBrands(data || []);
+        if (error) {
+            console.error('Error fetching brands:', error);
+            setFetchError(error.message || 'Could not load brand logos.');
+        } else {
+            setBrands(data || []);
+        }
         setLoading(false);
     };
 
@@ -187,6 +193,14 @@ export default function BrandManager() {
                 <div className="brand-library">
                     {loading ? (
                         <div className="brand-state" role="status">Loading brand logos…</div>
+                    ) : fetchError ? (
+                        <div className="brand-state" role="alert">
+                            <strong style={{ color: 'var(--color-error)' }}>Could not load brand logos.</strong>
+                            <span>{fetchError}</span>
+                            <button type="button" className="brand-retry-button" onClick={fetchBrands} style={{ marginTop: '0.5rem', padding: '0.45rem 0.9rem', border: '1px solid var(--border-strong)', borderRadius: '6px', background: 'var(--bg-surface)', color: 'var(--text-primary)', cursor: 'pointer' }}>
+                                Retry
+                            </button>
+                        </div>
                     ) : brands.length === 0 ? (
                         <div className="brand-state">
                             <strong>No brand logos yet.</strong>

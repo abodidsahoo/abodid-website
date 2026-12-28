@@ -535,7 +535,9 @@ export default function HomeCardsManager() {
 
     // ── Image uploader callback ─────────────────────────────────────────────
 
-    const handleMediaUpload = ({ url }) => {
+    const handleMediaUpload = (uploads) => {
+        const first = Array.isArray(uploads) ? uploads[0] : uploads;
+        const url = first?.url;
         if (!url) return;
         if (showUploader === 'image') patch('image_url', url);
         else if (showUploader === 'video') patch('video_url', url);
@@ -843,7 +845,7 @@ export default function HomeCardsManager() {
                                             className="film-btn film-btn-ghost hcm-upload-btn"
                                             onClick={() => setShowUploader(showUploader === 'image' ? null : 'image')}
                                             aria-label="Upload thumbnail image"
-                                            title="Upload from Media Library"
+                                            title="Upload thumbnail image"
                                         >
                                             <ImagePlus size={15} aria-hidden="true" />
                                         </button>
@@ -852,7 +854,8 @@ export default function HomeCardsManager() {
                                         <div className="hcm-uploader-panel">
                                             <ImageUploader
                                                 bucket="misc"
-                                                folder="home-cards"
+                                                path="home-cards"
+                                                accept="image/*"
                                                 onUpload={handleMediaUpload}
                                                 label="Upload thumbnail"
                                             />
@@ -877,7 +880,7 @@ export default function HomeCardsManager() {
                                             className="film-btn film-btn-ghost hcm-upload-btn"
                                             onClick={() => setShowUploader(showUploader === 'video' ? null : 'video')}
                                             aria-label="Upload video file"
-                                            title="Upload from Media Library"
+                                            title="Upload video file"
                                         >
                                             <ImagePlus size={15} aria-hidden="true" />
                                         </button>
@@ -886,7 +889,8 @@ export default function HomeCardsManager() {
                                         <div className="hcm-uploader-panel">
                                             <ImageUploader
                                                 bucket="misc"
-                                                folder="home-cards/video"
+                                                path="home-cards/video"
+                                                accept="video/*"
                                                 onUpload={handleMediaUpload}
                                                 label="Upload video"
                                             />
@@ -1010,8 +1014,9 @@ export default function HomeCardsManager() {
                     font:500 0.82rem/1.4 var(--font-sans);
                 }
                 .film-field input:focus, .film-field textarea:focus {
-                    border-color: var(--border-focus);
-                    box-shadow: 0 0 0 2px color-mix(in srgb,var(--border-focus) 25%,transparent);
+                    outline: none;
+                    border-color: var(--admin-field-focus-border);
+                    box-shadow: none;
                 }
                 .film-field textarea { resize:vertical; }
 
@@ -1032,7 +1037,7 @@ export default function HomeCardsManager() {
                     padding:0.28rem 0.35rem 0.28rem 0.7rem;
                     border: 1px solid var(--border-subtle); border-radius:8px; background: var(--bg-surface);
                 }
-                .film-token-editor:focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 2px color-mix(in srgb,var(--border-focus) 25%,transparent); }
+                .film-token-editor:focus-within { outline: none; border-color: var(--admin-field-focus-border); box-shadow: none; }
                 .film-token-editor > input { padding:0; border: 0; border-radius:0; background: transparent; box-shadow: none !important; outline: none; font:500 0.82rem/1.4 var(--font-sans); color: var(--text-primary); }
                 .film-token-editor > input::placeholder { color: var(--text-tertiary); }
                 .film-token-add { width:2rem; height:2rem; display:grid; place-items:center; padding:0; border: 0; border-radius:6px; background: var(--text-primary); color: var(--bg-color); cursor:pointer; }

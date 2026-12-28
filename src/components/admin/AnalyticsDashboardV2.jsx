@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     ArrowLeft,
     ArrowRight,
@@ -106,10 +106,12 @@ const AnalyticsDashboardV2 = ({ accessToken }) => {
     const [refreshKey, setRefreshKey] = useState(0);
     const [showAllCountries, setShowAllCountries] = useState(false);
     const [showAllLandings, setShowAllLandings] = useState(false);
+    const [leadError, setLeadError] = useState('');
+    const hasDataRef = useRef(false);
 
     const load = useCallback(async (signal) => {
         if (!accessToken) return;
-        data ? setRefreshing(true) : setLoading(true);
+        hasDataRef.current ? setRefreshing(true) : setLoading(true);
         setError('');
         try {
             const timezoneOffset = new Date().getTimezoneOffset();
@@ -122,6 +124,7 @@ const AnalyticsDashboardV2 = ({ accessToken }) => {
             }
             const payload = await response.json();
             if (!response.ok) throw new Error(payload?.error || 'Could not load analytics.');
+            hasDataRef.current = true;
             setData(payload);
         } catch (requestError) {
             if (requestError?.name !== 'AbortError') setError(requestError?.message || 'Could not load analytics.');
@@ -142,23 +145,33 @@ const AnalyticsDashboardV2 = ({ accessToken }) => {
     useEffect(() => {
         setExpandedId('');
         setSessionIndex(0);
+        setLeadError('');
     }, [filter, sort, range]);
 
     const updateLeadQuality = async (submissionId, status) => {
-        const response = await fetch('/api/admin/analytics-v2', {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-            body: JSON.stringify({ submissionId, status }),
-        });
-        if (!response.ok) return;
-        setData((current) => ({
-            ...current,
-            journeys: current.journeys.map((journey) => (
-                journey.conversion?.submissionId === submissionId
-                    ? { ...journey, conversion: { ...journey.conversion, status } }
-                    : journey
-            )),
-        }));
+        setLeadError('');
+        try {
+            const response = await fetch('/api/admin/analytics-v2', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+                body: JSON.stringify({ submissionId, status }),
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                setLeadError(payload?.error || 'Could not save lead status. Please try again.');
+                return;
+            }
+            setData((current) => ({
+                ...current,
+                journeys: current.journeys.map((journey) => (
+                    journey.conversion?.submissionId === submissionId
+                        ? { ...journey, conversion: { ...journey.conversion, status } }
+                        : journey
+                )),
+            }));
+        } catch {
+            setLeadError('Network error while saving lead status. Please try again.');
+        }
     };
 
     const ga4 = data?.ga4 || {};
@@ -279,7 +292,7 @@ const AnalyticsDashboardV2 = ({ accessToken }) => {
                                             <h4>How they found you</h4>
                                             <dl>{[['Referrer', attribution.referrerDomain], ['Campaign source', attribution.source], ['Medium', attribution.medium], ['Campaign', attribution.campaign], ['Tagged term', attribution.term], ['Tagged content', attribution.content]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Not recorded'}</dd></div>)}</dl>
                                             <p className="av2-explainer">External page URLs, earlier browsing history, and unprovided search terms cannot be reconstructed from a referring domain.</p>
-                                            {journey.conversion && <div className="av2-conversion"><span><Check size={14} /> Reached out</span><strong>{journey.conversion.label}</strong>{journey.conversion.submissionId && <div className="av2-quality-actions" aria-label="Lead quality">{[['qualified', 'Qualified'], ['won', 'Won'], ['unqualified', 'Not a fit'], ['spam', 'Spam']].map(([status, label]) => <button key={status} type="button" className={journey.conversion.status === status ? 'is-active' : ''} onClick={() => updateLeadQuality(journey.conversion.submissionId, status)}>{label}</button>)}</div>}</div>}
+                                            {journey.conversion && <div className="av2-conversion"><span><Check size={14} /> Reached out</span><strong>{journey.conversion.label}</strong>{journey.conversion.submissionId && <div className="av2-quality-actions" aria-label="Lead quality">{[['qualified', 'Qualified'], ['won', 'Won'], ['unqualified', 'Not a fit'], ['spam', 'Spam']].map(([status, label]) => <button key={status} type="button" className={journey.conversion.status === status ? 'is-active' : ''} aria-pressed={journey.conversion.status === status} onClick={() => updateLeadQuality(journey.conversion.submissionId, status)}>{label}</button>)}</div>}{leadError && <p role="alert" style={{ margin: '0.5rem 0 0', fontSize: '0.78rem', color: 'var(--color-error)' }}>{leadError}</p>}</div>}
                                         </aside>
                                     </div>}
                                 </article>

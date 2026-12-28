@@ -13,8 +13,9 @@
   --admin-warning: var(--color-additional-1);
   --admin-on-accent: var(--color-primary-text);
   --admin-on-accent-muted: var(--ui-on-primary-muted);
-  --admin-field-focus-border: color-mix(in srgb, var(--text-primary) 52%, var(--border-strong));
-  --admin-field-focus-ring: 0 0 0 1px color-mix(in srgb, var(--text-primary) 16%, transparent);
+  /* Admin-only form field focus: darken the border edge, no colored outline or halo. */
+  --admin-field-focus-border: color-mix(in srgb, var(--text-primary) 42%, var(--border-subtle));
+  --admin-field-focus-ring: none;
   --bg-card: var(--bg-surface);
   --bg-hover: var(--bg-surface-hover);
   --bg-surface-elevated: var(--bg-surface);
@@ -78,8 +79,9 @@
   outline-offset: 2px;
 }
 
-.admin-document :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):focus-visible {
+.admin-document :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):is(:focus, :focus-visible) {
   outline: none;
+  box-shadow: none;
   border-color: var(--admin-field-focus-border);
 }
 

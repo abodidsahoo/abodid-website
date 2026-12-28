@@ -94,4 +94,10 @@ describe('library listings and search after moving', () => {
         const source = { ...existing, object_key: 'drafts/talk.pdf', folder_path: 'drafts', library_folder_path: 'documents/presentations' };
         expect(mergeLibraryFiles([{ objectKey: source.object_key }], [source], '', config, 'drafts').files).toHaveLength(0);
     });
+    it('excludes trashed files and relocated rows missing from the verified R2 snapshot', () => {
+        const trashed = { ...existing, deleted_at: '2026-12-27T00:00:00Z' };
+        expect(mergeLibraryFiles(physical, [trashed], 'documents', config).files).toHaveLength(0);
+        expect(mergeLibraryFiles([], [moved], 'documents/presentations', config, '', { existingKeys: new Set() }).files).toHaveLength(0);
+        expect(mergeLibraryFiles([], [moved], 'documents/presentations', config, '', { existingKeys: new Set([moved.object_key]) }).files).toHaveLength(1);
+    });
 });

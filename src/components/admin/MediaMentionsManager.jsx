@@ -39,6 +39,7 @@ import {
   validateMediaMention,
 } from "../../lib/mediaMentions";
 import AdminPageHeader from "./AdminPageHeader";
+import ContextualAltControl from "./ContextualAltControl";
 import PortfolioMediaPicker from "../portfolio/admin/PortfolioMediaPicker";
 import "./media-mentions-manager.css";
 import "../../styles/portfolio-admin.css";
@@ -349,7 +350,7 @@ export default function MediaMentionsManager() {
     setForm((current) => ({
       ...current,
       image_url: url,
-      image_alt: current.image_alt || image.alt || image.originalFilename || "",
+      image_alt: current.image_alt || image.alt || "",
     }));
     setDirty(true);
     setNotice("Thumbnail selected from the Media Library.");
@@ -375,7 +376,7 @@ export default function MediaMentionsManager() {
       setForm((current) => ({
         ...current,
         image_url: media.url,
-        image_alt: current.image_alt || current.title || file.name,
+        image_alt: current.image_alt || media.alt || "",
       }));
       setDirty(true);
       setNotice("Thumbnail uploaded to the Media Library.");
@@ -468,7 +469,17 @@ export default function MediaMentionsManager() {
                 </button>
                 <input ref={fileInputRef} hidden type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={uploadImage} />
                 <label><span>Image URL</span><input type="url" value={form.image_url} placeholder="https://…" onChange={(event) => setField("image_url", event.target.value)} /></label>
-                <label><span>Alt text</span><input value={form.image_alt} placeholder="Describe the thumbnail" onChange={(event) => setField("image_alt", event.target.value)} /></label>
+                <ContextualAltControl
+                  placementKey={form.id ? `press:${form.id}:thumbnail` : ""}
+                  area="press"
+                  entityId={form.id || ""}
+                  slot="thumbnail"
+                  imageUrl={form.image_url}
+                  value={form.image_alt}
+                  context={{ title: form.title, editorialContext: form.publication }}
+                  label="Alt text"
+                  onChange={({ alt }) => setField("image_alt", alt)}
+                />
                 {form.image_url && <button type="button" className="remove-thumbnail" onClick={() => setField("image_url", "")}>Remove thumbnail</button>}
               </div>
             </div>

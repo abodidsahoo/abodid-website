@@ -1,11 +1,12 @@
+import { mediaKind } from "../../lib/media/uploadPolicy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isExternalPortfolioHref, isVideoMediaUrl, normalizePortfolioHref, serializeFilters } from "../../lib/portfolio/schema";
+import { isExternalPortfolioHref, isVideoMediaUrl, normalizeCaseStudyConfig, normalizePortfolioHref, serializeFilters } from "../../lib/portfolio/schema";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../../lib/imageOptimization.js";
-import { computeFloatingLayout, getFloatingImageSizePreset, getFloatingStageSize, hashString } from "../../lib/moodboardLayout.js";
 import UiIcon from "../ui/UiIcon.jsx";
 import { resolveArrowIconName } from "../ui/icons.js";
 import "../../styles/portfolio.css";
 import "../../styles/portfolio-pop-editorial.css";
+import "../../styles/portfolio-split-editorial.css";
 
 function safeHref(value) {
   return normalizePortfolioHref(value);
@@ -40,98 +41,6 @@ function ResponsiveMediaImage({ media, src = media?.url, widths = [480, 800, 120
       sizes={sizes}
     />
   );
-}
-
-function PortfolioFloatingGallery({ mediaList, blockId, spacing = "default", imageSize = "medium" }) {
-  const stageRef = useRef(null);
-  const [stageSize, setStageSize] = useState({ width: 960, height: 900, viewportHeight: 900 });
-  const [imageRatios, setImageRatios] = useState({});
-  const spacingMultiplier = spacing === "compact" ? .76 : spacing === "spacious" ? 1.24 : 1;
-  const { sizeMultiplier, minScale } = getFloatingImageSizePreset(imageSize);
-
-  const items = useMemo(() => mediaList.map((media, index) => {
-    const sourceId = String(media.id || media.storagePath || media.url || `image-${index + 1}`);
-    const id = `${sourceId}:${index}`;
-    const variantWithDimensions = Object.values(media.variants || {}).find((variant) => Number(variant?.width) > 0 && Number(variant?.height) > 0);
-    const metadataRatio = Number(media.aspectRatio)
-      || Number(media.aspect_ratio)
-      || (Number(media.width) > 0 && Number(media.height) > 0 ? Number(media.width) / Number(media.height) : 0)
-      || (variantWithDimensions ? Number(variantWithDimensions.width) / Number(variantWithDimensions.height) : 0);
-    return {
-      id,
-      media,
-      aspectRatio: metadataRatio > 0 ? metadataRatio : imageRatios[id] || 1,
-    };
-  }), [imageRatios, mediaList]);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || typeof window === "undefined") return undefined;
-    const updateSize = () => setStageSize(getFloatingStageSize({
-      width: stage.clientWidth || 960,
-      viewportHeight: window.innerHeight || 900,
-      itemCount: items.length,
-      sizeMultiplier,
-      spacingMultiplier,
-    }));
-    updateSize();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateSize);
-    observer?.observe(stage);
-    window.addEventListener("resize", updateSize, { passive: true });
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", updateSize);
-    };
-  }, [items.length, sizeMultiplier, spacingMultiplier]);
-
-  const layoutMap = useMemo(() => computeFloatingLayout(
-    items,
-    stageSize.width,
-    stageSize.height,
-    hashString(String(blockId)),
-    sizeMultiplier,
-    spacingMultiplier,
-    minScale,
-  ), [blockId, items, minScale, sizeMultiplier, spacingMultiplier, stageSize.height, stageSize.width]);
-
-  const stageContentBottom = useMemo(() => items.reduce((maxBottom, item) => {
-    const layout = layoutMap.get(item.id);
-    return layout ? Math.max(maxBottom, layout.top + layout.height) : maxBottom;
-  }, 12), [items, layoutMap]);
-
-  const stageRenderHeight = useMemo(() => {
-    const tailBuffer = Math.max(56, Math.min(108, stageSize.width * .05));
-    const viewportFloor = Math.max(420, stageSize.viewportHeight * .72);
-    return Math.max(viewportFloor, stageContentBottom + tailBuffer);
-  }, [stageContentBottom, stageSize.viewportHeight, stageSize.width]);
-
-  const recordImageRatio = (id, event) => {
-    const image = event.currentTarget;
-    if (!image?.naturalWidth || !image?.naturalHeight) return;
-    const ratio = image.naturalWidth / image.naturalHeight;
-    setImageRatios((current) => Math.abs((current[id] || 0) - ratio) < .001 ? current : { ...current, [id]: ratio });
-  };
-
-  if (!mediaList.length) return null;
-  return <div ref={stageRef} className="portfolio-floating-gallery" style={{ minHeight: `${stageRenderHeight}px` }}>
-    {items.map((item) => {
-      const layout = layoutMap.get(item.id);
-      if (!layout) return null;
-      return <div className="portfolio-floating-item" key={item.id} style={{
-        left: `${layout.left}px`,
-        top: `${layout.top}px`,
-        width: `${layout.width}px`,
-        height: `${layout.height}px`,
-        zIndex: layout.zIndex,
-        "--portfolio-float-y": `${(layout.driftY * (layout.breathDirection || 1)).toFixed(2)}px`,
-        "--portfolio-float-scale": layout.breathScale.toFixed(3),
-        "--portfolio-float-duration": `${layout.duration.toFixed(2)}s`,
-        "--portfolio-float-delay": `${layout.motionDelay.toFixed(2)}s`,
-      }}>
-        <div className="portfolio-floating-motion"><ImageFigure media={item.media} fit="contain" onImageLoad={(event) => recordImageRatio(item.id, event)} /></div>
-      </div>;
-    })}
-  </div>;
 }
 
 function PortfolioLightboxCover({ mediaList, onOpen, triggerRef }) {
@@ -405,7 +314,6 @@ function VideoEmbed({ content }) {
         </div>
         {content.caption && (
           <figcaption className="rp-case__showcase-caption">
-            <span className="rp-case__caption-badge" data-pop-surface="yellow">Video</span>
             <span className="rp-case__caption-text">{content.caption}</span>
           </figcaption>
         )}
@@ -415,8 +323,26 @@ function VideoEmbed({ content }) {
   );
 }
 
-function ImageFigure({ media, fit = "cover", onOpen, index, onImageLoad }) {
+function ImageFigure({ media, fit = "cover", onOpen, index, triggerRef, onImageLoad }) {
   if (!media?.url) return null;
+  const kind = mediaKind(media);
+  if (kind === "audio" || kind === "document") {
+    const href = safeHref(media.url);
+    if (!href) return null;
+    const name = media.originalFilename || media.name || "Open document";
+    return (
+      <figure className="portfolio-media-figure">
+        {kind === "audio"
+          ? <audio src={href} controls preload="metadata" aria-label={media.caption || name} />
+          : <a href={href} {...externalLinkProps(href)}>{name}</a>}
+        {(media.caption || media.credit) && (
+          <figcaption className="rp-case__showcase-caption">
+            <span className="rp-case__caption-text">{media.caption}{media.caption && media.credit ? " " : ""}{media.credit}</span>
+          </figcaption>
+        )}
+      </figure>
+    );
+  }
   const style = { objectPosition: `${media.focalX ?? 50}% ${media.focalY ?? 50}%`, objectFit: fit };
   const image = (
     <ResponsiveMediaImage
@@ -434,12 +360,27 @@ function ImageFigure({ media, fit = "cover", onOpen, index, onImageLoad }) {
       style={style}
     />
   );
+  const canOpenLightbox = Boolean(onOpen) && kind !== "video";
   return (
     <figure className="portfolio-media-figure">
       <div className="rp-case__media">
-        {onOpen ? (
-          <button type="button" className="portfolio-media-button" onClick={() => onOpen(index)} aria-label={`Open ${media.alt || "image"} in gallery`}>
+        {canOpenLightbox ? (
+          <button
+            ref={triggerRef}
+            type="button"
+            className="portfolio-media-button"
+            onClick={() => onOpen(index)}
+            aria-label={`View ${media.alt || "image"} in lightbox`}
+          >
             {image}
+            <span className="portfolio-media-zoom" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.2" y2="16.2" />
+                <line x1="11" y1="8" x2="11" y2="14" />
+                <line x1="8" y1="11" x2="14" y2="11" />
+              </svg>
+            </span>
           </button>
         ) : image}
       </div>
@@ -454,21 +395,122 @@ function ImageFigure({ media, fit = "cover", onOpen, index, onImageLoad }) {
   );
 }
 
-function Lightbox({ media, index, onIndex, onClose }) {
+function lightboxFilename(item) {
+  const explicit = item?.originalFilename || item?.filename || item?.name;
+  if (explicit) return String(explicit);
+  const path = String(item?.url || item?.storagePath || "").split(/[?#]/)[0];
+  const base = path.split("/").filter(Boolean).pop() || "";
+  if (!base) return "";
+  try { return decodeURIComponent(base); }
+  catch { return base; }
+}
+
+function Lightbox({ media, index, onIndex, onClose, title = "" }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
-  const startX = useRef(null);
+  const thumbRefs = useRef([]);
+  const dragRef = useRef(null);
+  const didPanRef = useRef(false);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(false);
 
+  const hasSiblings = media.length > 1;
+  const current = media[index] || {};
+  const filename = useMemo(() => lightboxFilename(current), [current]);
+
+  const resetZoom = useCallback(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setIsDragging(false);
+    dragRef.current = null;
+  }, []);
+
+  const toggleZoom = useCallback(() => {
+    setZoom((prev) => {
+      if (prev > 1) {
+        setPan({ x: 0, y: 0 });
+        return 1;
+      }
+      return 2;
+    });
+  }, []);
+
+  const goNext = useCallback(() => {
+    if (!hasSiblings) return;
+    onIndex((index + 1) % media.length);
+  }, [hasSiblings, index, media.length, onIndex]);
+
+  const goPrev = useCallback(() => {
+    if (!hasSiblings) return;
+    onIndex((index - 1 + media.length) % media.length);
+  }, [hasSiblings, index, media.length, onIndex]);
+
+  const handleClose = useCallback(() => {
+    if (typeof document !== "undefined" && document.fullscreenElement === dialogRef.current) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    onClose();
+  }, [onClose]);
+
+  const toggleFullscreen = useCallback(() => {
+    const node = dialogRef.current;
+    if (!node || typeof document === "undefined") return;
+    if (document.fullscreenElement === node) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      node.requestFullscreen?.().catch(() => {});
+    }
+  }, []);
+
+  // Reset zoom/pan whenever the active image changes and keep active thumbnail visible.
+  useEffect(() => {
+    resetZoom();
+    thumbRefs.current[index]?.scrollIntoView?.({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [index, resetZoom]);
+
+  // Track browser fullscreen capability and state.
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    setCanFullscreen(Boolean(document.fullscreenEnabled && dialogRef.current?.requestFullscreen));
+    const onFullscreenChange = () => setIsFullscreen(document.fullscreenElement === dialogRef.current);
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  // Lock page scroll and focus the close button when opening.
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  // Keyboard shortcuts and focus trap.
+  useEffect(() => {
     const onKey = (event) => {
-      if (event.key === "Escape") onClose();
-      if (event.key === "ArrowRight") onIndex((index + 1) % media.length);
-      if (event.key === "ArrowLeft") onIndex((index - 1 + media.length) % media.length);
-      if (event.key === "Tab") {
-        const focusable = [...dialogRef.current.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])")];
+      if (event.key === "Escape") {
+        if (showInfo) { setShowInfo(false); return; }
+        if (zoom > 1) { resetZoom(); return; }
+        handleClose();
+        return;
+      }
+      if (event.key === "ArrowRight") { goNext(); return; }
+      if (event.key === "ArrowLeft") { goPrev(); return; }
+      if (event.key === "+" || event.key === "=") { setZoom(2); return; }
+      if (event.key === "-" || event.key === "0") { resetZoom(); return; }
+      if (event.key.toLowerCase() === "i" && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        setShowInfo((open) => !open);
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusable = [...dialogRef.current.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])")]
+          .filter((el) => !el.disabled && el.offsetParent !== null);
         if (!focusable.length) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -477,69 +519,270 @@ function Lightbox({ media, index, onIndex, onClose }) {
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [index, media.length, onClose, onIndex]);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [goNext, goPrev, handleClose, resetZoom, showInfo, zoom]);
 
-  const current = media[index];
-  const hasSiblings = media.length > 1;
+  const handlePointerDown = (event) => {
+    if (event.button !== 0 || event.target.closest("button, a, .lightbox-info-panel")) return;
+    didPanRef.current = false;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: pan.x,
+      originY: pan.y,
+    };
+    if (zoom > 1) {
+      setIsDragging(true);
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    }
+  };
+
+  const handlePointerMove = (event) => {
+    const state = dragRef.current;
+    if (!state || zoom <= 1) return;
+    const dx = event.clientX - state.startX;
+    const dy = event.clientY - state.startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) didPanRef.current = true;
+    const maxOffsetX = Math.max(240, window.innerWidth * 0.45);
+    const maxOffsetY = Math.max(180, window.innerHeight * 0.4);
+    setPan({
+      x: Math.max(-maxOffsetX, Math.min(maxOffsetX, state.originX + dx)),
+      y: Math.max(-maxOffsetY, Math.min(maxOffsetY, state.originY + dy)),
+    });
+  };
+
+  const handlePointerUp = (event) => {
+    const state = dragRef.current;
+    if (!state) return;
+    if (zoom > 1) {
+      setIsDragging(false);
+      event.currentTarget.releasePointerCapture?.(state.pointerId);
+    } else if (hasSiblings) {
+      const dx = event.clientX - state.startX;
+      const dy = event.clientY - state.startY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) goNext();
+        else goPrev();
+      }
+    }
+    dragRef.current = null;
+  };
+
+  const handleBackdropClick = (event) => {
+    if (didPanRef.current) { didPanRef.current = false; return; }
+    if (zoom > 1) return;
+    if (event.target === event.currentTarget) handleClose();
+  };
+
+  const captionText = current.caption || current.alt || "";
+  const hasDetails = Boolean(current.caption || current.alt || current.credit || (current.width && current.height) || filename);
+
   return (
     <div
-      className="portfolio-lightbox"
+      className={`portfolio-lightbox${isFullscreen ? " is-fullscreen" : ""}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Image gallery"
+      aria-label={title ? `${title} image gallery` : "Image gallery"}
       ref={dialogRef}
-      onClick={(e) => { if (e.target === e.currentTarget || e.target.closest(".lightbox-backdrop")) onClose(); }}
-      onPointerDown={(event) => { startX.current = event.clientX; }}
-      onPointerUp={(event) => {
-        if (startX.current == null) return;
-        const distance = event.clientX - startX.current;
-        if (Math.abs(distance) > 50) onIndex(distance < 0 ? (index + 1) % media.length : (index - 1 + media.length) % media.length);
-        startX.current = null;
-      }}
     >
-      <div className="lightbox-wrapper">
-        <div className="lightbox-topbar">
-          <span className="lightbox-counter">{index + 1} / {media.length}</span>
-          <button ref={closeRef} type="button" className="lightbox-close" onClick={onClose} aria-label="Close image gallery">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
-          </button>
+      <header className="lightbox-topbar">
+        <div className="lightbox-heading">
+          {title && <span className="lightbox-title">{title}</span>}
+          <span className="lightbox-counter" aria-live="polite">{index + 1} / {media.length}</span>
         </div>
-        <div className="lightbox-stage">
-          {hasSiblings && (
-            <button type="button" className="lightbox-nav lightbox-prev" onClick={() => onIndex((index - 1 + media.length) % media.length)} aria-label="Previous image">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
+        <div className="lightbox-actions">
+          <button
+            type="button"
+            className={`lightbox-icon-btn${zoom > 1 ? " is-active" : ""}`}
+            onClick={toggleZoom}
+            aria-pressed={zoom > 1}
+            aria-label={zoom > 1 ? "Zoom out" : "Zoom in"}
+            title={zoom > 1 ? "Zoom out (−)" : "Zoom in (+)"}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="20" y1="20" x2="16.2" y2="16.2" />
+              <line x1="8" y1="11" x2="14" y2="11" />
+              {zoom <= 1 && <line x1="11" y1="8" x2="11" y2="14" />}
+            </svg>
+          </button>
+          <button
+            type="button"
+            className={`lightbox-icon-btn${showInfo ? " is-active" : ""}`}
+            onClick={() => setShowInfo((open) => !open)}
+            aria-pressed={showInfo}
+            aria-expanded={showInfo}
+            aria-label={showInfo ? "Hide image details" : "Show image details"}
+            title="Image details (i)"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8.2" x2="12.01" y2="8.2" />
+            </svg>
+          </button>
+          {canFullscreen && (
+            <button
+              type="button"
+              className={`lightbox-icon-btn${isFullscreen ? " is-active" : ""}`}
+              onClick={toggleFullscreen}
+              aria-pressed={isFullscreen}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            >
+              {isFullscreen ? (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="4 14 10 14 10 20" />
+                  <polyline points="20 10 14 10 14 4" />
+                  <line x1="14" y1="10" x2="21" y2="3" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9" />
+                  <polyline points="9 21 3 21 3 15" />
+                  <line x1="21" y1="3" x2="14" y2="10" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
+                </svg>
+              )}
             </button>
           )}
-          <figure className="lightbox-figure">
+          <button
+            ref={closeRef}
+            type="button"
+            className="lightbox-icon-btn lightbox-close"
+            onClick={handleClose}
+            aria-label="Close image gallery"
+            title="Close (Esc)"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      {showInfo && (
+        <aside className="lightbox-info-panel" aria-label="Image details">
+          <div className="lightbox-info-header">
+            <strong>Image details</strong>
+            <span>{index + 1} of {media.length}</span>
+          </div>
+          {hasDetails ? (
+            <dl className="lightbox-info-list">
+              {current.caption && <div><dt>Caption</dt><dd>{current.caption}</dd></div>}
+              {current.alt && current.alt !== current.caption && <div><dt>Alt text</dt><dd>{current.alt}</dd></div>}
+              {current.credit && <div><dt>Credit</dt><dd>{current.credit}</dd></div>}
+              {current.width && current.height && <div><dt>Dimensions</dt><dd>{current.width} × {current.height} px</dd></div>}
+              {filename && <div><dt>File</dt><dd>{filename}</dd></div>}
+            </dl>
+          ) : (
+            <p className="lightbox-info-empty">No additional metadata for this image.</p>
+          )}
+        </aside>
+      )}
+
+      <div
+        className="lightbox-stage"
+        onClick={handleBackdropClick}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      >
+        {hasSiblings && (
+          <button
+            type="button"
+            className="lightbox-nav lightbox-prev"
+            onClick={(event) => { event.stopPropagation(); goPrev(); }}
+            aria-label="Previous image"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+        )}
+        <figure className="lightbox-figure" onClick={handleBackdropClick}>
+          <div
+            className={`lightbox-media-frame${zoom > 1 ? " is-zoomed" : ""}${isDragging ? " is-dragging" : ""}`}
+            onClick={handleBackdropClick}
+          >
             <ResponsiveMediaImage
               media={current}
               src={current.url}
               widths={[800, 1200, 1600, 2000]}
-              quality={84}
+              quality={86}
               sizes="100vw"
               alt={current.decorative ? "" : current.alt || ""}
               decoding="async"
+              draggable={false}
+              onDoubleClick={(event) => { event.stopPropagation(); toggleZoom(); }}
+              style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}
             />
-            {(current.caption || current.alt) && (
-              <figcaption>{current.caption || current.alt}</figcaption>
-            )}
-          </figure>
-          {hasSiblings && (
-            <button type="button" className="lightbox-nav lightbox-next" onClick={() => onIndex((index + 1) % media.length)} aria-label="Next image">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6" /></svg>
-            </button>
+          </div>
+          {(captionText || current.credit) && (
+            <figcaption className="lightbox-caption">
+              {captionText}
+              {current.credit && (
+                <span className="lightbox-credit">
+                  {captionText ? " · " : ""}Credit: {current.credit}
+                </span>
+              )}
+            </figcaption>
           )}
-        </div>
+        </figure>
+        {hasSiblings && (
+          <button
+            type="button"
+            className="lightbox-nav lightbox-next"
+            onClick={(event) => { event.stopPropagation(); goNext(); }}
+            aria-label="Next image"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        )}
       </div>
+
+      {hasSiblings && (
+        <nav className="lightbox-thumbbar" aria-label="Gallery thumbnails">
+          <div className="lightbox-thumbs">
+            {media.map((item, thumbIndex) => {
+              const isActive = thumbIndex === index;
+              return (
+                <button
+                  key={item.id || item.url || thumbIndex}
+                  ref={(node) => { thumbRefs.current[thumbIndex] = node; }}
+                  type="button"
+                  className={`lightbox-thumb${isActive ? " is-active" : ""}`}
+                  aria-current={isActive ? "true" : undefined}
+                  aria-label={`View image ${thumbIndex + 1} of ${media.length}`}
+                  onClick={() => onIndex(thumbIndex)}
+                >
+                  <ResponsiveMediaImage
+                    media={item}
+                    src={item.url}
+                    widths={[160, 240, 320]}
+                    quality={72}
+                    sizes="96px"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }
 
-function Block({ block }) {
+function Block({ block, projectTitle = "" }) {
   if (!block || block.visible === false) return null;
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const triggerRefs = useRef([]);
@@ -690,8 +933,8 @@ function Block({ block }) {
       const title = String(content.title || content.heading || "").trim();
       if (!text && !title) return null;
       body = (
-        <aside className="portfolio-highlight" data-pop-surface="cream">
-          {title && <h3 className="portfolio-highlight__title">{title}</h3>}
+        <aside className="portfolio-highlight">
+          {title && <span className="portfolio-section-kicker portfolio-highlight__kicker">{title}</span>}
           {text && <p className="portfolio-highlight__text">{inlineMarkup(text)}</p>}
         </aside>
       );
@@ -700,47 +943,98 @@ function Block({ block }) {
     case "testimonial": {
       const quote = String(content.quote || content.text || "").trim();
       if (!quote) return null;
-      body = <blockquote className="portfolio-testimonial"><p>{quote}</p><cite>{content.name}{content.role ? `, ${content.role}` : ""}</cite></blockquote>;
+      const heading = String(content.heading || "").trim() || "Testimonial";
+      const linkHref = safeHref(content.link);
+      body = (
+        <div className="portfolio-contextual-block">
+          <span className="portfolio-section-kicker portfolio-meta-kicker">{heading}</span>
+          <blockquote className="portfolio-testimonial">
+            <p>{quote}</p>
+            {(content.name || content.role) && (
+              <cite>
+                {linkHref && content.name
+                  ? <a href={linkHref} {...externalLinkProps(linkHref)}>{content.name}</a>
+                  : content.name}
+                {content.name && content.role ? `, ${content.role}` : content.role}
+              </cite>
+            )}
+          </blockquote>
+        </div>
+      );
       break;
     }
     case "outcome": {
       const text = String(content.text || "").trim();
-      const heading = String(content.heading || "").trim();
-      if (!text && !heading) return null;
-      body = <div className="portfolio-outcome-block">{heading && <h2>{heading}</h2>}{text && <div className="portfolio-rich-text"><RichText text={text} /></div>}</div>;
+      const heading = String(content.heading || "").trim() || "Outcome";
+      if (!text && !String(content.heading || "").trim()) return null;
+      body = (
+        <div className="portfolio-outcome-block">
+          <span className="portfolio-section-kicker portfolio-meta-kicker">{heading}</span>
+          {text && <div className="portfolio-rich-text"><RichText text={text} /></div>}
+        </div>
+      );
       break;
     }
     case "collaborator": {
       const name = String(content.name || "").trim();
       if (!name) return null;
-      const href = safeHref(content.url);
-      body = <div className="portfolio-profile-block"><div>{href ? <a href={href} target="_blank" rel="noopener noreferrer">{name}</a> : <span>{name}</span>}{content.role && <small>{content.role}</small>}</div></div>;
+      const heading = String(content.heading || "").trim() || "Collaborator";
+      body = (
+        <MetaBlockGroup
+          blockType="collaborator"
+          heading={heading}
+          blocks={[block]}
+        />
+      );
       break;
     }
     case "organisation": {
       const name = String(content.name || "").trim();
       if (!name) return null;
-      const href = safeHref(content.url);
-      body = <div className="portfolio-profile-block"><div>{href ? <a href={href} target="_blank" rel="noopener noreferrer">{name}</a> : <span>{name}</span>}{content.location && <small>{content.location}</small>}</div></div>;
+      const heading = String(content.heading || "").trim() || "Organisation";
+      body = (
+        <MetaBlockGroup
+          blockType="organisation"
+          heading={heading}
+          blocks={[block]}
+        />
+      );
       break;
     }
     case "single_image": {
       if (mediaList.length === 0) return null;
-      body = <ImageFigure media={mediaList[0]} fit={settings.mediaFit} />;
+      body = (
+        <ImageFigure
+          media={mediaList[0]}
+          fit={settings.mediaFit}
+          onOpen={openLightbox}
+          index={0}
+          triggerRef={(node) => { triggerRefs.current[0] = node; }}
+        />
+      );
       break;
     }
     case "image_gallery":
     case "image_grid": {
       if (mediaList.length === 0) return null;
-      const displayMode = settings.displayMode || (block.blockType === "image_gallery" || settings.lightbox === true ? "lightbox" : "grid");
-      if (displayMode === "floating") {
-        body = <PortfolioFloatingGallery mediaList={mediaList} blockId={block.id || "multi-image"} spacing={spacing} imageSize={settings.imageSize || "medium"} />;
-      } else if (displayMode === "lightbox") {
+      const rawMode = settings.displayMode || (block.blockType === "image_gallery" || settings.lightbox === true ? "lightbox" : "grid");
+      const displayMode = rawMode === "lightbox" ? "lightbox" : "grid";
+      if (displayMode === "lightbox") {
         body = <PortfolioLightboxCover mediaList={mediaList} onOpen={openLightbox} triggerRef={(node) => { triggerRefs.current[0] = node; }} />;
       } else {
         body = (
           <div className={`portfolio-image-grid columns-${Math.min(3, Math.max(1, Number(settings.columns) || 2))}`}>
-            {mediaList.map((media, index) => <div key={media.id || media.url || index}><ImageFigure media={media} fit={settings.mediaFit} /></div>)}
+            {mediaList.map((media, index) => (
+              <div key={media.id || media.url || index}>
+                <ImageFigure
+                  media={media}
+                  fit={settings.mediaFit}
+                  onOpen={openLightbox}
+                  index={index}
+                  triggerRef={(node) => { triggerRefs.current[index] = node; }}
+                />
+              </div>
+            ))}
           </div>
         );
       }
@@ -765,7 +1059,14 @@ function Block({ block }) {
     case "external_link": {
       const href = safeHref(content.url);
       if (!href) return null;
-      body = <div className="portfolio-external-link-block"><ExternalProjectLink href={href} label={content.label || content.text} /></div>;
+      const heading = String(content.heading || "").trim() || "External link";
+      body = (
+        <MetaBlockGroup
+          blockType="external_link"
+          heading={heading}
+          blocks={[block]}
+        />
+      );
       break;
     }
     case "link": {
@@ -790,12 +1091,25 @@ function Block({ block }) {
   return (
     <section className={className}>
       {body}
-      {lightboxIndex !== null && mediaList.length > 0 && <Lightbox media={mediaList} index={lightboxIndex} onIndex={setLightboxIndex} onClose={closeLightbox} />}
+      {lightboxIndex !== null && mediaList.length > 0 && (
+        <Lightbox
+          media={mediaList}
+          index={lightboxIndex}
+          onIndex={setLightboxIndex}
+          onClose={closeLightbox}
+          title={projectTitle}
+        />
+      )}
     </section>
   );
 }
 
 function getExperimentUrl(p) {
+  const authoredLink = (p.blocks || []).find((block) =>
+    block.visible !== false && ["external_link", "link"].includes(block.blockType) &&
+    safeHref(block.content?.url || block.content?.href)
+  );
+  if (authoredLink) return safeHref(authoredLink.content.url || authoredLink.content.href);
   if (p.experimentUrl) return p.experimentUrl;
   if (p.experiment_url) return p.experiment_url;
   const slug = String(p.slug || p.id || "").toLowerCase();
@@ -813,15 +1127,146 @@ function getExperimentUrl(p) {
 }
 
 export default function PortfolioProjectRenderer({ project, nextProject }) {
-  return <PopEditorialProject p={project} nextProject={nextProject} />;
+  const visibleBlocks = (project.blocks || []).filter((block) => block.visible !== false);
+  const config = normalizeCaseStudyConfig(project.caseStudyConfig);
+  const normalizedProject = { ...project, blocks: visibleBlocks, caseStudyConfig: config };
+  if (config.layout === "pop") {
+    return <PopEditorialProject p={normalizedProject} nextProject={nextProject} />;
+  }
+  return <SplitEditorialProject p={normalizedProject} nextProject={nextProject} config={config} />;
+}
+
+const GROUPED_META_TYPES = new Set(["collaborator", "organisation", "external_link"]);
+
+function defaultMetaHeading(blockType, count = 1) {
+  if (blockType === "collaborator") return count > 1 ? "Collaborators" : "Collaborator";
+  if (blockType === "organisation") return count > 1 ? "Organisations" : "Organisation";
+  if (blockType === "external_link") return count > 1 ? "External links" : "External link";
+  return "";
+}
+
+function buildRenderEntries(blocks = []) {
+  const entries = [];
+  for (let i = 0; i < blocks.length; i += 1) {
+    const block = blocks[i];
+    if (!block || block.visible === false) continue;
+    if (!GROUPED_META_TYPES.has(block.blockType)) {
+      entries.push({ kind: "block", key: block.id || `block-${i}`, block });
+      continue;
+    }
+    const content = block.content || {};
+    const hasContent = block.blockType === "external_link"
+      ? Boolean(safeHref(content.url))
+      : Boolean(String(content.name || "").trim());
+    if (!hasContent) continue;
+
+    const customHeading = String(content.heading || "").trim();
+    const prev = entries.at(-1);
+    if (
+      prev &&
+      prev.kind === "meta_group" &&
+      prev.blockType === block.blockType &&
+      prev.customHeading === customHeading
+    ) {
+      prev.blocks.push(block);
+    } else {
+      entries.push({
+        kind: "meta_group",
+        key: `${block.blockType}-${block.id || i}`,
+        blockType: block.blockType,
+        customHeading,
+        blocks: [block],
+      });
+    }
+  }
+  return entries;
+}
+
+function MetaBlockGroup({ blockType, heading, blocks }) {
+  if (blockType === "external_link") {
+    return (
+      <div className="portfolio-meta-group portfolio-meta-group--links">
+        <span className="portfolio-section-kicker portfolio-meta-kicker">{heading}</span>
+        <div className="portfolio-external-links-row">
+          {blocks.map((block, index) => {
+            const content = block.content || {};
+            const href = safeHref(content.url);
+            if (!href) return null;
+            return (
+              <ExternalProjectLink
+                key={block.id || index}
+                href={href}
+                label={content.label || content.text || href}
+              />
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const isOrg = blockType === "organisation";
+  return (
+    <div className={`portfolio-meta-group portfolio-meta-group--${blockType}`}>
+      <span className="portfolio-section-kicker portfolio-meta-kicker">{heading}</span>
+      <ul className="portfolio-profile-list">
+        {blocks.map((block, index) => {
+          const content = block.content || {};
+          const name = String(content.name || "").trim();
+          const detail = String((isOrg ? content.location : content.role) || "").trim();
+          const href = safeHref(content.url);
+          if (!name) return null;
+          const inner = (
+            <>
+              <div className="portfolio-profile-row__copy">
+                <strong className="portfolio-profile-row__name">{name}</strong>
+                {detail && <span className="portfolio-profile-row__detail">{detail}</span>}
+              </div>
+              {href && <UiIcon name={resolveArrowIconName({ href })} className="link-destination-arrow portfolio-profile-row__arrow" />}
+            </>
+          );
+          return (
+            <li className="portfolio-profile-row" key={block.id || index}>
+              {href ? (
+                <a className="portfolio-profile-row__link" href={href} {...externalLinkProps(href)}>
+                  {inner}
+                </a>
+              ) : (
+                <div className="portfolio-profile-row__static">{inner}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
 }
 
 export function ProjectBlocks({ project }) {
+  const entries = buildRenderEntries(project.blocks || []);
   return (
     <div className="portfolio-project-body">
-      {(project.blocks || []).length > 0 && (
+      {entries.length > 0 && (
         <div className="portfolio-blocks">
-          {project.blocks.map(block => <Block block={block} key={block.id} />)}
+          {entries.map((entry) => {
+            if (entry.kind === "meta_group") {
+              const heading = entry.customHeading || defaultMetaHeading(entry.blockType, entry.blocks.length);
+              return (
+                <section
+                  key={entry.key}
+                  className={`portfolio-block portfolio-block-${entry.blockType} portfolio-block-meta-group`}
+                  aria-label={heading}
+                >
+                  <MetaBlockGroup
+                    blockType={entry.blockType}
+                    heading={heading}
+                    blocks={entry.blocks}
+                  />
+                </section>
+              );
+            }
+            return <Block block={entry.block} projectTitle={project.title || ""} key={entry.key} />;
+          })}
         </div>
       )}
     </div>
@@ -859,6 +1304,437 @@ function toTitleCase(str = "") {
   });
 }
 
+function resolveSplitMetaValue(source, p, roles, genres, types, isResearch) {
+  const blocks = p.blocks || [];
+  const orgBlock = blocks.find((b) => b.blockType === "organisation" && b.content?.name?.trim());
+  const orgList = Array.isArray(p.organisations) && p.organisations.length > 0
+    ? p.organisations.map((o) => [o.name, o.location].filter(Boolean).join(", ")).filter(Boolean)
+    : [];
+  const collabNames = [
+    ...(Array.isArray(p.collaborators) ? p.collaborators.map((c) => c.name).filter(Boolean) : []),
+    ...blocks.filter((b) => b.blockType === "collaborator" && b.content?.name?.trim()).map((b) => b.content.name.trim()),
+  ];
+  const uniqueCollabs = [...new Set(collabNames)];
+  const mediaCount = blocks.reduce((total, b) => {
+    const media = b?.content?.media;
+    if (Array.isArray(media)) return total + media.filter((m) => m?.url || m?.src).length;
+    if (media?.url || media?.src) return total + 1;
+    if (b.blockType === "video_embed" && b.content?.url) return total + 1;
+    return total;
+  }, p.coverUrl || p.coverMedia?.url ? 1 : 0);
+  const statusLabel = p.workInProgress ? "In Progress" : p.status === "archived" ? "Archived" : "Published";
+
+  switch (source) {
+    case "role":
+      return roles.length ? roles.map((r) => r.label).join(" & ") : p.role || "";
+    case "institution": {
+      if (orgBlock) {
+        return [orgBlock.content.name.trim(), orgBlock.content.location?.trim()].filter(Boolean).join(", ");
+      }
+      if (orgList.length) return orgList[0];
+      return p.location || "";
+    }
+    case "output": {
+      const labels = [...types, ...genres].map((t) => t.label).filter(Boolean);
+      const unique = [...new Set(labels)];
+      if (unique.length) return unique.slice(0, 2).join(" & ");
+      return p.category || (isResearch ? "Research Case Study" : "");
+    }
+    case "archive": {
+      if (mediaCount > 0) return `${mediaCount} ${mediaCount === 1 ? "Work" : "Works"} · ${statusLabel}`;
+      const year = projectYear(p);
+      return year ? `${year} · ${statusLabel}` : statusLabel;
+    }
+    case "year":
+      return projectYear(p);
+    case "location":
+      return p.location || "";
+    case "duration":
+      return p.duration || "";
+    case "collaborators":
+      return uniqueCollabs.join(", ");
+    case "status":
+      return statusLabel;
+    default:
+      return "";
+  }
+}
+
+function defaultSplitMetaLabel(source) {
+  switch (source) {
+    case "role": return "Role";
+    case "institution": return "Institution";
+    case "output": return "Output";
+    case "archive": return "Archive";
+    case "year": return "Year";
+    case "location": return "Location";
+    case "duration": return "Duration";
+    case "collaborators": return "Collaborators";
+    case "status": return "Status";
+    default: return "";
+  }
+}
+
+function SplitEditorialProject({ p, nextProject, config }) {
+  const roles = p_roles(p);
+  const genres = p_genres(p);
+  const types = p_types(p);
+  const isResearch = Boolean(
+    p.isResearch ||
+    p.backHref?.includes("/research") ||
+    p.backLabel?.toLowerCase().includes("research")
+  );
+  const [isPlayingVideo, setIsPlayingVideo] = useState(false);
+  const [activeSectionId, setActiveSectionId] = useState("");
+
+  const videoCandidate = p.video || p.videoUrl || (typeof p.coverUrl === "string" && (p.coverUrl.includes("youtu") || p.coverUrl.includes("vimeo")) ? p.coverUrl : null);
+  const parsedVideo = useMemo(() => parseVideo(videoCandidate), [videoCandidate]);
+  const rawCoverUrl = p.coverMedia?.url || p.coverUrl || (Array.isArray(p.images) ? p.images[0]?.src : "") || "";
+  const directVideoUrl = p.video || (isVideoMediaUrl(rawCoverUrl) ? rawCoverUrl : null);
+  const isDirectVideoMedia = !parsedVideo && isVideoMediaUrl(directVideoUrl);
+  const coverMediaUrl = parsedVideo
+    ? (rawCoverUrl && !rawCoverUrl.includes("youtube.com/watch") && !rawCoverUrl.includes("youtu.be/") ? rawCoverUrl : parsedVideo.poster)
+    : (rawCoverUrl || p.video || "");
+
+  const limited = Boolean(p.workInProgress && p.limitedPublic);
+  const briefText = limited ? "" : String(p.context || p.premise || "").trim();
+  const contributionText = limited ? "" : String(p.specificContribution || p.contribution || "").trim();
+  // Work case studies author outcomes via the Outcome story block; keep overview outcome only for legacy research pages.
+  const outcomeText = limited || !isResearch ? "" : String(p.outcomeText || p.outcome || "").trim();
+  const outcomeHeading = p.outcomeHeading || "Research Outcome";
+  const hasOverview = config.showOverview && Boolean(briefText || contributionText || outcomeText);
+
+  const experimentUrl = getExperimentUrl(p);
+  const experimentBlock = (p.blocks || []).find((block) =>
+    ["external_link", "link"].includes(block.blockType) &&
+    safeHref(block.content?.url || block.content?.href) === experimentUrl
+  );
+  const experimentLabel = experimentBlock?.content?.label || experimentBlock?.content?.text || p.liveLabel || "Open live project";
+
+  // Build dynamic metadata grid cells from admin config + live project fields
+  const metaItems = useMemo(() => {
+    return (config.metaSlots || [])
+      .filter((slot) => slot.visible !== false)
+      .map((slot) => {
+        const value = slot.source === "custom"
+          ? String(slot.customValue || "").trim()
+          : (String(slot.customValue || "").trim() || resolveSplitMetaValue(slot.source, p, roles, genres, types, isResearch));
+        const label = String(slot.label || "").trim() || defaultSplitMetaLabel(slot.source);
+        return value && label ? { id: slot.id, label, value } : null;
+      })
+      .filter(Boolean);
+  }, [config.metaSlots, genres, isResearch, p, roles, types]);
+
+  // Derive topbar jump links and anchor ids in the exact vertical order they appear on the page
+  const { sectionNav, blockAnchors } = useMemo(() => {
+    const blocks = p.blocks || [];
+    const nav = [];
+    const anchors = {};
+    let hasGallery = false;
+    let hasFilm = Boolean(parsedVideo || isDirectVideoMedia);
+    let hasCredits = false;
+
+    if (hasFilm) nav.push({ id: "se-film", label: "Film" });
+    if (hasOverview) nav.push({ id: "se-brief", label: isResearch ? "Inquiry" : "Brief" });
+
+    blocks.forEach((block, index) => {
+      const key = block.id || `block-${index}`;
+      if (!hasGallery && ["image_grid", "image_gallery", "single_image"].includes(block.blockType)) {
+        anchors[key] = "se-gallery";
+        nav.push({ id: "se-gallery", label: "Gallery" });
+        hasGallery = true;
+      } else if (!hasFilm && block.blockType === "video_embed") {
+        anchors[key] = "se-film";
+        nav.push({ id: "se-film", label: "Film" });
+        hasFilm = true;
+      } else if (!hasCredits && ["collaborator", "organisation", "external_link"].includes(block.blockType)) {
+        anchors[key] = "se-credits";
+        nav.push({ id: "se-credits", label: "Credits" });
+        hasCredits = true;
+      }
+    });
+
+    return { sectionNav: nav, blockAnchors: anchors };
+  }, [hasOverview, isDirectVideoMedia, isResearch, p.blocks, parsedVideo]);
+
+  // Highlight active section in topbar while scrolling
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined" || sectionNav.length < 2) return undefined;
+    const targets = sectionNav.map((item) => document.getElementById(item.id)).filter(Boolean);
+    if (!targets.length) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible?.target?.id) setActiveSectionId(visible.target.id);
+      },
+      { rootMargin: "-25% 0px -60% 0px", threshold: 0.01 },
+    );
+    targets.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [sectionNav]);
+
+  const scrollToTarget = (id) => {
+    const target = document.getElementById(id) || document.getElementById("se-content-start");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const exploreTargetId = hasOverview ? "se-brief" : "se-story";
+  const ctaHref = safeHref(config.topbarCtaHref) || "/contact";
+  const backHref = p.backHref || (isResearch ? "/research" : "/work");
+  const backLabel = String(p.backLabel || (isResearch ? "All Research" : "All Work")).replace(/^←\s*/, "");
+  const entries = buildRenderEntries(p.blocks || []);
+
+  return (
+    <div
+      className="se-shell"
+      data-project-kind={isResearch ? "research" : "work"}
+    >
+      <header className="se-topbar">
+        <a className="se-back" href={backHref}>
+          <UiIcon name="arrow-left" />
+          <span className="ui-text-link__label">{backLabel}</span>
+        </a>
+
+        {config.showSectionNav && sectionNav.length >= 2 ? (
+          <nav aria-label="Case study sections">
+            <ul className="se-section-nav">
+              {sectionNav.map((item, idx) => (
+                <li className="se-section-nav__item" key={item.id}>
+                  {idx > 0 && <span className="se-section-nav__sep" aria-hidden="true">·</span>}
+                  <a
+                    href={`#${item.id}`}
+                    className={`se-section-nav__link${activeSectionId === item.id ? " is-active" : ""}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      scrollToTarget(item.id);
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : <span />}
+
+        {config.showTopbarCta ? (
+          <a className="se-topbar-cta" href={ctaHref} {...externalLinkProps(ctaHref)}>
+            {config.topbarCtaLabel}
+          </a>
+        ) : <span />}
+      </header>
+
+      <main className="se-grid">
+        {/* Sticky Left Column */}
+        <aside className="se-rail" aria-label="Project overview">
+          <div className="se-rail__inner">
+            <h1 className="se-title">{p.title}</h1>
+
+            {config.showSubtitle && (p.oneLineDescription || p.premise || p.intro) && (
+              <p className="se-subtitle">{p.oneLineDescription || p.premise || p.intro}</p>
+            )}
+
+            {config.showMetaGrid && metaItems.length > 0 && (
+              <dl className="se-meta-grid">
+                {metaItems.map((item) => (
+                  <div className="se-meta-cell" key={item.id}>
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            {(config.showExploreLink || (experimentUrl && !experimentBlock)) && (
+              <div className="se-rail__actions">
+                {config.showExploreLink && (hasOverview || entries.length > 0) && (
+                  <button
+                    type="button"
+                    className="se-explore-link"
+                    onClick={() => scrollToTarget(exploreTargetId)}
+                  >
+                    <span>{config.exploreLabel}</span>
+                    <span className="se-explore-arrow" aria-hidden="true">↓</span>
+                  </button>
+                )}
+                {experimentUrl && !experimentBlock && (
+                  <a className="se-rail-experiment" href={experimentUrl} {...externalLinkProps(experimentUrl)}>
+                    <span>{experimentLabel}</span>
+                    <UiIcon name={resolveArrowIconName({ href: experimentUrl })} />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* Right Scrolling Content Stream */}
+        <div className="se-stream">
+          {(parsedVideo || coverMediaUrl) && (
+            <figure
+              className="se-cover"
+              id={parsedVideo || isDirectVideoMedia ? "se-film" : "se-cover"}
+            >
+              <div className="se-cover__frame">
+                {parsedVideo ? (
+                  isPlayingVideo ? (
+                    <iframe
+                      src={`${parsedVideo.embedSrc}${parsedVideo.embedSrc.includes("?") ? "&" : "?"}autoplay=1`}
+                      title={p.title || "Project video"}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      loading="lazy"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      className="se-cover__video-trigger"
+                      onClick={() => setIsPlayingVideo(true)}
+                      aria-label={`Play video: ${p.title}`}
+                    >
+                      <img
+                        src={coverMediaUrl || parsedVideo.poster}
+                        alt={p.coverDecorative ? "" : (p.coverAlt || p.coverMedia?.alt || "")}
+                        loading="eager"
+                        decoding="async"
+                        style={{ objectPosition: `${p.coverFocalX ?? 50}% ${p.coverFocalY ?? 50}%` }}
+                      />
+                      <span className="se-cover__play" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                      </span>
+                    </button>
+                  )
+                ) : isDirectVideoMedia ? (
+                  <video
+                    key={directVideoUrl}
+                    ref={(el) => {
+                      if (el) {
+                        el.muted = true;
+                        el.play().catch(() => {});
+                      }
+                    }}
+                    src={directVideoUrl}
+                    poster={rawCoverUrl && rawCoverUrl !== directVideoUrl ? rawCoverUrl : undefined}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    style={{ objectPosition: `${p.coverFocalX ?? 50}% ${p.coverFocalY ?? 50}%` }}
+                  />
+                ) : (
+                  <ResponsiveMediaImage
+                    media={p.coverMedia}
+                    src={coverMediaUrl}
+                    widths={[640, 960, 1280, 1600]}
+                    quality={80}
+                    sizes="(max-width: 980px) 100vw, 55vw"
+                    alt={p.coverDecorative ? "" : (p.coverAlt || p.coverMedia?.alt || "")}
+                    loading="eager"
+                    decoding="async"
+                    style={{ objectPosition: `${p.coverFocalX ?? 50}% ${p.coverFocalY ?? 50}%` }}
+                  />
+                )}
+              </div>
+              {p.coverAlt && (
+                <figcaption className="se-cover__caption">{p.coverAlt}</figcaption>
+              )}
+            </figure>
+          )}
+
+          <div id="se-content-start" />
+
+          {hasOverview && (
+            <section className="se-overview" id="se-brief" aria-label={isResearch ? "Research Inquiry and Outcome" : "Project Brief, Contribution and Outcome"}>
+              {briefText && (
+                <div className="se-overview__item">
+                  <h2 className="se-overview__kicker">{isResearch ? "The Inquiry" : "Brief"}</h2>
+                  <p className="se-overview__text">{briefText}</p>
+                </div>
+              )}
+              {!isResearch && contributionText && (
+                <div className="se-overview__item">
+                  <h2 className="se-overview__kicker">My Contribution</h2>
+                  <p className="se-overview__text">{contributionText}</p>
+                </div>
+              )}
+              {outcomeText && (
+                <div className="se-overview__item">
+                  <h2 className="se-overview__kicker">{outcomeHeading}</h2>
+                  <p className="se-overview__text">{outcomeText}</p>
+                  {p.outcomeStatus && (
+                    <span className="se-overview__status">
+                      <span className="se-overview__status-dot" aria-hidden="true" />
+                      <span>{p.outcomeStatus}</span>
+                    </span>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+
+          {entries.length > 0 && (
+            <div className="se-blocks" id="se-story">
+              <div className="portfolio-project-body">
+                <div className="portfolio-blocks">
+                  {entries.map((entry) => {
+                    if (entry.kind === "meta_group") {
+                      const heading = entry.customHeading || defaultMetaHeading(entry.blockType, entry.blocks.length);
+                      const firstKey = entry.blocks[0]?.id;
+                      const anchorId = firstKey ? blockAnchors[firstKey] : undefined;
+                      return (
+                        <section
+                          key={entry.key}
+                          id={anchorId}
+                          className={`portfolio-block portfolio-block-${entry.blockType} portfolio-block-meta-group`}
+                          aria-label={heading}
+                        >
+                          <MetaBlockGroup
+                            blockType={entry.blockType}
+                            heading={heading}
+                            blocks={entry.blocks}
+                          />
+                        </section>
+                      );
+                    }
+                    const blockKey = entry.block.id || entry.key;
+                    const anchorId = blockAnchors[blockKey];
+                    if (anchorId) {
+                      return (
+                        <div id={anchorId} key={entry.key}>
+                          <Block block={entry.block} projectTitle={p.title || ""} />
+                        </div>
+                      );
+                    }
+                    return <Block block={entry.block} projectTitle={p.title || ""} key={entry.key} />;
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {nextProject && (
+            <a
+              className="se-next"
+              href={nextProject.href || (isResearch ? `/research/${nextProject.slug || nextProject.id}` : `/work/${nextProject.slug || nextProject.id}`)}
+            >
+              <div className="se-next__copy">
+                <span className="se-next__eyebrow">{isResearch ? "Next Research Project" : "Next Project"}</span>
+                <strong className="se-next__title">{nextProject.title}</strong>
+                {nextProject.category && <span className="se-next__cat">{nextProject.category}</span>}
+              </div>
+              <span className="se-next__btn">
+                <span>{isResearch ? "Next Research" : "Next Project"}</span>
+                <UiIcon name="arrow-right" />
+              </span>
+            </a>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
+
 function PopEditorialProject({ p, nextProject }) {
   const roles = p_roles(p);
   const genres = p_genres(p);
@@ -871,6 +1747,14 @@ function PopEditorialProject({ p, nextProject }) {
   );
 
   const experimentUrl = getExperimentUrl(p);
+  const experimentBlock = (p.blocks || []).find((block) =>
+    ["external_link", "link"].includes(block.blockType) &&
+    safeHref(block.content?.url || block.content?.href) === experimentUrl
+  );
+  const experimentLabel = experimentBlock?.content?.label || experimentBlock?.content?.text || p.liveLabel || "Go to the experiment";
+  const outcomeBlock = (p.blocks || []).find((block) => block.blockType === "outcome");
+  const outcomeNarrative = p.outcomeText || p.outcome || outcomeBlock?.content?.text || "";
+  const outcomeHeading = p.outcomeHeading || outcomeBlock?.content?.heading || "Outcome";
   const accent = p.accent || "yellow";
 
   const roleText = roles.length
@@ -901,20 +1785,6 @@ function PopEditorialProject({ p, nextProject }) {
 
   const galleryImages = useMemo(() => {
     const list = [];
-    (p.blocks || []).forEach((b) => {
-      if (["image_grid", "image_gallery", "single_image"].includes(b.blockType)) {
-        const media = b.content?.media;
-        if (Array.isArray(media)) {
-          media.forEach(m => {
-            const url = m?.url || m?.src;
-            if (url && url !== coverMediaUrl && (!parsedVideo || url !== parsedVideo.poster)) list.push({ url, alt: m.alt || "", caption: m.caption || "" });
-          });
-        } else if (media?.url || media?.src) {
-          const url = media.url || media.src;
-          if (url && url !== coverMediaUrl && (!parsedVideo || url !== parsedVideo.poster)) list.push({ url, alt: media.alt || "", caption: media.caption || "" });
-        }
-      }
-    });
     if (Array.isArray(p.images)) {
       p.images.forEach(img => {
         const url = img?.src || img?.url;
@@ -924,37 +1794,8 @@ function PopEditorialProject({ p, nextProject }) {
     return list;
   }, [p, coverMediaUrl, parsedVideo]);
 
-  const nonImageBlocks = useMemo(() => {
-    return (p.blocks || []).filter((b) => {
-      if (["image_grid", "image_gallery", "single_image", "outcome"].includes(b.blockType)) {
-        return false;
-      }
-      if (b.blockType === "external_link") {
-        const url = b.content?.url || b.content?.href || "";
-        return !experimentUrl || url !== experimentUrl;
-      }
-      const text = (b.content?.text || b.content?.quote || "").trim();
-      if (text && (
-        text === (p.context || "").trim() ||
-        text === (p.oneLineDescription || "").trim() ||
-        text === (p.specificContribution || "").trim() ||
-        text === (p.premise || "").trim() ||
-        text === (p.intro || "").trim() ||
-        text === (p.deeper || "").trim()
-      )) {
-        return false;
-      }
-      return true;
-    });
-  }, [p.blocks, p.context, p.oneLineDescription, p.specificContribution, p.premise, p.intro, p.deeper, experimentUrl]);
-
-  const outcomeBlock = (p.blocks || []).find((b) => b.blockType === "outcome");
   const briefText = p.context || p.premise || p.oneLineDescription || "An interactive study of the details in photographs that move us, stay with us and shape memory.";
   const contributionText = p.specificContribution || p.contribution || p.role || "Contribution details are being documented.";
-
-  const outcomeNarrative = p.outcomeText || p.outcome || outcomeBlock?.content?.text || (isResearch
-    ? ""
-    : "Live interactive system and experimental storytelling canvas.");
 
   // Determine a short distinct status badge — NEVER repeat the whole outcome paragraph!
   const rawStatus = (
@@ -1019,7 +1860,7 @@ function PopEditorialProject({ p, nextProject }) {
               {/* Block 2: Outcome (Blue) */}
               <div className="rp-case__trio-card rp-case__trio-card--blue" data-pop-surface="blue">
                 <div className="rp-case__card-top">
-                  <h2 className="rp-case__card-heading">Outcome</h2>
+                  <h2 className="rp-case__card-heading">{outcomeHeading}</h2>
                   {outcomeNarrative && <p className="rp-case__outcome-narrative-text">{outcomeNarrative}</p>}
                 </div>
                 {(displayStatus || experimentUrl || p.related) && (
@@ -1040,9 +1881,9 @@ function PopEditorialProject({ p, nextProject }) {
                         </span>
                       </div>
                     )}
-                    {experimentUrl && (
+                    {experimentUrl && !experimentBlock && (
                       <a href={experimentUrl} className="rp-case__experiment-btn" data-pop-surface="yellow">
-                        <span>Go to the experiment</span>
+                        <span>{experimentLabel}</span>
                         <UiIcon name={resolveArrowIconName({ href: experimentUrl })} />
                       </a>
                     )}
@@ -1061,7 +1902,7 @@ function PopEditorialProject({ p, nextProject }) {
               {/* Block 1: The Brief (Blue) */}
               <div className="rp-case__trio-card rp-case__trio-card--blue" data-pop-surface="blue">
                 <div className="rp-case__card-top">
-                  <h2 className="rp-case__card-heading">The Brief</h2>
+                  <h2 className="rp-case__card-heading">Brief</h2>
                   <p className="rp-case__card-text">{briefText}</p>
                 </div>
               </div>
@@ -1077,7 +1918,7 @@ function PopEditorialProject({ p, nextProject }) {
               {/* Block 3: Outcome (Blue) */}
               <div className="rp-case__trio-card rp-case__trio-card--blue" data-pop-surface="blue">
                 <div className="rp-case__card-top">
-                  <h2 className="rp-case__card-heading">Outcome</h2>
+                  <h2 className="rp-case__card-heading">{outcomeHeading}</h2>
                   <p className="rp-case__outcome-narrative-text">{outcomeNarrative}</p>
                 </div>
                 {(displayStatus || experimentUrl || p.related) && (
@@ -1094,9 +1935,9 @@ function PopEditorialProject({ p, nextProject }) {
                         </span>
                       </div>
                     )}
-                    {experimentUrl && (
+                    {experimentUrl && !experimentBlock && (
                       <a href={experimentUrl} className="rp-case__experiment-btn" data-pop-surface="yellow">
-                        <span>Go to the experiment</span>
+                        <span>{experimentLabel}</span>
                         <UiIcon name={resolveArrowIconName({ href: experimentUrl })} />
                       </a>
                     )}
@@ -1133,7 +1974,7 @@ function PopEditorialProject({ p, nextProject }) {
                     >
                       <img
                         src={coverMediaUrl || parsedVideo.poster}
-                        alt={p.coverAlt || p.title || ""}
+                        alt={p.coverDecorative ? "" : (p.coverAlt || p.coverMedia?.alt || "")}
                         loading="eager"
                         decoding="async"
                       />
@@ -1162,17 +2003,10 @@ function PopEditorialProject({ p, nextProject }) {
                     preload="auto"
                   />
                 ) : (
-                  <img src={coverMediaUrl} alt={p.coverAlt || p.title || ""} loading="eager" decoding="async" />
+                  <img src={coverMediaUrl} alt={p.coverDecorative ? "" : (p.coverAlt || p.coverMedia?.alt || "")} loading="eager" decoding="async" />
                 )}
               </div>
               <figcaption className="rp-case__showcase-caption">
-                {parsedVideo ? (
-                  <span className="rp-case__caption-badge" data-pop-surface="yellow">
-                    {p.category?.toLowerCase().includes("music") || p.title?.toLowerCase().includes("show me the way") ? "Music Video" : "Video"}
-                  </span>
-                ) : isDirectVideoMedia ? (
-                  <span className="rp-case__caption-badge" data-pop-surface="yellow">Walkthrough</span>
-                ) : null}
                 <span className="rp-case__caption-text">{p.coverAlt || `${p.title} — ${p.category || "Interactive System & Visual Attention Experiment"}`}</span>
               </figcaption>
             </figure>
@@ -1191,7 +2025,7 @@ function PopEditorialProject({ p, nextProject }) {
                 {galleryImages.map((img, idx) => (
                   <figure key={idx}>
                     <div className="rp-case__media">
-                      <img src={img.url} alt={img.alt || ""} loading="lazy" decoding="async" />
+                      <img src={img.url} alt={img.decorative ? "" : (img.alt || "")} loading="lazy" decoding="async" />
                     </div>
                     {(img.caption || img.alt) && (
                       <figcaption className="rp-case__showcase-caption">
@@ -1226,10 +2060,10 @@ function PopEditorialProject({ p, nextProject }) {
             </aside>
           )}
 
-          {/* Clean Content Blocks (if any) */}
-          {nonImageBlocks.length > 0 && (
+          {/* Render every authored block in story order. */}
+          {p.blocks.length > 0 && (
             <div className="rp-case__blocks">
-              <ProjectBlocks project={{ ...p, blocks: nonImageBlocks }} />
+              <ProjectBlocks project={p} />
             </div>
           )}
         </section>
@@ -1419,5 +2253,6 @@ function L7({ p }) {
 }
 
 export const LAYOUTS = [
+  { id: 2, label: "Sticky Split Editorial", Component: SplitEditorialProject },
   { id: 1, label: "Abodid Pop Editorial", Component: PopEditorialProject },
 ];

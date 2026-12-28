@@ -4,6 +4,17 @@ import postcss from 'postcss';
 // Standard page families adopted into the shared scale. Art-directed lab and
 // archived layouts are deliberately outside this contract.
 const files = [
+  'src/components/admin/MediaLibrary.jsx',
+  'src/components/admin/MediaLibraryFolderTree.jsx',
+  'src/components/admin/media-library.css',
+  'src/components/portfolio/admin/PortfolioAdminList.jsx',
+  'src/components/portfolio/admin/PortfolioProjectInspector.jsx',
+  'src/components/portfolio/admin/portfolio-projects-studio.css',
+  'src/components/portfolio/admin/PortfolioEditor.jsx',
+  'src/components/portfolio/admin/PortfolioBlockEditor.jsx',
+  'src/components/portfolio/admin/portfolio-story-editor.css',
+  'src/components/portfolio/admin/PortfolioMediaPicker.jsx',
+  'src/components/portfolio/admin/portfolio-media-picker.css',
   'src/pages/index.astro',
   'src/pages/about.astro',
   'src/pages/tools.astro',
@@ -36,6 +47,7 @@ const files = [
   'src/styles/research-paper-detail.css',
   'src/styles/resources-editorial.css',
   'src/styles/portfolio-pop-editorial.css',
+  'src/styles/portfolio-split-editorial.css',
   'src/styles/archival-bootcamp.css',
   'src/styles/atlas-of-people-and-pictures.css',
   'src/styles/moodboard-search.css',

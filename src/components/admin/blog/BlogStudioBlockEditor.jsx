@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from "react";
+import ContextualAltControl from "../ContextualAltControl";
 import { DndContext, DragOverlay, closestCenter } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -56,7 +57,20 @@ function BlogImageUploader({ media, onChange, onUpload, onChooseMedia, uploading
                         </div>
                     </div>
                     <div className="media-details-column">
-                        <Field label="Alt text (optional)" value={item?.alt} onChange={alt => onChange({ ...item, alt })} />
+                        <ContextualAltControl
+                            placementKey={item?.id ? `blog:media:${item.id}` : ""}
+                            area="blog"
+                            entityId={item?.id || ""}
+                            slot="block_image"
+                            imageUrl={url}
+                            objectKey={item?.objectKey || item?.storagePath || ""}
+                            defaultAlt={item?.defaultAlt || ""}
+                            value={item?.alt || ""}
+                            decorative={Boolean(item?.decorative)}
+                            context={{ caption: item?.caption || "" }}
+                            label="Alt text"
+                            onChange={({ alt, decorative }) => onChange({ ...item, alt, decorative })}
+                        />
                         <Field label="Caption" value={item?.caption} onChange={caption => onChange({ ...item, caption })} />
                         <button type="button" className="quiet-button danger" onClick={() => { onChange(null); setIsExternalLink(false); }} style={{ marginTop: ".5rem", width: "fit-content" }}>
                             <span aria-hidden="true">×</span> Remove image

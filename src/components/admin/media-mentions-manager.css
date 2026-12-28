@@ -108,7 +108,11 @@
   border-radius: 10px;
   background: var(--bg-surface);
 }
-.mention-list-row.is-selected { border-color: var(--text-primary); box-shadow: inset 3px 0 0 var(--text-primary); }
+.mention-list-row.is-selected {
+  border-color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 4%, var(--bg-surface));
+}
+.mention-list-row.is-selected .mention-list-copy strong { font-weight: 780; }
 .mention-list-row.is-archived { opacity: .58; }
 .mention-list-row.is-dragging { z-index: 5; opacity: .7; }
 .mention-list-drag { border: 0; border-right: 1px solid var(--border-subtle); background: transparent; color: var(--text-tertiary); cursor: grab; touch-action: none; }

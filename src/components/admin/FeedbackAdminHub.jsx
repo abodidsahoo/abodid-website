@@ -171,10 +171,10 @@ export default function FeedbackAdminHub({ accessToken }) {
 
     const duTotalResponses = collectionsData[DU_SLUG]?.rows?.length || 0;
 
-    // CSV Exporter for active view
+    // CSV Exporter for active view (honors search filter and exports all 3 NIFT collections on "All")
     const handleExportActive = () => {
         if (activeWorkshop === 'du') {
-            exportCsv('delhi-university-ethnographic-filmmaking-feedback', collectionsData[DU_SLUG]?.rows || [], [
+            exportCsv('delhi-university-ethnographic-filmmaking-feedback', duRows, [
                 { label: 'Date (IST)', getter: (r) => formatISTDate(r.created_at) },
                 { label: 'Name', getter: (r) => r.name || 'Anonymous' },
                 { label: 'Email', getter: (r) => r.email || '' },
@@ -184,25 +184,56 @@ export default function FeedbackAdminHub({ accessToken }) {
                 { label: 'Other Comments', getter: (r) => r.answers?.other_comments || '' },
             ]);
         } else if (niftSubSection === 'interest') {
-            exportCsv('nift-photography-workshop-interest', collectionsData[INTEREST_SLUG]?.rows || [], [
+            exportCsv('nift-photography-workshop-interest', niftInterestRows, [
                 { label: 'Date (IST)', getter: (r) => formatISTDate(r.created_at) },
                 { label: 'Name', getter: (r) => r.name || 'Anonymous' },
                 { label: 'Email', getter: (r) => r.email || '' },
                 { label: 'Interested', getter: (r) => r.answers?.interested || 'Yes, I am interested.' },
             ]);
         } else if (niftSubSection === 'album') {
-            exportCsv('nift-photography-album-thoughts', collectionsData[ALBUM_SLUG]?.rows || [], [
+            exportCsv('nift-photography-album-thoughts', niftAlbumRows, [
                 { label: 'Date (IST)', getter: (r) => formatISTDate(r.created_at) },
                 { label: 'Name', getter: (r) => r.name || 'Anonymous' },
                 { label: 'Email', getter: (r) => r.email || '' },
                 { label: 'Album Thoughts', getter: (r) => r.answers?.album_thoughts || r.response || '' },
             ]);
-        } else {
-            exportCsv('nift-space-materiality-feedback', collectionsData[NIFT_SLUG]?.rows || [], [
+        } else if (niftSubSection === 'lecture') {
+            exportCsv('nift-space-materiality-feedback', niftLectureRows, [
                 { label: 'Date (IST)', getter: (r) => formatISTDate(r.created_at) },
                 { label: 'Name', getter: (r) => r.name || 'Anonymous' },
                 { label: 'Email', getter: (r) => r.email || '' },
                 { label: 'Feedback', getter: (r) => r.answers?.feedback || r.response || '' },
+            ]);
+        } else {
+            const combined = [
+                ...niftLectureRows.map((r) => ({
+                    collection: 'Lecture Feedback',
+                    created_at: r.created_at,
+                    name: r.name,
+                    email: r.email,
+                    details: r.answers?.feedback || r.response || '',
+                })),
+                ...niftInterestRows.map((r) => ({
+                    collection: 'Photography Workshop Interest',
+                    created_at: r.created_at,
+                    name: r.name,
+                    email: r.email,
+                    details: r.answers?.interested || 'Yes, I am interested.',
+                })),
+                ...niftAlbumRows.map((r) => ({
+                    collection: 'Album Thoughts',
+                    created_at: r.created_at,
+                    name: r.name,
+                    email: r.email,
+                    details: r.answers?.album_thoughts || r.response || '',
+                })),
+            ];
+            exportCsv('nift-all-feedback', combined, [
+                { label: 'Collection', getter: (r) => r.collection },
+                { label: 'Date (IST)', getter: (r) => formatISTDate(r.created_at) },
+                { label: 'Name', getter: (r) => r.name || 'Anonymous' },
+                { label: 'Email', getter: (r) => r.email || '' },
+                { label: 'Response / Details', getter: (r) => r.details },
             ]);
         }
     };
@@ -332,6 +363,11 @@ export default function FeedbackAdminHub({ accessToken }) {
 
                             {collectionsData[NIFT_SLUG]?.loading ? (
                                 <div className="feedback-empty-state"><p>Loading lecture responses…</p></div>
+                            ) : collectionsData[NIFT_SLUG]?.error ? (
+                                <div className="feedback-empty-state" role="alert">
+                                    <p style={{ color: 'var(--color-error)' }}>{collectionsData[NIFT_SLUG].error}</p>
+                                    <button type="button" className="feedback-btn" onClick={reloadAll}>Retry</button>
+                                </div>
                             ) : niftLectureRows.length === 0 ? (
                                 <div className="feedback-empty-state"><p>No lecture feedback responses found.</p></div>
                             ) : (
@@ -402,6 +438,11 @@ export default function FeedbackAdminHub({ accessToken }) {
 
                             {collectionsData[INTEREST_SLUG]?.loading ? (
                                 <div className="feedback-empty-state"><p>Loading workshop interests…</p></div>
+                            ) : collectionsData[INTEREST_SLUG]?.error ? (
+                                <div className="feedback-empty-state" role="alert">
+                                    <p style={{ color: 'var(--color-error)' }}>{collectionsData[INTEREST_SLUG].error}</p>
+                                    <button type="button" className="feedback-btn" onClick={reloadAll}>Retry</button>
+                                </div>
                             ) : niftInterestRows.length === 0 ? (
                                 <div className="feedback-empty-state"><p>No workshop interest entries recorded yet.</p></div>
                             ) : (
@@ -471,6 +512,11 @@ export default function FeedbackAdminHub({ accessToken }) {
 
                             {collectionsData[ALBUM_SLUG]?.loading ? (
                                 <div className="feedback-empty-state"><p>Loading album thoughts…</p></div>
+                            ) : collectionsData[ALBUM_SLUG]?.error ? (
+                                <div className="feedback-empty-state" role="alert">
+                                    <p style={{ color: 'var(--color-error)' }}>{collectionsData[ALBUM_SLUG].error}</p>
+                                    <button type="button" className="feedback-btn" onClick={reloadAll}>Retry</button>
+                                </div>
                             ) : niftAlbumRows.length === 0 ? (
                                 <div className="feedback-empty-state"><p>No album thoughts submitted yet.</p></div>
                             ) : (
@@ -546,6 +592,11 @@ export default function FeedbackAdminHub({ accessToken }) {
 
                     {collectionsData[DU_SLUG]?.loading ? (
                         <div className="feedback-empty-state"><p>Loading DU workshop responses…</p></div>
+                    ) : collectionsData[DU_SLUG]?.error ? (
+                        <div className="feedback-empty-state" role="alert">
+                            <p style={{ color: 'var(--color-error)' }}>{collectionsData[DU_SLUG].error}</p>
+                            <button type="button" className="feedback-btn" onClick={reloadAll}>Retry</button>
+                        </div>
                     ) : duRows.length === 0 ? (
                         <div className="feedback-empty-state"><p>No DU workshop responses found.</p></div>
                     ) : (

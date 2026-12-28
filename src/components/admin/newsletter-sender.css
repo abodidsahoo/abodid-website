@@ -1075,8 +1075,8 @@
 }
 
 .newsletter-sender .email-backdrop-inputs input:focus {
-    border-color: var(--newsletter-accent);
-    box-shadow: 0 0 0 2px var(--newsletter-accent-soft);
+    border-color: var(--admin-field-focus-border);
+    box-shadow: none;
     outline: none;
 }
 
@@ -1262,8 +1262,8 @@
 
 .newsletter-sender .box-input:focus,
 .newsletter-sender .search-field:focus-within {
-    border-color: var(--newsletter-accent);
-    box-shadow: 0 0 0 3px var(--newsletter-accent-soft);
+    border-color: var(--admin-field-focus-border);
+    box-shadow: none;
     outline: none;
 }
 
@@ -4264,8 +4264,8 @@
 }
 
 .newsletter-sender .mini-input:focus {
-    border-color: var(--newsletter-accent);
-    box-shadow: 0 0 0 2px var(--newsletter-accent-soft);
+    border-color: var(--admin-field-focus-border);
+    box-shadow: none;
     outline: none;
 }
 

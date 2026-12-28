@@ -80,7 +80,7 @@ test("portfolio block names and defaults expose the expanded authoring set", () 
   assert.equal(createEmptyBlock("external_link").settings.spacing, "compact");
   assert.equal(createEmptyBlock("image_grid").settings.columns, 2);
   assert.equal(createEmptyBlock("image_grid").settings.displayMode, "grid");
-  assert.equal(createEmptyBlock("image_grid").settings.imageSize, "medium");
+  assert.equal(createEmptyBlock("image_grid").settings.imageSize, undefined);
   assert.equal(createEmptyBlock("spacer").content.height, 64);
 });
 
@@ -133,9 +133,9 @@ test("alt text is optional for image publication", () => {
 
 test("full publication validates the required spine", () => {
   const errors = validateProjectForPublish({ title: "A", oneLineDescription: "B", yearStart: 2026, coverUrl: "/cover.jpg", coverAlt: "Cover", context: "", specificContribution: "", blocks: [] });
-  assert.ok(errors.includes("Project brief / research question is required"));
+  assert.ok(errors.includes("Brief is required"));
   assert.ok(errors.includes("My contribution is required"));
-  assert.ok(errors.includes("Outcome is required"));
+  assert.equal(errors.includes("Outcome is required"), false);
 });
 
 test("limited WIP publication protects private body requirements", () => {

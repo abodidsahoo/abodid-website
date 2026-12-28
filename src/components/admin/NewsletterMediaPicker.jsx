@@ -62,7 +62,7 @@ export default function NewsletterMediaPicker({ accessToken, onSelect, gifOnly =
     const chooseImage = (file) => {
         onSelect({
             imageUrl: file.publicUrl,
-            alt: file.altText || file.name || '',
+            alt: file.altText || '',
             objectKey: file.objectKey,
         });
         setIsOpen(false);

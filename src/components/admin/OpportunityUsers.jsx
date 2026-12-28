@@ -157,7 +157,7 @@ export default function OpportunityUsers({
     });
   };
   const changeAllowance = async (userId, update) => {
-    if (pendingLimitIds.current.has(userId)) return;
+    if (pendingLimitIds.current.has(userId)) return false;
     pendingLimitIds.current.add(userId);
     setPendingLimits((current) => ({ ...current, [userId]: true }));
     setLimitFeedback((current) => ({ ...current, [userId]: "" }));
@@ -202,6 +202,7 @@ export default function OpportunityUsers({
         setAllowance(next);
         setLimitStatus(feedback);
       }
+      return true;
     } catch (error) {
       const message =
         error.name === "TimeoutError"
@@ -209,6 +210,7 @@ export default function OpportunityUsers({
           : error.message || "Could not save allowance.";
       setLimitFeedback((current) => ({ ...current, [userId]: message }));
       if (selectedUserIdRef.current === userId) setLimitStatus(message);
+      return false;
     } finally {
       pendingLimitIds.current.delete(userId);
       setPendingLimits((current) => ({ ...current, [userId]: false }));
@@ -220,11 +222,11 @@ export default function OpportunityUsers({
   const confirmAllowance = async () => {
     const pending = confirmation;
     if (!pending) return;
-    await changeAllowance(pending.user.id, {
+    const ok = await changeAllowance(pending.user.id, {
       ...pending.update,
       expected_limit: pending.currentLimit,
     });
-    confirmationRef.current?.close();
+    if (ok) confirmationRef.current?.close();
   };
 
   const clearUserQuery = () => {
@@ -624,6 +626,11 @@ export default function OpportunityUsers({
             Existing usage will be preserved. This allowance renews each month
             until you change it again.
           </p>
+          {confirmation && limitFeedback[confirmation.user.id] && (
+            <p role="alert" style={{ color: "var(--color-error)", fontWeight: 600 }}>
+              {limitFeedback[confirmation.user.id]}
+            </p>
+          )}
           <div className="opp-allowance-quick-actions">
             <button
               type="button"

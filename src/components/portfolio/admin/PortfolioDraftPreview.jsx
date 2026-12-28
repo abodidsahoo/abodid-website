@@ -6,12 +6,27 @@ export default function PortfolioDraftPreview({ projectId }) {
 
   useEffect(() => {
     const applyPreviewUpdate = (event) => {
-      if (event.origin !== window.location.origin) return;
+      if (event.origin === "null" || event.origin !== window.location.origin || event.source !== window.parent) return;
       if (event.data?.type !== "portfolio:preview:update" || event.data?.projectId !== projectId) return;
-      if (event.data.project) setProject(event.data.project);
+      if (event.data.project) {
+        setProject(event.data.project);
+        try {
+          window.sessionStorage.setItem(`portfolio:preview:${projectId}`, JSON.stringify(event.data.project));
+        } catch {}
+      }
+      if (event.data.refreshTheme) window.dispatchEvent(new Event("design-tokens:refresh"));
     };
 
     try {
+      const previewToken = new URLSearchParams(window.location.search).get("snapshot");
+      if (previewToken) {
+        const transferKey = `portfolio:preview-transfer:${previewToken}`;
+        const transferred = window.localStorage.getItem(transferKey);
+        if (transferred && JSON.parse(transferred).id === projectId) {
+          window.sessionStorage.setItem(`portfolio:preview:${projectId}`, transferred);
+          window.localStorage.removeItem(transferKey);
+        }
+      }
       const stored = window.sessionStorage.getItem(`portfolio:preview:${projectId}`);
       if (stored) setProject(JSON.parse(stored));
     } catch {

@@ -297,9 +297,8 @@
 }
 
 .ni-search-input:focus-within {
-  border-color: var(--ni-accent);
-  box-shadow: 0 0 0 3px var(--ni-accent-soft);
-  color: var(--ni-accent);
+  border-color: var(--admin-field-focus-border);
+  box-shadow: none;
 }
 
 .ni-search-input input {
@@ -532,8 +531,8 @@
 .ni-drawer-field select:focus,
 .ni-drawer-field textarea:focus,
 .ni-token-editor:focus-within {
-  border-color: var(--ni-accent);
-  box-shadow: 0 0 0 2px var(--ni-accent-soft);
+  border-color: var(--admin-field-focus-border);
+  box-shadow: none;
 }
 
 .ni-filter-panel .ni-filter-check {

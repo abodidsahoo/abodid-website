@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getR2Basename, getR2Config, listR2Folder, normalizeR2FolderPath } from './r2';
 import { loadLibraryCatalogue, mergeLibraryFiles } from './libraryCatalogue';
+import { readExistingR2KeysIfNeeded } from './libraryIndex';
 
 export const folderAncestors = (path: string) => path.split('/').filter(Boolean).map((_, index, parts) => parts.slice(0, index + 1).join('/'));
 export async function hiddenLibraryFolders(supabase: SupabaseClient, bucket: string, paths: string[]) {
@@ -26,7 +27,8 @@ export async function readLibraryFolder(supabase: SupabaseClient, folder: string
         loadLibraryCatalogue(supabase, browser.config.bucket, browser.files.map((file) => file.objectKey), browser.folderPath),
         hiddenLibraryFolders(supabase, browser.config.bucket, browser.folders),
     ]);
-    const merged = mergeLibraryFiles(browser.files, catalogue.rows, browser.folderPath, browser.config);
+    const existingKeys = await readExistingR2KeysIfNeeded(new Set(browser.files.map((file) => file.objectKey)), catalogue.rows);
+    const merged = mergeLibraryFiles(browser.files, catalogue.rows, browser.folderPath, browser.config, '', { existingKeys });
     return { folderPath: browser.folderPath, files: merged.files,
         folders: browser.folders.filter((path) => !hidden.has(path)).map((path) => ({ name: getR2Basename(path), path })),
         truncated: browser.truncated || catalogue.truncated || merged.truncated };

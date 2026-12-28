@@ -37,11 +37,27 @@ export const POST: APIRoute = async ({ request }) => {
         }, { onConflict: 'storage_provider,storage_bucket,object_key', ignoreDuplicates: true });
         if (registerError) throw registerError;
         const { data, error } = await authorization.supabase.from('media_assets')
-            .update({ ...(name === undefined ? {} : { library_filename: name }), ...(altText === undefined ? {} : { alt_text: altText }) })
+            .update({
+                ...(name === undefined ? {} : { library_filename: name }),
+                ...(altText === undefined ? {} : {
+                    alt_text: altText,
+                    alt_text_source: altText.trim() ? 'manual' : 'empty',
+                    alt_text_status: 'idle',
+                    alt_text_error: null,
+                }),
+            })
             .eq('storage_provider', 'cloudflare_r2').eq('storage_bucket', config.bucket).eq('object_key', key)
-            .select('object_key,original_filename,library_filename,alt_text').single();
+            .select('object_key,original_filename,library_filename,alt_text,alt_text_source,alt_text_status,alt_text_error,alt_text_suggestion').single();
         if (error) throw error;
-        return jsonResponse({ objectKey: key, name: data.library_filename || data.original_filename, altText: data.alt_text });
+        return jsonResponse({
+            objectKey: key,
+            name: data.library_filename || data.original_filename,
+            altText: data.alt_text,
+            altTextSource: data.alt_text_source || (data.alt_text ? 'manual' : 'empty'),
+            altTextStatus: data.alt_text_status || 'idle',
+            altTextError: data.alt_text_error || null,
+            altTextSuggestion: data.alt_text_suggestion || '',
+        });
     } catch (error) {
         console.error('Could not update media details:', error);
         return jsonResponse({ error: 'Could not save the file details. Your changes have been kept so you can retry.' }, 500);

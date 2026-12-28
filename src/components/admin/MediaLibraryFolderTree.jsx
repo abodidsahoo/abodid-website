@@ -8,6 +8,7 @@ const ancestorsOf = (path) => path
 
 export default function MediaLibraryFolderTree({
     roots,
+    treeNodes = null,
     currentFolder,
     currentListing,
     ready = true,
@@ -31,6 +32,22 @@ export default function MediaLibraryFolderTree({
     const springTimer = useRef(null);
     const expandedRef = useRef(expanded);
     expandedRef.current = expanded;
+
+    // Instant in-memory lookup when the server tree manifest is loaded (0ms expand, no fake arrows).
+    const treeByParent = React.useMemo(() => {
+        if (!Array.isArray(treeNodes)) return null;
+        const map = new Map();
+        for (const node of treeNodes) {
+            const parent = node.parent || '';
+            if (!map.has(parent)) map.set(parent, []);
+            map.get(parent).push(node);
+        }
+        return map;
+    }, [treeNodes]);
+    const treeByPath = React.useMemo(() => {
+        if (!Array.isArray(treeNodes)) return null;
+        return new Map(treeNodes.map((node) => [node.path, node]));
+    }, [treeNodes]);
 
     const loadPath = useCallback(async (path, { expand = false, silent = false } = {}) => {
         if (!silent) {
@@ -62,6 +79,14 @@ export default function MediaLibraryFolderTree({
         let active = true;
         const ancestors = ancestorsOf(currentFolder).slice(0, -1);
         if (!ancestors.length) return undefined;
+        if (treeByPath) {
+            setExpanded((state) => {
+                const next = new Set(state);
+                for (const path of ancestors) next.add(path);
+                return next;
+            });
+            return undefined;
+        }
         (async () => {
             for (const path of ancestors) {
                 if (!active) return;
@@ -71,7 +96,7 @@ export default function MediaLibraryFolderTree({
             }
         })();
         return () => { active = false; };
-    }, [ready, currentFolder, loadPath]);
+    }, [ready, currentFolder, loadPath, treeByPath]);
 
     // When the currently selected folder contains subfolders (e.g. photos/originals),
     // expand it immediately from the already-fetched listing so its child paths appear.
@@ -108,6 +133,7 @@ export default function MediaLibraryFolderTree({
             nextExpanded = remapped;
             setExpanded(nextExpanded);
         }
+        if (treeByPath) return undefined;
         const paths = [...nextExpanded];
         if (!paths.length) return undefined;
         Promise.all(paths.map(async (path) => ({ path, ok: await loadPath(path, { silent: true }) })))
@@ -123,7 +149,7 @@ export default function MediaLibraryFolderTree({
                 }
             });
         return () => { active = false; };
-    }, [refreshSignal, loadPath]);
+    }, [refreshSignal, loadPath, treeByPath]);
 
     useEffect(() => () => { window.clearTimeout(springTimer.current); }, []);
 
@@ -142,6 +168,10 @@ export default function MediaLibraryFolderTree({
             return;
         }
         setError('');
+        if (treeByPath && !treeByPath.get(folder.path)?.lazyChildren) {
+            setExpanded((state) => new Set(state).add(folder.path));
+            return;
+        }
         setManualExpanded((state) => new Set(state).add(folder.path));
         const ok = await loadPath(folder.path, { expand: true });
         if (!ok) setError('Could not load subfolders. Try expanding the folder again.');
@@ -149,9 +179,12 @@ export default function MediaLibraryFolderTree({
 
     const scheduleSpringExpand = (folder) => {
         if (expanded.has(folder.path) || loadingPaths.has(folder.path)) return;
+        const meta = treeByPath?.get(folder.path);
+        if (meta && !meta.lazyChildren && meta.childFolderCount === 0) return;
         window.clearTimeout(springTimer.current);
         springTimer.current = window.setTimeout(() => {
-            loadPath(folder.path, { expand: true, silent: false });
+            if (treeByPath && !meta?.lazyChildren) setExpanded((state) => new Set(state).add(folder.path));
+            else loadPath(folder.path, { expand: true, silent: false });
         }, 650);
     };
 
@@ -161,14 +194,20 @@ export default function MediaLibraryFolderTree({
         if (!folder?.path || seen.has(folder.path)) return null;
         const branchSeen = new Set(seen);
         branchSeen.add(folder.path);
+        const meta = treeByPath?.get(folder.path);
+        const hasKnownChildren = meta ? (meta.lazyChildren || meta.childFolderCount > 0) : true;
         const isExpanded = expanded.has(folder.path);
         const isLoading = loadingPaths.has(folder.path);
         const isActive = currentFolder === folder.path;
         const isDrop = dropFolder === folder.path;
         const isCut = clipboard?.mode === 'move' && clipboard.folders?.some((item) => item.path === folder.path);
         const matchCount = folderMatchMap?.get(folder.path) || 0;
+        const countBadge = matchCount > 0
+            ? matchCount
+            : (meta && !meta.lazyChildren && meta.totalFileCount > 0 ? meta.totalFileCount : null);
         const dropProps = folderDropProps(folder.path);
-        const childRows = (children.get(folder.path) || []).filter((child) => child?.path && !branchSeen.has(child.path));
+        const rawChildren = treeByParent && !meta?.lazyChildren ? (treeByParent.get(folder.path) || []) : (children.get(folder.path) || []);
+        const childRows = rawChildren.filter((child) => child?.path && !branchSeen.has(child.path));
 
         return (
             <React.Fragment key={folder.path}>
@@ -176,16 +215,20 @@ export default function MediaLibraryFolderTree({
                     className={`folder-tree-row${isActive ? ' is-active' : ''}${isDrop ? ' is-drop-target' : ''}${isCut ? ' is-cut' : ''}`}
                     style={{ '--folder-depth': depth }}
                 >
-                    <button
-                        type="button"
-                        className="folder-tree-expander"
-                        aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${folder.name}`}
-                        aria-expanded={isExpanded}
-                        disabled={busy || isLoading}
-                        onClick={() => toggle(folder)}
-                    >
-                        {isLoading ? <LoaderCircle size={13} className="is-spinning" /> : <ChevronRight size={13} className={isExpanded ? 'is-expanded' : ''} />}
-                    </button>
+                    {hasKnownChildren ? (
+                        <button
+                            type="button"
+                            className="folder-tree-expander"
+                            aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${folder.name}`}
+                            aria-expanded={isExpanded}
+                            disabled={busy || isLoading}
+                            onClick={() => toggle(folder)}
+                        >
+                            {isLoading ? <LoaderCircle size={13} className="is-spinning" /> : <ChevronRight size={13} className={isExpanded ? 'is-expanded' : ''} />}
+                        </button>
+                    ) : (
+                        <span className="folder-tree-expander is-spacer" aria-hidden="true" />
+                    )}
                     <button
                         type="button"
                         className="sidebar-location"
@@ -207,22 +250,23 @@ export default function MediaLibraryFolderTree({
                         }}
                         disabled={busy}
                         data-folder-path={folder.path}
-                        aria-current={isActive ? 'true' : undefined}
+                        aria-current={isActive ? 'page' : undefined}
                         onClick={() => navigateTo(folder.path)}
                         onContextMenu={(event) => openFolderMenu(event, folder)}
                     >
                         {isActive ? <FolderOpen size={16} /> : <Folder size={16} />}
                         <span>{folder.name}</span>
                     </button>
-                    {matchCount > 0 && <span className="folder-tree-badge" aria-hidden="true">{matchCount}</span>}
+                    {countBadge !== null && <span className={`folder-tree-badge${matchCount > 0 ? ' is-match' : ''}`} aria-hidden="true">{countBadge}</span>}
                 </div>
-                {isExpanded && render(childRows, depth + 1, branchSeen)}
-                {isExpanded && manualExpanded.has(folder.path) && !childRows.length && (
+                {isExpanded && hasKnownChildren && render(childRows, depth + 1, branchSeen)}
+                {!treeByPath && isExpanded && manualExpanded.has(folder.path) && !childRows.length && (
                     <small className="folder-tree-empty" style={{ paddingInlineStart: `${1.5 + depth * 0.8}rem` }}>No subfolders</small>
                 )}
             </React.Fragment>
         );
     });
 
-    return <>{render(roots)}{error && <p className="folder-tree-error" role="alert">{error}</p>}</>;
+    const displayedRoots = treeByParent ? (treeByParent.get('') || []) : roots;
+    return <>{render(displayedRoots)}{error && <p className="folder-tree-error" role="alert">{error}</p>}</>;
 }

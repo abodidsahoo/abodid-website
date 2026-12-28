@@ -40,14 +40,13 @@ export function renderBlocksToHtml(blocks) {
           const media = content.media || content;
           const url = media.url || media.imageUrl;
           if (!url) return "";
+          const resolvedAlt = media.decorative === true ? "" : String(media.alt || "").trim();
 
           if (!media.caption) {
-            return `<img src="${url}" alt="${media.alt || ""}" loading="lazy" style="width: 100%; height: auto; border-radius: 4px; margin: 2rem 0; display: block;" />`;
+            return `<img src="${url}" alt="${resolvedAlt}" loading="lazy" style="width: 100%; height: auto; border-radius: 4px; margin: 2rem 0; display: block;" />`;
           }
 
-          return `<figure class="block-image" style="margin: 2rem 0; padding: 0; width: 100%;"><img src="${url}" alt="${
-            media.alt || media.caption || ""
-          }" loading="lazy" style="width: 100%; height: auto; border-radius: 4px; margin: 0; display: block;" /><figcaption style="text-align: center; font-family: var(--font-sans); font-size: 0.85rem; color: var(--text-tertiary); margin-top: 0.75rem;">${
+          return `<figure class="block-image" style="margin: 2rem 0; padding: 0; width: 100%;"><img src="${url}" alt="${resolvedAlt}" loading="lazy" style="width: 100%; height: auto; border-radius: 4px; margin: 0; display: block;" /><figcaption style="text-align: center; font-family: var(--font-sans); font-size: 0.85rem; color: var(--text-tertiary); margin-top: 0.75rem;">${
             media.caption
           }</figcaption></figure>`;
         }

@@ -1,4 +1,81 @@
 export const PORTFOLIO_STATUS = ["draft", "published", "wip", "archived"];
+
+export const CASE_STUDY_META_SOURCES = [
+  { value: "role", label: "Role" },
+  { value: "institution", label: "Institution / Organisation" },
+  { value: "output", label: "Output / Format" },
+  { value: "archive", label: "Archive (works + status)" },
+  { value: "year", label: "Year" },
+  { value: "location", label: "Location" },
+  { value: "duration", label: "Duration" },
+  { value: "collaborators", label: "Collaborators" },
+  { value: "status", label: "Status" },
+  { value: "custom", label: "Custom text" },
+];
+
+export const DEFAULT_CASE_STUDY_CONFIG = {
+  layout: "split",
+  showSubtitle: true,
+  showMetaGrid: true,
+  showOverview: true,
+  showExploreLink: true,
+  exploreLabel: "Explore Case Study",
+  showSectionNav: true,
+  showTopbarCta: true,
+  topbarCtaLabel: "Invite / Inquire",
+  topbarCtaHref: "/contact",
+  metaSlots: [
+    { id: "slot-1", source: "role", label: "Role", customValue: "", visible: true },
+    { id: "slot-2", source: "institution", label: "Institution", customValue: "", visible: true },
+    { id: "slot-3", source: "output", label: "Output", customValue: "", visible: true },
+    { id: "slot-4", source: "archive", label: "Archive", customValue: "", visible: true },
+  ],
+};
+
+export function normalizeCaseStudyConfig(raw = {}) {
+  const input = raw && typeof raw === "object" ? raw : {};
+  const layout = input.layout === "pop" ? "pop" : "split";
+  const validSources = new Set(CASE_STUDY_META_SOURCES.map((item) => item.value));
+  const rawSlots = Array.isArray(input.metaSlots) && input.metaSlots.length > 0
+    ? input.metaSlots
+    : DEFAULT_CASE_STUDY_CONFIG.metaSlots;
+  const metaSlots = rawSlots.slice(0, 6).map((slot, index) => {
+    const fallback = DEFAULT_CASE_STUDY_CONFIG.metaSlots[index] || {
+      id: `slot-${index + 1}`,
+      source: "custom",
+      label: "",
+      customValue: "",
+      visible: true,
+    };
+    const source = validSources.has(slot?.source) ? slot.source : fallback.source;
+    return {
+      id: String(slot?.id || fallback.id),
+      source,
+      label: typeof slot?.label === "string" ? slot.label : fallback.label,
+      customValue: typeof slot?.customValue === "string" ? slot.customValue : "",
+      visible: slot?.visible !== false,
+    };
+  });
+  return {
+    layout,
+    showSubtitle: input.showSubtitle !== false,
+    showMetaGrid: input.showMetaGrid !== false,
+    showOverview: input.showOverview !== false,
+    showExploreLink: input.showExploreLink !== false,
+    exploreLabel: typeof input.exploreLabel === "string" && input.exploreLabel.trim()
+      ? input.exploreLabel.trim()
+      : DEFAULT_CASE_STUDY_CONFIG.exploreLabel,
+    showSectionNav: input.showSectionNav !== false,
+    showTopbarCta: input.showTopbarCta !== false,
+    topbarCtaLabel: typeof input.topbarCtaLabel === "string" && input.topbarCtaLabel.trim()
+      ? input.topbarCtaLabel.trim()
+      : DEFAULT_CASE_STUDY_CONFIG.topbarCtaLabel,
+    topbarCtaHref: typeof input.topbarCtaHref === "string" && input.topbarCtaHref.trim()
+      ? input.topbarCtaHref.trim()
+      : DEFAULT_CASE_STUDY_CONFIG.topbarCtaHref,
+    metaSlots,
+  };
+}
 export const BLOCK_TYPES = [
   "body_text",
   "heading",
@@ -255,7 +332,6 @@ export function createEmptyBlock(blockType = "body_text") {
       columnGap: blockType === "two_columns" ? 32 : undefined,
       mediaFit: "cover",
       displayMode: blockType === "image_gallery" ? "lightbox" : blockType === "image_grid" ? "grid" : undefined,
-      imageSize: ["image_grid", "image_gallery"].includes(blockType) ? "medium" : undefined,
     },
     visible: true,
   };
@@ -286,7 +362,8 @@ export function createEmptyDraft(title = "Untitled project") {
     metaDescription: "",
     socialImageUrl: "",
     searchVisible: true,
-    layoutStyle: 1,
+    layoutStyle: 2,
+    caseStudyConfig: normalizeCaseStudyConfig(),
     blocks: [],
     taxonomies: [],
     organisations: [],
@@ -377,11 +454,8 @@ export function validateProjectForPublish(draft) {
   if (!draft?.yearStart) errors.push("Year is required");
   if (!draft?.coverUrl?.trim()) errors.push("Cover image is required");
   if (!draft?.workInProgress && !draft?.limitedPublic) {
-    if (!draft?.context?.trim()) errors.push("Project brief / research question is required");
+    if (!draft?.context?.trim()) errors.push("Brief is required");
     if (!draft?.specificContribution?.trim()) errors.push("My contribution is required");
-    if (!draft?.outcomeText?.trim() && !(draft?.blocks || []).some((block) => block.visible !== false && block.blockType === "outcome" && block.content?.text?.trim())) {
-      errors.push("Outcome is required");
-    }
   }
   (draft?.blocks || []).filter((block) => block.visible !== false).forEach((block, index) => {
     validateBlock(block).forEach((error) => errors.push(`Block ${index + 1}: ${error}`));
@@ -473,8 +547,11 @@ export function isVideoMediaUrl(value) {
 }
 
 export function toSavePayload(draft) {
+  const caseStudyConfig = normalizeCaseStudyConfig(draft.caseStudyConfig);
   return {
     ...draft,
+    layoutStyle: caseStudyConfig.layout === "pop" ? 1 : 2,
+    caseStudyConfig,
     taxonomies: dedupeTaxonomies(draft.taxonomies || []),
     blocks: (draft.blocks || []).map((block, position) => ({
       ...block,

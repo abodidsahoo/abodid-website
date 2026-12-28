@@ -1,0 +1,27 @@
+/* Requested compact Inter treatment, scoped to the Media Library. These
+ * semantic roles are shared by its panels, menus and native preview dialogs. */
+@font-face {
+  font-family: "Studio Inter";
+  src: url('/fonts/inter/Inter-Regular.woff') format('woff');
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Studio Inter";
+  src: url('/fonts/inter/Inter-Bold.woff') format('woff');
+  font-weight: 600 700;
+  font-display: swap;
+}
+.media-library {
+  --type-role-media-ui-font: 400 0.875rem/1.45 "Studio Inter", Inter, system-ui, sans-serif;
+  --type-role-media-ui-strong-font: 600 0.875rem/1.45 "Studio Inter", Inter, system-ui, sans-serif;
+  --type-role-media-ui-track: -0.012em;
+  --type-role-media-meta-font: 400 0.8125rem/1.45 "Studio Inter", Inter, system-ui, sans-serif;
+  --type-role-media-meta-track: -0.012em;
+  --type-role-media-heading-font: 600 1.75rem/1.22 "Studio Inter", Inter, system-ui, sans-serif;
+  --type-role-media-heading-track: -0.035em;
+  --type-role-media-title-font: 600 1.125rem/1.4 "Studio Inter", Inter, system-ui, sans-serif;
+  --type-role-media-title-track: -0.035em;
+  --type-role-media-search-font: 400 1rem/1.5 "Studio Inter", Inter, system-ui, sans-serif;
+  --type-role-media-search-track: -0.012em;
+}

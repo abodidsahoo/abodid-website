@@ -1,7 +1,8 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useId } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 
 export default function ImageUploader({ bucket = 'portfolio-assets', path, onUpload, multiple = false, label = "Drop images here", className = '', style = {}, accept = 'image/*', buttonOnly = false }) {
+    const inputId = useId();
     const [uploading, setUploading] = useState(false);
     const [previews, setPreviews] = useState([]);
     const [isDragOver, setIsDragOver] = useState(false);
@@ -102,7 +103,7 @@ export default function ImageUploader({ bucket = 'portfolio-assets', path, onUpl
             onDragEnter={onDragEnter}
             onDragLeave={onDragLeave}
             onDrop={onDrop}
-            onClick={() => document.getElementById(`file-${path || 'upload'}`).click()}
+            onClick={() => document.getElementById(`file-${inputId}`).click()}
         >
 
             {previews.length === 0 && (
@@ -119,11 +120,11 @@ export default function ImageUploader({ bucket = 'portfolio-assets', path, onUpl
                         onChange={onFileSelect}
                         onClick={e => e.stopPropagation()}
                         style={{ display: 'none' }}
-                        id={`file-${path || 'upload'}`}
+                        id={`file-${inputId}`}
                     />
                     {label !== '+' && (
                         <label
-                            htmlFor={`file-${path || 'upload'}`}
+                            htmlFor={`file-${inputId}`}
                             className="btn-upload"
                             onClick={e => e.stopPropagation()}
                         >
@@ -149,9 +150,9 @@ export default function ImageUploader({ bucket = 'portfolio-assets', path, onUpl
                                 multiple
                                 onChange={onFileSelect}
                                 style={{ display: 'none' }}
-                                id={`add-${path || 'upload'}`}
+                                id={`add-${inputId}`}
                             />
-                            <label htmlFor={`add-${path || 'upload'}`}>+</label>
+                            <label htmlFor={`add-${inputId}`}>+</label>
                         </div>
                     )}
                 </div>
@@ -175,9 +176,9 @@ export default function ImageUploader({ bucket = 'portfolio-assets', path, onUpl
                     background: var(--bg-surface-hover);
                 }
                 .uploader-container.drag-over {
-                    border-color: var(--color-primary-text) !important;
-                    background: #222 !important;
-                    transform: scale(1.02);
+                    border-color: var(--border-focus);
+                    background: var(--bg-surface-hover);
+                    transform: scale(1.01);
                     box-shadow: 0 0 20px color-mix(in srgb, var(--color-surface) 10%, transparent);
                 }
                 .uploader-container.uploading {
