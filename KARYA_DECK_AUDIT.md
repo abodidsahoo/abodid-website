@@ -1,0 +1,77 @@
+# Karya Portfolio Deck — Repository & Asset Audit
+
+Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL, image, and credential on `/karya` comes directly from this repository, the live Supabase database, or Abodid’s direct notes supplied for this deck. Nothing is fabricated.
+
+## Brand Extraction (`https://www.karya.in`)
+
+- **Typography:** `Noto Serif` (editorial serif, variable 100–900) + `DM Sans` (clean sans) — paired on `/karya` with self-hosted `Satoshi-Variable` (abodid.com brand font) for bold/thin display contrast. Zero monospace fonts used.
+- **Core Color Tokens (verified from `karya.in` Chakra theme):**
+  - Page Cream: `#FCF8F4` (`--chakra-colors-brand-pageCream`)
+  - Warm Gray / Sand: `#F6F1EC` (`--chakra-colors-brand-warmGray`)
+  - Hairline Stroke: `#E6D9CB` (`--chakra-colors-brand-onBackgroundStroke`)
+  - Dark Sea: `#0A313C` (`--chakra-colors-brand-darkSea`)
+  - Deep Blue: `#166176` (`--chakra-colors-brand-deepBlue`)
+  - Impact Green: `#14B166` / accessible deep `#0B6B3F`
+  - Sea Mist: `#E5F9FF` (`--chakra-colors-brand-sea02`)
+  - Lime Wash: `#F7FFDE` (`--chakra-colors-brand-lime02`)
+  - Charcoal Ink: `#171310` (`--chakra-colors-gray-900`)
+- **Soft Emotional Complementary Pastels (deck room surfaces):** Blush Clay `#F7EBE4`, Sage Dew `#E8F4ED`, Lavender Dusk `#EFEBF4`, Sunbeam Lime `#F2F8D9`.
+
+## Verified Assets Placed in `/karya`
+
+| Chapter | Item | Source in Repo / Supabase | Media / Link |
+| --- | --- | --- | --- |
+| 01 Cover | Portrait | `src/pages/about.astro` | `https://assets.abodid.com/photos/variants/landing-page-01/800/35-img-0652-edited-comp-0200b8a693.webp` |
+| 03 Roots & Routes | NIT Rourkela Photogrammetry | `src/data/researchPortfolio.ts` | `/images/research-portfolio/photogrammetry-poster.jpg` |
+| 04 Filmmaking | Showreel 2025 | `src/components/Showreel.astro` | `https://assets.abodid.com/videos/landing-page/showreel-2025.mp4` |
+| 04 Filmmaking | Odisha Tourism | Supabase `films` | `https://vimeo.com/265220711` + thumbnail |
+| 04 Filmmaking | Guatemala Tourism | Supabase `films` | `https://www.youtube.com/watch?v=M2qFEgO-qoc` + thumbnail |
+| 04 Filmmaking | Budweiser — Bud Banter Club (Wieden+Kennedy) | Supabase `films` | `https://vimeo.com/1081716668` + thumbnail |
+| 04 Filmmaking | Budweiser Streetwear (Animal) | Supabase `films` | `https://vimeo.com/451507630?fl=pl&fe=vl` + thumbnail |
+| 04 Filmmaking | Bloombai (Pursuit of Portraits × Animal) | Supabase `films` | `https://vimeo.com/411314960` + thumbnail |
+| 04 Filmmaking | Show Me the Way (VH1 India) | Supabase `films` | `https://www.youtube.com/watch?v=fooE0W_mFSY` + thumbnail |
+| 04 Filmmaking | Hermosa Design Studio (English & Hindi) | Supabase `films` | `https://vimeo.com/1081726500`, `https://www.youtube.com/watch?v=EMsZT9PCFms` |
+| 04 Filmmaking | The Jawa Experience — Rajasthan | Supabase `films` | `https://www.youtube.com/watch?v=SYUQyPzpwhA` + thumbnail |
+| 04 Filmmaking | Akelapan | Supabase `films` | `https://www.youtube.com/watch?v=ugOlw3Z4sbk` + thumbnail |
+| 04 Press | Rolling Stone India, Homegrown, Edex Live | Supabase `media_mentions` | Direct verified article URLs |
+| 05 Community | Educate Girls — Sovni | Supabase `films` | `https://www.youtube.com/watch?v=rgi6gSZiWqE` + thumbnail |
+| 05 Community | Educate Girls — Monica | Supabase `films` | `https://www.youtube.com/watch?v=LwUfhr4hB5Y` + thumbnail |
+| 05 Community | The Living Room Tour (Pride & Love) | Supabase `films` | `https://www.youtube.com/watch?v=tSVvI_nMZD8`, `https://www.youtube.com/watch?v=DcAOTVnof6I` |
+| 05 Community | Atlas of People & Pictures | `src/pages/atlasofpeopleandpictures.astro` | `kent-project-responses-abodid-33 copy`, `abodid-project-photo-writing-fukun-01` |
+| 05 Community | Odia Textiles Abroad (Sambalpuri, Kotpad, Pattachitra) | Supabase `blog` | `/blog/how-i-took-odia-culture-abroad-through-brand-collaborations` + UK 2026 still |
+| 05 Community | Film Heritage Foundation (FHF) | Supabase `blog` | `/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop` + cover |
+| 06 RCA & Ethics | Do ghosts feel jealous if you miss the living ones more than them? | `src/data/researchPortfolio.ts` | `ghosts-cover.jpg`, performance still, wall-writing still |
+| 06 RCA & Ethics | Cries of an Unmarried Widow (Book in Progress) | `src/data/researchPortfolio.ts` + Cloudflare R2 | `cries-cover.jpg`, `_N5A1669`, `_N5A1635` |
+| 06 RCA & Ethics | Rejection Re-Activates Unresolved Grief (BSA 2026) | `src/data/researchPortfolio.ts` | `rejection-responses.jpg`, `bsa-invitation.jpg`, wall-writing-02 |
+| 06 RCA & Ethics | Outside Eyes on Odisha (`odisha1900`) | `src/pages/odisha1900.astro` | Link to live archival index |
+| 07 Exhibitions | Into the Flux (IBA London) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
+| 07 Exhibitions | RCA Gradshow (White City & Digital Direction) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
+| 07 Exhibitions | British Film Institute (BFI) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
+| 07 Exhibitions | Outernet London & Frameless London | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
+| 07 Exhibitions | Breathe Variations (Flat Time House) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 still |
+| 08 Systems | Cloud Memories & Algorithmic Recall (180k / 80k archive) | `src/data/researchPortfolio.ts` | Research cover + iCloud cluster + archival prints |
+| 08 Systems | Cambridge Cultural Heritage Data School (2026) | `src/data/researchPortfolio.ts` | Cohort/classroom/co-design stills |
+| 08 Systems | Obsidian Living Vault | `src/data/labExperiments.ts` | `obsidian-timelapse.mp4` + `/obsidian-vault` |
+| 08 Systems | Sequence Room · Punctum · Moodboard · Art in Every Corner | `src/data/labExperiments.ts` | Live links + video/image previews |
+| 09 Teaching | Cambridge Digital Humanities (4 Mar 2027 guest module) | `src/pages/academic-portfolio.astro` | Programme URL |
+| 09 Teaching | University of Delhi (50+ BA students) | `src/pages/academic-portfolio.astro` | `/du-workshop-responses` |
+| 09 Teaching | NIFT Bhubaneswar (Fashion Communication) | `src/pages/academic-portfolio.astro` | `/nift-workshop-responses` |
+| 09 Teaching | Utkal University (*Gajapati Narratives*) | `src/pages/academic-portfolio.astro` | Event report link |
+| 09 Teaching | BSA 2026 Session Chairing | `src/pages/academic-portfolio.astro` | Conference photo |
+| 09 Teaching | Superprof (5.0 · 4 reviews · 10 students · £27/hr) | `src/pages/superprof-video-editing-classes.astro` | Live Superprof profile URL |
+| 11 Close | CV, Email, Phones | `src/lib/cv.ts`, `src/lib/seoData.js` | `Abodid-Sahoo-2026-CV.pdf`, `abodid@network.rca.ac.uk`, `hello@abodid.com`, `+91 94390 94370`, `+44 7522 258768` |
+
+## Missing Assets Slots (Drop Into `public/karya/` & Update `src/data/karya/karyaDeck.ts`)
+
+No stock photos or invented copy were added. These slots render clean, labeled editorial placeholders:
+
+1. **ThinkPod** — No mention or asset found in repository.
+2. **Workshops with Children** — No child-workshop stills or write-up found in repository.
+3. **Grandmother’s Funeral Rituals & Oral Stories (Odisha)** — Referenced in `src/pages/atlasofpeopleandpictures.astro`, but no dedicated funeral ritual stills exist in the repo yet.
+4. **India Travel Stills (Baripada / Nayagarh / Bhadrak / Kota / Jaipur / Mumbai / Northeast / Shillong / Varanasi / Kerala / Wedding Films)** — Mentioned in your personal notes; no dedicated photo sets in the repo yet.
+5. **Superprof Teaching Still** — Verified text facts & profile URL exist; add a teaching screenshot or session still if desired.
+
+## Notable Note on Voice-to-Text Clarification
+
+- “Do post: feel jealous if you miss Living Once More” maps cleanly to the verified RCA MA Digital Direction project: ***Do ghosts feel jealous if you miss the living ones more than them?*** (`do-ghosts-feel-jealous`).
+- “Sahoo” brand font was interpreted alongside the repo’s self-hosted **`Satoshi-Variable`** font (paired with Karya’s **`Noto Serif`** and **`DM Sans`**).

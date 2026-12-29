@@ -1,0 +1,897 @@
+export type KaryaSurface =
+  | 'dark-sea'
+  | 'cream'
+  | 'sand'
+  | 'sea-mist'
+  | 'sage'
+  | 'blush'
+  | 'lavender'
+  | 'sunbeam';
+
+export interface KaryaMediaItem {
+  src?: string;
+  video?: string;
+  alt: string;
+  caption?: string;
+  href?: string;
+  provider?: 'youtube' | 'vimeo' | 'internal' | 'external' | 'mp4';
+  missingLabel?: string;
+  aspect?: 'landscape' | 'portrait' | 'square' | 'wide';
+}
+
+export interface KaryaEntry {
+  id: string;
+  title: string;
+  meta: string;
+  role?: string;
+  fit?: string;
+  keywords?: string[];
+  link?: { label: string; href: string; external?: boolean };
+  media: KaryaMediaItem[];
+  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip';
+  surface?: KaryaSurface;
+}
+
+export interface KaryaJourneyStop {
+  id: string;
+  place: string;
+  keywords: string[];
+  href?: string;
+  linkLabel?: string;
+  image?: string;
+  imageAlt?: string;
+  missingLabel?: string;
+}
+
+export interface KaryaPillar {
+  index: string;
+  title: string;
+  keywords: string[];
+}
+
+export interface KaryaChapter {
+  id: string;
+  number: string;
+  title: string;
+  surface: KaryaSurface;
+  kind: 'cover' | 'pillars' | 'journey' | 'films' | 'collection' | 'capability-wall' | 'close';
+  subtitle?: string;
+  pillars?: KaryaPillar[];
+  stops?: KaryaJourneyStop[];
+  entries?: KaryaEntry[];
+  press?: { label: string; href: string }[];
+  reel?: { src: string; label: string; link: string };
+  capabilities?: { word: string; weight: 'bold' | 'thin' | 'serif' }[];
+}
+
+const r2 = (path: string) => `https://assets.abodid.com/${path}`;
+const sb = (path: string) =>
+  `https://jwipqbjxpmgyevfzpjjx.supabase.co/storage/v1/object/public/${path}`;
+
+export const KARYA_CONTACT = {
+  name: 'Abodid Sahoo',
+  emailRca: 'abodid@network.rca.ac.uk',
+  emailMain: 'hello@abodid.com',
+  phoneIndia: '+91 94390 94370',
+  phoneUk: '+44 7522 258768',
+  website: 'https://abodid.com',
+  showreel: 'https://assets.abodid.com/videos/landing-page/showreel-2025.mp4',
+  cvUrl: 'https://assets.abodid.com/documents/cv/Abodid-Sahoo-2026-CV.pdf',
+  superprofUrl:
+    'https://www.superprof.co.uk/highly-experienced-video-production-professional-teaching-video-editing-and-colour-grading-all-levels-across-all-age-groups.html',
+};
+
+export const KARYA_CHAPTERS: KaryaChapter[] = [
+  {
+    id: 'cover',
+    number: '01',
+    title: 'Abodid Sahoo',
+    surface: 'dark-sea',
+    kind: 'cover',
+    subtitle: 'Filmmaker. Visual Researcher. Creative Partner.',
+    entries: [
+      {
+        id: 'cover-identity',
+        title: 'Prepared for Karya',
+        meta: 'India & UK · 6+ Years · RCA Apple Scholar · Cambridge CDH · BSA 2026',
+        keywords: ['Storytelling Team', 'Field + Strategy', 'Scroll or Deck'],
+        media: [
+          {
+            src: r2('photos/variants/landing-page-01/800/35-img-0652-edited-comp-0200b8a693.webp'),
+            alt: 'Portrait of Abodid Sahoo',
+            aspect: 'portrait',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'right-hand',
+    number: '02',
+    title: 'Right hand to the Storytelling Lead',
+    surface: 'cream',
+    kind: 'pillars',
+    pillars: [
+      {
+        index: '01',
+        title: 'Field & Ethics',
+        keywords: ['Solo shoots', 'Rural travel', 'Consent forms', 'Sensitive interviews', 'Edit & grade'],
+      },
+      {
+        index: '02',
+        title: 'Strategy & Research',
+        keywords: ['Visual ethnography', 'Ethical guidelines', 'Narrative architecture', 'Impact reports'],
+      },
+      {
+        index: '03',
+        title: 'Exhibitions, Print & Web',
+        keywords: ['Physical installs', 'Photo books & zines', 'Scrollytelling web', 'Spatial media'],
+      },
+      {
+        index: '04',
+        title: 'Workshops & Ops',
+        keywords: ['Community teaching', 'Mentoring & hiring', 'Field logistics', 'Archive systems'],
+      },
+    ],
+  },
+  {
+    id: 'roots-and-routes',
+    number: '03',
+    title: 'Roots & Routes',
+    surface: 'sand',
+    kind: 'journey',
+    subtitle: 'Dissolving assumptions. Cross-cultural fluency. Pathways out of small towns.',
+    stops: [
+      {
+        id: 'odisha-roots',
+        place: 'Baripada · Nayagarh · Bhadrak',
+        keywords: ['Small-town roots', 'Village home', 'Father’s push for education'],
+        missingLabel: '[MISSING ASSET: Odisha small-town / family roots — Abodid to supply still]',
+      },
+      {
+        id: 'nit-rourkela',
+        place: 'NIT Rourkela',
+        keywords: ['Mechanical + Mechatronics', 'Photogrammetry', 'Filmmaking club president'],
+        image: '/images/research-portfolio/photogrammetry-poster.jpg',
+        imageAlt: 'Photogrammetry research poster using drone imagery from NIT Rourkela',
+        href: '/research/photogrammetry-physical-evidence',
+        linkLabel: 'View study',
+      },
+      {
+        id: 'rajasthan',
+        place: 'Kota · Jaipur · Rajasthan',
+        keywords: ['Early roots', 'Educate Girls', 'Jawa on the ground'],
+        image: sb('misc/video-thumbnails/educate-girls-sovni.webp'),
+        imageAlt: 'Educate Girls — Sovni documentary still in Rajasthan',
+        href: 'https://www.youtube.com/watch?v=rgi6gSZiWqE',
+        linkLabel: 'Watch Sovni',
+      },
+      {
+        id: 'mumbai',
+        place: 'Mumbai',
+        keywords: ['Film school', 'One-man crew', 'VH1 broadcast'],
+        image: sb('misc/video-thumbnails/show-me-the-way-vh1-india.webp'),
+        imageAlt: 'Show Me the Way music video shot in Mumbai',
+        href: 'https://www.youtube.com/watch?v=fooE0W_mFSY',
+        linkLabel: 'Watch film',
+      },
+      {
+        id: 'india-travels',
+        place: 'Northeast · Shillong · Varanasi · Kerala',
+        keywords: ['Real people', 'Love stories', 'Wedding films'],
+        missingLabel: '[MISSING ASSET: Shillong / Varanasi / Kerala / wedding film stills — Abodid to supply]',
+      },
+      {
+        id: 'grandmother-rituals',
+        place: 'Odisha · Last Month',
+        keywords: ['Grandmother’s funeral rituals', 'Conversations on death', 'Oral histories'],
+        image: r2('photos/variants/my-life/1600/abodid-project-photo-writing-fukun-01-e296f2206e.webp'),
+        imageAlt: 'Handwritten reflections layered over family photographs',
+        href: '/atlasofpeopleandpictures',
+        linkLabel: 'Atlas of People & Pictures',
+        missingLabel: '[MISSING ASSET: Grandmother funeral ritual stills — Abodid to supply]',
+      },
+    ],
+  },
+  {
+    id: 'filmmaking',
+    number: '04',
+    title: 'Core Filmmaking',
+    surface: 'sea-mist',
+    kind: 'films',
+    reel: {
+      src: r2('videos/landing-page/showreel-2025.mp4'),
+      label: 'Showreel — Director · DOP · Editor · Colourist · Sound',
+      link: '/films',
+    },
+    entries: [
+      {
+        id: 'odisha-tourism',
+        title: 'Odisha Tourism',
+        meta: 'First career project · Odisha · Commercial',
+        role: 'Director · Producer · Editor · Colourist',
+        fit: 'Early solo ownership across regional landscapes and culture.',
+        layout: 'hero',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/odisha-tourism.webp'),
+            alt: 'Odisha Tourism film thumbnail',
+            href: 'https://vimeo.com/265220711',
+            provider: 'vimeo',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'guatemala-tourism',
+        title: 'Guatemala Tourism',
+        meta: 'International travel · Pursuit of Portraits',
+        role: 'Editor · Colourist · Sound Designer',
+        fit: 'Cultural travel pacing shaped across continents.',
+        layout: 'single',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/guatemala-tourism.webp'),
+            alt: 'Guatemala Tourism film thumbnail',
+            href: 'https://www.youtube.com/watch?v=M2qFEgO-qoc',
+            provider: 'youtube',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'budweiser-wk',
+        title: 'Budweiser — Bud Banter Club',
+        meta: 'Wieden+Kennedy · Commercial trailer',
+        role: 'Editor',
+        fit: 'Long-form narrative distilled with global agency discipline.',
+        layout: 'single',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/budweiser-bud-banter-club.webp'),
+            alt: 'Budweiser Bud Banter Club thumbnail',
+            href: 'https://vimeo.com/1081716668',
+            provider: 'vimeo',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'budweiser-streetwear',
+        title: 'Budweiser Streetwear',
+        meta: 'Animal · Micro crew (3–5 people)',
+        role: 'DOP · Editor · Colourist · Sound',
+        fit: 'Full campaign executed single-handedly under tight constraints.',
+        layout: 'single',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/budweiser-streetwear.webp'),
+            alt: 'Budweiser Streetwear campaign film thumbnail',
+            href: 'https://vimeo.com/451507630?fl=pl&fe=vl',
+            provider: 'vimeo',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'bloombai',
+        title: 'Bloombai',
+        meta: 'Animal × Pursuit of Portraits · Fashion film',
+        role: 'Director · Editor · Colourist',
+        fit: 'Distinct visual voice and rhythm that travelled widely.',
+        layout: 'single',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/bloombai.webp'),
+            alt: 'Bloombai fashion film thumbnail',
+            href: 'https://vimeo.com/411314960',
+            provider: 'vimeo',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'show-me-the-way',
+        title: 'Show Me the Way',
+        meta: 'Mumbai · Broadcast on VH1 India',
+        role: 'Director · DOP · Editor · Colourist · VFX',
+        fit: 'One-man army craft across shoot, cut, grade, and press.',
+        layout: 'single',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/show-me-the-way-vh1-india.webp'),
+            alt: 'Show Me the Way VH1 India music video still',
+            href: 'https://www.youtube.com/watch?v=fooE0W_mFSY',
+            provider: 'youtube',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'hermosa',
+        title: 'Hermosa Design Studio',
+        meta: 'Hindi & English · Brand film',
+        role: 'Director · Producer · Casting · Editor',
+        fit: 'Bilingual storytelling and end-to-end production ownership.',
+        layout: 'duo',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/hermosa-design-studio-hindi-version.webp'),
+            alt: 'Hermosa Design Studio Hindi version film still',
+            href: 'https://www.youtube.com/watch?v=EMsZT9PCFms',
+            provider: 'youtube',
+            caption: 'Hindi',
+            aspect: 'landscape',
+          },
+          {
+            src: sb('misc/video-thumbnails/hermosa-design-studio-english-version.webp'),
+            alt: 'Hermosa Design Studio English version film still',
+            href: 'https://vimeo.com/1081726500',
+            provider: 'vimeo',
+            caption: 'English',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'jawa-rajasthan',
+        title: 'The Jawa Experience — Rajasthan',
+        meta: 'Campaign dir. Bharat Sikka · Rajasthan',
+        role: 'Editor · Sound Designer · Colourist',
+        fit: 'Field atmosphere and editorial pace from desert shoots.',
+        layout: 'single',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/the-jawa-experience-rajasthan.webp'),
+            alt: 'The Jawa Experience Rajasthan thumbnail',
+            href: 'https://www.youtube.com/watch?v=SYUQyPzpwhA',
+            provider: 'youtube',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'akelapan',
+        title: 'Akelapan',
+        meta: '2026 · Near the Pakistan border',
+        role: 'Co-Director · DOP · VFX',
+        fit: 'Remote location shoots and poetic visual tone.',
+        layout: 'single',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/akelapan.webp'),
+            alt: 'Akelapan music video thumbnail',
+            href: 'https://www.youtube.com/watch?v=ugOlw3Z4sbk',
+            provider: 'youtube',
+            aspect: 'landscape',
+          },
+        ],
+      },
+    ],
+    press: [
+      {
+        label: 'Rolling Stone India',
+        href: 'https://rollingstoneindia.com/watch-electronic-pop-duo-xys-cinematic-video-for-debut-single-show-me-the-way/',
+      },
+      {
+        label: 'Homegrown',
+        href: 'https://homegrown.co.in/homegrown-explore/when-creative-minds-collide-xys-show-me-the-way-music-video-is-visual-pleasure',
+      },
+      {
+        label: 'Edex Live · The New Indian Express',
+        href: 'https://www.edexlive.com/breaking/2021/Jan/05/four-roommates-shot-a-music-video-in-their-mumbai-flat-and-it-received-a-premiere-on-vh1-17053.html',
+      },
+    ],
+  },
+  {
+    id: 'community',
+    number: '05',
+    title: 'Community & Field',
+    surface: 'sage',
+    kind: 'collection',
+    entries: [
+      {
+        id: 'educate-girls',
+        title: 'Educate Girls',
+        meta: 'Rajasthan · NGO Documentary · Sovni & Monica',
+        role: 'Editor · Colourist · Sound Designer',
+        fit: 'Dignity-first non-fiction: agency over charity.',
+        layout: 'duo',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/educate-girls-sovni.webp'),
+            alt: 'Educate Girls — Sovni documentary thumbnail',
+            href: 'https://www.youtube.com/watch?v=rgi6gSZiWqE',
+            provider: 'youtube',
+            caption: 'Sovni',
+            aspect: 'landscape',
+          },
+          {
+            src: sb('misc/video-thumbnails/educate-girls-monica.webp'),
+            alt: 'Educate Girls — Monica documentary thumbnail',
+            href: 'https://www.youtube.com/watch?v=LwUfhr4hB5Y',
+            provider: 'youtube',
+            caption: 'Monica',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'living-room-tour',
+        title: 'The Living Room Tour',
+        meta: 'Pursuit of Portraits, Brooklyn · Pride & Love Editions',
+        role: 'Editor · Colourist · Motion · Sound',
+        fit: 'Remote intimacy, queer love stories, cross-cultural trust.',
+        layout: 'duo',
+        media: [
+          {
+            src: sb('misc/video-thumbnails/pride-edition-the-living-room-tour.webp'),
+            alt: 'The Living Room Tour Pride Edition thumbnail',
+            href: 'https://www.youtube.com/watch?v=tSVvI_nMZD8',
+            provider: 'youtube',
+            caption: 'Pride Edition',
+            aspect: 'landscape',
+          },
+          {
+            src: sb('misc/video-thumbnails/love-edition-the-living-room-tour.webp'),
+            alt: 'The Living Room Tour Love Edition thumbnail',
+            href: 'https://www.youtube.com/watch?v=DcAOTVnof6I',
+            provider: 'youtube',
+            caption: 'Love Edition',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'atlas-people-pictures',
+        title: 'Atlas of People & Pictures',
+        meta: 'Odisha · Community Archive Initiative',
+        role: 'Co-founder with Yashaswinee Sahoo',
+        fit: 'Turning prints, rituals, and family memory into shared archives.',
+        layout: 'single',
+        link: { label: 'Open project', href: '/atlasofpeopleandpictures' },
+        media: [
+          {
+            src: r2('photos/variants/my-life/1600/kent-project-responses-abodid-33%20copy-92e4e4db9b.webp'),
+            alt: 'Photographic prints, books, and handwritten research notes spread on a table',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'odia-craft-abroad',
+        title: 'Odia Textiles Abroad',
+        meta: 'Sambalpuri · Kotpad · Pattachitra · UK 2026',
+        role: 'Storyteller · Collaborator',
+        fit: 'Bringing regional Indian craft into global spaces with respect.',
+        layout: 'single',
+        link: { label: 'Read story', href: '/blog/how-i-took-odia-culture-abroad-through-brand-collaborations' },
+        media: [
+          {
+            src: r2('photos/variants/uk-2026/1600/239_UK-Trip-2026-ce55701865.webp'),
+            alt: 'Odia textile craft collaboration documented during UK 2026 trip',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'fhf-preservation',
+        title: 'Film Heritage Foundation',
+        meta: 'Bhubaneswar · BFI · MET · Criterion',
+        role: 'Participant · Archival preservation workshop',
+        fit: 'Hands-on analogue film care and institutional preservation ethics.',
+        layout: 'single',
+        link: { label: 'Read reflection', href: '/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop' },
+        media: [
+          {
+            src: sb('blog/covers/1768387489315_yhwphx6kr.webp'),
+            alt: 'Film Heritage Foundation preservation workshop in Bhubaneswar',
+            aspect: 'landscape',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'rca-ethics',
+    number: '06',
+    title: 'RCA, Ethics & Print',
+    surface: 'blush',
+    kind: 'collection',
+    entries: [
+      {
+        id: 'do-ghosts-feel-jealous',
+        title: 'Do ghosts feel jealous if you miss the living ones more than them?',
+        meta: 'RCA MA Digital Direction · Apple Scholarship (£28,000)',
+        role: 'Artist-Researcher · Interviewer · Photographer · Writer',
+        fit: 'Core ethics lab: signed consent, what to ask, when to stop, what to leave out.',
+        keywords: ['Consent forms', 'Signed ethics', 'Deep interviews', 'What not to include'],
+        layout: 'trio',
+        link: { label: 'Open research', href: '/research/do-ghosts-feel-jealous' },
+        media: [
+          {
+            src: '/images/research-portfolio/ghosts-cover.jpg',
+            alt: 'Project cover for Do ghosts feel jealous if you miss the living ones more than them?',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/my-life/1600/abodid-rca-project-performance-01-85bda7535b.webp'),
+            alt: 'Performance study from the RCA grief research project',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/my-life/1600/abodid-rca-project-wall-writing-01-216dec68db.webp'),
+            alt: 'Handwritten image-text research wall from RCA project',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'cries-unmarried-widow',
+        title: 'Cries of an Unmarried Widow',
+        meta: 'Photo Book in Progress · Memoir · South Asian Grief',
+        role: 'Author · Photographer · Book Maker',
+        fit: 'Analogue sensibility and long-form book/zine making from lived research.',
+        layout: 'trio',
+        link: { label: 'Read prelude', href: '/blog/cries-of-an-unmarried-widow-book-excerpt' },
+        media: [
+          {
+            src: '/images/research-portfolio/cries-cover.jpg',
+            alt: 'Cries of an Unmarried Widow book beside flowers and a cup',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1669-dd03e060a3.webp'),
+            alt: 'Conceptual photograph from Cries of an Unmarried Widow',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1635-543d6bc52d.webp'),
+            alt: 'Photographic study from Cries of an Unmarried Widow',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'bsa-rejection-grief',
+        title: 'Rejection Re-Activates Unresolved Grief',
+        meta: '2026 · BSA Annual Conference Roundtable · Manchester',
+        role: 'Researcher · Autoethnographer',
+        fit: 'Anonymisation, withdrawal rights, and participatory response ethics.',
+        layout: 'trio',
+        link: { label: 'Open paper page', href: '/research/rejection-reactivates-unresolved-grief' },
+        media: [
+          {
+            src: '/images/research-portfolio/rejection-responses.jpg',
+            alt: 'Participatory written responses displayed beside outdoor installation',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/my-life/1600/abodid-rca-project-wall-writing-02-494e1e4295.webp'),
+            alt: 'Handwritten image-text gallery wall',
+            aspect: 'landscape',
+          },
+          {
+            src: '/images/research-portfolio/bsa-invitation.jpg',
+            alt: 'British Sociological Association 2026 acceptance letter',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'odisha-1900',
+        title: 'Outside Eyes on Odisha',
+        meta: 'Archival Research Index · Representation & Gaze',
+        role: 'Curator · Researcher',
+        fit: 'Questioning how communities are photographed and archived over time.',
+        layout: 'single',
+        link: { label: 'Browse archive', href: '/odisha1900' },
+        media: [],
+      },
+    ],
+  },
+  {
+    id: 'exhibitions',
+    number: '07',
+    title: 'Exhibitions in London',
+    surface: 'dark-sea',
+    kind: 'collection',
+    entries: [
+      {
+        id: 'into-the-flux',
+        title: 'Into the Flux',
+        meta: 'International Body of Art · 10,000+ visitors · 48 hours',
+        role: 'Space Design · Lighting · H&S · Documentation',
+        fit: 'Turning raw spaces into dignified public exhibitions under pressure.',
+        layout: 'duo',
+        link: { label: 'Open exhibition', href: '/work/into-the-flux' },
+        media: [
+          {
+            src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london103-baac9bdf57.webp'),
+            alt: 'Visitors inside Into the Flux exhibition in London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london25-c63d120285.webp'),
+            alt: 'Exhibition space lighting and installation at Into the Flux',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'rca-gradshow',
+        title: 'RCA Graduate Shows',
+        meta: '10+ spaces · 100,000+ visitors · White City & Battersea',
+        role: 'Media Delivery · Spatial Planning · Documentation',
+        fit: 'Large-scale on-ground exhibition ops ready for Karya community shows.',
+        layout: 'duo',
+        link: { label: 'View gallery', href: '/photography/digital-direction-rca-gradshow-in-white-city' },
+        media: [
+          {
+            src: r2('photos/variants/digital-direction-rca-gradshow-in-white-city/1600/_E3A0633-894a7c6a28.webp'),
+            alt: 'RCA Digital Direction graduate show in White City',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/rca-gradshow-in-london/1600/rca-grad-show-truman-brewery-abodid-118-54f011e9c1.webp'),
+            alt: 'RCA Graduate Show at Truman Brewery London',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'bfi-london',
+        title: 'British Film Institute',
+        meta: 'Expanded Cinema · 20,000+ visitors · 4 days',
+        role: 'Photographer · Visual Storyteller',
+        fit: 'Human-centred documentation trusted by institutional teams.',
+        layout: 'duo',
+        link: { label: 'Open project', href: '/work/bfi' },
+        media: [
+          {
+            src: r2('photos/variants/british-film-institute-london/1600/1769335964323_qjq8j2g9q-da588df8ed.webp'),
+            alt: 'Audiences at the British Film Institute expanded programme',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/british-film-institute-london/1600/BFI-London-Abodid-Sahoo-RCA-DSC04380-c99e1258bd.webp'),
+            alt: 'BFI London Film Festival expanded cinema documentation',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'outernet-frameless',
+        title: 'Outernet · Frameless · Flat Time House',
+        meta: 'London · Immersive Venues & Sound Art',
+        role: 'Documentation · Spatial Media',
+        fit: 'Translating moving image into physical public encounters.',
+        layout: 'trio',
+        link: { label: 'View Outernet', href: '/photography/outernet-london-2025' },
+        media: [
+          {
+            src: r2('photos/variants/outernet-london-2025/1600/Outernet-RCA-Abodid-Sahoo-GAL_2309-ae9067fd4d.webp'),
+            alt: 'Outernet London 2025 immersive display',
+            caption: 'Outernet London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/frameless-london-rca-exhibition/1600/_E3A0015-9886ee6ee2.webp'),
+            alt: 'Frameless London RCA exhibition',
+            caption: 'Frameless London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/breathe-variations-london-exhibition/1600/breathe-variations-london-exhibition-938A1770_1-cafc6f2611.webp'),
+            alt: 'Breathe Variations exhibition documentation at Flat Time House',
+            caption: 'Flat Time House',
+            aspect: 'landscape',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'archives-systems',
+    number: '08',
+    title: 'Data, Archives & Systems',
+    surface: 'lavender',
+    kind: 'collection',
+    entries: [
+      {
+        id: 'cloud-memories',
+        title: 'Cloud Memories & Algorithmic Recall',
+        meta: '180,000+ archive · 80,000 printed · BSA 2026 Poster',
+        role: 'Researcher · Visual Autoethnographer',
+        fit: 'Stewardship, metadata, and consent across massive field archives.',
+        layout: 'trio',
+        link: { label: 'Open study', href: '/research/cloud-memories-algorithmic-recall' },
+        media: [
+          {
+            src: r2('documents/thumbnails/research-1769636977430-msh94w5fk.jpg'),
+            alt: 'Visual study of digital archives and algorithmic recall',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/my-life/1600/abodid-rca-project-icloud-image-cluster-05153ef77c.webp'),
+            alt: 'Cluster of images from Abodid personal iCloud archive',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/my-life/1600/abodid-rca-project-icloud-images-01-bd5533f069.webp'),
+            alt: 'Materialised archival prints from 80,000+ photographs',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'cambridge-cdh',
+        title: 'Cambridge Cultural Heritage Data School',
+        meta: '2026 · Full Bursary · 50+ fellows, 15+ countries',
+        role: 'Bursary Participant · Researcher',
+        fit: 'Critical data visualisation, co-design, and heritage preservation.',
+        layout: 'trio',
+        link: { label: 'Read UK 2026 memoir', href: '/uk2026' },
+        media: [
+          {
+            src: r2('photos/variants/my-life/1600/abodid-cambridge-university-cultural-heritage-data-school-group-359c529ec7.webp'),
+            alt: 'Co-design activity at Cambridge Cultural Heritage Data School',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/my-life/1600/abodid-cambridge-university-cultural-heritage-data-school-06-530ae313ad.webp'),
+            alt: 'Classroom discussion at Cambridge Digital Humanities',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/my-life/1600/abodid-cambridge-university-cultural-heritage-data-school-group-photo-5daaec7b0a.webp'),
+            alt: '2026 Cambridge Cultural Heritage Data School cohort',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'obsidian-vault',
+        title: 'Obsidian Living Vault',
+        meta: 'Knowledge System · Field Notes · Consent Logs · RAG',
+        role: 'Architect · Builder · Educator',
+        fit: 'Keeping multi-state footage, stories, and insights searchable for teams.',
+        layout: 'hero',
+        link: { label: 'Open live vault', href: '/obsidian-vault' },
+        media: [
+          {
+            video: r2('videos/landing-page/obsidian-timelapse.mp4'),
+            alt: 'Timelapse preview of connected Obsidian Vault knowledge system',
+            provider: 'mp4',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'interactive-lab',
+        title: 'Web Tools Built In-House',
+        meta: 'Sequence Room · Punctum · Moodboard · Art in Every Corner',
+        role: 'Concept · UX · Full-stack (Astro, Supabase, R2)',
+        fit: 'Ready to co-build scrollytelling stories and internal media systems.',
+        layout: 'trio',
+        link: { label: 'Explore Lab', href: '/lab' },
+        media: [
+          {
+            video: r2('videos/landing-page/sequence-room.mp4'),
+            alt: 'Sequence Room interactive photo sequencing canvas',
+            href: '/lab/sequence-room',
+            caption: 'Sequence Room',
+            provider: 'mp4',
+            aspect: 'landscape',
+          },
+          {
+            src: '/images/lab/moodboard-capture-pipeline.webp',
+            alt: 'Moodboard interface with color spectrum search and lightbox',
+            href: '/lab/moodboard',
+            caption: 'Moodboard',
+            aspect: 'landscape',
+          },
+          {
+            src: '/images/lab/art-in-every-corner/globe-quito.webp',
+            alt: 'Art in Every Corner interactive global artist atlas',
+            href: '/lab/art-in-every-corner',
+            caption: 'Art in Every Corner',
+            aspect: 'landscape',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'teaching',
+    number: '09',
+    title: 'Workshops & Dialogue',
+    surface: 'sunbeam',
+    kind: 'collection',
+    entries: [
+      {
+        id: 'cambridge-du-nift',
+        title: 'Cambridge · Delhi University · NIFT',
+        meta: 'Guest Teaching · Ethnographic Film · Autoethnography',
+        role: 'Visiting Lecturer · Workshop Lead · Moderator',
+        fit: 'Facilitating participatory storytelling with students and non-technical groups.',
+        keywords: ['CDH 2027 module', 'DU 50+ students', 'NIFT Bhubaneswar', 'Utkal University panel'],
+        layout: 'single',
+        link: { label: 'Academic portfolio', href: '/academic-portfolio' },
+        media: [
+          {
+            src: r2('photos/variants/my-life/1600/abodid-bsa-2026-conference-01-a67a42ea76.webp'),
+            alt: 'Abodid Sahoo speaking to delegates at BSA Annual Conference 2026',
+            caption: 'BSA 2026 Session Chair · 200+ delegates',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'superprof',
+        title: 'Superprof Mentoring',
+        meta: '5.0 rating · 4 reviews · 10 students · Premiere, Colour, Story',
+        role: 'Tutor · Editing Mentor',
+        fit: 'Patient, clear coaching for beginners and emerging storytellers.',
+        layout: 'single',
+        link: { label: 'Superprof profile', href: KARYA_CONTACT.superprofUrl, external: true },
+        media: [
+          {
+            missingLabel: '[MISSING ASSET: Superprof session still — Abodid to supply]',
+            alt: 'Superprof mentoring placeholder',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'children-thinkpod',
+        title: 'Children’s Workshops & ThinkPod',
+        meta: 'Community Pedagogy · Dialogue',
+        role: 'Facilitator',
+        fit: 'Co-creating visual narratives across ages and backgrounds.',
+        layout: 'duo',
+        media: [
+          {
+            missingLabel: '[MISSING ASSET: Workshops with Children — Abodid to supply still/details]',
+            alt: 'Workshops with children placeholder',
+            aspect: 'landscape',
+          },
+          {
+            missingLabel: '[MISSING ASSET: ThinkPod — Abodid to supply still/details]',
+            alt: 'ThinkPod placeholder',
+            aspect: 'landscape',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'what-i-bring',
+    number: '10',
+    title: 'What I can pull off',
+    surface: 'cream',
+    kind: 'capability-wall',
+    capabilities: [
+      { word: 'Camera', weight: 'bold' },
+      { word: 'Conversation', weight: 'serif' },
+      { word: 'Soft Skills', weight: 'thin' },
+      { word: 'Ethical Research', weight: 'bold' },
+      { word: 'Editing', weight: 'thin' },
+      { word: 'Team Building', weight: 'serif' },
+      { word: 'Workshops', weight: 'bold' },
+      { word: 'Inspiring People', weight: 'thin' },
+      { word: 'Visual Guidelines', weight: 'serif' },
+      { word: 'Content Systems', weight: 'bold' },
+      { word: 'Website & Backend', weight: 'thin' },
+      { word: 'Relentless Curiosity', weight: 'serif' },
+    ],
+  },
+  {
+    id: 'close',
+    number: '11',
+    title: 'Ready to build with Karya.',
+    surface: 'dark-sea',
+    kind: 'close',
+    subtitle: 'Listen. Travel. Document. Archive. Build.',
+  },
+];
