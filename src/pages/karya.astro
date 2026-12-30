@@ -181,9 +181,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
           <a class="k-rail__brand" href="#cover">
             Abodid Sahoo
           </a>
-          <span class="k-rail__counter" id="k-counter" aria-live="polite">
-            01 / {pad2(totalSlides)}
-          </span>
         </div>
 
         <div class="k-mode-switch" role="group" aria-label="View mode">
@@ -206,6 +203,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
         </div>
 
         <div class="k-rail__actions">
+          <span class="k-rail__counter" id="k-counter" aria-live="polite">
+            01 / {pad2(totalSlides)}
+          </span>
+
           <button
             type="button"
             class="k-btn"

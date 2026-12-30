@@ -106,14 +106,6 @@ body.karya-body {
   transform: translateZ(0);
 }
 
-body.is-deck-mode .k-rail {
-  padding-inline: var(--k-deck-pad-x);
-}
-
-body.is-fullscreen.is-deck-mode .k-rail {
-  --k-deck-pad-x: clamp(32px, 4.5vw, 68px);
-}
-
 .k-rail__inner {
   width: min(100%, 1440px);
   margin-inline: auto;
@@ -122,11 +114,6 @@ body.is-fullscreen.is-deck-mode .k-rail {
   grid-template-areas: 'brand mode actions';
   align-items: center;
   gap: clamp(0.75rem, 2vw, 2rem);
-}
-
-/* Align top header + index panel cleanly across the full Deck stage */
-body.is-deck-mode .k-rail__inner {
-  width: min(100%, calc(var(--k-frame-max, 1320px) + var(--k-nav-rail-w, 108px)));
 }
 
 .k-rail__brand-group {
@@ -163,10 +150,16 @@ body.is-deck-mode .k-rail__inner {
 }
 
 .k-rail__counter {
-  font-size: var(--k-size-meta);
-  font-weight: 500;
+  font-family: var(--k-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
-  opacity: 0.68;
+  padding: 0.34rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(10, 49, 60, 0.08);
+  color: var(--k-dark-sea);
+  line-height: 1;
   white-space: nowrap;
 }
 
@@ -1998,30 +1991,105 @@ body.is-deck-mode .k-media-grid--gallery-6 > .k-media-frame:nth-child(6) .k-medi
 }
 
 /* =====================================================================
-   DECK MODE (zero overflow, all 4 rounded corners cleanly visible!)
+   DECK MODE (full 100dvh canvas + unified right-hand vertical control rail)
+   Equal top & bottom breathing space, zero clipping on MacBook / Windows!
    ===================================================================== */
-body.is-deck-mode {
-  --k-rail-h: 64px;
-  --k-frame-max: 1320px;
-  --k-nav-rail-w: 108px;
-  --k-deck-pad-top: clamp(20px, 3.2vh, 36px);
-  --k-deck-pad-left: clamp(24px, 3.6vw, 56px);
-  --k-deck-pad-right: calc(clamp(20px, 2.4vw, 36px) + var(--k-nav-rail-w));
-  --k-deck-pad-x: clamp(24px, 3.6vw, 56px);
-  --k-deck-pad-bottom: clamp(26px, 4.2vh, 46px);
-  --k-slide-pad-x: clamp(1.5rem, 3.2vw, 3rem);
-  --k-slide-pad-top: clamp(1.35rem, 2.8vh, 2.2rem);
-  --k-slide-pad-bottom: clamp(1.35rem, 2.8vh, 2.2rem);
+html:has(body.is-deck-mode) {
   overflow: hidden;
   block-size: 100dvh;
+}
+
+body.is-deck-mode {
+  --k-side-rail-w: 112px;
+  --k-frame-max: 1480px;
+  --k-deck-pad-y: clamp(18px, 2.8vh, 32px);
+  --k-deck-pad-x: clamp(18px, 2.6vw, 36px);
+  --k-slide-pad-x: clamp(1.35rem, 2.8vw, 2.75rem);
+  --k-slide-pad-y: clamp(1.1rem, 2.3vh, 2rem);
+  overflow: hidden;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
   background: #edf2ed;
+}
+
+/* Transform top header bar into unified vertical right-hand rail in Deck mode */
+body.is-deck-mode .k-rail {
+  inset-block: 0;
+  inset-inline: auto 0;
+  width: var(--k-side-rail-w);
+  height: 100dvh;
+  padding: var(--k-deck-pad-y) 10px 128px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  border-block-end: 0;
+  border-inline-start: 1px solid rgba(10, 49, 60, 0.12);
+  background: rgba(252, 250, 245, 0.88);
+  backdrop-filter: blur(14px);
+  box-sizing: border-box;
+}
+
+body.is-deck-mode .k-rail__inner {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.72rem;
+}
+
+body.is-deck-mode .k-rail__brand-group {
+  display: none;
+}
+
+body.is-deck-mode .k-rail__actions {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+body.is-deck-mode .k-rail__counter {
+  order: -1;
+  align-self: center;
+  text-align: center;
+  margin-block-end: 0.15rem;
+}
+
+body.is-deck-mode .k-mode-switch {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+body.is-deck-mode .k-mode-switch .k-btn,
+body.is-deck-mode .k-rail__actions .k-btn {
+  width: 100%;
+  min-block-size: 32px;
+  padding: 0 0.45rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.045em;
+  border-radius: 9px;
+}
+
+body.is-deck-mode .k-rail__actions .k-btn {
+  min-block-size: 34px;
 }
 
 body.is-deck-mode .k-deck {
   position: fixed;
-  inset: var(--k-rail-h) 0 0 0;
+  inset: 0 var(--k-side-rail-w) 0 0;
   box-sizing: border-box;
-  padding: var(--k-deck-pad-top) var(--k-deck-pad-right) var(--k-deck-pad-bottom) var(--k-deck-pad-left);
+  padding: var(--k-deck-pad-y) var(--k-deck-pad-x);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2038,7 +2106,7 @@ body.is-deck-mode .k-slide {
   min-block-size: 0;
   max-block-size: 100%;
   overflow: hidden;
-  padding: var(--k-slide-pad-top) var(--k-slide-pad-x) var(--k-slide-pad-bottom);
+  padding: var(--k-slide-pad-y) var(--k-slide-pad-x);
   border: 1px solid rgba(10, 49, 60, 0.16);
   border-radius: 20px;
   box-shadow: 0 22px 54px rgba(10, 49, 60, 0.1);
@@ -2047,6 +2115,31 @@ body.is-deck-mode .k-slide {
 
 body.is-deck-mode .k-slide.is-current {
   display: flex;
+}
+
+/* Laptop & shorter Windows/MacBook viewports: tighten inner rhythm so bottom never clips */
+@media (max-height: 820px) {
+  body.is-deck-mode {
+    --k-deck-pad-y: clamp(12px, 2vh, 22px);
+    --k-slide-pad-y: clamp(0.85rem, 1.8vh, 1.35rem);
+    --k-slide-pad-x: clamp(1.15rem, 2.2vw, 2rem);
+  }
+
+  body.is-deck-mode .k-slide__inner {
+    gap: clamp(0.55rem, 1.2vh, 0.95rem);
+  }
+
+  body.is-deck-mode .k-entry-head {
+    padding-block-end: clamp(0.4rem, 0.9vh, 0.65rem);
+  }
+
+  body.is-deck-mode .k-entry-title {
+    font-size: clamp(1.35rem, min(2.6vw, 4.4vh), 2.5rem);
+  }
+
+  body.is-deck-mode .k-display {
+    font-size: clamp(1.8rem, min(4.2vw, 7vh), 4.2rem);
+  }
 }
 
 body.is-deck-mode .k-slide__inner {
@@ -2296,13 +2389,10 @@ body.is-deck-mode .k-cap-word {
   font-size: clamp(1.5rem, min(3.9vw, 6.4vh), 3.9rem);
 }
 
-/* Fullscreen refinement: extra breathing margins so every rounded corner floats cleanly */
+/* Fullscreen refinement: dark gallery frame with equal top/bottom margins */
 body.is-fullscreen.is-deck-mode {
-  --k-deck-pad-top: clamp(26px, 4.2vh, 48px);
-  --k-deck-pad-left: clamp(32px, 4.5vw, 68px);
-  --k-deck-pad-right: calc(clamp(24px, 3vw, 44px) + var(--k-nav-rail-w));
-  --k-deck-pad-x: clamp(32px, 4.5vw, 68px);
-  --k-deck-pad-bottom: clamp(34px, 5vh, 56px);
+  --k-deck-pad-y: clamp(20px, 3vh, 36px);
+  --k-deck-pad-x: clamp(22px, 3vw, 44px);
   background: #0d2329;
 }
 
@@ -2313,14 +2403,20 @@ body.is-fullscreen.is-deck-mode .k-deck {
 }
 
 body.is-fullscreen.is-deck-mode .k-rail {
-  background: rgba(13, 35, 41, 0.9);
+  background: rgba(13, 35, 41, 0.92);
   color: var(--k-cream);
-  border-color: rgba(252, 248, 244, 0.14);
+  border-inline-start-color: rgba(252, 248, 244, 0.14);
+}
+
+body.is-fullscreen.is-deck-mode .k-rail__counter {
+  background: rgba(252, 248, 244, 0.14);
+  color: var(--k-cream);
 }
 
 body.is-fullscreen.is-deck-mode .k-btn {
   color: var(--k-cream);
-  border-color: rgba(252, 248, 244, 0.3);
+  border-color: rgba(252, 248, 244, 0.28);
+  background: rgba(252, 248, 244, 0.06);
 }
 
 body.is-fullscreen.is-deck-mode .k-btn:hover,
@@ -2334,7 +2430,7 @@ body.is-fullscreen.is-deck-mode .k-btn[aria-pressed='true'] {
 
 body.is-fullscreen.is-deck-mode .k-mode-switch {
   background: rgba(252, 248, 244, 0.08);
-  border-color: rgba(252, 248, 244, 0.25);
+  border-color: rgba(252, 248, 244, 0.24);
 }
 
 body.is-fullscreen.is-deck-mode .k-slide {
@@ -2342,17 +2438,19 @@ body.is-fullscreen.is-deck-mode .k-slide {
   box-shadow: 0 28px 72px rgba(0, 0, 0, 0.48);
 }
 
-/* External right-hand navigation stack: Skip above Prev / Next, strictly outside the slide */
+/* Bottom slot inside the exact same right-hand rail: Skip above circular Prev / Next */
 .k-float-nav {
   display: none;
   position: fixed;
-  inset-block-end: var(--k-deck-pad-bottom, 34px);
-  inset-inline-end: clamp(16px, 2vw, 30px);
-  z-index: 40;
+  inset-block-end: var(--k-deck-pad-y, 24px);
+  inset-inline-end: 0;
+  width: var(--k-side-rail-w, 112px);
+  z-index: 60;
   isolation: isolate;
   flex-direction: column;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
+  box-sizing: border-box;
 }
 
 body.is-deck-mode .k-float-nav {
@@ -2362,20 +2460,56 @@ body.is-deck-mode .k-float-nav {
 .k-float-nav__arrows {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 @media (max-width: 760px) {
   body.is-deck-mode {
-    --k-nav-rail-w: 0px;
-    --k-deck-pad-right: 16px;
-    --k-deck-pad-left: 16px;
-    --k-deck-pad-bottom: 76px;
+    --k-side-rail-w: 0px;
+    --k-deck-pad-y: 12px;
+    --k-deck-pad-x: 12px;
   }
 
-  .k-float-nav {
-    inset-block-end: 16px;
-    inset-inline-end: 16px;
+  body.is-deck-mode .k-rail {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: auto;
+    padding: 8px 12px;
+    border-inline-start: 0;
+    border-block-start: 1px solid rgba(10, 49, 60, 0.14);
+  }
+
+  body.is-deck-mode .k-rail__inner {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  body.is-deck-mode .k-rail__actions {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  body.is-deck-mode .k-mode-switch {
+    flex-direction: row;
+    width: auto;
+  }
+
+  body.is-deck-mode .k-rail__actions .k-btn,
+  body.is-deck-mode .k-mode-switch .k-btn {
+    width: auto;
+  }
+
+  body.is-deck-mode .k-deck {
+    inset: 0 0 112px 0;
+  }
+
+  body.is-deck-mode .k-float-nav {
+    inset-block-end: 62px;
+    inset-inline-end: 12px;
+    width: auto;
     flex-direction: row;
   }
 }
@@ -2520,7 +2654,9 @@ body.is-fullscreen.is-deck-mode .k-skip-pill:hover {
 }
 
 body.is-deck-mode .k-index-panel {
-  inset-inline-end: max(var(--k-deck-pad-x, 36px), calc((100vw - var(--k-frame-max, 1380px)) / 2));
+  inset-block-start: var(--k-deck-pad-y, 24px);
+  inset-inline-end: calc(var(--k-side-rail-w, 112px) + 12px);
+  max-block-size: calc(100dvh - (var(--k-deck-pad-y, 24px) * 2));
 }
 
 .k-index-panel.is-open {
