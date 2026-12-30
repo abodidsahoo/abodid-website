@@ -23,7 +23,7 @@ export const KARYA_SECTIONS: KaryaSection[] = [
 ];
 
 export const KARYA_KEY_METRICS = [
-  { value: '6+', label: 'years across\nIndia & UK', tone: 'muted' },
+  { value: '6+', label: 'years in Creative\nDirection & Exhibition Design', tone: 'muted' },
   { value: '180k+', label: 'photographs\narchived', tone: 'muted' },
   { value: '346', label: 'connected notes\nin Obsidian', tone: 'muted' },
   { value: '£820', label: 'one-day BFI\ncommission', tone: 'bright' },
@@ -200,7 +200,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'cover-identity',
         title: 'Prepared for Karya',
-        meta: 'India & UK · 6+ Years · RCA Apple Scholar · Cambridge CDH · BSA 2026',
+        meta: 'India & UK · 6+ Years in Creative Direction & Exhibition Design · RCA Apple Scholar · Cambridge CDH · BSA 2026',
         keywords: ['Storytelling Team', 'Field + Strategy', 'Scroll or Deck'],
         media: [
           {

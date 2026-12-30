@@ -220,6 +220,15 @@ body.karya-body {
   color: rgba(238, 244, 255, 0.92);
 }
 
+.k-cover-alumnus {
+  margin: 0.35rem 0 0;
+  font-family: var(--k-sans);
+  font-size: clamp(0.9rem, 1.15vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: rgba(10, 49, 60, 0.72);
+}
+
 @media (max-width: 900px) {
   .k-metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
