@@ -619,7 +619,11 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                     loading="lazy"
                                   />
                                   {item.caption && (
-                                    <span class="k-media-tag">{item.caption}</span>
+                                    <span
+                                      class={`k-media-tag${/^\d{1,2}$/.test(item.caption.trim()) ? ' k-media-tag--num' : ''}`}
+                                    >
+                                      {item.caption}
+                                    </span>
                                   )}
                                 </a>
                               </figure>
@@ -683,7 +687,11 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                     </svg>
                                   </span>
                                   {item.caption && (
-                                    <span class="k-media-tag">{item.caption}</span>
+                                    <span
+                                      class={`k-media-tag${/^\d{1,2}$/.test(item.caption.trim()) ? ' k-media-tag--num' : ''}`}
+                                    >
+                                      {item.caption}
+                                    </span>
                                   )}
                                 </button>
                               </figure>
@@ -872,52 +880,61 @@ function getVideoProvider(item: KaryaMediaItem): string {
       </nav>
     </aside>
 
-    <!-- Native modal dialog for Gallery Lightbox with thumbnail strip below -->
+    <!-- Full-viewport adaptive Gallery Lightbox -->
     <dialog
       id="k-lightbox"
       class="k-lightbox"
       closedby="any"
       aria-labelledby="k-lightbox-title"
     >
-      <div class="k-lightbox__body">
-        <div class="k-lightbox__stage-wrap">
+      <div class="k-lightbox__body" id="k-lightbox-backdrop">
+        <form method="dialog" class="k-lightbox__close-wrap">
           <button
-            type="button"
-            class="k-lightbox__nav k-lightbox__nav--prev"
-            id="k-lb-prev"
-            aria-label="Previous image"
-            hidden
+            type="submit"
+            class="k-lightbox__close"
+            aria-label="Close preview"
+            autofocus
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 6l-6 6 6 6" />
+              <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
+        </form>
+
+        <button
+          type="button"
+          class="k-lightbox__nav k-lightbox__nav--prev"
+          id="k-lb-prev"
+          aria-label="Previous image"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+
+        <div class="k-lightbox__stage-wrap" id="k-lightbox-stage-wrap">
           <div id="k-lightbox-stage" class="k-lightbox__stage"></div>
-          <button
-            type="button"
-            class="k-lightbox__nav k-lightbox__nav--next"
-            id="k-lb-next"
-            aria-label="Next image"
-            hidden
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-          </button>
         </div>
 
-        <div class="k-lightbox__strip" id="k-lb-strip" hidden aria-label="Gallery thumbnails"></div>
+        <button
+          type="button"
+          class="k-lightbox__nav k-lightbox__nav--next"
+          id="k-lb-next"
+          aria-label="Next image"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </button>
 
-        <div class="k-lightbox__bar">
+        <div class="k-lightbox__dock">
           <div class="k-lightbox__meta">
-            <h2 id="k-lightbox-title" class="k-dialog__title">Preview</h2>
             <span id="k-lb-count" class="k-lightbox__count" hidden></span>
+            <h2 id="k-lightbox-title" class="k-lightbox__title">Preview</h2>
           </div>
-          <form method="dialog">
-            <button type="submit" class="k-btn" style="color:#fcf8f4;border-color:rgba(252,248,244,0.4);" autofocus>
-              Close
-            </button>
-          </form>
+          <div class="k-lightbox__strip" id="k-lb-strip" hidden aria-label="Gallery thumbnails"></div>
         </div>
       </div>
     </dialog>
@@ -1352,8 +1369,12 @@ function getVideoProvider(item: KaryaMediaItem): string {
           img.alt = item.title;
           lightboxStage.appendChild(img);
 
-          if (lightboxTitle) lightboxTitle.textContent = item.title;
           const multi = lbItems.length > 1;
+          const isNumericOnly = /^\d{1,2}$/.test((item.title || '').trim());
+          if (lightboxTitle) {
+            lightboxTitle.textContent = item.title;
+            lightboxTitle.hidden = multi && isNumericOnly;
+          }
           if (lbPrevBtn) lbPrevBtn.hidden = !multi;
           if (lbNextBtn) lbNextBtn.hidden = !multi;
           if (lbCount) {
@@ -1409,6 +1430,19 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
         lbPrevBtn?.addEventListener('click', () => renderLightboxSlide(lbIndex - 1));
         lbNextBtn?.addEventListener('click', () => renderLightboxSlide(lbIndex + 1));
+
+        lightbox?.addEventListener('click', (e) => {
+          const t = e.target;
+          if (
+            t === lightbox ||
+            (t instanceof HTMLElement &&
+              (t.id === 'k-lightbox-backdrop' ||
+                t.id === 'k-lightbox-stage-wrap' ||
+                t.id === 'k-lightbox-stage'))
+          ) {
+            lightbox.close();
+          }
+        });
 
         document.querySelectorAll('[data-lightbox-src]').forEach((trigger) => {
           trigger.addEventListener('click', () => openLightboxGroup(trigger));
