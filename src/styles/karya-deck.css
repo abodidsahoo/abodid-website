@@ -722,6 +722,31 @@ body.is-deck-mode .k-ppm-viewer {
   transform: scale(1);
 }
 
+/* 7-photo numbered RCA process grid (4 top + 3 bottom) */
+.k-media-grid--grid-7 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  gap: clamp(0.5rem, 0.85vw, 0.78rem);
+  align-items: stretch;
+}
+
+.k-media-grid--grid-7 .k-media-trigger {
+  aspect-ratio: 4 / 5;
+  height: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+}
+
+.k-media-grid--grid-7 .k-media-trigger img {
+  object-position: center 18%;
+}
+
+@media (max-width: 980px) {
+  .k-media-grid--grid-7 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* 4-photo balanced grid (RCA process, numbered 01-04) */
 .k-media-grid--grid-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1430,6 +1455,11 @@ body.is-deck-mode .k-media-grid--case-study {
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
+body.is-deck-mode .k-media-grid--grid-7 {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+body.is-deck-mode .k-media-grid--grid-7 .k-media-trigger,
 body.is-deck-mode .k-media-grid--grid-4 .k-media-trigger {
   aspect-ratio: auto;
 }
