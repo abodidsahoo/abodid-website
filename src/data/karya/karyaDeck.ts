@@ -16,10 +16,10 @@ export interface KaryaSection {
 }
 
 export const KARYA_SECTIONS: KaryaSection[] = [
-  { id: 'prime', number: '01', title: 'Major Prime', shortLabel: 'Prime' },
-  { id: 'karya-fit', number: '02', title: 'Karya Job Fit', shortLabel: 'Karya Fit' },
-  { id: 'storytelling', number: '03', title: 'Storytelling Team', shortLabel: 'Story' },
-  { id: 'field', number: '04', title: 'Field Photo & Video', shortLabel: 'Field' },
+  { id: 'prime', number: '01', title: 'Core Work', shortLabel: 'Core Work' },
+  { id: 'karya-fit', number: '02', title: 'Karya Fit', shortLabel: 'Karya Fit' },
+  { id: 'storytelling', number: '03', title: 'Storytelling', shortLabel: 'Storytelling' },
+  { id: 'field', number: '04', title: 'Field & Video', shortLabel: 'Field & Video' },
 ];
 
 export const KARYA_KEY_METRICS = [

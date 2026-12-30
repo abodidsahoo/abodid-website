@@ -2771,111 +2771,237 @@ body.is-deck-mode .k-direct-embed {
   outline: none;
 }
 
-/* =====================================================================
-   DECK MODE (full 100dvh canvas + unified right-hand vertical control rail)
-   Equal top & bottom breathing space, zero clipping on MacBook / Windows!
-   ===================================================================== */
+/* Full-viewport Deck canvas + draggable floating progressive-disclosure dock */
 html:has(body.is-deck-mode) {
   overflow: hidden;
   block-size: 100dvh;
 }
 
 body.is-deck-mode {
-  --k-side-rail-w: 112px;
-  --k-frame-max: 1480px;
-  --k-deck-pad-y: clamp(18px, 2.8vh, 32px);
-  --k-deck-pad-x: clamp(18px, 2.6vw, 36px);
-  --k-slide-pad-x: clamp(1.35rem, 2.8vw, 2.75rem);
+  --k-side-rail-w: 0px;
+  --k-frame-max: 1520px;
+  --k-deck-pad-y: clamp(16px, 2.5vh, 28px);
+  --k-deck-pad-x: clamp(18px, 2.6vw, 38px);
+  --k-slide-pad-x: clamp(1.4rem, 2.8vw, 2.75rem);
   --k-slide-pad-y: clamp(1.1rem, 2.3vh, 2rem);
   overflow: hidden;
   block-size: 100dvh;
   max-block-size: 100dvh;
-  background: #edf2ed;
+  background: #e9e4da;
 }
 
-/* Transform top header bar into unified vertical right-hand rail in Deck mode */
+/* Hide permanent top bar completely in Deck mode; floating dock owns all controls */
 body.is-deck-mode .k-rail {
-  inset-block: 0;
-  inset-inline: auto 0;
-  width: var(--k-side-rail-w);
-  height: 100dvh;
-  padding: var(--k-deck-pad-y) 10px 128px;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  border-block-end: 0;
-  border-inline-start: 1px solid rgba(10, 49, 60, 0.12);
-  background: rgba(252, 250, 245, 0.88);
-  backdrop-filter: blur(14px);
-  box-sizing: border-box;
-}
-
-body.is-deck-mode .k-rail__inner {
-  width: 100%;
-  height: auto;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.72rem;
-}
-
-body.is-deck-mode .k-rail__brand-group {
   display: none;
-}
-
-body.is-deck-mode .k-rail__actions {
-  order: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.5rem;
-}
-
-body.is-deck-mode .k-rail__counter {
-  order: -1;
-  align-self: center;
-  text-align: center;
-  margin-block-end: 0.15rem;
-}
-
-body.is-deck-mode .k-mode-switch {
-  order: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: 100%;
-  padding: 3px;
-  gap: 2px;
-  border-radius: 12px;
-  box-sizing: border-box;
-}
-
-body.is-deck-mode .k-mode-switch .k-btn,
-body.is-deck-mode .k-rail__actions .k-btn {
-  width: 100%;
-  min-block-size: 32px;
-  padding: 0 0.45rem;
-  font-size: 0.65rem;
-  letter-spacing: 0.045em;
-  border-radius: 9px;
-}
-
-body.is-deck-mode .k-rail__actions .k-btn {
-  min-block-size: 34px;
 }
 
 body.is-deck-mode .k-deck {
   position: fixed;
-  inset: 0 var(--k-side-rail-w) 0 0;
+  inset: 0;
   box-sizing: border-box;
   padding: var(--k-deck-pad-y) var(--k-deck-pad-x);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #edf2ed;
+  background: #e9e4da;
+}
+
+/* Compact draggable floating capsule pill (Material 3 / Google UX progressive disclosure) */
+.k-dock {
+  display: none;
+  position: fixed;
+  inset-block-end: 20px;
+  inset-inline-end: 22px;
+  z-index: 80;
+  isolation: isolate;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body.is-deck-mode .k-dock {
+  display: flex;
+}
+
+.k-dock.is-dragging {
+  opacity: 0.94;
+}
+
+.k-dock__bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.34rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.9);
+  color: #f4f1ea;
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.k-dock__grip {
+  appearance: none;
+  width: 26px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(244, 241, 234, 0.48);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.k-dock__grip:hover {
+  color: #f4f1ea;
+}
+
+.k-dock__grip:active {
+  cursor: grabbing;
+}
+
+.k-dock__grip svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.k-dock__btn {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #f4f1ea;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.k-dock__btn:hover,
+.k-dock__btn.is-active {
+  background: rgba(244, 241, 234, 0.16);
+}
+
+.k-dock__btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.k-dock__btn--more svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.k-dock__count {
+  min-width: 56px;
+  text-align: center;
+  font-family: var(--k-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(244, 241, 234, 0.88);
+  padding-inline: 0.15rem;
+}
+
+/* Progressive-disclosure popover sheet revealed on clicking ··· */
+.k-dock__popover {
+  width: min(calc(100vw - 24px), 272px);
+  padding: 0.85rem;
+  border-radius: 16px;
+  background: rgba(20, 20, 20, 0.94);
+  color: #f4f1ea;
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.k-dock__popover[hidden] {
+  display: none;
+}
+
+.k-dock__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.k-dock__label {
+  font-family: var(--k-sans);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.48);
+}
+
+.k-dock__sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.k-dock__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.k-dock__chip {
+  appearance: none;
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.2);
+  background: transparent;
+  color: #f4f1ea;
+  font-family: var(--k-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.k-dock__chip:hover {
+  background: rgba(244, 241, 234, 0.14);
+}
+
+.k-dock__chip.is-active,
+.k-dock__chip[aria-pressed='true'] {
+  background: #f4f1ea;
+  color: #141414;
+  border-color: #f4f1ea;
+}
+
+/* Index drawer docks cleanly right inside the full-viewport canvas */
+body.is-deck-mode .k-index-panel {
+  inset-block-start: var(--k-deck-pad-y, 20px);
+  inset-inline-end: var(--k-deck-pad-x, 24px);
+  max-block-size: calc(100dvh - 104px);
 }
 
 body.is-deck-mode .k-slide {
@@ -3249,8 +3375,9 @@ body.is-fullscreen.is-deck-mode .k-slide {
   box-sizing: border-box;
 }
 
+/* Hide legacy floating nav — superseded by unified draggable .k-dock */
 body.is-deck-mode .k-float-nav {
-  display: flex;
+  display: none;
 }
 
 .k-float-nav__arrows {
@@ -3299,14 +3426,11 @@ body.is-deck-mode .k-float-nav {
   }
 
   body.is-deck-mode .k-deck {
-    inset: 0 0 112px 0;
+    inset: 0 0 72px 0;
   }
 
   body.is-deck-mode .k-float-nav {
-    inset-block-end: 62px;
-    inset-inline-end: 12px;
-    width: auto;
-    flex-direction: row;
+    display: none;
   }
 }
 
@@ -3450,9 +3574,9 @@ body.is-fullscreen.is-deck-mode .k-skip-pill:hover {
 }
 
 body.is-deck-mode .k-index-panel {
-  inset-block-start: var(--k-deck-pad-y, 24px);
-  inset-inline-end: calc(var(--k-side-rail-w, 112px) + 12px);
-  max-block-size: calc(100dvh - (var(--k-deck-pad-y, 24px) * 2));
+  inset-block-start: var(--k-deck-pad-y, 20px);
+  inset-inline-end: var(--k-deck-pad-x, 24px);
+  max-block-size: calc(100dvh - 104px);
 }
 
 .k-index-panel.is-open {
