@@ -2460,7 +2460,8 @@ body.is-deck-mode .k-media-grid--gallery-6 > .k-media-frame:nth-child(6) .k-medi
   align-items: stretch;
 }
 
-.k-media-grid--case-study .k-media-frame--mag {
+.k-media-grid--case-study .k-media-frame--mag,
+.k-media-grid--case-study > .k-media-frame:nth-child(3) {
   grid-column: 2;
   grid-row: 1 / span 2;
 }
@@ -2542,7 +2543,8 @@ body.is-deck-mode .k-media-grid--gallery-6 > .k-media-frame:nth-child(6) .k-medi
     grid-template-rows: auto;
   }
 
-  .k-media-grid--case-study .k-media-frame--mag {
+  .k-media-grid--case-study .k-media-frame--mag,
+  .k-media-grid--case-study > .k-media-frame:nth-child(3) {
     grid-column: auto;
     grid-row: auto;
   }
@@ -5286,4 +5288,577 @@ body.is-deck-mode .k-cries-still .k-media-trigger {
   .k-cries-reader {
     max-block-size: 46svh;
   }
+}
+
+/* =====================================================================
+   DARKROOM MONOLITH SYSTEM — Pitch Black & Matte Black
+   Overrides all pastel/light surfaces with cohesive cinema darkrooms,
+   inverted ivory typography, refined borders, and slightly tighter
+   presentation framing left of the always-on right-hand control panel.
+   ===================================================================== */
+
+:root {
+  --k-dark-sea: #f4f1ea;
+  --k-deep-blue: #d9a76a;
+  --k-ink: #f4f1ea;
+  --k-ink-soft: rgba(244, 241, 234, 0.66);
+  --k-hairline: 1px solid rgba(244, 241, 234, 0.14);
+  --k-ctrl-w: 248px;
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --k-ctrl-w: 262px;
+  }
+}
+
+html,
+body.karya-body {
+  background: #060606;
+  color: #f4f1ea;
+}
+
+/* Cohesive dark-room surface hierarchy (subtle tonal steps keep project grouping intact) */
+[data-surface='grid-ivory'],
+[data-surface='soft-chalk'],
+[data-surface='backdrop-1'],
+[data-surface='charcoal'] {
+  color: #f4f1ea;
+  background-color: #060606;
+  background-image: none;
+}
+
+[data-surface='soft-sand'],
+[data-surface='soft-blush'],
+[data-surface='backdrop-2'] {
+  color: #f4f1ea;
+  background-color: #101010;
+  background-image: none;
+}
+
+[data-surface='soft-sage'],
+[data-surface='soft-sky'],
+[data-surface='backdrop-3'] {
+  color: #f4f1ea;
+  background-color: #0b0c0e;
+  background-image: none;
+}
+
+[data-surface='vivid-yellow'] {
+  color: #f4f1ea;
+  background-color: #080808;
+  background-image: none;
+}
+
+[data-surface='vivid-yellow']::before {
+  width: 4px;
+  background: #c84b31;
+}
+
+/* Slightly calmer, smaller presentation framing inside BOTH Scroll & Deck views */
+body.is-scroll-mode .k-deck {
+  margin-inline-end: var(--k-ctrl-w);
+  padding-top: 0;
+  background: #060606;
+}
+
+body.is-scroll-mode .k-slide {
+  min-block-size: 88svh;
+  padding: clamp(2.5rem, 5.5vh, 4.25rem) clamp(1.75rem, 4vw, 3.75rem);
+  border-block-end: 1px solid rgba(244, 241, 234, 0.06);
+}
+
+body.is-scroll-mode .k-slide__inner,
+body.is-deck-mode .k-slide__inner {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  width: 100%;
+}
+
+body.is-deck-mode,
+body.is-deck-mode .k-deck,
+:fullscreen body.is-deck-mode .k-deck,
+body.is-fullscreen.is-deck-mode .k-deck {
+  background: #020202;
+}
+
+body.is-deck-mode .k-deck,
+:fullscreen body.is-deck-mode .k-deck,
+body.is-fullscreen.is-deck-mode .k-deck {
+  inset: 0 var(--k-ctrl-w) 0 0 !important;
+  padding: clamp(20px, 3.4vh, 40px) clamp(22px, 3vw, 48px) !important;
+}
+
+body.is-deck-mode .k-slide {
+  max-inline-size: 1220px;
+  max-block-size: calc(100dvh - clamp(40px, 6.8vh, 80px));
+  border-radius: 16px;
+  border: 1px solid rgba(244, 241, 234, 0.1);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+}
+
+/* Inverted editorial text & subtle rules */
+.k-display,
+.k-entry-title,
+.k-lead,
+.k-cover-alumnus,
+.k-stop__place,
+.k-pillar__title,
+.k-world-title,
+.k-world-item__title,
+.k-metrics-statement,
+.k-cap-word {
+  color: #f4f1ea;
+}
+
+.k-meta,
+.k-world-item__points,
+.k-metric-label {
+  color: rgba(244, 241, 234, 0.66);
+}
+
+.k-meta strong,
+.k-meta--strong {
+  color: #f4f1ea;
+}
+
+.k-link,
+.k-close-item a {
+  color: #f4f1ea;
+  border-block-end-color: rgba(244, 241, 234, 0.28);
+}
+
+.k-link:hover,
+.k-close-item a:hover {
+  color: #d9a76a;
+  border-block-end-color: #d9a76a;
+}
+
+.k-close-item span {
+  color: rgba(217, 167, 106, 0.85);
+}
+
+.k-keyword-row li {
+  color: rgba(244, 241, 234, 0.78);
+  border-color: rgba(244, 241, 234, 0.18);
+  background: rgba(244, 241, 234, 0.04);
+}
+
+/* Darkroom framing for Roots & Routes typographic cards */
+.k-stop__media--typo {
+  background: rgba(244, 241, 234, 0.04);
+  border-color: rgba(244, 241, 234, 0.12);
+}
+
+.k-stop__media-title {
+  color: rgba(244, 241, 234, 0.88);
+}
+
+/* Darkroom framing for Obsidian Living Vault right panel */
+.k-vault-video-wrap {
+  border-color: rgba(244, 241, 234, 0.12);
+  background: #050505;
+}
+
+.k-vault-panel {
+  background: #121212;
+  border-color: rgba(244, 241, 234, 0.14);
+}
+
+.k-vault-panel__bar {
+  background: #151515;
+  border-block-end-color: rgba(244, 241, 234, 0.12);
+}
+
+.k-vault-panel__heading,
+.k-vault-note,
+.k-vault-empty {
+  color: #f4f1ea;
+}
+
+.k-vault-panel__count,
+.k-vault-note__num {
+  background: rgba(244, 241, 234, 0.1);
+  color: rgba(244, 241, 234, 0.85);
+}
+
+.k-vault-panel__dir,
+.k-vault-note__arrow {
+  color: #d9a76a;
+}
+
+.k-vault-list li + li {
+  border-block-start-color: rgba(244, 241, 234, 0.08);
+}
+
+.k-vault-note:hover,
+.k-vault-note:focus-visible {
+  background: rgba(244, 241, 234, 0.06);
+}
+
+.k-vault-note__tag {
+  background: rgba(244, 241, 234, 0.05);
+  border-color: rgba(244, 241, 234, 0.14);
+  color: rgba(244, 241, 234, 0.72);
+}
+
+/* Darkroom framing for Cries of an Unmarried Widow cover plate & excerpt reader */
+.k-cries-cover-col {
+  background: #141414;
+  border-color: rgba(244, 241, 234, 0.12);
+}
+
+.k-cries-reader {
+  background: #121212;
+  border-color: rgba(244, 241, 234, 0.14);
+}
+
+.k-cries-reader__bar {
+  background: #151515;
+  border-block-end-color: rgba(244, 241, 234, 0.12);
+}
+
+.k-cries-reader__heading {
+  color: #f4f1ea;
+}
+
+.k-cries-reader__link,
+.k-cries-reader__end a {
+  color: #d9a76a;
+}
+
+.k-cries-reader__prose {
+  color: rgba(244, 241, 234, 0.86);
+}
+
+.k-cries-reader__end {
+  border-top-color: rgba(244, 241, 234, 0.12);
+}
+
+/* Darkroom framing for Cinematographer Skillset EdexLive press card */
+.k-cine-press {
+  background: #141414;
+  border-color: rgba(244, 241, 234, 0.14);
+  color: #f4f1ea;
+}
+
+.k-cine-press:hover {
+  background: #1c1c1c;
+  border-color: rgba(244, 241, 234, 0.32);
+}
+
+.k-cine-press__pub {
+  color: #d9a76a;
+}
+
+.k-cine-press__headline {
+  color: #f4f1ea;
+}
+
+.k-cine-press__cta {
+  color: rgba(244, 241, 234, 0.62);
+}
+
+/* Darkroom framing for PPM viewer & flipbook controls (keep actual paper scans uninverted!) */
+.k-ppm-viewer {
+  background: #121212;
+  border-color: rgba(244, 241, 234, 0.14);
+}
+
+.k-ppm-viewer__bar {
+  background: #161616;
+  border-block-end-color: rgba(244, 241, 234, 0.12);
+  color: #f4f1ea;
+}
+
+.k-ppm-viewer__scroll {
+  background: #0d0d0d;
+}
+
+.k-flipbook-bar,
+.k-flipbook-btn {
+  background: rgba(20, 20, 20, 0.92);
+  color: #f4f1ea;
+  border-color: rgba(244, 241, 234, 0.18);
+}
+
+.k-flipbook-btn:hover:not(:disabled) {
+  background: #f4f1ea;
+  color: #0a0a0a;
+  border-color: #f4f1ea;
+}
+
+.k-media-trigger {
+  background-color: #111111;
+}
+
+.k-magnifier {
+  border-color: rgba(244, 241, 234, 0.18);
+  background: #141414;
+}
+
+.k-magnifier__hint {
+  background: rgba(12, 12, 12, 0.88);
+  color: #f4f1ea;
+  border: 1px solid rgba(244, 241, 234, 0.16);
+}
+
+/* Darkroom framing for unified right-hand control panel (Scroll & Deck modes) */
+.k-ctrl {
+  background: #0b0b0b;
+  color: #f4f1ea;
+  border-inline-start-color: rgba(244, 241, 234, 0.12);
+}
+
+.k-ctrl__top,
+.k-ctrl__filters {
+  border-block-end-color: rgba(244, 241, 234, 0.1);
+}
+
+.k-ctrl__brand {
+  color: #f4f1ea;
+}
+
+.k-ctrl__counter {
+  color: rgba(244, 241, 234, 0.62);
+}
+
+.k-ctrl__close {
+  border-color: rgba(244, 241, 234, 0.2);
+  color: #f4f1ea;
+}
+
+.k-ctrl__mode {
+  background: rgba(244, 241, 234, 0.08);
+}
+
+.k-ctrl__mode-btn {
+  color: rgba(244, 241, 234, 0.66);
+}
+
+.k-ctrl__mode-btn:hover {
+  color: #f4f1ea;
+}
+
+.k-ctrl__mode-btn.is-active {
+  background: #f4f1ea;
+  color: #0b0b0b;
+  box-shadow: none;
+}
+
+.k-ctrl__nav-btn,
+.k-ctrl__skip-btn {
+  background: #141414;
+  border-color: rgba(244, 241, 234, 0.16);
+  color: #f4f1ea;
+}
+
+.k-ctrl__nav-btn:hover,
+.k-ctrl__skip-btn:hover {
+  background: #f4f1ea;
+  border-color: #f4f1ea;
+  color: #0b0b0b;
+}
+
+.k-ctrl__skip-btn[aria-pressed='true'] {
+  background: #c84b31;
+  border-color: #c84b31;
+  color: #f4f1ea;
+}
+
+.k-ctrl__util-btn {
+  color: rgba(244, 241, 234, 0.64);
+}
+
+.k-ctrl__util-btn:hover {
+  color: #f4f1ea;
+}
+
+.k-ctrl__util-btn--reset {
+  color: #d9a76a;
+}
+
+.k-ctrl__filter {
+  color: rgba(244, 241, 234, 0.56);
+}
+
+.k-ctrl__filter:hover {
+  color: #f4f1ea;
+  background: rgba(244, 241, 234, 0.06);
+}
+
+.k-ctrl__filter.is-active {
+  background: rgba(244, 241, 234, 0.14);
+  color: #f4f1ea;
+}
+
+.k-ctrl__group-head {
+  background: #0b0b0b;
+  color: rgba(244, 241, 234, 0.46);
+}
+
+.k-ctrl__row:hover {
+  background: rgba(244, 241, 234, 0.06);
+}
+
+.k-ctrl__row:has([aria-current='location']) {
+  background: rgba(244, 241, 234, 0.12);
+}
+
+.k-ctrl__jump {
+  color: #f4f1ea;
+}
+
+.k-ctrl__num {
+  color: rgba(244, 241, 234, 0.42);
+}
+
+.k-ctrl__jump[aria-current='location'] .k-ctrl__num {
+  color: #d9a76a;
+}
+
+.k-ctrl__row-skip {
+  border-color: rgba(244, 241, 234, 0.16);
+  color: rgba(244, 241, 234, 0.54);
+}
+
+.k-ctrl__row-skip:hover {
+  background: rgba(244, 241, 234, 0.1);
+  border-color: rgba(244, 241, 234, 0.34);
+  color: #f4f1ea;
+}
+
+.k-ctrl__row-skip[aria-pressed='true'] {
+  background: #c84b31;
+  border-color: #c84b31;
+  color: #f4f1ea;
+}
+
+@media (max-width: 980px) {
+  body.is-scroll-mode .k-deck {
+    margin-inline-end: 0;
+  }
+
+  body.is-deck-mode .k-deck,
+  :fullscreen body.is-deck-mode .k-deck,
+  body.is-fullscreen.is-deck-mode .k-deck {
+    inset: 0 0 60px 0 !important;
+    padding: 12px !important;
+  }
+
+  body.is-deck-mode .k-slide {
+    max-block-size: calc(100dvh - 84px);
+    border-radius: 12px;
+  }
+
+  .k-ctrl {
+    border-block-start-color: rgba(244, 241, 234, 0.14);
+  }
+
+  .k-ctrl-mobile {
+    background: rgba(11, 11, 11, 0.96);
+    border-block-start-color: rgba(244, 241, 234, 0.14);
+  }
+
+  .k-ctrl-mobile__mode {
+    background: rgba(244, 241, 234, 0.08);
+  }
+
+  .k-ctrl-mobile__mode-btn {
+    color: rgba(244, 241, 234, 0.68);
+  }
+
+  .k-ctrl-mobile__mode-btn.is-active {
+    background: #f4f1ea;
+    color: #0b0b0b;
+  }
+
+  .k-ctrl-mobile__icon,
+  .k-ctrl-mobile__index {
+    background: #141414;
+    border-color: rgba(244, 241, 234, 0.18);
+    color: #f4f1ea;
+  }
+
+  .k-ctrl-mobile__count {
+    color: #f4f1ea;
+  }
+
+  .k-ctrl-mobile__index.is-active {
+    background: #f4f1ea;
+    color: #0b0b0b;
+    border-color: #f4f1ea;
+  }
+}
+
+/* Keep matte darkroom in print/PDF exports too */
+@media print {
+  html,
+  body.karya-body,
+  body.is-scroll-mode .k-deck,
+  body.is-deck-mode .k-deck {
+    background: #060606 !important;
+    margin-inline-end: 0 !important;
+    inset: 0 !important;
+  }
+}
+
+/* Clean, unboxed captions directly below images (zero overlay pills!) */
+.k-caption {
+  margin: 0.48rem 0 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: 'Satoshi-Variable', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: 0;
+  color: rgba(244, 241, 234, 0.64);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+.k-media-frame,
+.k-cries-cover-col,
+.k-cine-video-card,
+.k-stop__media-wrap {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.k-cries-cover-col {
+  justify-content: center;
+  align-items: stretch;
+}
+
+.k-cries-cover-col .k-cries-cover-btn {
+  flex: 1 1 0;
+  min-block-size: 0;
+}
+
+.k-cries-cover-col .k-caption {
+  text-align: center;
+  margin-top: 0.55rem;
+}
+
+.k-cine-video-card .k-inline-player {
+  flex: 1 1 0;
+  min-block-size: 0;
+}
+
+.k-media-frame > .k-media-trigger,
+.k-media-frame > .k-player-slot,
+.k-media-frame > .k-magnifier {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.k-media-tag,
+.k-ppm-page__num,
+.k-magnifier__hint {
+  display: none !important;
 }

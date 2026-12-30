@@ -370,21 +370,23 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       {(chapter.stops || []).map((stop) => (
                         <article class="k-stop">
                           {stop.image ? (
-                            <a
-                              class="k-stop__media"
-                              href={stop.href || stop.image}
-                              target={stop.href?.startsWith('http') ? '_blank' : undefined}
-                              rel={stop.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
-                            >
-                              <img
-                                src={stop.image}
-                                alt={stop.imageAlt || stop.place}
-                                loading="lazy"
-                              />
+                            <div class="k-stop__media-wrap">
+                              <a
+                                class="k-stop__media"
+                                href={stop.href || stop.image}
+                                target={stop.href?.startsWith('http') ? '_blank' : undefined}
+                                rel={stop.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
+                              >
+                                <img
+                                  src={stop.image}
+                                  alt={stop.imageAlt || stop.place}
+                                  loading="lazy"
+                                />
+                              </a>
                               {stop.linkLabel && (
-                                <span class="k-media-tag">{stop.linkLabel}</span>
+                                <p class="k-caption">{stop.linkLabel}</p>
                               )}
-                            </a>
+                            </div>
                           ) : (
                             <div class="k-stop__media k-stop__media--typo" aria-hidden="true">
                               <span class="k-stop__media-title">{stop.place}</span>
@@ -483,8 +485,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
                               alt={`${slide.entry.title}: slide 1 cover`}
                               loading="eager"
                             />
-                            <span class="k-media-tag">Slide 01</span>
                           </button>
+                          <figcaption class="k-caption">Slide 01</figcaption>
                         </figure>
 
                         <div
@@ -523,7 +525,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                       width="960"
                                       height="540"
                                     />
-                                    <span class="k-ppm-page__num">{pageNum}</span>
                                   </button>
                                 );
                               },
@@ -775,15 +776,15 @@ function getVideoProvider(item: KaryaMediaItem): string {
                               alt={slide.entry.media[0].alt}
                               loading="eager"
                             />
-                            <span class="k-media-tag">Book Cover · WIP</span>
                           </button>
+                          <figcaption class="k-caption">Book cover · Work in progress</figcaption>
                         </figure>
 
                         <div
                           class="k-cries-gallery"
                           aria-label="Selected photographs from Cries of an Unmarried Widow"
                         >
-                          {slide.entry.media.slice(1).map((item, idx) => (
+                          {slide.entry.media.slice(1).map((item) => (
                             <figure class="k-media-frame k-cries-still">
                               <button
                                 type="button"
@@ -799,7 +800,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                   alt={item.alt}
                                   loading="lazy"
                                 />
-                                <span class="k-media-tag k-media-tag--num">{pad2(idx + 1)}</span>
                               </button>
                             </figure>
                           ))}
@@ -896,11 +896,11 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                         <path d="M8 6.5v11l9-5.5z" />
                                       </svg>
                                     </span>
-                                    {item.caption && (
-                                      <span class="k-media-tag">{item.caption}</span>
-                                    )}
                                   </button>
                                 </div>
+                                {item.caption && (
+                                  <figcaption class="k-caption">{item.caption}</figcaption>
+                                )}
                               </figure>
                             ))}
                           </div>
@@ -964,10 +964,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                       preload="auto"
                                       aria-label={item.alt}
                                     />
-                                    {item.caption && (
-                                      <span class="k-media-tag">{item.caption}</span>
-                                    )}
                                   </a>
+                                  {item.caption && (
+                                    <figcaption class="k-caption">{item.caption}</figcaption>
+                                  )}
                                 </figure>
                               );
                             }
@@ -1043,11 +1043,11 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                         <path d="M8 5v14l11-7z" />
                                       </svg>
                                     </span>
-                                    {item.caption && (
-                                      <span class="k-media-tag">{item.caption}</span>
-                                    )}
                                   </button>
                                 </div>
+                                {item.caption && (
+                                  <figcaption class="k-caption">{item.caption}</figcaption>
+                                )}
                               </figure>
                             );
                           }
@@ -1061,14 +1061,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                     alt={item.alt}
                                     loading="lazy"
                                   />
-                                  {item.caption && (
-                                    <span
-                                      class={`k-media-tag${/^\d{1,2}$/.test(item.caption.trim()) ? ' k-media-tag--num' : ''}`}
-                                    >
-                                      {item.caption}
-                                    </span>
-                                  )}
                                 </a>
+                                {item.caption && (
+                                  <figcaption class="k-caption">{item.caption}</figcaption>
+                                )}
                               </figure>
                             );
                           }
@@ -1095,12 +1091,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                     class="k-magnifier__lens"
                                     aria-hidden="true"
                                   />
-                                  {item.caption && (
-                                    <span class="k-magnifier__hint">
-                                      {item.caption}
-                                    </span>
-                                  )}
                                 </button>
+                                {item.caption && (
+                                  <figcaption class="k-caption">{item.caption}</figcaption>
+                                )}
                               </figure>
                             );
                           }
@@ -1129,14 +1123,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                       <path d="M11 8.5v5M8.5 11h5" />
                                     </svg>
                                   </span>
-                                  {item.caption && (
-                                    <span
-                                      class={`k-media-tag${/^\d{1,2}$/.test(item.caption.trim()) ? ' k-media-tag--num' : ''}`}
-                                    >
-                                      {item.caption}
-                                    </span>
-                                  )}
                                 </button>
+                                {item.caption && (
+                                  <figcaption class="k-caption">{item.caption}</figcaption>
+                                )}
                               </figure>
                             );
                           }
