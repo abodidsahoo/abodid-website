@@ -66,7 +66,6 @@ const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   'children-community-workshop': 'storytelling',
   'cambridge-du-nift': 'storytelling',
   superprof: 'storytelling',
-  'children-thinkpod': 'storytelling',
   'books-prints-analogue': 'storytelling',
   'all-stories-about-hands': 'storytelling',
   'personal-experiments': 'storytelling',
@@ -75,7 +74,6 @@ const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   'rca-bts': 'storytelling',
   'bsa-rejection-grief': 'storytelling',
   'odisha-1900': 'storytelling',
-  'atlas-people-pictures': 'storytelling',
   'odia-craft-abroad': 'storytelling',
   'fhf-preservation': 'storytelling',
 
@@ -134,10 +132,9 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'interactive-lab': 'soft-sage',
   'bsa-2026-conference': 'soft-sage',
 
-  // 03 · Storytelling (17 slides)
+  // 03 · Storytelling (15 slides)
   hermosa: 'soft-blush',
   'hermosa-ppm': 'soft-blush',
-  'atlas-people-pictures': 'soft-sand',
   'odia-craft-abroad': 'soft-sand',
   'fhf-preservation': 'soft-sand',
   'irushi-tennekoon-studio': 'soft-chalk',
@@ -151,7 +148,6 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'cambridge-du-nift': 'soft-sand',
   superprof: 'soft-sand',
   'children-community-workshop': 'soft-sky',
-  'children-thinkpod': 'soft-sky',
 
   // 04 · Field & Video (18 slides)
   'roots-and-routes': 'soft-chalk',
@@ -331,7 +327,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         id: 'odisha-roots',
         place: 'Baripada · Nayagarh · Bhadrak',
         keywords: ['Small-town roots', 'Village home', 'Father’s push for education'],
-        missingLabel: '[MISSING ASSET: Odisha small-town / family roots, Abodid to supply still]',
       },
       {
         id: 'nit-rourkela',
@@ -364,7 +359,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         id: 'india-travels',
         place: 'Northeast · Shillong · Varanasi · Kerala',
         keywords: ['Real people', 'Love stories', 'Wedding films'],
-        missingLabel: '[MISSING ASSET: Shillong / Varanasi / Kerala / wedding film stills, Abodid to supply]',
       },
       {
         id: 'grandmother-rituals',
@@ -372,9 +366,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         keywords: ['Grandmother’s funeral rituals', 'Conversations on death', 'Oral histories'],
         image: r2('photos/variants/my-life/1600/abodid-project-photo-writing-fukun-01-e296f2206e.webp'),
         imageAlt: 'Handwritten reflections layered over family photographs',
-        href: '/atlasofpeopleandpictures',
-        linkLabel: 'Atlas of People & Pictures',
-        missingLabel: '[MISSING ASSET: Grandmother funeral ritual stills, Abodid to supply]',
       },
     ],
   },
@@ -865,22 +856,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             href: 'https://www.youtube.com/watch?v=DcAOTVnof6I',
             provider: 'youtube',
             caption: 'Love Edition',
-            aspect: 'landscape',
-          },
-        ],
-      },
-      {
-        id: 'atlas-people-pictures',
-        title: 'Atlas of People & Pictures',
-        meta: 'Odisha · Community Archive Initiative',
-        role: 'Co-founder with Yashaswinee Sahoo',
-        fit: 'Turning prints, rituals, and family memory into shared archives.',
-        layout: 'single',
-        link: { label: 'Open project', href: '/atlasofpeopleandpictures' },
-        media: [
-          {
-            src: r2('photos/variants/my-life/1600/kent-project-responses-abodid-33%20copy-92e4e4db9b.webp'),
-            alt: 'Photographic prints, books, and handwritten research notes spread on a table',
             aspect: 'landscape',
           },
         ],
@@ -2062,21 +2037,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: '/karya/workshop-children/ws-11.webp',
             alt: 'Close-up detail of the collaborative expressive drawings created during the workshop',
-            aspect: 'landscape',
-          },
-        ],
-      },
-      {
-        id: 'children-thinkpod',
-        title: 'ThinkPod',
-        meta: 'Dialogue · Conversational Storytelling',
-        role: 'Facilitator',
-        fit: 'Co-creating visual narratives through dialogue and collaborative sessions.',
-        layout: 'single',
-        media: [
-          {
-            missingLabel: '[MISSING ASSET: ThinkPod, Abodid to supply still/details]',
-            alt: 'ThinkPod placeholder',
             aspect: 'landscape',
           },
         ],

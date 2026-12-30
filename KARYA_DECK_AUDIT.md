@@ -39,7 +39,6 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 05 Community | Educate Girls — Sovni | Supabase `films` | `https://www.youtube.com/watch?v=rgi6gSZiWqE` + thumbnail |
 | 05 Community | Educate Girls — Monica | Supabase `films` | `https://www.youtube.com/watch?v=LwUfhr4hB5Y` + thumbnail |
 | 05 Community | The Living Room Tour (Pride & Love) | Supabase `films` | `https://www.youtube.com/watch?v=tSVvI_nMZD8`, `https://www.youtube.com/watch?v=DcAOTVnof6I` |
-| 05 Community | Atlas of People & Pictures | `src/pages/atlasofpeopleandpictures.astro` | `kent-project-responses-abodid-33 copy`, `abodid-project-photo-writing-fukun-01` |
 | 05 Community | Odia Textiles Abroad (Sambalpuri, Kotpad, Pattachitra) | Supabase `blog` | `/blog/how-i-took-odia-culture-abroad-through-brand-collaborations` + UK 2026 still |
 | 05 Community | Film Heritage Foundation (FHF) | Supabase `blog` | `/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop` + cover |
 | 05 Community | Food & Local Culture: Baappa’s Tasty Roti (Dambulla, Sri Lanka) | 15 user uploads | `/karya/dambulla-food/food-01..15.webp` (responsive 5×3 / 3×5 / 2-col grid + lightbox strip) |
@@ -81,8 +80,8 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 
 No stock photos or invented copy were added. These slots render clean, labeled editorial placeholders:
 
-1. **ThinkPod** — No mention or asset found in repository.
-2. **Grandmother’s Funeral Rituals & Oral Stories (Odisha)** — Referenced in `src/pages/atlasofpeopleandpictures.astro`, but no dedicated funeral ritual stills exist in the repo yet.
+1. **ThinkPod** — Removed empty placeholder slide from `/karya` until verified still/details are supplied.
+2. **Grandmother’s Funeral Rituals & Oral Stories (Odisha)** — Uses verified family photo-writing image on the Roots & Routes card; dedicated funeral ritual stills not yet in repo.
 3. **India Travel Stills (Baripada / Nayagarh / Bhadrak / Kota / Jaipur / Mumbai / Northeast / Shillong / Varanasi / Kerala / Wedding Films)** — Mentioned in your personal notes; no dedicated photo sets in the repo yet.
 
 ## Notable Note on Voice-to-Text Clarification

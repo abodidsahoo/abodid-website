@@ -388,7 +388,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
                               )}
                             </a>
                           ) : (
-                            <div class="k-missing">{stop.missingLabel}</div>
+                            <div class="k-stop__media k-stop__media--typo" aria-hidden="true">
+                              <span class="k-stop__media-title">{stop.place}</span>
+                            </div>
                           )}
                           <h3 class="k-stop__place">{stop.place}</h3>
                           <ul class="k-keyword-row" role="list">

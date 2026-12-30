@@ -641,7 +641,7 @@ body.is-scroll-mode .k-deck {
 .k-display--serif {
   font-family: var(--k-serif);
   font-weight: 400;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: -0.03em;
   line-height: 1.02;
 }
@@ -2833,7 +2833,7 @@ body.is-deck-mode .k-direct-embed {
 .k-cap-word--serif {
   font-family: var(--k-serif);
   font-weight: 400;
-  font-style: italic;
+  font-style: normal;
 }
 
 /* Chapter 11 — Close */
@@ -4820,6 +4820,27 @@ body.is-fullscreen.is-deck-mode .k-deck {
     color: #f4f1ea;
     border-color: #161513;
   }
+}
+
+/* Clean typographic placeholder card for Roots & Routes stops without stills */
+.k-stop__media--typo {
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(0.85rem, 1.5vw, 1.25rem);
+  background: rgba(22, 21, 19, 0.045);
+  border: 1px solid rgba(22, 21, 19, 0.12);
+  border-radius: 10px;
+  aspect-ratio: 16 / 10;
+  box-sizing: border-box;
+}
+
+.k-stop__media-title {
+  font-family: 'Satoshi-Variable', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(0.95rem, 1.45vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: rgba(22, 21, 19, 0.78);
 }
 
 /* Cries of an Unmarried Widow (Work in Progress): uncropped cover + 2×3 stills + inline excerpt reader */
