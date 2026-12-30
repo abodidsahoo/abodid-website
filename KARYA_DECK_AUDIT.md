@@ -52,7 +52,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 06 RCA & Ethics | Books, Prints & Analogue (Research Desk) | User upload | `/karya/books-prints-analogue.webp` (2000×1333) |
 | 06 RCA & Ethics | All stories are about hands. (30-frame contact sheet) | 30 user uploads | `/karya/hands/hand-01..30.webp` (square monochrome grain, 10×3 rounded grid) |
 | 06 RCA & Ethics | Personal Projects & Experiments (15 frames) | 15 user uploads | `/karya/personal-experiments/exp-01..15.webp` (responsive 5×3 / 3×5 / 2-col 3:2 grid) |
-| 06 RCA & Ethics | Cries of an Unmarried Widow (Book in Progress) | `src/data/researchPortfolio.ts` + Cloudflare R2 | `cries-cover.jpg`, `_N5A1669`, `_N5A1635` |
+| 06 RCA & Ethics | Cries of an Unmarried Widow (Work in Progress) | `src/data/researchPortfolio.ts` + Cloudflare R2 + Supabase `blog` (`cries-of-an-unmarried-widow-book-excerpt`) | Uncropped `cries-cover.jpg` (1500×1500 contain), 6 monochrome forest stills (`_N5A1669`, `_N5A1658`, `_N5A1746`, `_N5A1789`, `_N5A1808`, `_N5A1821`), inline scrollable book excerpt |
 | 06 RCA & Ethics | Rejection Re-Activates Unresolved Grief (BSA 2026) | `src/data/researchPortfolio.ts` | `rejection-responses.jpg`, `bsa-invitation.jpg`, wall-writing-02 |
 | 06 RCA & Ethics | Outside Eyes on Odisha (`odisha1900`) | `src/pages/odisha1900.astro` | Link to live archival index |
 | 06 RCA & Ethics | Royal College of Art: Process (01 to 07) | 7 user uploads | `/karya/rca/rca-01..07.webp` (numbered, awaiting captions/placement) |

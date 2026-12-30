@@ -4,12 +4,15 @@ export const prerender = true;
 import '../styles/satoshi.css';
 import '../styles/karya-deck.css';
 import { getAllPublicVaultNotes } from '../lib/vault-note-index.js';
+import { getPostBySlug } from '../lib/api';
+import { researchProjectBySlug } from '../data/researchPortfolio';
 import {
   KARYA_CHAPTERS,
   KARYA_CONTACT,
   KARYA_KEY_METRICS,
   KARYA_SECTIONS,
   getSectionForSlide,
+  getSurfaceForSlide,
   type KaryaEntry,
   type KaryaMediaItem,
   type KaryaSectionId,
@@ -17,6 +20,29 @@ import {
 } from '../data/karya/karyaDeck';
 
 const vaultNotes = await getAllPublicVaultNotes().catch(() => []);
+
+// Build-time verbatim reading snippet for "Cries of an Unmarried Widow" (Work in Progress)
+const criesPost = await getPostBySlug('cries-of-an-unmarried-widow-book-excerpt').catch(() => null);
+const criesResearchFallback = researchProjectBySlug['cries-of-an-unmarried-widow'];
+const criesRawContent = typeof criesPost?.content === 'string' ? criesPost.content : '';
+const criesSnippetParagraphs: string[][] = (() => {
+  const fromBlog = criesRawContent
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .slice(0, 22);
+  const chosen =
+    fromBlog.length > 0
+      ? fromBlog
+      : [
+          criesResearchFallback?.intro,
+          criesResearchFallback?.deeper,
+          criesResearchFallback?.outcome,
+        ].filter((p): p is string => Boolean(p));
+  return chosen.map((p) => p.split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
+})();
+const criesExcerptHref = '/blog/cries-of-an-unmarried-widow-book-excerpt';
+const criesExcerptFromBlog = criesRawContent.trim().length > 0;
 
 interface FlatSlide {
   id: string;
@@ -40,6 +66,7 @@ const pushSlide = (raw: Omit<FlatSlide, 'sectionId' | 'sectionNumber' | 'section
   const sec = getSectionForSlide(raw.id);
   slides.push({
     ...raw,
+    surface: getSurfaceForSlide(raw.id, raw.surface),
     sectionId: sec.id,
     sectionNumber: sec.number,
     sectionTitle: sec.title,
@@ -793,7 +820,99 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.media.length > 0 && (
+                    {slide.entry.layout === 'cries-wip' && slide.entry.media.length > 0 && (
+                      <div class="k-cries-wip">
+                        <figure class="k-cries-cover-col">
+                          <button
+                            type="button"
+                            class="k-media-trigger is-contain k-cries-cover-btn"
+                            data-lightbox-type="image"
+                            data-lightbox-src={slide.entry.media[0].src}
+                            data-lightbox-title={slide.entry.media[0].alt}
+                            data-lightbox-group={`group-${slide.id}`}
+                            aria-label={`Enlarge book cover: ${slide.entry.media[0].alt}`}
+                          >
+                            <img
+                              src={slide.entry.media[0].src}
+                              alt={slide.entry.media[0].alt}
+                              loading="eager"
+                            />
+                            <span class="k-media-tag">Book Cover · WIP</span>
+                          </button>
+                        </figure>
+
+                        <div
+                          class="k-cries-gallery"
+                          aria-label="Selected photographs from Cries of an Unmarried Widow"
+                        >
+                          {slide.entry.media.slice(1).map((item, idx) => (
+                            <figure class="k-media-frame k-cries-still">
+                              <button
+                                type="button"
+                                class="k-media-trigger"
+                                data-lightbox-type="image"
+                                data-lightbox-src={item.src}
+                                data-lightbox-title={item.alt}
+                                data-lightbox-group={`group-${slide.id}`}
+                                aria-label={`Enlarge: ${item.alt}`}
+                              >
+                                <img
+                                  src={item.src}
+                                  alt={item.alt}
+                                  loading="lazy"
+                                />
+                                <span class="k-media-tag k-media-tag--num">{pad2(idx + 1)}</span>
+                              </button>
+                            </figure>
+                          ))}
+                        </div>
+
+                        <aside
+                          class="k-cries-reader"
+                          aria-label="Reading excerpt from Cries of an Unmarried Widow"
+                        >
+                          <div class="k-cries-reader__bar">
+                            <span class="k-cries-reader__heading">
+                              {criesExcerptFromBlog ? 'Book Excerpt · WIP' : 'Project Notes · WIP'}
+                            </span>
+                            <a
+                              class="k-cries-reader__link"
+                              href={slide.entry.link?.href || criesExcerptHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Full prelude ↗
+                            </a>
+                          </div>
+
+                          <div class="k-cries-reader__scroll" tabindex="0">
+                            <div class="k-cries-reader__prose">
+                              {criesSnippetParagraphs.map((lines) => (
+                                <p>
+                                  {lines.map((line, lineIdx) => (
+                                    <Fragment>
+                                      {line}
+                                      {lineIdx < lines.length - 1 && <br />}
+                                    </Fragment>
+                                  ))}
+                                </p>
+                              ))}
+                              <p class="k-cries-reader__end">
+                                <a
+                                  href={slide.entry.link?.href || criesExcerptHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  Continue reading the full prelude ↗
+                                </a>
+                              </p>
+                            </div>
+                          </div>
+                        </aside>
+                      </div>
+                    )}
+
+                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.layout !== 'cries-wip' && slide.entry.media.length > 0 && (
                       <div
                         class={`k-media-grid k-media-grid--${slide.entry.layout || 'single'}`}
                       >

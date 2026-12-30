@@ -4,7 +4,12 @@ export type KaryaSurface =
   | 'backdrop-3'
   | 'grid-ivory'
   | 'charcoal'
-  | 'vivid-yellow';
+  | 'vivid-yellow'
+  | 'soft-chalk'
+  | 'soft-sage'
+  | 'soft-blush'
+  | 'soft-sky'
+  | 'soft-sand';
 
 export type KaryaSectionId = 'prime' | 'karya-fit' | 'storytelling' | 'field';
 
@@ -100,6 +105,79 @@ export function getSectionForSlide(slideId: string): KaryaSection {
   return KARYA_SECTIONS.find((s) => s.id === id) || KARYA_SECTIONS[0];
 }
 
+// Cohesive soft-palette continuity map:
+// Consecutive slides within the same project or thematic cluster share one calm background,
+// then alternate softly so viewers instantly recognize project continuations vs. new chapters.
+const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
+  // 01 · Core Work (9 slides)
+  cover: 'soft-chalk',
+  'by-the-numbers': 'charcoal',
+  filmmaking: 'charcoal',
+  'nid-rca-digital-direction': 'soft-sand',
+  'do-ghosts-feel-jealous': 'soft-blush',
+  'ghosts-process-film': 'soft-blush',
+  'thesis-why-did-you-cry': 'soft-blush',
+  'autoethnography-analogue': 'soft-sage',
+  'cries-unmarried-widow': 'soft-sage',
+
+  // 02 · Karya Fit (12 slides)
+  'right-hand': 'vivid-yellow',
+  'people-experiencing-art': 'soft-sky',
+  'digital-meets-physical': 'soft-sky',
+  'into-the-flux': 'soft-sky',
+  'rca-gradshow': 'soft-sand',
+  'outernet-london': 'soft-sand',
+  'outernet-frameless': 'soft-sand',
+  'cloud-memories': 'soft-chalk',
+  'cambridge-cdh': 'soft-chalk',
+  'obsidian-vault': 'soft-sage',
+  'interactive-lab': 'soft-sage',
+  'bsa-2026-conference': 'soft-sage',
+
+  // 03 · Storytelling (17 slides)
+  hermosa: 'soft-blush',
+  'hermosa-ppm': 'soft-blush',
+  'atlas-people-pictures': 'soft-sand',
+  'odia-craft-abroad': 'soft-sand',
+  'fhf-preservation': 'soft-sand',
+  'irushi-tennekoon-studio': 'soft-chalk',
+  'books-prints-analogue': 'soft-chalk',
+  'all-stories-about-hands': 'soft-blush',
+  'personal-experiments': 'soft-blush',
+  'bsa-rejection-grief': 'soft-sky',
+  'odisha-1900': 'soft-sky',
+  'rca-bts': 'soft-sage',
+  'chris-do-adobe-firefly': 'soft-sage',
+  'cambridge-du-nift': 'soft-sand',
+  superprof: 'soft-sand',
+  'children-community-workshop': 'soft-sky',
+  'children-thinkpod': 'soft-sky',
+
+  // 04 · Field & Video (18 slides)
+  'roots-and-routes': 'soft-chalk',
+  'odisha-tourism': 'soft-sand',
+  'guatemala-tourism': 'soft-sand',
+  'budweiser-wk': 'soft-blush',
+  'budweiser-streetwear': 'soft-blush',
+  bloombai: 'soft-sky',
+  'show-me-the-way': 'soft-sky',
+  'jawa-rajasthan': 'soft-sage',
+  akelapan: 'soft-sage',
+  'bhaguni-kalahandi': 'soft-sand',
+  'bhaguni-on-set': 'soft-sand',
+  'educate-girls': 'soft-blush',
+  'living-room-tour': 'soft-blush',
+  'dambulla-food-culture': 'soft-blush',
+  'bfi-london': 'soft-sky',
+  'bfi-dayrate-dream': 'soft-sky',
+  'what-i-bring': 'vivid-yellow',
+  close: 'charcoal',
+};
+
+export function getSurfaceForSlide(slideId: string, fallback: KaryaSurface): KaryaSurface {
+  return SLIDE_SURFACE_MAP[slideId] || fallback;
+}
+
 export interface KaryaMediaItem {
   src?: string;
   video?: string;
@@ -135,7 +213,7 @@ export interface KaryaEntry {
     count: number;
     title: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -1280,26 +1358,47 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'cries-unmarried-widow',
-        title: 'Cries of an Unmarried Widow',
+        title: 'Cries of an Unmarried Widow (Work in Progress)',
         meta: 'Photo Book in Progress · Memoir · South Asian Grief',
         role: 'Author · Photographer · Book Maker',
         fit: 'Analogue sensibility and long-form book/zine making from lived research.',
-        layout: 'trio',
-        link: { label: 'Read prelude', href: '/blog/cries-of-an-unmarried-widow-book-excerpt' },
+        layout: 'cries-wip',
+        link: { label: 'Read full prelude', href: '/blog/cries-of-an-unmarried-widow-book-excerpt' },
         media: [
           {
             src: '/images/research-portfolio/cries-cover.jpg',
-            alt: 'Cries of an Unmarried Widow book beside flowers and a cup',
-            aspect: 'landscape',
+            alt: 'Cries of an Unmarried Widow book cover beside lavender flowers and a cup of coffee',
+            aspect: 'square',
+            contain: true,
           },
           {
             src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1669-dd03e060a3.webp'),
-            alt: 'Conceptual photograph from Cries of an Unmarried Widow',
+            alt: 'Woman resting her cheek sideways against tree bark in dappled woodland light',
             aspect: 'landscape',
           },
           {
-            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1635-543d6bc52d.webp'),
-            alt: 'Photographic study from Cries of an Unmarried Widow',
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1658-85c3fe42cc.webp'),
+            alt: 'Overhead monochrome flash study of a figure on the forest floor',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1746-f6237e2f8e.webp'),
+            alt: 'Symmetrical monochrome frame beneath a fallen log with arms outstretched in leaves',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1789-06b7c233bb.webp'),
+            alt: 'Hand reaching forward through dark hair and forest leaves',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1808-5356adc64c.webp'),
+            alt: 'Quiet full-length figure lying on a narrow slab in dark woods',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1821-3645b42603.webp'),
+            alt: 'Portrait with eyes closed embracing a tree branch in soft light',
             aspect: 'landscape',
           },
         ],
