@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -434,11 +434,11 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     entries: [
       {
         id: 'bhaguni-kalahandi',
-        title: 'Bhaguni: Kalahandi District',
-        meta: 'Odisha · Docufiction Film · Unit Still Photographer · 19 Frames',
+        title: 'Baghuni: Feature Film',
+        meta: 'Rural Locations in Odisha · Kalahandi District · 19 Frames',
         role: 'Unit Still Photographer · Rural Field Documentation',
-        fit: 'Documenting local communities in Kalahandi without disturbing their spaces while the film unit worked around them.',
-        keywords: ['Kalahandi', 'Odisha', 'Docufiction', 'Unit Stills', 'Respectful Distance'],
+        fit: 'Feature film shot across rural locations in Odisha: documenting local communities in Kalahandi without disturbing their spaces.',
+        keywords: ['Feature Film', 'Rural Odisha', 'Kalahandi', 'Unit Stills', 'Respectful Distance'],
         layout: 'bhaguni-19',
         surface: 'backdrop-1',
         media: [
@@ -541,14 +541,24 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'bhaguni-on-set',
-        title: 'Bhaguni: On Set (Unit Stills)',
-        meta: 'Kalahandi, Odisha · Docufiction Film · Unit Still Photographer · 15 Frames',
+        title: 'Baghuni: On Set (Unit Stills)',
+        meta: 'Feature Film · Rural Locations in Odisha · Dance Like a Tiger · 17 Frames',
         role: 'Unit Still Photographer · Behind the Scenes',
-        fit: 'Working quietly beside the crew, cast, and local families to document performance, light, and preparation without interrupting the scene.',
-        keywords: ['Unit Stills', 'On Set', 'Docufiction', 'Kalahandi', 'Odisha'],
-        layout: 'bhaguni-set-15',
+        fit: 'Feature film shot across rural locations in Odisha: working quietly beside cast, crew, and local families without interrupting the scene.',
+        keywords: ['Feature Film', 'Unit Stills', 'On Set', 'Rural Odisha', 'Kalahandi'],
+        layout: 'bhaguni-set-17',
         surface: 'backdrop-2',
         media: [
+          {
+            src: '/karya/bhaguni-kalahandi/set-17.webp',
+            alt: 'Clapboard reading Baghuni: Dance Like a Tiger held in front of the tiger-painted performer beneath a thatched hut',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-16.webp',
+            alt: 'Tiger-painted performer rehearsing beneath a thatched shelter with camera, boom mic, reflector, and crew',
+            aspect: 'landscape',
+          },
           {
             src: '/karya/bhaguni-kalahandi/set-01.webp',
             alt: 'Young actress smiling on a handmade bamboo swing beneath mango branches on set',
@@ -561,7 +571,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           },
           {
             src: '/karya/bhaguni-kalahandi/set-03.webp',
-            alt: 'Bhaguni film crew gathered around camera rigs beneath thatched roofs and misty hills',
+            alt: 'Baghuni film crew gathered around camera rigs beneath thatched roofs and misty hills',
             aspect: 'portrait',
           },
           {
@@ -581,7 +591,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           },
           {
             src: '/karya/bhaguni-kalahandi/set-07.webp',
-            alt: 'Wide night view of the full Bhaguni film unit lighting and shooting against the rural homestead',
+            alt: 'Wide night view of the full Baghuni film unit lighting and shooting against the rural homestead',
             aspect: 'landscape',
           },
           {
