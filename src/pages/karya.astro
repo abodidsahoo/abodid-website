@@ -420,7 +420,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                         </span>
                         <h2
                           id={`heading-${slide.id}`}
-                          class="k-entry-title"
+                          class={`k-entry-title${slide.id === 'all-stories-about-hands' ? ' k-display--serif' : ''}`}
                           tabindex="-1"
                         >
                           {slide.entry.title}

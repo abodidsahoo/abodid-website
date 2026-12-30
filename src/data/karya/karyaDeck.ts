@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7';
+  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7' | 'contact-15';
   surface?: KaryaSurface;
 }
 
@@ -623,6 +623,23 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'landscape',
           },
         ],
+      },
+      {
+        id: 'all-stories-about-hands',
+        title: 'All stories are about hands.',
+        meta: 'Personal Series · 15 Frames · Monochrome Film Grain',
+        role: 'Photographer · Visual Essayist',
+        fit: 'Intimate visual listening: how touch, gesture, labour, and care carry human stories without a face.',
+        layout: 'contact-15',
+        surface: 'backdrop-1',
+        media: Array.from({ length: 15 }, (_, i) => {
+          const num = String(i + 1).padStart(2, '0');
+          return {
+            src: `/karya/hands/hand-${num}.webp`,
+            alt: `All stories are about hands, frame ${num}`,
+            aspect: 'square' as const,
+          };
+        }),
       },
       {
         id: 'cries-unmarried-widow',

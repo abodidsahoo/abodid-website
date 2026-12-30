@@ -686,6 +686,24 @@ body.is-deck-mode .k-ppm-viewer {
 }
 
 /* Graduate show 6-photo mosaic: 3 top + 2 middle + full-width panoramic photo strip */
+/* 15-frame monochrome contact sheet: All stories are about hands. */
+.k-media-grid--contact-15 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  gap: clamp(0.35rem, 0.7vw, 0.65rem);
+}
+
+.k-media-grid--contact-15 .k-media-trigger {
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+}
+
+@media (max-width: 980px) {
+  .k-media-grid--contact-15 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* Graduate show 7-photo mosaic: 3 top + 3 middle + full-width panoramic photo strip */
 .k-media-grid--gallery-7 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1264,6 +1282,10 @@ body.is-deck-mode .k-media-grid {
 
 body.is-deck-mode .k-media-grid--case-study {
   grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+body.is-deck-mode .k-media-grid--contact-15 {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
 }
 
 body.is-deck-mode .k-media-grid--gallery-7 {
