@@ -107,8 +107,9 @@ body.karya-body {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem var(--k-pad-x);
-  background: color-mix(in srgb, var(--k-cream) 88%, transparent);
+  height: var(--k-rail-h, 58px);
+  padding: 0 var(--k-pad-x);
+  background: color-mix(in srgb, var(--k-cream) 92%, transparent);
   color: var(--k-ink);
   border-block-end: 1px solid color-mix(in srgb, var(--k-ink) 12%, transparent);
   backdrop-filter: blur(12px);
@@ -532,6 +533,115 @@ body.is-scroll-mode .k-deck {
   line-height: 1;
 }
 
+/* Inline cinema play button & embedded player (inspired by /films Plyr player) */
+.k-player-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #0b0908;
+}
+
+.k-player-facade {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #0b0908;
+  cursor: pointer;
+  color: var(--k-cream);
+}
+
+.k-player-facade img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+}
+
+.k-player-facade:hover img {
+  transform: scale(1.025);
+  opacity: 0.88;
+}
+
+.k-player-facade:focus-visible {
+  outline: 2px solid var(--k-deep-blue);
+  outline-offset: 2px;
+}
+
+.k-play-btn {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(54px, 5vw, 72px);
+  height: clamp(54px, 5vw, 72px);
+  border-radius: 999px;
+  border: 1px solid rgba(252, 248, 244, 0.65);
+  background: rgba(10, 49, 60, 0.82);
+  color: var(--k-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+.k-player-facade:hover .k-play-btn,
+.k-player-facade:focus-visible .k-play-btn {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: var(--k-dark-sea);
+  border-color: var(--k-cream);
+}
+
+.k-play-btn svg {
+  width: 22px;
+  height: 22px;
+  margin-inline-start: 3px;
+  fill: currentColor;
+}
+
+.k-player-embed {
+  width: 100%;
+  height: 100%;
+  background: #0b0908;
+}
+
+.k-player-embed iframe,
+.k-player-embed .plyr,
+.k-player-embed .plyr__video-wrapper {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Plyr theme matched to Karya palette */
+.k-player-slot,
+.k-reel-shell {
+  --plyr-color-main: #00afdf;
+  --plyr-video-control-color: #fcf8f4;
+  --plyr-video-control-background-hover: #0a313c;
+  --plyr-font-family: var(--k-sans);
+}
+
+.k-reel-shell .plyr {
+  width: 100%;
+  height: 100%;
+}
+
+.k-reel-shell video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #0b0908;
+}
+
 .k-link {
   display: inline-block;
   width: fit-content;
@@ -665,30 +775,217 @@ body.is-scroll-mode .k-deck {
 }
 
 /* =====================================================================
-   DECK MODE (slide-by-slide full-viewport presentation)
+   DECK MODE (zero internal scroll, framed presentation slide borders)
    ===================================================================== */
 body.is-deck-mode {
+  --k-rail-h: 58px;
+  --k-bar-h: 58px;
+  --k-deck-gutter: clamp(12px, 1.8vw, 24px);
   overflow: hidden;
   block-size: 100svh;
+  background: #e9e2d8;
 }
 
 body.is-deck-mode .k-deck {
-  block-size: 100svh;
+  position: fixed;
+  inset: var(--k-rail-h) 0 var(--k-bar-h) 0;
+  padding: var(--k-deck-gutter);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
   overflow: hidden;
+  background: #e9e2d8;
 }
 
 body.is-deck-mode .k-slide {
   display: none;
-  position: fixed;
-  inset: 0;
-  block-size: 100svh;
-  overflow-y: auto;
-  padding: 5.5rem var(--k-pad-x) 5.25rem;
-  justify-content: safe center;
+  position: relative;
+  width: min(100%, 1520px);
+  height: 100%;
+  min-block-size: 0;
+  overflow: hidden;
+  padding: clamp(1.35rem, 3vh, 2.5rem) clamp(1.5rem, 3.6vw, 3.5rem);
+  border: 1px solid color-mix(in srgb, var(--k-ink) 20%, transparent);
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(10, 49, 60, 0.08);
+  justify-content: center;
 }
 
 body.is-deck-mode .k-slide.is-current {
   display: flex;
+}
+
+body.is-deck-mode .k-slide__inner {
+  width: 100%;
+  height: 100%;
+  min-block-size: 0;
+  gap: clamp(0.9rem, 2vh, 1.65rem);
+  justify-content: space-between;
+}
+
+/* Keep display headlines tight so slides always fit cleanly without scrolling */
+body.is-deck-mode .k-display {
+  font-size: clamp(2.2rem, min(5.4vw, 9.2vh), 5.8rem);
+  max-inline-size: 18ch;
+}
+
+body.is-deck-mode .k-entry-title {
+  font-size: clamp(1.75rem, min(3.4vw, 6.2vh), 3.4rem);
+}
+
+body.is-deck-mode .k-lead {
+  font-size: clamp(1.05rem, min(1.8vw, 2.9vh), 1.65rem);
+}
+
+body.is-deck-mode .k-entry-head {
+  flex: 0 0 auto;
+  padding-block-end: clamp(0.65rem, 1.4vh, 1rem);
+  gap: clamp(0.75rem, 2vw, 2rem);
+}
+
+body.is-deck-mode .k-slide__head {
+  flex: 0 0 auto;
+  gap: clamp(0.35rem, 0.9vh, 0.65rem);
+}
+
+/* Flexible media row fills exact remaining height inside the bordered slide */
+body.is-deck-mode .k-media-grid {
+  flex: 1 1 0;
+  min-block-size: 0;
+  height: 100%;
+  align-items: stretch;
+}
+
+body.is-deck-mode .k-media-frame {
+  min-block-size: 0;
+  height: 100%;
+}
+
+body.is-deck-mode .k-media-trigger,
+body.is-deck-mode .k-player-slot,
+body.is-deck-mode .k-missing {
+  flex: 1 1 0;
+  min-block-size: 0;
+  height: 100%;
+  width: 100%;
+  aspect-ratio: auto;
+  max-block-size: none;
+}
+
+body.is-deck-mode .k-media-grid--hero .k-media-trigger,
+body.is-deck-mode .k-media-grid--hero .k-player-slot {
+  aspect-ratio: auto;
+  max-block-size: none;
+}
+
+body.is-deck-mode .k-reel-shell {
+  flex: 1 1 0;
+  min-block-size: 0;
+  max-block-size: none;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+body.is-deck-mode .k-cover-grid {
+  flex: 1 1 0;
+  min-block-size: 0;
+  align-items: center;
+}
+
+body.is-deck-mode .k-cover-portrait {
+  height: 100%;
+  max-block-size: min(56vh, 520px);
+  justify-self: end;
+}
+
+body.is-deck-mode .k-cover-meta,
+body.is-deck-mode .k-press-row {
+  flex: 0 0 auto;
+  padding-block-start: clamp(0.65rem, 1.3vh, 1rem);
+}
+
+body.is-deck-mode .k-pillars {
+  flex: 1 1 0;
+  min-block-size: 0;
+}
+
+body.is-deck-mode .k-pillar {
+  justify-content: center;
+  padding-block: clamp(0.9rem, 2vh, 1.75rem);
+}
+
+body.is-deck-mode .k-journey-grid {
+  flex: 1 1 0;
+  min-block-size: 0;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.6vh, 1.25rem) clamp(1rem, 1.8vw, 1.75rem);
+}
+
+body.is-deck-mode .k-stop {
+  min-block-size: 0;
+  padding-block-start: 0.65rem;
+  gap: 0.45rem;
+}
+
+body.is-deck-mode .k-stop__place {
+  font-size: clamp(1.02rem, min(1.5vw, 2.4vh), 1.35rem);
+}
+
+body.is-deck-mode .k-stop__media,
+body.is-deck-mode .k-stop .k-missing {
+  flex: 1 1 0;
+  min-block-size: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+body.is-deck-mode .k-cap-wall {
+  flex: 1 1 0;
+  align-content: center;
+  gap: clamp(0.35rem, 1.2vh, 0.9rem) clamp(0.9rem, 2.2vw, 2.2rem);
+}
+
+body.is-deck-mode .k-cap-word {
+  font-size: clamp(1.6rem, min(4.2vw, 7vh), 4.2rem);
+}
+
+/* Fullscreen refinement: sleeker dark mat around the slide */
+:fullscreen body.is-deck-mode,
+:fullscreen body.is-deck-mode .k-deck,
+body.is-fullscreen.is-deck-mode,
+body.is-fullscreen.is-deck-mode .k-deck {
+  background: #0f1618;
+}
+
+body.is-fullscreen.is-deck-mode .k-rail,
+body.is-fullscreen.is-deck-mode .k-deck-bar {
+  background: rgba(15, 22, 24, 0.92);
+  color: var(--k-cream);
+  border-color: rgba(252, 248, 244, 0.14);
+}
+
+body.is-fullscreen.is-deck-mode .k-btn {
+  color: var(--k-cream);
+  border-color: rgba(252, 248, 244, 0.3);
+}
+
+body.is-fullscreen.is-deck-mode .k-btn:hover,
+body.is-fullscreen.is-deck-mode .k-btn:focus-visible,
+body.is-fullscreen.is-deck-mode .k-btn.is-active,
+body.is-fullscreen.is-deck-mode .k-btn[aria-pressed='true'] {
+  background: var(--k-cream);
+  color: var(--k-dark-sea);
+  border-color: var(--k-cream);
+}
+
+body.is-fullscreen.is-deck-mode .k-mode-switch {
+  background: rgba(252, 248, 244, 0.08);
+  border-color: rgba(252, 248, 244, 0.25);
+}
+
+body.is-fullscreen.is-deck-mode .k-slide {
+  border-color: rgba(252, 248, 244, 0.16);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
 }
 
 /* Deck bottom navigation bar (shown only in Deck mode) */
@@ -698,11 +995,12 @@ body.is-deck-mode .k-slide.is-current {
   inset-block-end: 0;
   inset-inline: 0;
   z-index: 40;
+  height: var(--k-bar-h, 58px);
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem var(--k-pad-x);
-  background: color-mix(in srgb, var(--k-cream) 90%, transparent);
+  padding: 0 var(--k-pad-x);
+  background: color-mix(in srgb, var(--k-cream) 92%, transparent);
   color: var(--k-ink);
   border-block-start: 1px solid color-mix(in srgb, var(--k-ink) 12%, transparent);
   backdrop-filter: blur(12px);

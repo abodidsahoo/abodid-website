@@ -202,6 +202,15 @@ function getVideoProvider(item: KaryaMediaItem): string {
           </button>
         </div>
 
+        <button
+          type="button"
+          class="k-btn"
+          id="k-fullscreen-btn"
+          aria-pressed="false"
+        >
+          Fullscreen
+        </button>
+
         <button type="button" class="k-btn" id="k-open-index">
           Index
         </button>
@@ -217,7 +226,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
       {
         slides.map((slide, idx) => {
           const chapter = KARYA_CHAPTERS[slide.chapterIndex];
-          const slideNum = pad2(idx + 1);
 
           return (
             <section
@@ -349,9 +357,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                 {slide.kind === 'reel' && chapter.reel && (
                   <>
                     <div class="k-slide__head">
-                      <span class="k-slide__num">
-                        {slide.chapterNumber} · {chapter.title}
-                      </span>
+                      <span class="k-slide__num">{slide.chapterNumber}</span>
                       <h2
                         id={`heading-${slide.id}`}
                         class="k-display"
@@ -364,21 +370,14 @@ function getVideoProvider(item: KaryaMediaItem): string {
                     <div class="k-reel-shell">
                       <video
                         id="k-showreel"
+                        class="k-inline-mp4"
                         src={chapter.reel.src}
-                        autoplay
+                        controls
                         muted
                         loop
                         playsinline
                         preload="metadata"
                       />
-                      <button
-                        type="button"
-                        class="k-btn k-reel-sound"
-                        id="k-reel-sound-btn"
-                        aria-pressed="false"
-                      >
-                        Unmute
-                      </button>
                     </div>
 
                     <div class="k-cover-meta">
@@ -472,33 +471,26 @@ function getVideoProvider(item: KaryaMediaItem): string {
                           if (item.video && provider === 'mp4') {
                             return (
                               <figure class="k-media-frame">
-                                {item.href ? (
-                                  <a class="k-media-trigger" href={item.href}>
-                                    <video
-                                      src={item.video}
-                                      autoplay
-                                      muted
-                                      loop
-                                      playsinline
-                                      preload="metadata"
-                                      aria-label={item.alt}
-                                    />
-                                    {item.caption && (
-                                      <span class="k-media-tag">{item.caption}</span>
+                                <div class="k-player-slot">
+                                  <video
+                                    class="k-inline-mp4"
+                                    src={item.video}
+                                    controls
+                                    muted
+                                    loop
+                                    playsinline
+                                    preload="metadata"
+                                    aria-label={item.alt}
+                                  />
+                                </div>
+                                {item.caption && (
+                                  <figcaption class="k-meta">
+                                    {item.href ? (
+                                      <a class="k-link" href={item.href}>{item.caption}</a>
+                                    ) : (
+                                      item.caption
                                     )}
-                                  </a>
-                                ) : (
-                                  <div class="k-media-trigger">
-                                    <video
-                                      src={item.video}
-                                      autoplay
-                                      muted
-                                      loop
-                                      playsinline
-                                      preload="metadata"
-                                      aria-label={item.alt}
-                                    />
-                                  </div>
+                                  </figcaption>
                                 )}
                               </figure>
                             );
@@ -511,24 +503,36 @@ function getVideoProvider(item: KaryaMediaItem): string {
                           ) {
                             return (
                               <figure class="k-media-frame">
-                                <button
-                                  type="button"
-                                  class="k-media-trigger"
-                                  data-lightbox-type="video"
-                                  data-lightbox-src={item.href}
-                                  data-lightbox-provider={provider}
-                                  data-lightbox-title={`${slide.entry?.title}${item.caption ? ` — ${item.caption}` : ''}`}
-                                  aria-label={`Play ${slide.entry?.title}${item.caption ? ` (${item.caption})` : ''}`}
+                                <div
+                                  class="k-player-slot"
+                                  data-inline-video="true"
+                                  data-video-src={item.href}
+                                  data-video-provider={provider}
+                                  data-video-title={`${slide.entry?.title}${item.caption ? ` — ${item.caption}` : ''}`}
+                                  data-video-poster={item.src}
+                                  data-video-alt={item.alt}
+                                  data-video-caption={item.caption || ''}
                                 >
-                                  <img
-                                    src={item.src}
-                                    alt={item.alt}
-                                    loading="lazy"
-                                  />
-                                  <span class="k-media-tag">
-                                    {item.caption ? `${item.caption} · Play` : 'Play film'}
-                                  </span>
-                                </button>
+                                  <button
+                                    type="button"
+                                    class="k-player-facade"
+                                    aria-label={`Play ${slide.entry?.title}${item.caption ? ` (${item.caption})` : ''}`}
+                                  >
+                                    <img
+                                      src={item.src}
+                                      alt={item.alt}
+                                      loading="lazy"
+                                    />
+                                    <span class="k-play-btn" aria-hidden="true">
+                                      <svg viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z" />
+                                      </svg>
+                                    </span>
+                                    {item.caption && (
+                                      <span class="k-media-tag">{item.caption}</span>
+                                    )}
+                                  </button>
+                                </div>
                               </figure>
                             );
                           }
@@ -662,8 +666,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                   </>
                 )}
               </div>
-
-              <span class="sr-only">Slide {slideNum} of {pad2(totalSlides)}</span>
             </section>
           );
         })
@@ -679,7 +681,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
           Next
         </button>
       </div>
-      <span class="k-meta" id="k-current-label">Cover — Abodid Sahoo</span>
       <div class="k-rail__group">
         <button type="button" class="k-btn" id="k-skip-current">
           Skip slide
@@ -761,12 +762,12 @@ function getVideoProvider(item: KaryaMediaItem): string {
         const deck = document.getElementById('k-deck');
         const slides = Array.from(document.querySelectorAll('.k-slide'));
         const counter = document.getElementById('k-counter');
-        const currentLabel = document.getElementById('k-current-label');
         const indexDialog = document.getElementById('k-index-dialog');
         const lightbox = document.getElementById('k-lightbox');
         const lightboxStage = document.getElementById('k-lightbox-stage');
         const lightboxTitle = document.getElementById('k-lightbox-title');
         const openIndexBtn = document.getElementById('k-open-index');
+        const fullscreenBtn = document.getElementById('k-fullscreen-btn');
         const prevBtn = document.getElementById('k-prev');
         const nextBtn = document.getElementById('k-next');
         const skipCurrentBtn = document.getElementById('k-skip-current');
@@ -774,13 +775,16 @@ function getVideoProvider(item: KaryaMediaItem): string {
         const modeBtns = Array.from(document.querySelectorAll('[data-mode-btn]'));
         const jumpBtns = Array.from(document.querySelectorAll('[data-jump-index]'));
         const skipBtns = Array.from(document.querySelectorAll('[data-toggle-skip]'));
-        const reel = document.getElementById('k-showreel');
-        const reelSoundBtn = document.getElementById('k-reel-sound-btn');
+        const inlineVideoSlots = Array.from(document.querySelectorAll('[data-inline-video="true"]'));
 
         const SKIP_KEY = 'karya-deck-skipped-v1';
         let mode = 'scroll';
         let activeIndex = 0;
         let skipped = new Set();
+        let plyrAssetsPromise = null;
+        let activeInlineSlot = null;
+        let activePlyr = null;
+        let activeSlotOriginalMarkup = '';
 
         try {
           const saved = JSON.parse(sessionStorage.getItem(SKIP_KEY) || '[]');
@@ -797,6 +801,164 @@ function getVideoProvider(item: KaryaMediaItem): string {
             sessionStorage.setItem(SKIP_KEY, JSON.stringify([...skipped]));
           } catch {}
         };
+
+        // Load Plyr lazily (same player stack as /films)
+        const loadPlyrAssets = () => {
+          if (window.Plyr) return Promise.resolve();
+          if (plyrAssetsPromise) return plyrAssetsPromise;
+
+          const cssPromise = new Promise((resolve, reject) => {
+            if (document.getElementById('plyr-stylesheet')) {
+              resolve();
+              return;
+            }
+            const link = document.createElement('link');
+            link.id = 'plyr-stylesheet';
+            link.rel = 'stylesheet';
+            link.href = 'https://cdn.plyr.io/3.7.8/plyr.css';
+            link.onload = resolve;
+            link.onerror = reject;
+            document.head.appendChild(link);
+          });
+
+          const jsPromise = new Promise((resolve, reject) => {
+            const existing = document.getElementById('plyr-script');
+            if (existing) {
+              if (window.Plyr) resolve();
+              else existing.addEventListener('load', resolve, { once: true });
+              return;
+            }
+            const script = document.createElement('script');
+            script.id = 'plyr-script';
+            script.src = 'https://cdn.plyr.io/3.7.8/plyr.polyfilled.js';
+            script.async = true;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+
+          plyrAssetsPromise = Promise.all([cssPromise, jsPromise]);
+          return plyrAssetsPromise;
+        };
+
+        const pauseOtherVideos = (except) => {
+          document.querySelectorAll('video').forEach((v) => {
+            if (v !== except && !v.paused) v.pause();
+          });
+        };
+
+        const destroyInlinePlayer = () => {
+          if (activePlyr) {
+            try {
+              activePlyr.stop();
+              activePlyr.destroy();
+            } catch {}
+            activePlyr = null;
+          }
+          const slotToRestore = activeInlineSlot;
+          if (slotToRestore && activeSlotOriginalMarkup) {
+            slotToRestore.innerHTML = activeSlotOriginalMarkup;
+            const facade = slotToRestore.querySelector('.k-player-facade');
+            facade?.addEventListener('click', () => playInlineVideo(slotToRestore));
+          }
+          activeInlineSlot = null;
+          activeSlotOriginalMarkup = '';
+        };
+
+        const getPlyrEmbedUrl = (url, provider) => {
+          if (provider === 'vimeo') {
+            const id = url.split('/').pop()?.split('?')[0];
+            return `https://player.vimeo.com/video/${id}?loop=false&byline=false&portrait=false&title=false&speed=true&transparent=0&gesture=media`;
+          }
+          try {
+            const u = new URL(url);
+            const id = u.hostname.includes('youtu.be')
+              ? u.pathname.slice(1)
+              : u.searchParams.get('v');
+            return `https://www.youtube.com/embed/${id}?origin=${location.origin}&iv_load_policy=3&modestbranding=1&playsinline=1&showinfo=0&rel=0&enablejsapi=1`;
+          } catch {
+            return url;
+          }
+        };
+
+        const playInlineVideo = async (slot) => {
+          if (!(slot instanceof HTMLElement)) return;
+          if (activeInlineSlot === slot) return;
+
+          destroyInlinePlayer();
+          pauseOtherVideos(null);
+
+          const src = slot.getAttribute('data-video-src') || '';
+          const provider = slot.getAttribute('data-video-provider') || 'youtube';
+          const title = slot.getAttribute('data-video-title') || 'Video player';
+          if (!src) return;
+
+          activeInlineSlot = slot;
+          activeSlotOriginalMarkup = slot.innerHTML;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'k-player-embed';
+          const playerHost = document.createElement('div');
+          playerHost.className = 'plyr__video-embed';
+          const iframe = document.createElement('iframe');
+          iframe.src = getPlyrEmbedUrl(src, provider);
+          iframe.title = title;
+          iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+          iframe.allowFullscreen = true;
+          playerHost.appendChild(iframe);
+          wrap.appendChild(playerHost);
+          slot.innerHTML = '';
+          slot.appendChild(wrap);
+
+          try {
+            await loadPlyrAssets();
+          } catch {
+            return;
+          }
+          if (activeInlineSlot !== slot || !window.Plyr) return;
+
+          activePlyr = new window.Plyr(playerHost, {
+            controls: [
+              'play-large',
+              'play',
+              'progress',
+              'current-time',
+              'mute',
+              'volume',
+              'fullscreen',
+            ],
+            hideControls: true,
+            resetOnEnd: true,
+            youtube: {
+              noCookie: true,
+              rel: 0,
+              showinfo: 0,
+              iv_load_policy: 3,
+              modestbranding: 1,
+            },
+            vimeo: {
+              byline: false,
+              portrait: false,
+              title: false,
+              speed: true,
+              transparent: false,
+            },
+          });
+
+          activePlyr.on('ready', () => {
+            activePlyr?.play?.();
+          });
+        };
+
+        inlineVideoSlots.forEach((slot) => {
+          const facade = slot.querySelector('.k-player-facade');
+          facade?.addEventListener('click', () => playInlineVideo(slot));
+        });
+
+        // Enhance local MP4 videos (Showreel, Obsidian, Sequence Room) with Plyr once loaded on interaction
+        document.querySelectorAll('video.k-inline-mp4').forEach((video) => {
+          video.addEventListener('play', () => pauseOtherVideos(video));
+        });
 
         const syncSkippedUI = () => {
           slides.forEach((slide, i) => {
@@ -824,10 +986,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
           const pos = Math.max(1, visible.indexOf(index) + 1);
           const total = Math.max(1, visible.length);
           if (counter) counter.textContent = `${pad2(pos)} / ${pad2(total)}`;
-          if (currentLabel) {
-            currentLabel.textContent =
-              slides[index]?.getAttribute('data-slide-label') || '';
-          }
           slides.forEach((s, i) => s.classList.toggle('is-current', i === index));
           jumpBtns.forEach((btn) => {
             const i = Number(btn.getAttribute('data-jump-index'));
@@ -842,6 +1000,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
           let resolved = targetIndex;
           if (skipped.has(resolved)) {
             resolved = visible[0];
+          }
+          if (resolved !== activeIndex) {
+            destroyInlinePlayer();
+            pauseOtherVideos(null);
           }
           updateIndicator(resolved);
           const slide = slides[resolved];
@@ -881,6 +1043,29 @@ function getVideoProvider(item: KaryaMediaItem): string {
           syncSkippedUI();
           goToSlide(activeIndex, false);
         };
+
+        const syncFullscreen = () => {
+          const isFs = Boolean(document.fullscreenElement);
+          body.classList.toggle('is-fullscreen', isFs);
+          if (fullscreenBtn) {
+            fullscreenBtn.textContent = isFs ? 'Exit full' : 'Fullscreen';
+            fullscreenBtn.setAttribute('aria-pressed', String(isFs));
+          }
+        };
+
+        const toggleFullscreen = async () => {
+          try {
+            if (!document.fullscreenElement) {
+              if (mode !== 'deck') setMode('deck');
+              await document.documentElement.requestFullscreen();
+            } else {
+              await document.exitFullscreen();
+            }
+          } catch {}
+        };
+
+        fullscreenBtn?.addEventListener('click', toggleFullscreen);
+        document.addEventListener('fullscreenchange', syncFullscreen);
 
         modeBtns.forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -945,66 +1130,26 @@ function getVideoProvider(item: KaryaMediaItem): string {
           });
         });
 
-        // Showreel mute/unmute
-        if (reel instanceof HTMLVideoElement && reelSoundBtn) {
-          reelSoundBtn.addEventListener('click', () => {
-            reel.muted = !reel.muted;
-            const unmuted = !reel.muted;
-            reelSoundBtn.textContent = unmuted ? 'Mute' : 'Unmute';
-            reelSoundBtn.setAttribute('aria-pressed', String(unmuted));
-            if (unmuted) reel.play().catch(() => {});
-          });
-        }
-
-        // Lightbox (Image + YouTube/Vimeo embeds)
-        const getEmbedUrl = (url, provider) => {
-          if (provider === 'vimeo') {
-            const id = url.split('/').pop()?.split('?')[0];
-            return `https://player.vimeo.com/video/${id}?autoplay=1&title=0&byline=0&portrait=0`;
-          }
-          try {
-            const u = new URL(url);
-            const id = u.hostname.includes('youtu.be')
-              ? u.pathname.slice(1)
-              : u.searchParams.get('v');
-            return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
-          } catch {
-            return url;
-          }
-        };
-
+        // Still image lightbox
         document.querySelectorAll('[data-lightbox-src]').forEach((trigger) => {
           trigger.addEventListener('click', () => {
             if (!(lightbox instanceof HTMLDialogElement) || !lightboxStage) return;
-            const type = trigger.getAttribute('data-lightbox-type');
             const src = trigger.getAttribute('data-lightbox-src') || '';
             const title = trigger.getAttribute('data-lightbox-title') || 'Preview';
-            const provider = trigger.getAttribute('data-lightbox-provider') || '';
 
             lightboxStage.innerHTML = '';
             if (lightboxTitle) lightboxTitle.textContent = title;
 
-            if (type === 'video') {
-              const iframe = document.createElement('iframe');
-              iframe.className = 'k-lightbox__iframe';
-              iframe.src = getEmbedUrl(src, provider);
-              iframe.title = title;
-              iframe.allow = 'autoplay; fullscreen; picture-in-picture';
-              iframe.allowFullscreen = true;
-              lightboxStage.appendChild(iframe);
-            } else {
-              const img = document.createElement('img');
-              img.className = 'k-lightbox__media';
-              img.src = src;
-              img.alt = title;
-              lightboxStage.appendChild(img);
-            }
+            const img = document.createElement('img');
+            img.className = 'k-lightbox__media';
+            img.src = src;
+            img.alt = title;
+            lightboxStage.appendChild(img);
 
             lightbox.showModal();
           });
         });
 
-        // Clear iframe on lightbox close so audio stops immediately
         lightbox?.addEventListener('close', () => {
           if (lightboxStage) lightboxStage.innerHTML = '';
         });
@@ -1086,6 +1231,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
           } else if (e.key.toLowerCase() === 'i') {
             e.preventDefault();
             if (indexDialog instanceof HTMLDialogElement) indexDialog.showModal();
+          } else if (e.key.toLowerCase() === 'f') {
+            e.preventDefault();
+            toggleFullscreen();
           } else if (e.key === 'Home') {
             e.preventDefault();
             goToSlide(visibleIndices()[0] ?? 0, true);
@@ -1097,6 +1245,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
         });
 
         // Initial hash sync
+        syncFullscreen();
         syncSkippedUI();
         if (location.hash) {
           const matchIdx = slides.findIndex((s) => `#${s.id}` === location.hash);
