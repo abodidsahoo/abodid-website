@@ -840,6 +840,36 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         ],
       },
       {
+        id: 'digital-meets-physical',
+        title: 'Digital Meets Physical',
+        meta: 'Hybrid Installations · Screens · VR · Tactile Machines',
+        role: 'Documenter · Exhibition Design Team',
+        fit: 'Where digital storytelling meets physical touch: moving between screens, VR headsets, and hand-cranked archival machines.',
+        keywords: ['Digital + Physical', 'Tactile Media', 'Spatial Storytelling', 'Human Presence'],
+        layout: 'trio',
+        surface: 'backdrop-2',
+        media: [
+          {
+            src: '/karya/digital-physical/dual-screen-listening.webp',
+            alt: 'Two visitors wearing headphones watching dual screens mounted on concrete blocks beneath a colourful mural',
+            caption: 'Screens & sound in physical space',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/digital-physical/vr-guided-experience.webp',
+            alt: 'Facilitator guiding a visitor wearing a VR headset with live video cast on the screen behind them',
+            caption: 'Guided VR & live casting',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/digital-physical/tactile-flip-archive.webp',
+            alt: 'Hand turning a laser-cut wooden mechanical flip-card machine holding monochrome architectural prints',
+            caption: 'Hand-cranked tactile print archive',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
         id: 'into-the-flux',
         title: 'Into the Flux',
         meta: 'International Body of Art · 10,000+ visitors · 48 hours',

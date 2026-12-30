@@ -50,6 +50,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 06 RCA & Ethics | Outside Eyes on Odisha (`odisha1900`) | `src/pages/odisha1900.astro` | Link to live archival index |
 | 06 RCA & Ethics | Royal College of Art: Process (01 to 07) | 7 user uploads | `/karya/rca/rca-01..07.webp` (numbered, awaiting captions/placement) |
 | 07 Exhibitions | Documenting People Experiencing Art | 6 user uploads | `/karya/exhibition-design/ex-01..06.webp` (3×2 grid: safety checks, installations, testing, documentation) |
+| 07 Exhibitions | Digital Meets Physical | 3 user uploads | `/karya/digital-physical/` (dual screens, guided VR, hand-cranked tactile archive) |
 | 07 Exhibitions | Into the Flux (IBA London) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
 | 07 Exhibitions | RCA Gradshow (White City & Digital Direction) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
 | 07 Exhibitions | British Film Institute (BFI) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
