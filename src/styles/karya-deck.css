@@ -63,41 +63,30 @@ body.karya-body {
   overflow-x: clip;
 }
 
-/* Surfaces */
-[data-surface='dark-sea'] {
-  background: var(--k-dark-sea);
-  color: var(--k-cream);
-}
-[data-surface='cream'] {
-  background: var(--k-cream);
-  color: var(--k-ink);
-}
-[data-surface='sand'] {
-  background: var(--k-sand);
-  color: var(--k-ink);
-}
-[data-surface='sea-mist'] {
-  background: var(--k-sea-mist);
+/* Luminous backdrop surfaces provided by Abodid (zero muddy tinting) */
+[data-surface='backdrop-1'],
+[data-surface='backdrop-2'],
+[data-surface='backdrop-3'] {
   color: var(--k-dark-sea);
-}
-[data-surface='sage'] {
-  background: var(--k-sage);
-  color: var(--k-dark-sea);
-}
-[data-surface='blush'] {
-  background: var(--k-blush);
-  color: var(--k-ink);
-}
-[data-surface='lavender'] {
-  background: var(--k-lavender);
-  color: var(--k-ink);
-}
-[data-surface='sunbeam'] {
-  background: var(--k-sunbeam);
-  color: var(--k-dark-sea);
+  background-color: #fbfaf6;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
-/* Unobtrusive fixed navigation rail */
+[data-surface='backdrop-1'] {
+  background-image: url('/karya/backdrop-1.webp');
+}
+
+[data-surface='backdrop-2'] {
+  background-image: url('/karya/backdrop-2.webp');
+}
+
+[data-surface='backdrop-3'] {
+  background-image: url('/karya/backdrop-3.webp');
+}
+
+/* Single floating translucent top rail — light and non-intrusive */
 .k-rail {
   position: fixed;
   inset-block-start: 0;
@@ -109,10 +98,10 @@ body.karya-body {
   gap: 1rem;
   height: var(--k-rail-h, 58px);
   padding: 0 var(--k-pad-x);
-  background: color-mix(in srgb, var(--k-cream) 92%, transparent);
-  color: var(--k-ink);
-  border-block-end: 1px solid color-mix(in srgb, var(--k-ink) 12%, transparent);
-  backdrop-filter: blur(12px);
+  background: rgba(252, 250, 245, 0.72);
+  color: var(--k-dark-sea);
+  border-block-end: 1px solid rgba(10, 49, 60, 0.1);
+  backdrop-filter: blur(14px);
 }
 
 .k-rail__group {
@@ -305,8 +294,9 @@ body.is-scroll-mode .k-deck {
   margin: 0;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 4px;
-  border: 1px solid color-mix(in srgb, var(--k-cream) 22%, transparent);
+  border-radius: 6px;
+  border: 1px solid rgba(10, 49, 60, 0.16);
+  box-shadow: 0 18px 42px rgba(10, 49, 60, 0.12);
 }
 
 .k-cover-portrait img {
@@ -496,9 +486,9 @@ body.is-scroll-mode .k-deck {
   height: 100%;
   min-block-size: 320px;
   padding: 0;
-  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  border-radius: 4px;
-  background: #f6f1ec;
+  border: 1px solid rgba(10, 49, 60, 0.16);
+  border-radius: 6px;
+  background: rgba(252, 250, 245, 0.9);
   overflow: hidden;
   cursor: zoom-in;
 }
@@ -870,39 +860,38 @@ body.is-scroll-mode .k-deck {
 }
 
 /* =====================================================================
-   DECK MODE (zero internal scroll, framed presentation slide borders)
+   DECK MODE (zero internal scroll, framed border, zero bottom bar!)
    ===================================================================== */
 body.is-deck-mode {
-  --k-rail-h: 58px;
-  --k-bar-h: 58px;
+  --k-rail-h: 56px;
   --k-deck-gutter: clamp(12px, 1.8vw, 24px);
   overflow: hidden;
   block-size: 100svh;
-  background: #e9e2d8;
+  background: #f1f5f1;
 }
 
 body.is-deck-mode .k-deck {
   position: fixed;
-  inset: var(--k-rail-h) 0 var(--k-bar-h) 0;
-  padding: var(--k-deck-gutter);
+  inset: var(--k-rail-h) 0 0 0;
+  padding: var(--k-deck-gutter) var(--k-deck-gutter) clamp(14px, 2vw, 24px);
   display: flex;
   align-items: stretch;
   justify-content: center;
   overflow: hidden;
-  background: #e9e2d8;
+  background: #f1f5f1;
 }
 
 body.is-deck-mode .k-slide {
   display: none;
   position: relative;
-  width: min(100%, 1520px);
+  width: min(100%, 1540px);
   height: 100%;
   min-block-size: 0;
   overflow: hidden;
-  padding: clamp(1.35rem, 3vh, 2.5rem) clamp(1.5rem, 3.6vw, 3.5rem);
-  border: 1px solid color-mix(in srgb, var(--k-ink) 20%, transparent);
-  border-radius: 14px;
-  box-shadow: 0 18px 48px rgba(10, 49, 60, 0.08);
+  padding: clamp(1.4rem, 3vh, 2.4rem) clamp(1.5rem, 3.6vw, 3.4rem) clamp(3.6rem, 7vh, 4.6rem);
+  border: 1px solid rgba(10, 49, 60, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(10, 49, 60, 0.08);
   justify-content: center;
 }
 
@@ -1045,17 +1034,16 @@ body.is-deck-mode .k-cap-word {
   font-size: clamp(1.6rem, min(4.2vw, 7vh), 4.2rem);
 }
 
-/* Fullscreen refinement: sleeker dark mat around the slide */
+/* Fullscreen refinement: harmonized deep sea mat around the luminous slide */
 :fullscreen body.is-deck-mode,
 :fullscreen body.is-deck-mode .k-deck,
 body.is-fullscreen.is-deck-mode,
 body.is-fullscreen.is-deck-mode .k-deck {
-  background: #0f1618;
+  background: #0d2329;
 }
 
-body.is-fullscreen.is-deck-mode .k-rail,
-body.is-fullscreen.is-deck-mode .k-deck-bar {
-  background: rgba(15, 22, 24, 0.92);
+body.is-fullscreen.is-deck-mode .k-rail {
+  background: rgba(13, 35, 41, 0.88);
   color: var(--k-cream);
   border-color: rgba(252, 248, 244, 0.14);
 }
@@ -1084,26 +1072,98 @@ body.is-fullscreen.is-deck-mode .k-slide {
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
 }
 
-/* Deck bottom navigation bar (shown only in Deck mode) */
-.k-deck-bar {
+/* Minimal floating bottom-right circular navigation cluster (replaces bottom footer bar) */
+.k-float-nav {
   display: none;
   position: fixed;
-  inset-block-end: 0;
-  inset-inline: 0;
-  z-index: 40;
-  height: var(--k-bar-h, 58px);
+  inset-block-end: clamp(22px, 3vh, 34px);
+  inset-inline-end: clamp(26px, 3.4vw, 44px);
+  z-index: 45;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0 var(--k-pad-x);
-  background: color-mix(in srgb, var(--k-cream) 92%, transparent);
-  color: var(--k-ink);
-  border-block-start: 1px solid color-mix(in srgb, var(--k-ink) 12%, transparent);
-  backdrop-filter: blur(12px);
+  gap: 0.5rem;
 }
 
-body.is-deck-mode .k-deck-bar {
+body.is-deck-mode .k-float-nav {
   display: flex;
+}
+
+.k-circle-btn {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(10, 49, 60, 0.28);
+  background: rgba(252, 250, 245, 0.78);
+  color: var(--k-dark-sea);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.k-circle-btn:hover,
+.k-circle-btn:focus-visible {
+  background: var(--k-dark-sea);
+  color: var(--k-cream);
+  border-color: var(--k-dark-sea);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.k-circle-btn:focus-visible {
+  outline: 2px solid var(--k-deep-blue);
+  outline-offset: 2px;
+}
+
+.k-circle-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.k-skip-pill {
+  appearance: none;
+  height: 40px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(10, 49, 60, 0.28);
+  background: rgba(252, 250, 245, 0.78);
+  color: var(--k-dark-sea);
+  font: inherit;
+  font-size: var(--k-size-meta);
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.k-skip-pill:hover,
+.k-skip-pill:focus-visible {
+  background: var(--k-dark-sea);
+  color: var(--k-cream);
+  border-color: var(--k-dark-sea);
+  outline: none;
+}
+
+body.is-fullscreen.is-deck-mode .k-circle-btn,
+body.is-fullscreen.is-deck-mode .k-skip-pill {
+  background: rgba(252, 250, 245, 0.88);
+  color: var(--k-dark-sea);
+  border-color: rgba(10, 49, 60, 0.3);
+}
+
+body.is-fullscreen.is-deck-mode .k-circle-btn:hover,
+body.is-fullscreen.is-deck-mode .k-skip-pill:hover {
+  background: var(--k-dark-sea);
+  color: var(--k-cream);
+  border-color: var(--k-dark-sea);
 }
 
 /* Index Dialog / Slide Switcher */
@@ -1297,9 +1357,10 @@ body.is-deck-mode .k-deck-bar {
 
 @media (forced-colors: active) {
   .k-btn,
+  .k-circle-btn,
+  .k-skip-pill,
   .k-missing,
-  .k-rail,
-  .k-deck-bar {
+  .k-rail {
     border: 1px solid CanvasText;
   }
 }
@@ -1312,7 +1373,7 @@ body.is-deck-mode .k-deck-bar {
   }
 
   .k-rail,
-  .k-deck-bar,
+  .k-float-nav,
   .k-skip-toggle,
   .k-dialog,
   .k-lightbox {

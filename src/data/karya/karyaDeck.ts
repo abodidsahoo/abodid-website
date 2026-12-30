@@ -1,12 +1,7 @@
 export type KaryaSurface =
-  | 'dark-sea'
-  | 'cream'
-  | 'sand'
-  | 'sea-mist'
-  | 'sage'
-  | 'blush'
-  | 'lavender'
-  | 'sunbeam';
+  | 'backdrop-1'
+  | 'backdrop-2'
+  | 'backdrop-3';
 
 export interface KaryaMediaItem {
   src?: string;
@@ -88,7 +83,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'cover',
     number: '01',
     title: 'Abodid Sahoo',
-    surface: 'dark-sea',
+    surface: 'backdrop-1',
     kind: 'cover',
     subtitle: 'Filmmaker. Visual Researcher. Creative Partner.',
     entries: [
@@ -111,7 +106,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'right-hand',
     number: '02',
     title: 'Right hand to the Storytelling Lead',
-    surface: 'cream',
+    surface: 'backdrop-2',
     kind: 'pillars',
     pillars: [
       {
@@ -140,7 +135,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'roots-and-routes',
     number: '03',
     title: 'Roots & Routes',
-    surface: 'sand',
+    surface: 'backdrop-3',
     kind: 'journey',
     subtitle: 'Dissolving assumptions. Cross-cultural fluency. Pathways out of small towns.',
     stops: [
@@ -199,7 +194,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'filmmaking',
     number: '04',
     title: 'Core Filmmaking',
-    surface: 'sea-mist',
+    surface: 'backdrop-1',
     kind: 'films',
     reel: {
       src: r2('videos/landing-page/showreel-2025.mp4'),
@@ -231,6 +226,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'Editor · Colourist · Sound Designer',
         fit: 'Cultural travel pacing shaped across continents.',
         layout: 'single',
+        surface: 'backdrop-2',
         media: [
           {
             src: sb('misc/video-thumbnails/guatemala-tourism.webp'),
@@ -248,6 +244,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'Editor',
         fit: 'Long-form narrative distilled with global agency discipline.',
         layout: 'single',
+        surface: 'backdrop-3',
         media: [
           {
             src: sb('misc/video-thumbnails/budweiser-bud-banter-club.webp'),
@@ -265,6 +262,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'DOP · Editor · Colourist · Sound',
         fit: 'Full campaign executed single-handedly under tight constraints.',
         layout: 'single',
+        surface: 'backdrop-1',
         media: [
           {
             src: sb('misc/video-thumbnails/budweiser-streetwear.webp'),
@@ -282,6 +280,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'Director · Editor · Colourist',
         fit: 'Distinct visual voice and rhythm that travelled widely.',
         layout: 'single',
+        surface: 'backdrop-3',
         media: [
           {
             src: sb('misc/video-thumbnails/bloombai.webp'),
@@ -299,6 +298,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'Director · DOP · Editor · Colourist · VFX',
         fit: 'One-man army craft across shoot, cut, grade, and press.',
         layout: 'single',
+        surface: 'backdrop-1',
         media: [
           {
             src: sb('misc/video-thumbnails/show-me-the-way-vh1-india.webp'),
@@ -316,6 +316,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'Director · Producer · Casting · Budgeting · Editor',
         fit: 'Bilingual storytelling, crew hiring, and full budget ownership across Mumbai & Jaipur.',
         layout: 'case-study',
+        surface: 'backdrop-2',
         link: {
           label: 'Budget PDF',
           href: '/karya/hermosa-brand-film-budget.pdf',
@@ -355,6 +356,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'Editor · Sound Designer · Colourist',
         fit: 'Field atmosphere and editorial pace from desert shoots.',
         layout: 'single',
+        surface: 'backdrop-3',
         media: [
           {
             src: sb('misc/video-thumbnails/the-jawa-experience-rajasthan.webp'),
@@ -372,6 +374,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'Co-Director · DOP · VFX',
         fit: 'Remote location shoots and poetic visual tone.',
         layout: 'single',
+        surface: 'backdrop-1',
         media: [
           {
             src: sb('misc/video-thumbnails/akelapan.webp'),
@@ -402,7 +405,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'community',
     number: '05',
     title: 'Community & Field',
-    surface: 'sage',
+    surface: 'backdrop-2',
     kind: 'collection',
     entries: [
       {
@@ -511,7 +514,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'rca-ethics',
     number: '06',
     title: 'RCA, Ethics & Print',
-    surface: 'blush',
+    surface: 'backdrop-1',
     kind: 'collection',
     entries: [
       {
@@ -609,7 +612,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'exhibitions',
     number: '07',
     title: 'Exhibitions in London',
-    surface: 'dark-sea',
+    surface: 'backdrop-3',
     kind: 'collection',
     entries: [
       {
@@ -710,7 +713,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'archives-systems',
     number: '08',
     title: 'Data, Archives & Systems',
-    surface: 'lavender',
+    surface: 'backdrop-2',
     kind: 'collection',
     entries: [
       {
@@ -821,7 +824,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'teaching',
     number: '09',
     title: 'Workshops & Dialogue',
-    surface: 'sunbeam',
+    surface: 'backdrop-1',
     kind: 'collection',
     entries: [
       {
@@ -884,7 +887,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'what-i-bring',
     number: '10',
     title: 'What I can pull off',
-    surface: 'cream',
+    surface: 'backdrop-3',
     kind: 'capability-wall',
     capabilities: [
       { word: 'Camera', weight: 'bold' },
@@ -905,7 +908,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'close',
     number: '11',
     title: 'Ready to build with Karya.',
-    surface: 'dark-sea',
+    surface: 'backdrop-2',
     kind: 'close',
     subtitle: 'Listen. Travel. Document. Archive. Build.',
   },

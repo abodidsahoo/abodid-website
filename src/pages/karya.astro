@@ -242,9 +242,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                   <>
                     <div class="k-cover-grid">
                       <div class="k-slide__head">
-                        <span class="k-slide__num">
-                          {slide.chapterNumber} · Prepared for Karya Storytelling Team
-                        </span>
+                        <span class="k-slide__num">Karya</span>
                         <h1
                           id={`heading-${slide.id}`}
                           class="k-display"
@@ -704,21 +702,40 @@ function getVideoProvider(item: KaryaMediaItem): string {
       }
     </main>
 
-    <footer class="k-deck-bar" aria-label="Slide navigation">
-      <div class="k-rail__group">
-        <button type="button" class="k-btn" id="k-prev">
-          Prev
-        </button>
-        <button type="button" class="k-btn" id="k-next">
-          Next
-        </button>
-      </div>
-      <div class="k-rail__group">
-        <button type="button" class="k-btn" id="k-skip-current">
-          Skip slide
-        </button>
-      </div>
-    </footer>
+    <!-- Minimal floating bottom-right circular navigation cluster -->
+    <div class="k-float-nav" role="group" aria-label="Slide navigation">
+      <button
+        type="button"
+        class="k-skip-pill"
+        id="k-skip-current"
+      >
+        Skip
+      </button>
+      <button
+        type="button"
+        class="k-circle-btn"
+        id="k-prev"
+        aria-label="Previous slide"
+        title="Previous slide"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H6" />
+          <path d="M11 6c-1.8 2.6-3.6 4.4-5.5 6 1.9 1.6 3.7 3.4 5.5 6" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="k-circle-btn"
+        id="k-next"
+        aria-label="Next slide"
+        title="Next slide"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h13" />
+          <path d="M13 6c1.8 2.6 3.6 4.4 5.5 6-1.9 1.6-3.7 3.4-5.5 6" />
+        </svg>
+      </button>
+    </div>
 
     <!-- Native modal dialog for Slide Index & Live Skip Control -->
     <dialog
