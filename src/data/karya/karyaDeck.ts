@@ -195,7 +195,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     title: 'Abodid Sahoo',
     surface: 'grid-ivory',
     kind: 'cover',
-    subtitle: 'Filmmaker. Visual Researcher. Creative Partner.',
+    subtitle: 'Photographer, Filmmaker, Researcher & Educator',
     entries: [
       {
         id: 'cover-identity',
