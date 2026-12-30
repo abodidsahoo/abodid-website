@@ -232,6 +232,13 @@ body.is-scroll-mode .k-deck {
   opacity: 0.72;
 }
 
+/* Programmatic focus on slide headings keeps screen-reader position synced
+   without drawing a stepped browser focus box around display typography. */
+.k-slide :is(h1, h2)[tabindex='-1']:focus,
+.k-slide :is(h1, h2)[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 .k-display {
   margin: 0;
   font-family: var(--k-sans);
