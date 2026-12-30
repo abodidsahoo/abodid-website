@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'food-15' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'food-15' | 'landscape-15' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -759,6 +759,93 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'square' as const,
           };
         }),
+      },
+      {
+        id: 'personal-experiments',
+        title: 'Personal Projects & Experiments',
+        meta: 'Photography Portfolio · Experimental Collaborations · 15 Frames',
+        role: 'Photographer · Visual Artist · Collaborator',
+        fit: 'Where my heart lies: personal visual experiments I am eager to bring into India with a team that values independent storytelling.',
+        keywords: ['Personal Work', 'Experiments', 'Collaborations', 'India Scope', 'Play'],
+        layout: 'landscape-15',
+        surface: 'backdrop-3',
+        media: [
+          {
+            src: '/karya/personal-experiments/exp-01.webp',
+            alt: 'Monochrome grain photograph of two legs raised upright against a daisy-spotted field',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-02.webp',
+            alt: 'Layered pink-graffiti street wall with Photobook Cafe and London poster collage',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-03.webp',
+            alt: 'High-contrast monochrome photograph of scattered white petals along a dark kerb',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-04.webp',
+            alt: 'Monochrome close-up of handwritten Grenfell Tower memorial messages and chalk hearts',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-05.webp',
+            alt: 'Monochrome film portrait with blonde hair swept across the face in wind',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-06.webp',
+            alt: 'Textured red velvet cord tangled across dark volcanic-toned soil',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-07.webp',
+            alt: 'Tight monochrome grain portrait of a woman looking directly into the lens',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-08.webp',
+            alt: 'Experimental portrait on a London train with handwritten calligraphy slips over both eyes',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-09.webp',
+            alt: 'Monochrome performance art photograph of two robed figures moving under a brutalist canopy',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-10.webp',
+            alt: 'Smiling child lying on a wooden floor playing beneath colourful painted wings',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-11.webp',
+            alt: 'Overhead train-floor portrait with handwritten calligraphy paper resting on each palm',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-12.webp',
+            alt: 'Slow-shutter light-trail photograph of two performers in motion on a blue-lit stage',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-13.webp',
+            alt: 'Train platform figure standing with a handwritten calligraphy sheet across the back of the head',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-14.webp',
+            alt: 'Extreme close-up portrait of calligraphy paper pressed against skin in warm light',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/personal-experiments/exp-15.webp',
+            alt: 'Minimal high-contrast monochrome photograph of pruned tree branches against pitch-black night sky',
+            aspect: 'landscape',
+          },
+        ],
       },
       {
         id: 'cries-unmarried-widow',
