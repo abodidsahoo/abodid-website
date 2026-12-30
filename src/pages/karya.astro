@@ -615,7 +615,147 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout !== 'vault-split' && slide.entry.media.length > 0 && (
+                    {slide.entry.flipbook && (
+                      <div
+                        class="k-flipbook-wrap"
+                        data-flipbook="true"
+                        data-flipbook-count={slide.entry.flipbook.count}
+                        data-flipbook-group={`flip-${slide.id}`}
+                        data-flipbook-folder={slide.entry.flipbook.folder}
+                        data-flipbook-title={slide.entry.flipbook.title}
+                      >
+                        <div class="k-flipbook-stage">
+                          <div
+                            class="k-flipbook"
+                            data-flip-index="0"
+                            role="region"
+                            aria-label={`${slide.entry.flipbook.title}, interactive 3D book (${slide.entry.flipbook.count} pages)`}
+                          >
+                            {Array.from(
+                              { length: Math.ceil(slide.entry.flipbook.count / 2) },
+                              (_, leafIdx) => {
+                                const fb = slide.entry?.flipbook;
+                                if (!fb) return null;
+                                const frontNum = leafIdx * 2 + 1;
+                                const backNum = leafIdx * 2 + 2;
+                                const hasBack = fb.count >= backNum;
+                                const frontSrc = `${fb.folder}/page-${pad2(frontNum)}.webp`;
+                                const backSrc = hasBack
+                                  ? `${fb.folder}/page-${pad2(backNum)}.webp`
+                                  : '';
+                                const initialZ = Math.ceil(fb.count / 2) - leafIdx;
+                                return (
+                                  <div
+                                    class="k-flip-leaf"
+                                    data-leaf={leafIdx}
+                                    style={`z-index: ${initialZ};`}
+                                  >
+                                    <div class="k-flip-face k-flip-face--front">
+                                      <img
+                                        src={frontSrc}
+                                        alt={`${fb.title}, page ${frontNum}`}
+                                        loading={leafIdx < 2 ? 'eager' : 'lazy'}
+                                        decoding="async"
+                                        draggable="false"
+                                      />
+                                      <span class="k-flip-num">{pad2(frontNum)}</span>
+                                      <div class="k-flip-shade" aria-hidden="true" />
+                                    </div>
+                                    <div class="k-flip-face k-flip-face--back">
+                                      {hasBack ? (
+                                        <Fragment>
+                                          <img
+                                            src={backSrc}
+                                            alt={`${fb.title}, page ${backNum}`}
+                                            loading={leafIdx < 2 ? 'eager' : 'lazy'}
+                                            decoding="async"
+                                            draggable="false"
+                                          />
+                                          <span class="k-flip-num k-flip-num--left">{pad2(backNum)}</span>
+                                        </Fragment>
+                                      ) : (
+                                        <div class="k-flip-blank" aria-hidden="true" />
+                                      )}
+                                      <div class="k-flip-shade" aria-hidden="true" />
+                                    </div>
+                                  </div>
+                                );
+                              },
+                            )}
+                            <div class="k-flip-spine" aria-hidden="true" />
+                          </div>
+                        </div>
+
+                        <div class="k-flip-bar" role="group" aria-label="Book controls">
+                          <button
+                            type="button"
+                            class="k-flip-btn"
+                            data-flip-prev
+                            aria-label="Previous spread"
+                            disabled
+                          >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M15 6l-6 6 6 6" />
+                            </svg>
+                          </button>
+
+                          <span class="k-flip-status" data-flip-status aria-live="polite">
+                            01 / {pad2(slide.entry.flipbook.count)}
+                          </span>
+
+                          <button
+                            type="button"
+                            class="k-flip-btn"
+                            data-flip-next
+                            aria-label="Next spread"
+                          >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M9 6l6 6-6 6" />
+                            </svg>
+                          </button>
+
+                          <span class="k-flip-divider" aria-hidden="true" />
+
+                          <button
+                            type="button"
+                            class="k-flip-pill"
+                            data-flip-zoom
+                          >
+                            Zoom
+                          </button>
+
+                          <button
+                            type="button"
+                            class="k-flip-pill"
+                            data-flip-sound
+                            aria-pressed="true"
+                          >
+                            Sound
+                          </button>
+                        </div>
+
+                        <div hidden aria-hidden="true">
+                          {Array.from(
+                            { length: slide.entry.flipbook.count },
+                            (_, i) => {
+                              const p = pad2(i + 1);
+                              return (
+                                <button
+                                  type="button"
+                                  data-lightbox-type="image"
+                                  data-lightbox-group={`flip-${slide.id}`}
+                                  data-lightbox-src={`${slide.entry!.flipbook!.folder}/page-${p}.webp`}
+                                  data-lightbox-title={`${slide.entry!.flipbook!.title}: Page ${p} of ${pad2(slide.entry!.flipbook!.count)}`}
+                                  tabindex="-1"
+                                />
+                              );
+                            },
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.media.length > 0 && (
                       <div
                         class={`k-media-grid k-media-grid--${slide.entry.layout || 'single'}`}
                       >
@@ -1776,6 +1916,201 @@ function getVideoProvider(item: KaryaMediaItem): string {
             e.preventDefault();
             goToSlide(v[v.length - 1] ?? 0, true);
           }
+        });
+
+        // Interactive 3D Thesis Flipbook (drag / click / flip sound / zoom into Lightbox)
+        let audioCtx = null;
+        const playFlipSound = (enabled) => {
+          if (!enabled) return;
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const dur = 0.24;
+            const bufLen = Math.floor(audioCtx.sampleRate * dur);
+            const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+            const ch = buf.getChannelData(0);
+            let last = 0;
+            for (let i = 0; i < bufLen; i++) {
+              const white = Math.random() * 2 - 1;
+              last = (last + 0.08 * white) / 1.08;
+              const env = Math.sin((i / bufLen) * Math.PI);
+              ch[i] = (white * 0.45 + last * 1.4) * env * env;
+            }
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1150, audioCtx.currentTime);
+            filter.frequency.exponentialRampToValueAtTime(2400, audioCtx.currentTime + dur * 0.45);
+            filter.frequency.exponentialRampToValueAtTime(750, audioCtx.currentTime + dur);
+            filter.Q.value = 0.9;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            src.connect(filter).connect(gain).connect(audioCtx.destination);
+            src.start();
+          } catch (_) {
+            // Audio optional
+          }
+        };
+
+        document.querySelectorAll('[data-flipbook="true"]').forEach((wrap) => {
+          const book = wrap.querySelector('.k-flipbook');
+          const leaves = Array.from(wrap.querySelectorAll('.k-flip-leaf'));
+          const prevB = wrap.querySelector('[data-flip-prev]');
+          const nextB = wrap.querySelector('[data-flip-next]');
+          const status = wrap.querySelector('[data-flip-status]');
+          const zoomB = wrap.querySelector('[data-flip-zoom]');
+          const soundB = wrap.querySelector('[data-flip-sound]');
+          const totalPages = Number(wrap.getAttribute('data-flipbook-count') || 0);
+          const groupName = wrap.getAttribute('data-flipbook-group') || '';
+          const maxFlip = Math.max(0, Math.floor((totalPages - 1) / 2));
+          if (!book || !leaves.length) return;
+
+          let flipped = 0;
+          let soundOn = true;
+
+          const syncBook = (silent = false) => {
+            if (!silent) playFlipSound(soundOn);
+            book.setAttribute('data-flip-index', String(flipped));
+            book.classList.toggle('is-closed-front', flipped === 0);
+
+            leaves.forEach((leaf, i) => {
+              const isFlipped = i < flipped;
+              leaf.classList.toggle('is-flipped', isFlipped);
+              leaf.style.transform = '';
+              // Maintain realistic stacking order on both sides of the spine
+              leaf.style.zIndex = String(isFlipped ? i + 1 : leaves.length - i);
+            });
+
+            if (prevB) prevB.disabled = flipped <= 0;
+            if (nextB) nextB.disabled = flipped >= maxFlip;
+
+            if (status) {
+              if (flipped === 0) {
+                status.textContent = `01 / ${pad2(totalPages)}`;
+              } else {
+                const leftP = flipped * 2;
+                const rightP = leftP + 1;
+                status.textContent =
+                  rightP <= totalPages
+                    ? `${pad2(leftP)}–${pad2(rightP)} / ${pad2(totalPages)}`
+                    : `${pad2(leftP)} / ${pad2(totalPages)}`;
+              }
+            }
+          };
+
+          const turn = (delta) => {
+            const next = Math.max(0, Math.min(maxFlip, flipped + delta));
+            if (next === flipped) return;
+            flipped = next;
+            syncBook(false);
+          };
+
+          prevB?.addEventListener('click', () => turn(-1));
+          nextB?.addEventListener('click', () => turn(1));
+
+          soundB?.addEventListener('click', () => {
+            soundOn = !soundOn;
+            soundB.setAttribute('aria-pressed', String(soundOn));
+            soundB.textContent = soundOn ? 'Sound' : 'Muted';
+            if (soundOn) playFlipSound(true);
+          });
+
+          zoomB?.addEventListener('click', () => {
+            const targetPageIdx = flipped === 0 ? 0 : Math.min(totalPages - 1, flipped * 2 - 1);
+            const triggers = wrap.querySelectorAll(`[data-lightbox-group="${groupName}"]`);
+            const target = triggers[targetPageIdx];
+            if (target instanceof HTMLElement) openLightboxGroup(target);
+          });
+
+          // Smooth pointer drag & click-to-flip directly on the 3D book
+          let dragStartX = 0;
+          let dragDelta = 0;
+          let dragDir = 0;
+          let dragLeaf = null;
+          let dragging = false;
+
+          book.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            const rect = book.getBoundingClientRect();
+            const relX = (e.clientX - rect.left) / rect.width;
+            dragStartX = e.clientX;
+            dragDelta = 0;
+            dragging = true;
+            if (flipped === 0) {
+              dragDir = 1;
+              dragLeaf = leaves[0];
+            } else if (relX >= 0.5 && flipped < maxFlip) {
+              dragDir = 1;
+              dragLeaf = leaves[flipped];
+            } else if (relX < 0.5 && flipped > 0) {
+              dragDir = -1;
+              dragLeaf = leaves[flipped - 1];
+            } else {
+              dragDir = 0;
+              dragLeaf = null;
+            }
+            if (dragLeaf) {
+              dragLeaf.classList.add('is-dragging');
+              if (dragDir === 1) dragLeaf.style.zIndex = String(leaves.length + 5);
+              else dragLeaf.style.zIndex = String(leaves.length + 5);
+            }
+            book.setPointerCapture?.(e.pointerId);
+          });
+
+          book.addEventListener('pointermove', (e) => {
+            if (!dragging || !dragLeaf) return;
+            const rect = book.getBoundingClientRect();
+            dragDelta = e.clientX - dragStartX;
+            const span = Math.max(140, rect.width * 0.45);
+            let prog = 0;
+            if (dragDir === 1) {
+              prog = Math.max(0, Math.min(1, -dragDelta / span));
+              dragLeaf.style.transform = `rotateY(${-prog * 180}deg)`;
+            } else if (dragDir === -1) {
+              prog = Math.max(0, Math.min(1, dragDelta / span));
+              dragLeaf.style.transform = `rotateY(${-180 + prog * 180}deg)`;
+            }
+          });
+
+          const endDrag = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            const rect = book.getBoundingClientRect();
+            const threshold = Math.max(36, rect.width * 0.12);
+            const moved = Math.abs(dragDelta);
+
+            if (dragLeaf) {
+              dragLeaf.classList.remove('is-dragging');
+              dragLeaf.style.transform = '';
+            }
+
+            if (moved < 8) {
+              // Crisp click on right half turns forward; left half turns back
+              const relX = (e.clientX - rect.left) / rect.width;
+              if (flipped === 0 || relX >= 0.5) turn(1);
+              else turn(-1);
+            } else if (dragDir === 1 && dragDelta < -threshold) {
+              turn(1);
+            } else if (dragDir === -1 && dragDelta > threshold) {
+              turn(-1);
+            } else {
+              syncBook(true);
+            }
+
+            dragLeaf = null;
+            dragDir = 0;
+            dragDelta = 0;
+          };
+
+          book.addEventListener('pointerup', endDrag);
+          book.addEventListener('pointercancel', endDrag);
+
+          syncBook(true);
         });
 
         // Initial hash sync

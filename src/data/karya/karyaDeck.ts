@@ -33,7 +33,12 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  flipbook?: {
+    folder: string;
+    count: number;
+    title: string;
+  };
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -991,6 +996,22 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'landscape',
           },
         ],
+      },
+      {
+        id: 'thesis-why-did-you-cry',
+        title: 'Why did you cry?',
+        meta: 'Master’s Thesis · Photography · Storytelling · Psychology · 17 Pages',
+        role: 'Author · Photographer · Researcher',
+        fit: 'Handwritten remarks, notes, and revision: 100 times more honest than AI-generated refinement. Flip or drag through the pages.',
+        keywords: ['Master’s Thesis', 'Handwritten Notes', 'Photography', 'Psychology', 'Storytelling'],
+        layout: 'flipbook',
+        surface: 'backdrop-1',
+        flipbook: {
+          folder: '/karya/thesis-why-did-you-cry',
+          count: 17,
+          title: 'Why did you cry?',
+        },
+        media: [],
       },
       {
         id: 'autoethnography-analogue',
