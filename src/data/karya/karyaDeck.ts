@@ -143,7 +143,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         id: 'odisha-roots',
         place: 'Baripada · Nayagarh · Bhadrak',
         keywords: ['Small-town roots', 'Village home', 'Father’s push for education'],
-        missingLabel: '[MISSING ASSET: Odisha small-town / family roots — Abodid to supply still]',
+        missingLabel: '[MISSING ASSET: Odisha small-town / family roots, Abodid to supply still]',
       },
       {
         id: 'nit-rourkela',
@@ -159,7 +159,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         place: 'Kota · Jaipur · Rajasthan',
         keywords: ['Early roots', 'Educate Girls', 'Jawa on the ground'],
         image: sb('misc/video-thumbnails/educate-girls-sovni.webp'),
-        imageAlt: 'Educate Girls — Sovni documentary still in Rajasthan',
+        imageAlt: 'Educate Girls: Sovni documentary still in Rajasthan',
         href: 'https://www.youtube.com/watch?v=rgi6gSZiWqE',
         linkLabel: 'Watch Sovni',
       },
@@ -176,7 +176,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         id: 'india-travels',
         place: 'Northeast · Shillong · Varanasi · Kerala',
         keywords: ['Real people', 'Love stories', 'Wedding films'],
-        missingLabel: '[MISSING ASSET: Shillong / Varanasi / Kerala / wedding film stills — Abodid to supply]',
+        missingLabel: '[MISSING ASSET: Shillong / Varanasi / Kerala / wedding film stills, Abodid to supply]',
       },
       {
         id: 'grandmother-rituals',
@@ -186,7 +186,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         imageAlt: 'Handwritten reflections layered over family photographs',
         href: '/atlasofpeopleandpictures',
         linkLabel: 'Atlas of People & Pictures',
-        missingLabel: '[MISSING ASSET: Grandmother funeral ritual stills — Abodid to supply]',
+        missingLabel: '[MISSING ASSET: Grandmother funeral ritual stills, Abodid to supply]',
       },
     ],
   },
@@ -198,7 +198,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     kind: 'films',
     reel: {
       src: r2('videos/landing-page/showreel-2025.mp4'),
-      label: 'Showreel — Director · DOP · Editor · Colourist · Sound',
+      label: 'Showreel: Director · DOP · Editor · Colourist · Sound',
       link: '/films',
     },
     entries: [
@@ -239,7 +239,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'budweiser-wk',
-        title: 'Budweiser — Bud Banter Club',
+        title: 'Budweiser: Bud Banter Club',
         meta: 'Wieden+Kennedy · Commercial trailer',
         role: 'Editor',
         fit: 'Long-form narrative distilled with global agency discipline.',
@@ -342,7 +342,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: '/karya/hermosa-budget-spread.webp',
             fullSrc: '/karya/hermosa-budget-spread.webp',
-            alt: 'Hermosa Design Studio — Furnmill Brand Film Working Budget Sheet (₹9,68,000 INR)',
+            alt: 'Hermosa Design Studio: Furnmill Brand Film Working Budget Sheet (₹9,68,000 INR)',
             caption: 'Working Budget Sheet · Hover to magnify',
             magnifier: true,
             aspect: 'landscape',
@@ -351,7 +351,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'jawa-rajasthan',
-        title: 'The Jawa Experience — Rajasthan',
+        title: 'The Jawa Experience, Rajasthan',
         meta: 'Campaign dir. Bharat Sikka · Rajasthan',
         role: 'Editor · Sound Designer · Colourist',
         fit: 'Field atmosphere and editorial pace from desert shoots.',
@@ -418,7 +418,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         media: [
           {
             src: sb('misc/video-thumbnails/educate-girls-sovni.webp'),
-            alt: 'Educate Girls — Sovni documentary thumbnail',
+            alt: 'Educate Girls: Sovni documentary thumbnail',
             href: 'https://www.youtube.com/watch?v=rgi6gSZiWqE',
             provider: 'youtube',
             caption: 'Sovni',
@@ -426,7 +426,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           },
           {
             src: sb('misc/video-thumbnails/educate-girls-monica.webp'),
-            alt: 'Educate Girls — Monica documentary thumbnail',
+            alt: 'Educate Girls: Monica documentary thumbnail',
             href: 'https://www.youtube.com/watch?v=LwUfhr4hB5Y',
             provider: 'youtube',
             caption: 'Monica',
@@ -855,7 +855,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         link: { label: 'Superprof profile', href: KARYA_CONTACT.superprofUrl, external: true },
         media: [
           {
-            missingLabel: '[MISSING ASSET: Superprof session still — Abodid to supply]',
+            missingLabel: '[MISSING ASSET: Superprof session still, Abodid to supply]',
             alt: 'Superprof mentoring placeholder',
             aspect: 'landscape',
           },
@@ -870,12 +870,12 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         layout: 'duo',
         media: [
           {
-            missingLabel: '[MISSING ASSET: Workshops with Children — Abodid to supply still/details]',
+            missingLabel: '[MISSING ASSET: Workshops with Children, Abodid to supply still/details]',
             alt: 'Workshops with children placeholder',
             aspect: 'landscape',
           },
           {
-            missingLabel: '[MISSING ASSET: ThinkPod — Abodid to supply still/details]',
+            missingLabel: '[MISSING ASSET: ThinkPod, Abodid to supply still/details]',
             alt: 'ThinkPod placeholder',
             aspect: 'landscape',
           },

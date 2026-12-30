@@ -32,7 +32,7 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
-      label: 'Cover — Abodid Sahoo',
+      label: 'Cover: Abodid Sahoo',
       surface: chapter.surface,
       kind: 'cover',
       subtitle: chapter.subtitle,
@@ -74,7 +74,7 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
-      label: `${chapter.title} — Showreel`,
+      label: `${chapter.title}: Showreel`,
       surface: chapter.surface,
       kind: 'reel',
       chapterIndex,
@@ -157,7 +157,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Abodid Sahoo — Karya Storytelling Deck</title>
+    <title>Abodid Sahoo: Karya Storytelling Deck</title>
     <meta
       name="description"
       content="Private editorial presentation deck prepared by Abodid Sahoo for Karya's Storytelling team."
@@ -514,7 +514,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                   data-inline-video="true"
                                   data-video-src={item.href}
                                   data-video-provider={provider}
-                                  data-video-title={`${slide.entry?.title}${item.caption ? ` — ${item.caption}` : ''}`}
+                                  data-video-title={`${slide.entry?.title}${item.caption ? `: ${item.caption}` : ''}`}
                                   data-video-poster={item.src}
                                   data-video-alt={item.alt}
                                   data-video-caption={item.caption || ''}
