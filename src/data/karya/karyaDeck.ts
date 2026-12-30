@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll';
+  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6';
   surface?: KaryaSurface;
 }
 
@@ -548,23 +548,40 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'Artist-Researcher · Interviewer · Photographer · Writer',
         fit: 'Core ethics lab: signed consent, what to ask, when to stop, what to leave out.',
         keywords: ['Consent forms', 'Signed ethics', 'Deep interviews', 'What not to include'],
-        layout: 'trio',
+        layout: 'gallery-6',
         link: { label: 'Open research', href: '/research/do-ghosts-feel-jealous' },
         media: [
           {
-            src: '/images/research-portfolio/ghosts-cover.jpg',
-            alt: 'Project cover for Do ghosts feel jealous if you miss the living ones more than them?',
+            src: '/karya/ghosts/05-abodid-wall.webp',
+            alt: 'Abodid Sahoo standing before the painted red graduate show wall: Do ghosts feel jealous if you miss the living ones more than them?',
             aspect: 'landscape',
           },
           {
-            src: r2('photos/variants/my-life/1600/abodid-rca-project-performance-01-85bda7535b.webp'),
-            alt: 'Performance study from the RCA grief research project',
+            src: '/karya/ghosts/01-icloud-grid.webp',
+            alt: 'Hand holding the printed 80,000+ iCloud archive grid up to window light',
             aspect: 'landscape',
           },
           {
-            src: r2('photos/variants/my-life/1600/abodid-rca-project-wall-writing-01-216dec68db.webp'),
-            alt: 'Handwritten image-text research wall from RCA project',
+            src: '/karya/ghosts/03-projection.webp',
+            alt: 'Two visitors wearing headphones watching the projected handwritten photographs at RCA',
             aspect: 'landscape',
+          },
+          {
+            src: '/karya/ghosts/04-visitor-writing.webp',
+            alt: 'Gallery visitor sitting on the floor writing a response onto the printed research sheet',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/ghosts/02-rca-responses.webp',
+            alt: 'Collection of handwritten visitor responses during the RCA Graduation Show',
+            contain: true,
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/ghosts/06-photo-strip.webp',
+            alt: 'Five handwritten family photographs mounted on the gallery wall',
+            contain: true,
+            aspect: 'wide',
           },
         ],
       },
