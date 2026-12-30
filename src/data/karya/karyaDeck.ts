@@ -569,6 +569,23 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         ],
       },
       {
+        id: 'autoethnography-analogue',
+        title: 'Autoethnography as Research Method',
+        meta: 'Analogue Prints · Family Archive · Handwritten Inquiry',
+        role: 'Artist-Researcher · Archivist · Writer',
+        fit: 'Analogue photography, memory work, and visual writing combined: directly aligned with Karya’s love for film, zines, and human archives.',
+        keywords: ['Analogue Photography', 'Autoethnography', 'Handwritten Notes', 'Family Archives'],
+        layout: 'hero',
+        surface: 'backdrop-2',
+        media: [
+          {
+            src: '/karya/autoethnography-analogue-wall.webp',
+            alt: 'Wall of taped analogue family photographs with handwritten Do Ghosts Feel Jealous text layered on an archival print',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
         id: 'cries-unmarried-widow',
         title: 'Cries of an Unmarried Widow',
         meta: 'Photo Book in Progress · Memoir · South Asian Grief',
