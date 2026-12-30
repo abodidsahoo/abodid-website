@@ -59,7 +59,6 @@ const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   'into-the-flux': 'karya-fit',
   'rca-gradshow': 'karya-fit',
   'outernet-london': 'karya-fit',
-  'outernet-frameless': 'karya-fit',
 
   // 03 · Storytelling Team
   hermosa: 'storytelling',
@@ -77,7 +76,6 @@ const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   'fhf-preservation': 'storytelling',
 
   // 04 · Field Photo & Video
-  'roots-and-routes': 'field',
   'bhaguni-kalahandi': 'field',
   'bhaguni-on-set': 'field',
   'funeral-rituals-odisha': 'field',
@@ -127,7 +125,6 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'into-the-flux': 'soft-sky',
   'rca-gradshow': 'soft-sand',
   'outernet-london': 'soft-sand',
-  'outernet-frameless': 'soft-sand',
   'cloud-memories': 'soft-chalk',
   'cambridge-cdh': 'soft-chalk',
   'obsidian-vault': 'soft-sage',
@@ -150,7 +147,6 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'children-community-workshop': 'soft-sky',
 
   // 04 · Field & Video (18 slides)
-  'roots-and-routes': 'soft-chalk',
   'odisha-tourism': 'soft-sand',
   'guatemala-tourism': 'soft-sand',
   'budweiser-wk': 'soft-blush',
@@ -189,6 +185,7 @@ export interface KaryaMediaItem {
   fullSrc?: string;
   contain?: boolean;
   embedDirect?: boolean;
+  previewHref?: string;
 }
 
 export interface KaryaEntry {
@@ -211,7 +208,7 @@ export interface KaryaEntry {
     count: number;
     title: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'cries-cover' | 'cries-spread' | 'cine-split' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'cries-cover' | 'cries-spread' | 'cine-split' | 'photo-reader' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -298,7 +295,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         index: '01',
         title: 'Photography & Filmmaking',
-        keywords: ['Solo shoots', 'Documentary & brand films', 'Edit & colour grade', 'Analogue & digital'],
+        keywords: ['Solo shoots', 'Documentary & brand films', 'Edit & colour grade'],
       },
       {
         index: '02',
@@ -314,60 +311,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         index: '04',
         title: 'Workshops & Teaching',
         keywords: ['Community workshops', 'Working with children', '1:1 mentoring', 'Facilitation'],
-      },
-    ],
-  },
-  {
-    id: 'roots-and-routes',
-    number: '03',
-    title: 'Roots & Routes',
-    surface: 'backdrop-3',
-    kind: 'journey',
-    subtitle: 'Dissolving assumptions. Cross-cultural fluency. Pathways out of small towns.',
-    stops: [
-      {
-        id: 'odisha-roots',
-        place: 'Baripada · Nayagarh · Bhadrak',
-        keywords: ['Small-town roots', 'Village home', 'Father’s push for education'],
-      },
-      {
-        id: 'nit-rourkela',
-        place: 'NIT Rourkela',
-        keywords: ['Mechanical + Mechatronics', 'Photogrammetry', 'Filmmaking club president'],
-        image: '/images/research-portfolio/photogrammetry-poster.jpg',
-        imageAlt: 'Photogrammetry research poster using drone imagery from NIT Rourkela',
-        href: '/research/photogrammetry-physical-evidence',
-        linkLabel: 'View study',
-      },
-      {
-        id: 'rajasthan',
-        place: 'Kota · Jaipur · Rajasthan',
-        keywords: ['Early roots', 'Educate Girls', 'Jawa on the ground'],
-        image: sb('misc/video-thumbnails/educate-girls-sovni.webp'),
-        imageAlt: 'Educate Girls: Sovni documentary still in Rajasthan',
-        href: 'https://www.youtube.com/watch?v=rgi6gSZiWqE',
-        linkLabel: 'Watch Sovni',
-      },
-      {
-        id: 'mumbai',
-        place: 'Mumbai',
-        keywords: ['Film school', 'One-man crew', 'VH1 broadcast'],
-        image: sb('misc/video-thumbnails/show-me-the-way-vh1-india.webp'),
-        imageAlt: 'Show Me the Way music video shot in Mumbai',
-        href: 'https://www.youtube.com/watch?v=fooE0W_mFSY',
-        linkLabel: 'Watch film',
-      },
-      {
-        id: 'india-travels',
-        place: 'Northeast · Shillong · Varanasi · Kerala',
-        keywords: ['Real people', 'Love stories', 'Wedding films'],
-      },
-      {
-        id: 'grandmother-rituals',
-        place: 'Odisha · Last Month',
-        keywords: ['Grandmother’s funeral rituals', 'Conversations on death', 'Oral histories'],
-        image: r2('photos/variants/my-life/1600/abodid-project-photo-writing-fukun-01-e296f2206e.webp'),
-        imageAlt: 'Handwritten reflections layered over family photographs',
       },
     ],
   },
@@ -533,8 +476,8 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         id: 'hermosa-ppm',
         title: 'Hermosa Design Studio: PPM Deck',
         meta: 'Furnmill Brand Film · 65 pages · Treatment, Script & Visual Research',
-        role: 'Director · Producer · Writer',
-        fit: 'Full pre-production architecture: brand guidelines, moodboard, scripts, references, and factory recce.',
+        role: 'Director · Editor · Producer · Writer',
+        fit: 'Full pre-production architecture to final film with adherence to brand guidelines.',
         keywords: ['Brand Guidelines', 'Moodboard', 'Scripts', 'References', 'Factory Photos'],
         layout: 'deck-scroll',
         surface: 'backdrop-1',
@@ -1012,7 +955,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         meta: 'Bhubaneswar · BFI · MET · Criterion',
         role: 'Participant · Archival preservation workshop',
         fit: 'Hands-on analogue film care and institutional preservation ethics.',
-        layout: 'single',
+        layout: 'photo-reader',
         link: { label: 'Read reflection', href: '/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop' },
         media: [
           {
@@ -1179,10 +1122,10 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     entries: [
       {
         id: 'nid-rca-digital-direction',
-        title: 'NID · Royal College of Art',
+        title: 'Royal College of Art',
         meta: 'MA Digital Direction · White City, London',
         role: 'MA Digital Direction · Research · Storytelling',
-        fit: 'Connecting NID and RCA’s MA Digital Direction: inclusive storytelling across film, spatial media, and emerging technology.',
+        fit: 'Inclusive storytelling across film, spatial media, and emerging technology.',
         keywords: ['NID', 'Royal College of Art', 'Digital Direction MA'],
         layout: 'feature-left-4',
         surface: 'backdrop-1',
@@ -1264,10 +1207,10 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'ghosts-process-film',
-        title: 'Graduate Project: Phase 01 Process Film',
+        title: 'Graduate Project: Process Film',
         meta: 'RCA MA Digital Direction · Process Film · YouTube',
         role: 'Artist-Researcher · Filmmaker · Interviewer',
-        fit: 'After observation, research, and conversations with people: real photographs over AI-generated images, any day.',
+        fit: 'After observation, research, and conversations with people.',
         keywords: ['Process Film', 'Real Photos > AI', 'Observation', 'Conversations'],
         layout: 'hero',
         surface: 'backdrop-3',
@@ -1472,16 +1415,16 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: '/images/research-portfolio/cries-cover.jpg',
             alt: 'Cries of an Unmarried Widow book cover beside lavender flowers and a cup of coffee',
-            aspect: 'landscape',
+            aspect: 'square',
           },
         ],
       },
       {
         id: 'cries-unmarried-widow-excerpt',
-        title: 'Cries of an Unmarried Widow: Series & Excerpt',
-        meta: 'Work in Progress · Conceptual Photographs & Reading Excerpt',
+        title: 'Cries of an Unmarried Widow: Selected Photographs',
+        meta: 'Work in Progress · Conceptual Photographs',
         role: 'Author · Photographer · Book Maker',
-        fit: 'Intimate image-text memoir exploring grief, longing, and unrecognised loss.',
+        fit: 'Intimate photographs exploring grief, longing, and unrecognised loss.',
         layout: 'cries-spread',
         link: { label: 'Read full prelude', href: '/blog/cries-of-an-unmarried-widow-book-excerpt' },
         media: [
@@ -1824,7 +1767,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Outernet',
         meta: 'London · Royal College of Art · Immersive Spaces',
         role: 'Photographer · Documentation',
-        fit: 'Frequently working with Outernet alongside RCA to document immersive spaces and public screenings.',
+        fit: 'Frequently working with Outernet alongside RCA to document immersive spaces.',
         keywords: ['Outernet London', 'RCA', 'Immersive Space', 'Documentation'],
         layout: 'trio',
         surface: 'backdrop-1',
@@ -1843,29 +1786,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: '/karya/outernet/outernet-03.webp',
             alt: 'Visitor standing before vibrant illustrated murals projected across Outernet London screens',
-            aspect: 'landscape',
-          },
-        ],
-      },
-      {
-        id: 'outernet-frameless',
-        title: 'Frameless · Flat Time House',
-        meta: 'London · Immersive Venues & Sound Art',
-        role: 'Documentation · Spatial Media',
-        fit: 'Translating moving image into physical public encounters.',
-        layout: 'duo',
-        link: { label: 'View Frameless', href: '/photography/frameless-london-rca-exhibition' },
-        media: [
-          {
-            src: r2('photos/variants/frameless-london-rca-exhibition/1600/_E3A0015-9886ee6ee2.webp'),
-            alt: 'Frameless London RCA exhibition',
-            caption: 'Frameless London',
-            aspect: 'landscape',
-          },
-          {
-            src: r2('photos/variants/breathe-variations-london-exhibition/1600/breathe-variations-london-exhibition-938A1770_1-cafc6f2611.webp'),
-            alt: 'Breathe Variations exhibition documentation at Flat Time House',
-            caption: 'Flat Time House',
             aspect: 'landscape',
           },
         ],
@@ -1996,14 +1916,14 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'landscape',
           },
           {
-            src: '/images/lab/moodboard-capture-pipeline.webp',
+            previewHref: '/karya/moodboard-preview',
             alt: 'Moodboard interface with color spectrum search and lightbox',
             href: '/lab/moodboard',
             caption: 'Moodboard',
             aspect: 'landscape',
           },
           {
-            src: '/images/lab/art-in-every-corner/globe-quito.webp',
+            previewHref: '/karya/artist-globe-preview',
             alt: 'Art in Every Corner interactive global artist atlas',
             href: '/lab/art-in-every-corner',
             caption: 'Art in Every Corner',
@@ -2025,7 +1945,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'British Sociological Association 2026',
         meta: 'University of Manchester · 75th Annual Conference · Presenter & Session Chair',
         role: 'Research Presenter · Session Chair',
-        fit: 'Presenting visual research to international sociologists and chairing live conference dialogue.',
+        fit: 'Presenting my research work to international delegates and chairing sessions.',
         keywords: ['BSA 2026', 'Presenter', 'Session Chair', 'Cloud Memories', 'Manchester'],
         layout: 'trio',
         surface: 'backdrop-2',

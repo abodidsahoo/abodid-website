@@ -8,6 +8,7 @@ import { getMoodboardSemanticSearchUrl } from "../lib/moodboardSemanticSearch.js
 
 const searchSnapshotUrl = getMoodboardSearchSnapshotUrl(import.meta.env.PUBLIC_SUPABASE_URL);
 const semanticSearchUrl = getMoodboardSemanticSearchUrl(import.meta.env.PUBLIC_SUPABASE_URL);
+const { preview = false } = Astro.props;
 
 const title = "Mood Board — Abodid Sahoo";
 const description =
@@ -38,20 +39,22 @@ const interactiveItems = shuffledItems.map((item) => ({
   title={title}
   description={description}
   fullWidth={true}
-  hideFooter={false}
+  hideHeader={preview}
+  hideFooter={preview}
+  noindex={preview || undefined}
   showNewsletterPopup={false}
   showGlobalGrid={false}
   showCursorFollower={false}
   bodyClass="story-moodboard-page"
 >
-  <div class="moodboard-shell">
+  <div class="moodboard-shell" data-preview={preview || undefined}>
     <article class="moodboard-file">
-      <header class="moodboard-heading">
+      {!preview && <header class="moodboard-heading">
         <div class="moodboard-heading__hero">
           <h1>Mood Board</h1>
           <p>An archive of impulses and instincts.</p>
         </div>
-      </header>
+      </header>}
 
       <section
         class="moodboard-board"
@@ -77,7 +80,7 @@ const interactiveItems = shuffledItems.map((item) => ({
           )
         }
 
-        <footer class="moodboard-footer">
+        {!preview && <footer class="moodboard-footer">
           <div class="moodboard-footer__top">
             <h2 class="moodboard-footer__headline">
               Your vibe attracts your tribe
@@ -126,7 +129,7 @@ const interactiveItems = shuffledItems.map((item) => ({
               </p>
             </blockquote>
           </div>
-        </footer>
+        </footer>}
       </section>
     </article>
   </div>
@@ -167,6 +170,21 @@ const interactiveItems = shuffledItems.map((item) => ({
 
 <style>
   /* ── Moodboard Layout ───────────────────── */
+  :global(html):has(.moodboard-shell[data-preview]) {
+    overscroll-behavior: contain;
+  }
+
+  .moodboard-shell[data-preview],
+  .moodboard-shell[data-preview] .moodboard-board {
+    padding: 0;
+  }
+
+  .moodboard-shell[data-preview] .moodboard-file {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
   .moodboard-shell {
     width: 100%;
     padding: 8px;

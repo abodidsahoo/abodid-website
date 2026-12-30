@@ -739,11 +739,11 @@ body.is-scroll-mode .k-deck {
 }
 
 .k-display--serif {
-  font-family: var(--k-serif);
-  font-weight: 400;
+  font-family: var(--k-sans);
+  font-weight: 700;
   font-style: normal;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
 }
 
 .k-display--thin {
@@ -763,8 +763,9 @@ body.is-scroll-mode .k-deck {
 }
 
 .k-lead--serif {
-  font-family: var(--k-serif);
+  font-family: var(--k-sans);
   font-weight: 400;
+  font-style: normal;
 }
 
 .k-meta {
@@ -860,8 +861,8 @@ body.is-scroll-mode .k-deck {
 /* Chapter 03 — Journey Stops */
 .k-journey-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.5rem, 2.5vw, 2.5rem) clamp(1.25rem, 2vw, 2rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.2vw, 2rem) clamp(1.25rem, 2vw, 2rem);
 }
 
 .k-stop {
@@ -2603,6 +2604,15 @@ body.is-deck-mode .k-media-grid--gallery-6 > .k-media-frame:nth-child(6) .k-medi
   text-decoration: none;
 }
 
+.k-live-preview iframe {
+  display: block;
+  width: 150%;
+  height: 150%;
+  border: 0;
+  transform: scale(calc(2 / 3));
+  transform-origin: top left;
+}
+
 .k-media-grid--hero .k-media-trigger {
   aspect-ratio: 16 / 9;
   max-block-size: 62svh;
@@ -4230,6 +4240,11 @@ body.is-deck-mode .k-index-panel {
     grid-template-columns: 1fr;
   }
 
+  body.is-deck-mode #interactive-lab .k-media-grid--trio {
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
   .k-cover-portrait {
     max-inline-size: 320px;
   }
@@ -5245,10 +5260,11 @@ body.is-deck-mode .k-cine-video-card .k-player-facade {
 }
 
 .k-cries-reader__prose {
-  font-family: 'Noto Serif', Georgia, serif;
-  font-size: 0.87rem;
-  line-height: 1.68;
-  color: #24211d;
+  font-family: var(--k-sans);
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.66;
+  color: rgba(244, 241, 234, 0.88);
 }
 
 .k-cries-reader__prose p {
@@ -5913,14 +5929,30 @@ body.is-deck-mode .k-slide {
 }
 
 .k-entry-facts .k-meta {
-  font-size: clamp(0.9rem, 1.05vw, 1rem);
-  line-height: 1.42;
-  color: rgba(244, 241, 234, 0.76);
+  font-family: var(--k-sans);
+  font-size: clamp(1rem, 1.2vw, 1.14rem);
+  font-weight: 500;
+  line-height: 1.44;
+  color: rgba(244, 241, 234, 0.88);
 }
 
 .k-entry-facts .k-meta strong {
   color: #f4f1ea;
   font-weight: 700;
+}
+
+/* Full-width PPM deck viewer (separate Slide 01 cover removed) */
+.k-ppm-grid {
+  grid-template-columns: 1fr !important;
+}
+
+.k-ppm-viewer {
+  max-block-size: 68svh;
+}
+
+body.is-deck-mode .k-ppm-viewer {
+  max-block-size: 100%;
+  height: 100%;
 }
 
 /* Keep faces and rituals well-framed in mixed portrait/landscape grids */
@@ -6151,19 +6183,26 @@ body.is-deck-mode #rca-bts .k-media-grid--grid-7 > .k-media-frame .k-media-trigg
 }
 
 /* Cries of an Unmarried Widow — Two dedicated slides:
-   (1) Full-bleed book cover hero, (2) 2×3 monochrome series + wide excerpt reader */
+   (1) Uncropped cover photo + WIP excerpt, (2) Selected still photographs */
+.k-cries-cover-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(0.9rem, 1.6vw, 1.5rem);
+  min-block-size: 0;
+}
+
 .k-cries-cover-hero {
   margin: 0;
   width: 100%;
   min-block-size: 0;
-  flex: 1 1 0;
+  flex: 0 0 auto;
   display: flex;
 }
 
 .k-cries-cover-hero__btn {
   width: 100%;
-  height: 100%;
-  aspect-ratio: 16 / 10;
+  height: auto;
+  aspect-ratio: 1;
   max-block-size: 68svh;
   border-radius: 12px;
   overflow: hidden;
@@ -6173,21 +6212,41 @@ body.is-deck-mode #rca-bts .k-media-grid--grid-7 > .k-media-frame .k-media-trigg
 }
 
 .k-cries-cover-hero__btn img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 46%;
+  object-fit: contain;
+  object-position: center;
   display: block;
 }
 
+.k-cries-cover-hero__btn:hover img {
+  transform: none;
+}
+
+.k-cries-cover-layout .k-cries-reader {
+  max-block-size: 68svh;
+}
+
+body.is-deck-mode .k-cries-cover-layout {
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+body.is-deck-mode .k-cries-cover-layout .k-cries-reader {
+  max-block-size: 100%;
+}
+
 body.is-deck-mode .k-cries-cover-hero__btn {
+  height: 100%;
   aspect-ratio: auto;
   max-block-size: 100%;
 }
 
 .k-cries-spread {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(0.9rem, 1.6vw, 1.5rem);
   align-items: stretch;
   min-block-size: 0;
@@ -6195,8 +6254,8 @@ body.is-deck-mode .k-cries-cover-hero__btn {
 
 .k-cries-spread__gallery {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: clamp(0.5rem, 0.85vw, 0.72rem);
   min-block-size: 0;
 }
@@ -6210,10 +6269,6 @@ body.is-deck-mode .k-cries-cover-hero__btn {
   border: 1px solid rgba(244, 241, 234, 0.1);
 }
 
-.k-cries-spread .k-cries-reader {
-  max-block-size: 66svh;
-}
-
 body.is-deck-mode .k-cries-spread {
   flex: 1 1 0;
   min-block-size: 0;
@@ -6221,8 +6276,7 @@ body.is-deck-mode .k-cries-spread {
   grid-template-rows: minmax(0, 1fr);
 }
 
-body.is-deck-mode .k-cries-spread__gallery,
-body.is-deck-mode .k-cries-spread .k-cries-reader {
+body.is-deck-mode .k-cries-spread__gallery {
   height: 100%;
   max-block-size: 100%;
   min-block-size: 0;
@@ -6233,15 +6287,583 @@ body.is-deck-mode .k-cries-spread__gallery .k-cries-still .k-media-trigger {
 }
 
 @media (max-width: 960px) {
-  .k-cries-spread {
+  .k-cries-cover-layout {
     grid-template-columns: 1fr;
   }
 
-  .k-cries-spread .k-cries-reader {
+  .k-cries-cover-layout .k-cries-reader {
     max-block-size: 46svh;
   }
 
-  body.is-deck-mode .k-cries-spread {
+  body.is-deck-mode .k-cries-cover-layout {
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .k-cries-spread__gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Side-by-side photograph + long-form blog reader (Film Heritage Foundation) */
+.k-photo-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(0.95rem, 1.8vw, 1.6rem);
+  align-items: stretch;
+  min-block-size: 0;
+}
+
+.k-photo-reader__media {
+  margin: 0;
+  min-block-size: 0;
+  display: flex;
+}
+
+.k-photo-reader__media .k-media-trigger {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 234, 0.12);
+}
+
+.k-photo-reader__media .k-media-trigger img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.k-photo-reader .k-cries-reader {
+  max-block-size: 66svh;
+}
+
+.k-reader-subhead {
+  margin: 1.35rem 0 0.5rem;
+  font-family: var(--k-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: #f4f1ea;
+}
+
+.k-reader-subhead:first-child {
+  margin-top: 0;
+}
+
+body.is-deck-mode .k-photo-reader {
+  flex: 1 1 0;
+  min-block-size: 0;
+  max-block-size: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+body.is-deck-mode .k-photo-reader__media,
+body.is-deck-mode .k-photo-reader .k-cries-reader {
+  height: 100%;
+  max-block-size: 100%;
+  min-block-size: 0;
+}
+
+body.is-deck-mode .k-photo-reader__media .k-media-trigger {
+  aspect-ratio: auto;
+}
+
+@media (max-width: 960px) {
+  .k-photo-reader {
+    grid-template-columns: 1fr;
+  }
+
+  .k-photo-reader .k-cries-reader {
+    max-block-size: 50svh;
+  }
+}
+
+/* =====================================================================
+   STRICT ALTERNATING BLACK & WHITE POLARITY SYSTEM
+   Every odd/even slide alternates crisp White (#fafaf8) ↔ Matte Black (#0a0a0a)
+   with guaranteed high-contrast inverted text, cards, readers, and borders.
+   Slide 01 Cover = White, Slide 02 My World = Black, Slide 03 = White, etc.
+   ===================================================================== */
+
+body.is-scroll-mode .k-deck {
+  background: #0a0a0a;
+}
+
+body.is-deck-mode,
+body.is-deck-mode .k-deck,
+:fullscreen body.is-deck-mode .k-deck,
+body.is-fullscreen.is-deck-mode .k-deck {
+  background: #1a1a1a;
+}
+
+/* ── DARK SLIDE (#0a0a0a) ─────────────────────────────────────────── */
+.k-slide[data-polarity='dark'] {
+  --k-dark-sea: #f4f1ea;
+  --k-deep-blue: #d9a76a;
+  --k-ink: #f4f1ea;
+  --k-ink-soft: rgba(244, 241, 234, 0.72);
+  --k-hairline: 1px solid rgba(244, 241, 234, 0.16);
+  background-color: #0a0a0a !important;
+  background-image: none !important;
+  color: #f4f1ea !important;
+}
+
+.k-slide[data-polarity='dark']::before {
+  display: none;
+}
+
+.k-slide[data-polarity='dark'] .k-display,
+.k-slide[data-polarity='dark'] .k-entry-title,
+.k-slide[data-polarity='dark'] .k-lead,
+.k-slide[data-polarity='dark'] .k-cover-alumnus,
+.k-slide[data-polarity='dark'] .k-world-title,
+.k-slide[data-polarity='dark'] .k-world-item__title,
+.k-slide[data-polarity='dark'] .k-statement-title,
+.k-slide[data-polarity='dark'] .k-cap-word,
+.k-slide[data-polarity='dark'] .k-entry-facts .k-meta strong,
+.k-slide[data-polarity='dark'] .k-meta--strong,
+.k-slide[data-polarity='dark'] .k-reader-subhead {
+  color: #f4f1ea;
+}
+
+.k-slide[data-polarity='dark'] .k-entry-facts .k-meta {
+  color: rgba(244, 241, 234, 0.88);
+}
+
+.k-slide[data-polarity='dark'] .k-meta,
+.k-slide[data-polarity='dark'] .k-world-item__points,
+.k-slide[data-polarity='dark'] .k-statement-sub {
+  color: rgba(244, 241, 234, 0.68);
+}
+
+.k-slide[data-polarity='dark'] .k-caption {
+  color: rgba(244, 241, 234, 0.64);
+}
+
+.k-slide[data-polarity='dark'] .k-world-item {
+  border-block-start-color: rgba(244, 241, 234, 0.16);
+}
+
+.k-slide[data-polarity='dark'] .k-world-item:last-child {
+  border-block-end-color: rgba(244, 241, 234, 0.16);
+}
+
+.k-slide[data-polarity='dark'] .k-link,
+.k-slide[data-polarity='dark'] .k-close-item a {
+  color: #f4f1ea;
+  border-block-end-color: rgba(244, 241, 234, 0.34);
+}
+
+.k-slide[data-polarity='dark'] .k-media-trigger {
+  background-color: #141414;
+  border-color: rgba(244, 241, 234, 0.14);
+}
+
+.k-slide[data-polarity='dark'] .k-cries-reader,
+.k-slide[data-polarity='dark'] .k-vault-panel,
+.k-slide[data-polarity='dark'] .k-ppm-viewer {
+  background: #141414;
+  border-color: rgba(244, 241, 234, 0.16);
+}
+
+.k-slide[data-polarity='dark'] .k-cries-reader__bar,
+.k-slide[data-polarity='dark'] .k-vault-panel__bar,
+.k-slide[data-polarity='dark'] .k-ppm-viewer__bar {
+  background: #181818;
+  border-block-end-color: rgba(244, 241, 234, 0.12);
+  color: #f4f1ea;
+}
+
+.k-slide[data-polarity='dark'] .k-cries-reader__heading,
+.k-slide[data-polarity='dark'] .k-vault-panel__heading,
+.k-slide[data-polarity='dark'] .k-vault-note {
+  color: #f4f1ea;
+}
+
+.k-slide[data-polarity='dark'] .k-cries-reader__prose {
+  color: rgba(244, 241, 234, 0.88);
+}
+
+.k-slide[data-polarity='dark'] .k-cries-reader__link,
+.k-slide[data-polarity='dark'] .k-cries-reader__end a,
+.k-slide[data-polarity='dark'] .k-vault-panel__dir,
+.k-slide[data-polarity='dark'] .k-vault-note__arrow {
+  color: #d9a76a;
+}
+
+.k-slide[data-polarity='dark'] .k-cine-press {
+  background: #141414;
+  border-color: rgba(244, 241, 234, 0.16);
+  color: #f4f1ea;
+}
+
+.k-slide[data-polarity='dark'] .k-cine-press__headline {
+  color: #f4f1ea;
+}
+
+.k-slide[data-polarity='dark'] .k-cine-press__pub {
+  color: #d9a76a;
+}
+
+.k-slide[data-polarity='dark'] .k-cine-press__cta {
+  color: rgba(244, 241, 234, 0.64);
+}
+
+/* ── WHITE SLIDE (#fafaf8) ────────────────────────────────────────── */
+.k-slide[data-polarity='light'] {
+  --k-dark-sea: #111111;
+  --k-deep-blue: #b4422a;
+  --k-ink: #111111;
+  --k-ink-soft: rgba(17, 17, 17, 0.72);
+  --k-hairline: 1px solid rgba(17, 17, 17, 0.14);
+  background-color: #fafaf8 !important;
+  background-image: none !important;
+  color: #111111 !important;
+}
+
+.k-slide[data-polarity='light']::before {
+  display: none;
+}
+
+.k-slide[data-polarity='light'] .k-display,
+.k-slide[data-polarity='light'] .k-entry-title,
+.k-slide[data-polarity='light'] .k-lead,
+.k-slide[data-polarity='light'] .k-cover-alumnus,
+.k-slide[data-polarity='light'] .k-world-title,
+.k-slide[data-polarity='light'] .k-world-item__title,
+.k-slide[data-polarity='light'] .k-statement-title,
+.k-slide[data-polarity='light'] .k-cap-word,
+.k-slide[data-polarity='light'] .k-entry-facts .k-meta strong,
+.k-slide[data-polarity='light'] .k-meta--strong,
+.k-slide[data-polarity='light'] .k-reader-subhead {
+  color: #111111;
+}
+
+.k-slide[data-polarity='light'] .k-entry-facts .k-meta {
+  color: rgba(17, 17, 17, 0.84);
+}
+
+.k-slide[data-polarity='light'] .k-meta,
+.k-slide[data-polarity='light'] .k-world-item__points,
+.k-slide[data-polarity='light'] .k-statement-sub {
+  color: rgba(17, 17, 17, 0.64);
+}
+
+.k-slide[data-polarity='light'] .k-caption {
+  color: rgba(17, 17, 17, 0.62);
+}
+
+.k-slide[data-polarity='light'] .k-world-item {
+  border-block-start-color: rgba(17, 17, 17, 0.14);
+}
+
+.k-slide[data-polarity='light'] .k-world-item:last-child {
+  border-block-end-color: rgba(17, 17, 17, 0.14);
+}
+
+.k-slide[data-polarity='light'] .k-link,
+.k-slide[data-polarity='light'] .k-close-item a {
+  color: #111111;
+  border-block-end-color: rgba(17, 17, 17, 0.3);
+}
+
+.k-slide[data-polarity='light'] .k-close-item span {
+  color: #b4422a;
+}
+
+.k-slide[data-polarity='light'] .k-keyword-row li {
+  color: #111111;
+  border-color: rgba(17, 17, 17, 0.18);
+  background: rgba(17, 17, 17, 0.04);
+}
+
+.k-slide[data-polarity='light'] .k-media-trigger {
+  background-color: #efefe9;
+  border-color: rgba(17, 17, 17, 0.12);
+}
+
+.k-slide[data-polarity='light'] .k-cries-reader,
+.k-slide[data-polarity='light'] .k-vault-panel,
+.k-slide[data-polarity='light'] .k-ppm-viewer {
+  background: #f2f2ee;
+  border-color: rgba(17, 17, 17, 0.14);
+}
+
+.k-slide[data-polarity='light'] .k-cries-reader__bar,
+.k-slide[data-polarity='light'] .k-vault-panel__bar,
+.k-slide[data-polarity='light'] .k-ppm-viewer__bar {
+  background: #e9e9e3;
+  border-block-end-color: rgba(17, 17, 17, 0.12);
+  color: #111111;
+}
+
+.k-slide[data-polarity='light'] .k-ppm-viewer__scroll {
+  background: #e6e6df;
+}
+
+.k-slide[data-polarity='light'] .k-cries-reader__heading,
+.k-slide[data-polarity='light'] .k-vault-panel__heading,
+.k-slide[data-polarity='light'] .k-vault-note {
+  color: #111111;
+}
+
+.k-slide[data-polarity='light'] .k-cries-reader__prose {
+  color: rgba(17, 17, 17, 0.88);
+}
+
+.k-slide[data-polarity='light'] .k-cries-reader__end {
+  border-top-color: rgba(17, 17, 17, 0.12);
+}
+
+.k-slide[data-polarity='light'] .k-cries-reader__link,
+.k-slide[data-polarity='light'] .k-cries-reader__end a,
+.k-slide[data-polarity='light'] .k-vault-panel__dir,
+.k-slide[data-polarity='light'] .k-vault-note__arrow {
+  color: #b4422a;
+}
+
+.k-slide[data-polarity='light'] .k-vault-list li + li {
+  border-block-start-color: rgba(17, 17, 17, 0.08);
+}
+
+.k-slide[data-polarity='light'] .k-vault-note:hover,
+.k-slide[data-polarity='light'] .k-vault-note:focus-visible {
+  background: rgba(17, 17, 17, 0.05);
+}
+
+.k-slide[data-polarity='light'] .k-vault-panel__count,
+.k-slide[data-polarity='light'] .k-vault-note__num {
+  background: rgba(17, 17, 17, 0.08);
+  color: #111111;
+}
+
+.k-slide[data-polarity='light'] .k-vault-note__tag {
+  background: #ffffff;
+  border-color: rgba(17, 17, 17, 0.14);
+  color: rgba(17, 17, 17, 0.72);
+}
+
+.k-slide[data-polarity='light'] .k-cine-press {
+  background: #f2f2ee;
+  border-color: rgba(17, 17, 17, 0.14);
+  color: #111111;
+}
+
+.k-slide[data-polarity='light'] .k-cine-press:hover {
+  background: #e9e9e3;
+  border-color: rgba(17, 17, 17, 0.3);
+}
+
+.k-slide[data-polarity='light'] .k-cine-press__headline {
+  color: #111111;
+}
+
+.k-slide[data-polarity='light'] .k-cine-press__pub {
+  color: #b4422a;
+}
+
+.k-slide[data-polarity='light'] .k-cine-press__cta {
+  color: rgba(17, 17, 17, 0.66);
+}
+
+.k-slide[data-polarity='light'] .k-flipbook-bar,
+.k-slide[data-polarity='light'] .k-flipbook-btn {
+  background: rgba(250, 250, 248, 0.94);
+  color: #111111;
+  border-color: rgba(17, 17, 17, 0.18);
+}
+
+.k-slide[data-polarity='light'] .k-flipbook-btn:hover:not(:disabled) {
+  background: #111111;
+  color: #fafaf8;
+  border-color: #111111;
+}
+
+.k-slide[data-polarity='light'] .k-magnifier {
+  border-color: rgba(17, 17, 17, 0.16);
+  background: #f2f2ee;
+}
+
+body.is-scroll-mode .k-slide[data-polarity='light'] {
+  border-block-end: 1px solid rgba(17, 17, 17, 0.08);
+}
+
+body.is-deck-mode .k-slide[data-polarity='light'] {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+@media print {
+  .k-slide[data-polarity='dark'] {
+    background: #0a0a0a !important;
+    color: #f4f1ea !important;
+  }
+
+  .k-slide[data-polarity='light'] {
+    background: #fafaf8 !important;
+    color: #111111 !important;
+  }
+}
+
+/* Balanced 4×3 bento for Community Workshop with Children:
+   ws-01 (portrait 1401×1920) spans col 1, rows 1–2 naturally;
+   ws-02..11 (all 3:2 landscapes) fill the remaining 10 cells as clean rectangles. */
+#children-community-workshop .k-media-grid--workshop-11 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.45rem, 0.85vw, 0.7rem);
+  align-items: stretch;
+}
+
+#children-community-workshop .k-media-grid--workshop-11 > .k-media-frame {
+  margin: 0;
+  min-block-size: 0;
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
+#children-community-workshop .k-media-grid--workshop-11 > .k-media-frame:first-child {
+  grid-column: 1 / 2 !important;
+  grid-row: 1 / 3 !important;
+}
+
+#children-community-workshop .k-media-grid--workshop-11 > .k-media-frame .k-media-trigger {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 234, 0.12);
+}
+
+#children-community-workshop .k-media-grid--workshop-11 > .k-media-frame:first-child .k-media-trigger {
+  aspect-ratio: auto;
+}
+
+#children-community-workshop .k-media-grid--workshop-11 > .k-media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+body.is-deck-mode #children-community-workshop .k-media-grid--workshop-11 {
+  flex: 1 1 0;
+  min-block-size: 0;
+  max-block-size: 100%;
+}
+
+body.is-deck-mode #children-community-workshop .k-media-grid--workshop-11 > .k-media-frame .k-media-trigger {
+  aspect-ratio: auto;
+}
+
+@media (max-width: 780px) {
+  #children-community-workshop .k-media-grid--workshop-11 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  #children-community-workshop .k-media-grid--workshop-11 > .k-media-frame:first-child {
+    grid-column: 1 / 2 !important;
+    grid-row: span 2 !important;
+  }
+}
+
+/* Intimate 10×5 mixed-size darkroom bento for All stories are about hands. (30/30, zero gaps) */
+#all-stories-about-hands .k-media-grid--contact-30 {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: clamp(0.32rem, 0.58vw, 0.5rem);
+  align-items: stretch;
+}
+
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame {
+  margin: 0;
+  min-block-size: 0;
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+/* 2 hero 2×2 squares */
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(1),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(19) {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* 8 wide 2×1 strips */
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(4),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(9),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(12),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(16),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(22),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(25),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(27),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(28) {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+
+/* 6 tall 1×2 frames */
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(2),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(6),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(11),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(14),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(18),
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(23) {
+  grid-column: span 1;
+  grid-row: span 2;
+}
+
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame .k-media-trigger {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 234, 0.1);
+}
+
+#all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+body.is-scroll-mode #all-stories-about-hands .k-media-grid--contact-30 {
+  min-block-size: 62svh;
+}
+
+body.is-deck-mode #all-stories-about-hands .k-media-grid--contact-30 {
+  flex: 1 1 0;
+  min-block-size: 0;
+  max-block-size: 100%;
+}
+
+@media (max-width: 900px) {
+  #all-stories-about-hands .k-media-grid--contact-30 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(86px, 16vw);
+  }
+}
+
+@media (max-width: 560px) {
+  #all-stories-about-hands .k-media-grid--contact-30 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(86px, 24vw);
+  }
+
+  #all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(1),
+  #all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(19) {
+    grid-column: span 2;
+    grid-row: span 2;
   }
 }

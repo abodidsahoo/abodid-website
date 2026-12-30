@@ -1,0 +1,60 @@
+---
+import ArtistGlobe from '../../components/artist-globe/ArtistGlobe';
+import '../../components/artist-globe/globe.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Art in Every Corner — interactive globe</title>
+  </head>
+  <body class="artist-globe-page">
+    <main><ArtistGlobe client:load /></main>
+  </body>
+</html>
+
+<style is:global>
+  html { overscroll-behavior: contain; }
+
+  .artist-atlas {
+    height: 100dvh;
+    padding: 0;
+    display: block;
+  }
+
+  .atlas-title, .atlas-readout, .globe-coordinates, .country-flag, .profile-symbol {
+    display: none;
+  }
+
+  .observatory {
+    height: 100%;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .globe-workspace, .artist-panel {
+    height: 100%;
+    min-height: 0;
+    border-radius: 10px;
+  }
+
+  .globe-workspace { container-type: size; }
+  .globe-menu-content { max-height: calc(100cqh - 76px); overflow: auto; }
+  .discovery-die { right: 4px; bottom: 4px; transform: scale(.6); transform-origin: bottom right; }
+
+  .artist-panel { overflow-y: auto; overscroll-behavior: contain; }
+  .artist-summary, .artist-story { padding: 12px; }
+  .artist-story { flex: none; overflow: visible; }
+  .artist-summary h2 { font-size: 1.5rem; padding: 0; margin-bottom: 8px; }
+
+  @media (max-aspect-ratio: 1/1) {
+    .observatory {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+</style>

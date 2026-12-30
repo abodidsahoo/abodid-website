@@ -44,6 +44,39 @@ const criesSnippetParagraphs: string[][] = (() => {
 const criesExcerptHref = '/blog/cries-of-an-unmarried-widow-book-excerpt';
 const criesExcerptFromBlog = criesRawContent.trim().length > 0;
 
+// Build-time verbatim long-form reading for Film Heritage Foundation reflection
+const fhfPost = await getPostBySlug(
+  'my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop',
+).catch(() => null);
+const fhfRawContent = typeof fhfPost?.content === 'string' ? fhfPost.content : '';
+const fhfReaderBlocks: { isHeading: boolean; lines: string[] }[] = (() => {
+  if (!fhfRawContent.trim()) {
+    return fhfPost?.excerpt
+      ? [{ isHeading: false, lines: [String(fhfPost.excerpt).trim()] }]
+      : [];
+  }
+  return fhfRawContent
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter((block) => block && !/^!\[.*\]\(.*\)$/.test(block) && block !== '---')
+    .map((block) => {
+      const isHeading = /^#{1,4}\s+/.test(block);
+      const cleaned = block
+        .replace(/^#{1,4}\s+/, '')
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/^\s*[-*]\s+/gm, '· ')
+        .trim();
+      const lines = cleaned.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      return { isHeading, lines };
+    })
+    .filter((b) => b.lines.length > 0);
+})();
+const fhfHref =
+  '/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop';
+
 interface FlatSlide {
   id: string;
   chapterNumber: string;
@@ -263,6 +296,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
               id={slide.id}
               class={`k-slide ${idx === 0 ? 'is-current' : ''}`}
               data-surface={slide.surface}
+              data-polarity={idx % 2 === 0 ? 'light' : 'dark'}
               data-section={slide.sectionId}
               data-slide-index={idx}
               data-slide-label={slide.label}
@@ -442,7 +476,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       <div class="k-slide__head">
                         <h2
                           id={`heading-${slide.id}`}
-                          class={`k-entry-title${slide.id === 'all-stories-about-hands' ? ' k-display--serif' : ''}`}
+                          class="k-entry-title"
                           tabindex="-1"
                         >
                           {slide.entry.title}
@@ -465,24 +499,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
                     {slide.entry.pdfGallery && (
                       <div class="k-ppm-grid">
-                        <figure class="k-ppm-cover">
-                          <button
-                            type="button"
-                            class="k-media-trigger"
-                            data-lightbox-type="image"
-                            data-lightbox-src={slide.entry.pdfGallery.cover}
-                            data-lightbox-title={`${slide.entry.title}: Cover`}
-                            aria-label={`Enlarge cover of ${slide.entry.title}`}
-                          >
-                            <img
-                              src={slide.entry.pdfGallery.cover}
-                              alt={`${slide.entry.title}: slide 1 cover`}
-                              loading="eager"
-                            />
-                          </button>
-                          <figcaption class="k-caption">Slide 01</figcaption>
-                        </figure>
-
                         <div
                           class="k-ppm-viewer"
                           data-ppm-viewer="true"
@@ -538,8 +554,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             muted
                             loop
                             playsinline
-                            controls
-                            preload="metadata"
+                            preload="auto"
+                            data-ambient-loop="true"
                             aria-label={slide.entry.media[0].alt}
                           />
                         </figure>
@@ -754,51 +770,25 @@ function getVideoProvider(item: KaryaMediaItem): string {
                     )}
 
                     {slide.entry.layout === 'cries-cover' && slide.entry.media[0] && (
-                      <figure class="k-cries-cover-hero">
-                        <button
-                          type="button"
-                          class="k-media-trigger k-cries-cover-hero__btn"
-                          data-lightbox-type="image"
-                          data-lightbox-src={slide.entry.media[0].src}
-                          data-lightbox-title={slide.entry.media[0].alt}
-                          aria-label={`Enlarge book cover: ${slide.entry.media[0].alt}`}
-                        >
-                          <img
-                            src={slide.entry.media[0].src}
-                            alt={slide.entry.media[0].alt}
-                            loading="eager"
-                          />
-                        </button>
-                      </figure>
-                    )}
-
-                    {slide.entry.layout === 'cries-spread' && slide.entry.media.length > 0 && (
-                      <div class="k-cries-spread">
-                        <div
-                          class="k-cries-spread__gallery"
-                          aria-label="Selected photographs from Cries of an Unmarried Widow"
-                        >
-                          {slide.entry.media.map((item) => (
-                            <figure class="k-media-frame k-cries-still">
-                              <button
-                                type="button"
-                                class="k-media-trigger"
-                                data-lightbox-type="image"
-                                data-lightbox-src={item.src}
-                                data-lightbox-title={item.alt}
-                                data-lightbox-group={`group-${slide.id}`}
-                                aria-label={`Enlarge: ${item.alt}`}
-                              >
-                                <img
-                                  src={item.src}
-                                  alt={item.alt}
-                                  loading="lazy"
-                                />
-                              </button>
-                            </figure>
-                          ))}
-                        </div>
-
+                      <div class="k-cries-cover-layout">
+                        <figure class="k-cries-cover-hero">
+                          <button
+                            type="button"
+                            class="k-media-trigger k-cries-cover-hero__btn"
+                            data-lightbox-type="image"
+                            data-lightbox-src={slide.entry.media[0].src}
+                            data-lightbox-title={slide.entry.media[0].alt}
+                            aria-label={`Enlarge book cover: ${slide.entry.media[0].alt}`}
+                          >
+                            <img
+                              src={slide.entry.media[0].src}
+                              alt={slide.entry.media[0].alt}
+                              loading="eager"
+                              width="1500"
+                              height="1500"
+                            />
+                          </button>
+                        </figure>
                         <aside
                           class="k-cries-reader"
                           aria-label="Reading excerpt from Cries of an Unmarried Widow"
@@ -841,6 +831,35 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             </div>
                           </div>
                         </aside>
+                      </div>
+                    )}
+
+                    {slide.entry.layout === 'cries-spread' && slide.entry.media.length > 0 && (
+                      <div class="k-cries-spread">
+                        <div
+                          class="k-cries-spread__gallery"
+                          aria-label="Selected photographs from Cries of an Unmarried Widow"
+                        >
+                          {slide.entry.media.map((item) => (
+                            <figure class="k-media-frame k-cries-still">
+                              <button
+                                type="button"
+                                class="k-media-trigger"
+                                data-lightbox-type="image"
+                                data-lightbox-src={item.src}
+                                data-lightbox-title={item.alt}
+                                data-lightbox-group={`group-${slide.id}`}
+                                aria-label={`Enlarge: ${item.alt}`}
+                              >
+                                <img
+                                  src={item.src}
+                                  alt={item.alt}
+                                  loading="lazy"
+                                />
+                              </button>
+                            </figure>
+                          ))}
+                        </div>
                       </div>
                     )}
 
@@ -925,7 +944,75 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.layout !== 'cries-wip' && slide.entry.layout !== 'cries-cover' && slide.entry.layout !== 'cries-spread' && slide.entry.layout !== 'cine-split' && slide.entry.media.length > 0 && (
+                    {slide.entry.layout === 'photo-reader' && slide.entry.media[0] && (
+                      <div class="k-photo-reader">
+                        <figure class="k-photo-reader__media">
+                          <button
+                            type="button"
+                            class="k-media-trigger"
+                            data-lightbox-type="image"
+                            data-lightbox-src={slide.entry.media[0].src}
+                            data-lightbox-title={slide.entry.media[0].alt}
+                            aria-label={`Enlarge: ${slide.entry.media[0].alt}`}
+                          >
+                            <img
+                              src={slide.entry.media[0].src}
+                              alt={slide.entry.media[0].alt}
+                              loading="lazy"
+                            />
+                          </button>
+                        </figure>
+
+                        <aside
+                          class="k-cries-reader"
+                          aria-label={`${slide.entry.title} long-form reflection`}
+                        >
+                          <div class="k-cries-reader__bar">
+                            <span class="k-cries-reader__heading">
+                              {fhfPost?.title || slide.entry.title}
+                            </span>
+                            <a
+                              class="k-cries-reader__link"
+                              href={slide.entry.link?.href || fhfHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Full post ↗
+                            </a>
+                          </div>
+
+                          <div class="k-cries-reader__scroll" tabindex="0">
+                            <div class="k-cries-reader__prose">
+                              {fhfReaderBlocks.map((block) =>
+                                block.isHeading ? (
+                                  <h3 class="k-reader-subhead">{block.lines.join(' ')}</h3>
+                                ) : (
+                                  <p>
+                                    {block.lines.map((line, lineIdx) => (
+                                      <Fragment>
+                                        {line}
+                                        {lineIdx < block.lines.length - 1 && <br />}
+                                      </Fragment>
+                                    ))}
+                                  </p>
+                                ),
+                              )}
+                              <p class="k-cries-reader__end">
+                                <a
+                                  href={slide.entry.link?.href || fhfHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  Read the full essay on abodid.com ↗
+                                </a>
+                              </p>
+                            </div>
+                          </div>
+                        </aside>
+                      </div>
+                    )}
+
+                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.layout !== 'cries-wip' && slide.entry.layout !== 'cries-cover' && slide.entry.layout !== 'cries-spread' && slide.entry.layout !== 'cine-split' && slide.entry.layout !== 'photo-reader' && slide.entry.media.length > 0 && (
                       <div
                         class={`k-media-grid k-media-grid--${slide.entry.layout || 'single'}`}
                       >
@@ -984,6 +1071,19 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                 {item.caption && (
                                   <figcaption class="k-meta">{item.caption}</figcaption>
                                 )}
+                              </figure>
+                            );
+                          }
+
+                          if (item.previewHref && item.href) {
+                            return (
+                              <figure class="k-media-frame">
+                                <div class="k-media-trigger k-live-preview">
+                                  <iframe src={item.previewHref} title={item.alt} loading="lazy" />
+                                </div>
+                                <figcaption class="k-caption">
+                                  <a href={item.href} aria-label={`Open full ${item.caption || item.alt}`}>{item.caption || item.alt}</a>
+                                </figcaption>
                               </figure>
                             );
                           }
@@ -1618,9 +1718,26 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
         const pauseOtherVideos = (except) => {
           document.querySelectorAll('video').forEach((v) => {
+            if (v.hasAttribute('data-ambient-loop')) return;
             if (v !== except && !v.paused) v.pause();
           });
         };
+
+        // Keep ambient looping videos (Obsidian Living Vault) playing continuously from cache
+        const ambientLoops = Array.from(document.querySelectorAll('video[data-ambient-loop="true"]'));
+        const ensureAmbientLoops = () => {
+          ambientLoops.forEach((v) => {
+            if (v instanceof HTMLVideoElement) {
+              v.muted = true;
+              v.loop = true;
+              if (v.paused) v.play().catch(() => {});
+            }
+          });
+        };
+        ensureAmbientLoops();
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) ensureAmbientLoops();
+        });
 
         const destroyInlinePlayer = () => {
           if (activePlyr) {
