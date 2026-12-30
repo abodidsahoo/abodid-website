@@ -212,7 +212,13 @@ function getVideoProvider(item: KaryaMediaItem): string {
             Fullscreen
           </button>
 
-          <button type="button" class="k-btn" id="k-open-index">
+          <button
+            type="button"
+            class="k-btn"
+            id="k-open-index"
+            aria-expanded="false"
+            aria-controls="k-index-panel"
+          >
             Index
           </button>
         </div>
@@ -739,28 +745,31 @@ function getVideoProvider(item: KaryaMediaItem): string {
       </button>
     </div>
 
-    <!-- Native modal dialog for Slide Index & Live Skip Control -->
-    <dialog
-      id="k-index-dialog"
-      class="k-dialog"
-      closedby="any"
-      aria-labelledby="k-index-title"
+    <!-- Independent anchored right-side Index panel -->
+    <aside
+      id="k-index-panel"
+      class="k-index-panel"
+      aria-label="Deck index"
+      aria-hidden="true"
     >
-      <div class="k-dialog__head">
-        <h2 id="k-index-title" class="k-dialog__title">
-          Deck Index · Jump or Skip
-        </h2>
+      <div class="k-index-panel__head">
+        <h2 id="k-index-title" class="k-index-panel__title">Index</h2>
         <div class="k-rail__group">
-          <button type="button" class="k-btn" id="k-reset-skips">
-            Reset skips
+          <button type="button" class="k-btn k-btn--compact" id="k-reset-skips">
+            Reset
           </button>
-          <form method="dialog">
-            <button type="submit" class="k-btn" autofocus>Close</button>
-          </form>
+          <button
+            type="button"
+            class="k-btn k-btn--compact"
+            id="k-close-index"
+            aria-label="Close index"
+          >
+            Close
+          </button>
         </div>
       </div>
 
-      <nav aria-label="Deck slides">
+      <nav class="k-index-panel__body" aria-label="Deck slides">
         <ul class="k-index-list" id="k-index-list">
           {slides.map((slide, idx) => (
             <li class="k-index-row" data-index-row={idx}>
@@ -770,12 +779,12 @@ function getVideoProvider(item: KaryaMediaItem): string {
                 data-jump-index={idx}
                 aria-current={idx === 0 ? 'location' : undefined}
               >
-                <span>{pad2(idx + 1)}</span>
-                <strong>{slide.label}</strong>
+                <span class="k-index-num">{pad2(idx + 1)}</span>
+                <span class="k-index-label">{slide.label}</span>
               </button>
               <button
                 type="button"
-                class="k-btn"
+                class="k-btn k-btn--compact"
                 data-toggle-skip={idx}
                 aria-pressed="false"
               >
@@ -785,7 +794,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
           ))}
         </ul>
       </nav>
-    </dialog>
+    </aside>
 
     <!-- Native modal dialog for Image / Video Lightbox -->
     <dialog
@@ -813,7 +822,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
         const deck = document.getElementById('k-deck');
         const slides = Array.from(document.querySelectorAll('.k-slide'));
         const counter = document.getElementById('k-counter');
-        const indexDialog = document.getElementById('k-index-dialog');
+        const indexPanel = document.getElementById('k-index-panel');
+        const closeIndexBtn = document.getElementById('k-close-index');
         const lightbox = document.getElementById('k-lightbox');
         const lightboxStage = document.getElementById('k-lightbox-stage');
         const lightboxTitle = document.getElementById('k-lightbox-title');
@@ -1124,8 +1134,43 @@ function getVideoProvider(item: KaryaMediaItem): string {
           });
         });
 
-        openIndexBtn?.addEventListener('click', () => {
-          if (indexDialog instanceof HTMLDialogElement) indexDialog.showModal();
+        const isIndexOpen = () => Boolean(indexPanel?.classList.contains('is-open'));
+
+        const setIndexOpen = (open) => {
+          if (!indexPanel) return;
+          indexPanel.classList.toggle('is-open', open);
+          indexPanel.setAttribute('aria-hidden', String(!open));
+          openIndexBtn?.setAttribute('aria-expanded', String(open));
+          openIndexBtn?.classList.toggle('is-active', open);
+          if (open) {
+            const currentRow = indexPanel.querySelector('[aria-current="location"]');
+            if (currentRow instanceof HTMLElement) {
+              currentRow.scrollIntoView({ block: 'nearest' });
+            }
+          }
+        };
+
+        openIndexBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setIndexOpen(!isIndexOpen());
+        });
+
+        closeIndexBtn?.addEventListener('click', () => {
+          setIndexOpen(false);
+          openIndexBtn?.focus();
+        });
+
+        // Close index cleanly when clicking anywhere outside the panel
+        document.addEventListener('pointerdown', (e) => {
+          if (!isIndexOpen()) return;
+          const target = e.target;
+          if (
+            target instanceof Node &&
+            (indexPanel?.contains(target) || openIndexBtn?.contains(target))
+          ) {
+            return;
+          }
+          setIndexOpen(false);
         });
 
         prevBtn?.addEventListener('click', () => step(-1));
@@ -1157,7 +1202,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
               saveSkips();
               syncSkippedUI();
             }
-            if (indexDialog instanceof HTMLDialogElement) indexDialog.close();
+            setIndexOpen(false);
             goToSlide(i, true);
           });
         });
@@ -1328,10 +1373,16 @@ function getVideoProvider(item: KaryaMediaItem): string {
           ) {
             return;
           }
-          if (
-            (indexDialog instanceof HTMLDialogElement && indexDialog.open) ||
-            (lightbox instanceof HTMLDialogElement && lightbox.open)
-          ) {
+          if (e.key === 'Escape' && isIndexOpen()) {
+            e.preventDefault();
+            setIndexOpen(false);
+            openIndexBtn?.focus();
+            return;
+          }
+          if (lightbox instanceof HTMLDialogElement && lightbox.open) {
+            return;
+          }
+          if (isIndexOpen() && e.key.toLowerCase() !== 'i') {
             return;
           }
 
@@ -1346,7 +1397,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
             step(1);
           } else if (e.key.toLowerCase() === 'i') {
             e.preventDefault();
-            if (indexDialog instanceof HTMLDialogElement) indexDialog.showModal();
+            setIndexOpen(!isIndexOpen());
           } else if (e.key.toLowerCase() === 'f') {
             e.preventDefault();
             toggleFullscreen();
