@@ -1235,6 +1235,51 @@ body.is-deck-mode .k-ppm-viewer {
   }
 }
 
+/* Responsive 15-photo portrait-friendly on-set unit stills: Bhaguni */
+.k-media-grid--bhaguni-set-15 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  gap: clamp(0.4rem, 0.72vw, 0.65rem);
+  align-items: stretch;
+}
+
+.k-media-grid--bhaguni-set-15 .k-media-trigger {
+  aspect-ratio: 4 / 5;
+  height: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+}
+
+.k-media-grid--bhaguni-set-15 > .k-media-frame:nth-child(2) img,
+.k-media-grid--bhaguni-set-15 > .k-media-frame:nth-child(3) img,
+.k-media-grid--bhaguni-set-15 > .k-media-frame:nth-child(4) img,
+.k-media-grid--bhaguni-set-15 > .k-media-frame:nth-child(6) img,
+.k-media-grid--bhaguni-set-15 > .k-media-frame:nth-child(9) img,
+.k-media-grid--bhaguni-set-15 > .k-media-frame:nth-child(12) img,
+.k-media-grid--bhaguni-set-15 > .k-media-frame:nth-child(13) img,
+.k-media-grid--bhaguni-set-15 > .k-media-frame:nth-child(15) img {
+  object-position: center 20%;
+}
+
+@media (max-width: 1024px) {
+  .k-media-grid--bhaguni-set-15 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 0.55rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .k-media-grid--bhaguni-set-15 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .k-media-grid--bhaguni-set-15 > .k-media-frame:nth-child(15) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Responsive 19-photo rural documentary grid: 5+5+5+4 full-width rectangle desktop, 3-col tablet, 2-col phone */
 .k-media-grid--bhaguni-19 {
   grid-template-columns: repeat(20, minmax(0, 1fr));
@@ -2227,6 +2272,11 @@ body.is-deck-mode .k-media-grid--bhaguni-19 {
   grid-template-rows: repeat(4, minmax(0, 1fr));
 }
 
+body.is-deck-mode .k-media-grid--bhaguni-set-15 {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+body.is-deck-mode .k-media-grid--bhaguni-set-15 .k-media-trigger,
 body.is-deck-mode .k-media-grid--bhaguni-19 .k-media-trigger,
 body.is-deck-mode .k-media-grid--bhaguni-15 .k-media-trigger,
 body.is-deck-mode .k-media-grid--grid-9 .k-media-trigger,

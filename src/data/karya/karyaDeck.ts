@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -536,6 +536,93 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             src: '/karya/bhaguni-kalahandi/bh-19.webp',
             alt: 'View from behind an auto-rickshaw driver crossing a rural bridge framed by yellow and green roof patterns',
             aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'bhaguni-on-set',
+        title: 'Bhaguni: On Set (Unit Stills)',
+        meta: 'Kalahandi, Odisha · Docufiction Film · Unit Still Photographer · 15 Frames',
+        role: 'Unit Still Photographer · Behind the Scenes',
+        fit: 'Working quietly beside the crew, cast, and local families to document performance, light, and preparation without interrupting the scene.',
+        keywords: ['Unit Stills', 'On Set', 'Docufiction', 'Kalahandi', 'Odisha'],
+        layout: 'bhaguni-set-15',
+        surface: 'backdrop-2',
+        media: [
+          {
+            src: '/karya/bhaguni-kalahandi/set-01.webp',
+            alt: 'Young actress smiling on a handmade bamboo swing beneath mango branches on set',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-02.webp',
+            alt: 'Warm portrait of a smiling woman in a crimson patterned sari with a delicate arm tattoo',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-03.webp',
+            alt: 'Bhaguni film crew gathered around camera rigs beneath thatched roofs and misty hills',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-04.webp',
+            alt: 'Director wearing cap and headphones laughing warmly during the evening shoot',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-05.webp',
+            alt: 'Night scene framed beneath a golden doorway as two characters face each other outside the mud home',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-06.webp',
+            alt: 'Smiling actors framed together in glowing amber light inside the thatched doorway',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-07.webp',
+            alt: 'Wide night view of the full Bhaguni film unit lighting and shooting against the rural homestead',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-08.webp',
+            alt: 'Young actress and elder filming a daylight scene beside a stone grinding block under tree shade',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-09.webp',
+            alt: 'Performer smiling with eyes closed while artists brush vivid yellow body paint across his chest',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-10.webp',
+            alt: 'Mirror reflection of the painted performer being prepared beside a sunlit barred window',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-11.webp',
+            alt: 'Close-up detail of warm body paint being brushed above an embroidered blue and gold costume',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-12.webp',
+            alt: 'Painted performer holding two tall bamboo poles while makeup artists finish preparing his legs',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-13.webp',
+            alt: 'Young actor in blue school uniform walking through dry straw past film lights',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-14.webp',
+            alt: 'Mother holding a young child before a hand-painted mud wall and barred wooden window',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/set-15.webp',
+            alt: 'Mother cradling her sleeping baby in a colourful patterned sari beside stacked firewood',
+            aspect: 'portrait',
           },
         ],
       },

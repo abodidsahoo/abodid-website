@@ -34,7 +34,8 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 04 Filmmaking | The Jawa Experience — Rajasthan | Supabase `films` | `https://www.youtube.com/watch?v=SYUQyPzpwhA` + thumbnail |
 | 04 Filmmaking | Akelapan | Supabase `films` | `https://www.youtube.com/watch?v=ugOlw3Z4sbk` + thumbnail |
 | 04 Press | Rolling Stone India, Homegrown, Edex Live | Supabase `media_mentions` | Direct verified article URLs |
-| 05 Community | Bhaguni: Kalahandi District, Odisha (Unit Stills) | 19 user uploads | `/karya/bhaguni-kalahandi/bh-01..19.webp` (responsive 5+5+5+4 / 3-col / 2-col grid + lightbox strip) |
+| 05 Community | Bhaguni: Kalahandi District, Odisha (Rural) | 19 user uploads | `/karya/bhaguni-kalahandi/bh-01..19.webp` (responsive 5+5+5+4 / 3-col / 2-col grid + lightbox strip) |
+| 05 Community | Bhaguni: On Set (Unit Stills) | 15 user uploads | `/karya/bhaguni-kalahandi/set-01..15.webp` (responsive 5×3 portrait / 3×5 / 2-col grid + lightbox strip) |
 | 05 Community | Educate Girls — Sovni | Supabase `films` | `https://www.youtube.com/watch?v=rgi6gSZiWqE` + thumbnail |
 | 05 Community | Educate Girls — Monica | Supabase `films` | `https://www.youtube.com/watch?v=LwUfhr4hB5Y` + thumbnail |
 | 05 Community | The Living Room Tour (Pride & Love) | Supabase `films` | `https://www.youtube.com/watch?v=tSVvI_nMZD8`, `https://www.youtube.com/watch?v=DcAOTVnof6I` |
