@@ -800,6 +800,39 @@ body.is-deck-mode .k-ppm-viewer {
   }
 }
 
+/* Balanced 3 x 2 landscape exhibition grid */
+.k-media-grid--grid-3x2 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  gap: clamp(0.5rem, 0.9vw, 0.85rem);
+  align-items: stretch;
+}
+
+.k-media-grid--grid-3x2 .k-media-trigger {
+  aspect-ratio: 3 / 2;
+  height: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+}
+
+.k-media-grid--grid-3x2 > .k-media-frame:nth-child(1) img,
+.k-media-grid--grid-3x2 > .k-media-frame:nth-child(3) img,
+.k-media-grid--grid-3x2 > .k-media-frame:nth-child(5) img {
+  object-position: center 22%;
+}
+
+@media (max-width: 980px) {
+  .k-media-grid--grid-3x2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .k-media-grid--grid-3x2 {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* 5-photo landscape exhibition mosaic: 2 larger hero frames top + 3 balanced frames bottom */
 .k-media-grid--gallery-5 {
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1585,6 +1618,11 @@ body.is-deck-mode .k-media-grid--feature-left {
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
+body.is-deck-mode .k-media-grid--grid-3x2 {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+body.is-deck-mode .k-media-grid--grid-3x2 .k-media-trigger,
 body.is-deck-mode .k-media-grid--feature-left .k-media-trigger,
 body.is-deck-mode .k-media-grid--gallery-5 .k-media-trigger,
 body.is-deck-mode .k-media-grid--duo-mixed .k-media-trigger,

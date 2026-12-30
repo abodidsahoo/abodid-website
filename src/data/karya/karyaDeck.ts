@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -799,13 +799,19 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'people-experiencing-art',
         title: 'Documenting People Experiencing Art',
-        meta: 'Exhibition Design Team · Safety Checks · Installations · Documentation',
-        role: 'Exhibition Design · Safety Checks · Installations · Documentation',
-        fit: 'Setting up spaces, talking with visitors around art, and documenting people experiencing work firsthand.',
-        keywords: ['Installations', 'Safety Checks', 'Conversations', 'Documentation'],
-        layout: 'gallery-5',
+        meta: 'Exhibition Design Team · Safety Checks · Installations · Testing · Documentation',
+        role: 'Exhibition Design · Safety Checks · Installations · Testing · Documentation',
+        fit: 'Helping set up spaces, testing installations, talking with visitors around art, and documenting people experiencing work firsthand.',
+        keywords: ['Installations', 'Testing', 'Safety Checks', 'Conversations', 'Documentation'],
+        layout: 'grid-3x2',
         surface: 'backdrop-3',
         media: [
+          {
+            src: '/karya/exhibition-design/ex-06.webp',
+            alt: 'Abodid Sahoo wearing a VR headset and holding controllers while helping with installation and testing at the exhibition',
+            caption: 'Installation & testing',
+            aspect: 'landscape',
+          },
           {
             src: '/karya/exhibition-design/ex-03.webp',
             alt: 'Visitor seated in blue projection light beneath prayer flags watching a documentary film at the exhibition',
