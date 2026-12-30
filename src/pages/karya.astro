@@ -678,6 +678,23 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             );
                           }
 
+                          if (item.embedDirect && item.href) {
+                            return (
+                              <figure class="k-media-frame k-media-frame--direct-embed">
+                                <div class="k-direct-embed">
+                                  <iframe
+                                    src={item.href}
+                                    title={item.alt}
+                                    loading="lazy"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                                    allowfullscreen
+                                    referrerpolicy="strict-origin-when-cross-origin"
+                                  />
+                                </div>
+                              </figure>
+                            );
+                          }
+
                           if (
                             (provider === 'youtube' || provider === 'vimeo') &&
                             item.href &&

@@ -15,6 +15,7 @@ export interface KaryaMediaItem {
   magnifier?: boolean;
   fullSrc?: string;
   contain?: boolean;
+  embedDirect?: boolean;
 }
 
 export interface KaryaEntry {
@@ -968,6 +969,26 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Five handwritten family photographs mounted on the gallery wall',
             contain: true,
             aspect: 'wide',
+          },
+        ],
+      },
+      {
+        id: 'ghosts-process-film',
+        title: 'Graduate Project: Phase 01 Process Film',
+        meta: 'RCA MA Digital Direction · Process Film · YouTube',
+        role: 'Artist-Researcher · Filmmaker · Interviewer',
+        fit: 'After observation, research, and conversations with people: real photographs over AI-generated images, any day.',
+        keywords: ['Process Film', 'Real Photos > AI', 'Observation', 'Conversations'],
+        layout: 'hero',
+        surface: 'backdrop-3',
+        link: { label: 'Watch on YouTube', href: 'https://youtu.be/YbYmdq30OKM', external: true },
+        media: [
+          {
+            href: 'https://www.youtube.com/embed/YbYmdq30OKM?rel=0&modestbranding=1&playsinline=1',
+            alt: 'Graduate project Phase 01 process film: choosing real photographs over AI-generated images',
+            provider: 'youtube',
+            embedDirect: true,
+            aspect: 'landscape',
           },
         ],
       },
