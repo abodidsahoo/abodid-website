@@ -1714,6 +1714,37 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     kind: 'collection',
     entries: [
       {
+        id: 'bsa-2026-conference',
+        title: 'British Sociological Association 2026',
+        meta: 'University of Manchester · 75th Annual Conference · Presenter & Session Chair',
+        role: 'Research Presenter · Session Chair',
+        fit: 'Presenting visual research to international sociologists and chairing live conference dialogue.',
+        keywords: ['BSA 2026', 'Presenter', 'Session Chair', 'Cloud Memories', 'Manchester'],
+        layout: 'trio',
+        surface: 'backdrop-2',
+        link: { label: 'Academic portfolio', href: '/academic-portfolio' },
+        media: [
+          {
+            src: '/karya/bsa-2026/bsa-01.webp',
+            alt: 'Abodid Sahoo presenting his Cloud Memories and Algorithmic Recall poster to delegates at BSA 2026',
+            caption: 'Presenting research poster',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bsa-2026/bsa-02.webp',
+            alt: 'Delegates gathered inside the main Gothic hall during the BSA 2026 75th Annual Conference social in Manchester',
+            caption: '75th Annual Conference',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bsa-2026/bsa-03.webp',
+            alt: 'Abodid Sahoo chairing a session and speaking with delegates at the University of Manchester during BSA 2026',
+            caption: 'Chairing a session',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
         id: 'cambridge-du-nift',
         title: 'Cambridge · Delhi University · NIFT',
         meta: 'Guest Teaching · Ethnographic Film · Autoethnography',

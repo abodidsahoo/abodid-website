@@ -72,7 +72,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 09 Teaching | University of Delhi (50+ BA students) | `src/pages/academic-portfolio.astro` | `/du-workshop-responses` |
 | 09 Teaching | NIFT Bhubaneswar (Fashion Communication) | `src/pages/academic-portfolio.astro` | `/nift-workshop-responses` |
 | 09 Teaching | Utkal University (*Gajapati Narratives*) | `src/pages/academic-portfolio.astro` | Event report link |
-| 09 Teaching | BSA 2026 Session Chairing | `src/pages/academic-portfolio.astro` | Conference photo |
+| 09 Teaching | BSA 2026 Annual Conference (Presenter & Session Chair) | 3 user uploads + `src/pages/academic-portfolio.astro` | `/karya/bsa-2026/bsa-01..03.webp` (3-across trio) |
 | 09 Teaching | Community Workshop with Children (11 photos) | 11 user uploads | `/karya/workshop-children/ws-01..11.webp` (lightbox + thumbnail strip) |
 | 09 Teaching | Superprof (5.0 · 5 reviews · 10 students · Recommended) | `src/pages/superprof-video-editing-classes.astro` + user screenshots | `/karya/superprof-profile.webp`, `/karya/superprof-reviews.webp`, live profile URL |
 | 11 Close | CV, Email, Phones | `src/lib/cv.ts`, `src/lib/seoData.js` | `Abodid-Sahoo-2026-CV.pdf`, `abodid@network.rca.ac.uk`, `hello@abodid.com`, `+91 94390 94370`, `+44 7522 258768` |
