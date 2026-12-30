@@ -84,9 +84,7 @@ const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   'bfi-london': 'field',
   'bfi-dayrate-dream': 'field',
   'odisha-tourism': 'field',
-  'guatemala-tourism': 'field',
   'budweiser-wk': 'field',
-  'budweiser-streetwear': 'field',
   bloombai: 'field',
   'show-me-the-way': 'field',
   'living-room-tour': 'field',
@@ -94,6 +92,7 @@ const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   akelapan: 'field',
   'cinematographer-skillset': 'field',
   'what-i-bring': 'field',
+  'for-love': 'field',
   close: 'field',
 };
 
@@ -148,9 +147,7 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
 
   // 04 · Field & Video (18 slides)
   'odisha-tourism': 'soft-sand',
-  'guatemala-tourism': 'soft-sand',
   'budweiser-wk': 'soft-blush',
-  'budweiser-streetwear': 'soft-blush',
   bloombai: 'soft-sky',
   'show-me-the-way': 'soft-sky',
   'jawa-rajasthan': 'soft-sage',
@@ -165,6 +162,7 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'bfi-london': 'soft-sky',
   'bfi-dayrate-dream': 'soft-sky',
   'what-i-bring': 'vivid-yellow',
+  'for-love': 'soft-chalk',
   close: 'charcoal',
 };
 
@@ -208,7 +206,7 @@ export interface KaryaEntry {
     count: number;
     title: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'cries-cover' | 'cries-spread' | 'cine-split' | 'photo-reader' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'cries-cover' | 'cries-spread' | 'cine-split' | 'photo-reader' | 'bfi-invoice-split' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -234,7 +232,7 @@ export interface KaryaChapter {
   number: string;
   title: string;
   surface: KaryaSurface;
-  kind: 'cover' | 'pillars' | 'journey' | 'films' | 'collection' | 'capability-wall' | 'close';
+  kind: 'cover' | 'pillars' | 'journey' | 'films' | 'collection' | 'capability-wall' | 'statement' | 'close';
   subtitle?: string;
   pillars?: KaryaPillar[];
   stops?: KaryaJourneyStop[];
@@ -328,33 +326,25 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     entries: [
       {
         id: 'odisha-tourism',
-        title: 'Odisha Tourism',
-        meta: 'First career project · Odisha · Commercial',
-        role: 'Director · Producer · Editor · Colourist',
-        fit: 'Early solo ownership across regional landscapes and culture.',
-        layout: 'hero',
+        title: 'Tourism Films',
+        meta: 'Odisha Tourism · Guatemala Tourism',
+        role: 'Director, Producer, Editor & Colourist (Odisha) · Editor, Colourist & Sound (Guatemala)',
+        fit: 'Early solo ownership across regional landscapes alongside cultural travel pacing shaped across continents.',
+        layout: 'duo',
+        surface: 'soft-sand',
         media: [
           {
             src: sb('misc/video-thumbnails/odisha-tourism.webp'),
             alt: 'Odisha Tourism film thumbnail',
+            caption: 'Odisha Tourism · Director, Producer, Editor & Colourist',
             href: 'https://vimeo.com/265220711',
             provider: 'vimeo',
             aspect: 'landscape',
           },
-        ],
-      },
-      {
-        id: 'guatemala-tourism',
-        title: 'Guatemala Tourism',
-        meta: 'International travel · Pursuit of Portraits',
-        role: 'Editor · Colourist · Sound Designer',
-        fit: 'Cultural travel pacing shaped across continents.',
-        layout: 'single',
-        surface: 'backdrop-2',
-        media: [
           {
             src: sb('misc/video-thumbnails/guatemala-tourism.webp'),
             alt: 'Guatemala Tourism film thumbnail',
+            caption: 'Guatemala Tourism · Editor, Colourist & Sound Designer',
             href: 'https://www.youtube.com/watch?v=M2qFEgO-qoc',
             provider: 'youtube',
             aspect: 'landscape',
@@ -363,34 +353,25 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'budweiser-wk',
-        title: 'Budweiser: Bud Banter Club',
-        meta: 'Wieden+Kennedy · Commercial trailer',
-        role: 'Editor',
-        fit: 'Long-form narrative distilled with global agency discipline.',
-        layout: 'single',
-        surface: 'backdrop-3',
+        title: 'Budweiser',
+        meta: 'Wieden+Kennedy · Animal · Commercial Campaigns',
+        role: 'Editor (W+K) · DOP, Editor, Colourist & Sound (Animal)',
+        fit: 'Global agency discipline alongside scrappy micro-crew (3–5 people) execution.',
+        layout: 'duo',
+        surface: 'soft-blush',
         media: [
           {
             src: sb('misc/video-thumbnails/budweiser-bud-banter-club.webp'),
             alt: 'Budweiser Bud Banter Club thumbnail',
+            caption: 'Bud Banter Club · Wieden+Kennedy · Editor',
             href: 'https://vimeo.com/1081716668',
             provider: 'vimeo',
             aspect: 'landscape',
           },
-        ],
-      },
-      {
-        id: 'budweiser-streetwear',
-        title: 'Budweiser Streetwear',
-        meta: 'Animal · Micro crew (3–5 people)',
-        role: 'DOP · Editor · Colourist · Sound',
-        fit: 'Full campaign executed single-handedly under tight constraints.',
-        layout: 'single',
-        surface: 'backdrop-1',
-        media: [
           {
             src: sb('misc/video-thumbnails/budweiser-streetwear.webp'),
             alt: 'Budweiser Streetwear campaign film thumbnail',
+            caption: 'Budweiser Streetwear · Animal · DOP, Editor, Colourist & Sound',
             href: 'https://vimeo.com/451507630?fl=pl&fe=vl',
             provider: 'vimeo',
             aspect: 'landscape',
@@ -527,14 +508,14 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'cinematographer-skillset',
-        title: 'Cinematographer Skillset',
-        meta: 'Music Videos · Gimbal & Camera Craft · Press',
+        title: 'Effortless Play',
+        meta: 'Gimbal & Camera Craft · National Press',
         role: 'Director · DOP · Editor · Colourist · VFX',
         fit: 'Solo camera craft and music videos reaching broadcast and national press.',
         layout: 'cine-split',
         link: {
-          label: 'EdexLive feature',
-          href: 'https://www.edexlive.com/breaking/2021/Jan/05/four-roommates-shot-a-music-video-in-their-mumbai-flat-and-it-received-a-premiere-on-vh1-17053.html',
+          label: 'Rolling Stone India',
+          href: 'https://rollingstoneindia.com/watch-electronic-pop-duo-xys-cinematic-video-for-debut-single-show-me-the-way/',
           external: true,
         },
         media: [
@@ -545,18 +526,18 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           },
           {
             src: sb('misc/video-thumbnails/show-me-the-way-vh1-india.webp'),
-            alt: 'Show Me the Way music video premiered on VH1 India',
-            href: 'https://www.youtube.com/watch?v=fooE0W_mFSY',
-            provider: 'youtube',
-            caption: 'Show Me the Way · VH1 India',
+            alt: 'Show Me the Way featured on Rolling Stone India',
+            href: 'https://rollingstoneindia.com/watch-electronic-pop-duo-xys-cinematic-video-for-debut-single-show-me-the-way/',
+            provider: 'external',
+            caption: 'Watch Electronic-Pop Duo XY’s Cinematic Video for Debut Single “Show Me the Way”',
             aspect: 'landscape',
           },
           {
             src: sb('misc/video-thumbnails/akelapan.webp'),
-            alt: 'Akelapan music video shot near the Pakistan border',
-            href: 'https://www.youtube.com/watch?v=ugOlw3Z4sbk',
-            provider: 'youtube',
-            caption: 'Akelapan',
+            alt: 'Show Me the Way featured on Homegrown',
+            href: 'https://homegrown.co.in/homegrown-explore/when-creative-minds-collide-xys-show-me-the-way-music-video-is-visual-pleasure',
+            provider: 'external',
+            caption: 'When Creative Minds Collide: XY’s “Show Me the Way” Music Video Is Visual Pleasure',
             aspect: 'landscape',
           },
           {
@@ -564,7 +545,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Four roommates shot a music video in their Mumbai flat and it received a premiere on VH1',
             href: 'https://www.edexlive.com/breaking/2021/Jan/05/four-roommates-shot-a-music-video-in-their-mumbai-flat-and-it-received-a-premiere-on-vh1-17053.html',
             provider: 'external',
-            caption: 'EdexLive · Four roommates shot a music video in their Mumbai flat and it received a premiere on VH1',
+            caption: 'Four roommates shot a music video in their Mumbai flat and it received a premiere on VH1',
             aspect: 'landscape',
           },
         ],
@@ -1747,17 +1728,22 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'bfi-dayrate-dream',
-        title: 'The £25,000 / Month Daydream',
+        title: 'The £24,600 / Month Daydream',
         meta: 'BFI Day Rate · £820 × 30 Days',
         role: 'Optimistic Filmmaker Doing Napkin Math',
-        fit: 'If 30 days felt this effortless, that adds up to £24,600 (≈ £25,000/month): crazy, funny, and possible someday.',
-        layout: 'hero',
+        fit: 'So if I get paid £820 in one day of a photoshoot, would I be able to pull off £24,600 in one month? Bhai Saabb.. Crazy ho jayega ye to!!!!! .',
+        layout: 'bfi-invoice-split',
         surface: 'backdrop-2',
         media: [
           {
+            src: '/karya/bfi-london/bfi-invoice.webp',
+            alt: 'RCA Invoice ASLDN25-0013 for BFI London Film Screenings photoshoot (£820.00)',
+            aspect: 'portrait',
+            contain: true,
+          },
+          {
             src: '/karya/bfi-london/bfi-dayrate-cartoon.webp',
             alt: 'Editorial cartoon illustration of a photographer with glasses and mustard shirt in a jaw-dropped wow expression beside a thought bubble reading £820 × 30 days = £24,600 (≈ £25,000 / month?!)',
-            contain: true,
             aspect: 'landscape',
           },
         ],
@@ -2088,23 +2074,38 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     surface: 'vivid-yellow',
     kind: 'capability-wall',
     capabilities: [
-      { word: 'Camera', weight: 'bold' },
-      { word: 'Conversation', weight: 'serif' },
-      { word: 'Soft Skills', weight: 'thin' },
-      { word: 'Ethical Research', weight: 'bold' },
+      // Row 1 (3 — gently narrower)
       { word: 'Editing', weight: 'thin' },
-      { word: 'Team Building', weight: 'serif' },
-      { word: 'Workshops', weight: 'bold' },
-      { word: 'Inspiring People', weight: 'thin' },
+      { word: 'Soft Skills', weight: 'bold' },
+      { word: 'Content Systems', weight: 'serif' },
+      // Row 2 (3 — wider)
+      { word: 'Ethical Research', weight: 'bold' },
+      { word: 'Field Photography', weight: 'thin' },
+      { word: 'Digital Archiving', weight: 'serif' },
+      // Row 3 (3 — widest centerpiece)
+      { word: 'Documentary Filmmaking', weight: 'bold' },
+      { word: 'Participatory Storytelling', weight: 'serif' },
+      { word: 'Exhibition Curation', weight: 'thin' },
+      // Row 4 (3 — wider)
       { word: 'Visual Guidelines', weight: 'serif' },
-      { word: 'Content Systems', weight: 'bold' },
+      { word: 'Relentless Curiosity', weight: 'bold' },
       { word: 'Website & Backend', weight: 'thin' },
-      { word: 'Relentless Curiosity', weight: 'serif' },
+      // Row 5 (3 — gently narrower)
+      { word: 'Team Building', weight: 'bold' },
+      { word: 'Conversation', weight: 'thin' },
+      { word: 'Inspiring People', weight: 'serif' },
     ],
   },
   {
-    id: 'close',
+    id: 'for-love',
     number: '11',
+    title: 'The things we do for love.',
+    surface: 'soft-chalk',
+    kind: 'statement',
+  },
+  {
+    id: 'close',
+    number: '12',
     title: 'Ready to build with Karya.',
     surface: 'charcoal',
     kind: 'close',

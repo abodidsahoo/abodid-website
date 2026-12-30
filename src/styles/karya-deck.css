@@ -2918,19 +2918,78 @@ body.is-deck-mode .k-direct-embed {
 }
 
 /* Chapter 10 — High-note Capability Wall */
+.k-cap-head {
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.k-cap-title {
+  margin: 0;
+  font-family: var(--k-sans);
+  font-size: clamp(2.4rem, 5.4vw, 4.8rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.042em;
+  text-align: center;
+  text-wrap: balance;
+  color: inherit;
+}
+
+body.is-deck-mode .k-cap-title {
+  font-size: clamp(2.2rem, min(4.8vw, 7.6vh), 4.4rem);
+}
+
 .k-cap-wall {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: clamp(0.45rem, 1.3vw, 1.15rem) clamp(1rem, 2.4vw, 2.5rem);
-  padding-block: 1rem;
+  flex-direction: column;
+  gap: clamp(0.6rem, 1.5vw, 1.35rem);
+  padding-block: clamp(1rem, 2.2vw, 1.75rem);
   border-block: var(--k-hairline);
 }
 
+.k-cap-row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem clamp(0.75rem, 1.45vw, 1.35rem);
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+}
+
+.k-cap-dot {
+  flex: 0 0 auto;
+  width: clamp(5px, 0.42vw, 6px);
+  height: clamp(5px, 0.42vw, 6px);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.42;
+}
+
 .k-cap-word {
-  font-size: clamp(2rem, 5.2vw, 4.9rem);
-  line-height: 1.04;
-  letter-spacing: -0.04em;
+  font-size: clamp(1.05rem, 2.05vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.026em;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .k-cap-row {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .k-cap-word {
+    font-size: clamp(1rem, 2.8vw, 1.35rem);
+    white-space: normal;
+  }
+
+  .k-cap-dot {
+    width: 4px;
+    height: 4px;
+  }
 }
 
 .k-cap-word--bold {
@@ -2946,6 +3005,33 @@ body.is-deck-mode .k-direct-embed {
   font-family: var(--k-sans);
   font-weight: 500;
   font-style: normal;
+}
+
+/* Quiet centered statement slide */
+.k-love-slide {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: min(62svh, 540px);
+  width: 100%;
+  text-align: center;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.k-love-quote {
+  margin: 0;
+  font-family: var(--k-sans);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 4.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.038em;
+  color: inherit;
+  text-wrap: balance;
+}
+
+body.is-deck-mode .k-love-slide {
+  min-block-size: 0;
 }
 
 /* Chapter 11 — Close */
@@ -3520,12 +3606,12 @@ body.is-deck-mode .k-stop .k-missing {
 body.is-deck-mode .k-cap-wall {
   flex: 1 1 0;
   min-block-size: 0;
-  align-content: center;
-  gap: clamp(0.3rem, 1vh, 0.8rem) clamp(0.85rem, 2vw, 2rem);
+  justify-content: center;
+  gap: clamp(0.5rem, 1.6vh, 1.35rem);
 }
 
 body.is-deck-mode .k-cap-word {
-  font-size: clamp(1.5rem, min(3.9vw, 6.4vh), 3.9rem);
+  font-size: clamp(1rem, min(1.95vw, 4vh), 2.15rem);
 }
 
 /* Fullscreen refinement: dark gallery frame with equal top/bottom margins */
@@ -5108,6 +5194,90 @@ body.is-deck-mode .k-cine-right {
 body.is-deck-mode .k-cine-video-card .k-inline-player,
 body.is-deck-mode .k-cine-video-card .k-player-facade {
   aspect-ratio: auto;
+}
+
+.k-cine-press-stack {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.7rem, 1.2vw, 1rem);
+  height: 100%;
+  min-block-size: 0;
+}
+
+.k-cine-press-stack .k-cine-press {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.42fr) minmax(0, 0.58fr);
+  gap: clamp(0.85rem, 1.4vw, 1.2rem);
+  align-items: stretch;
+  height: 100%;
+  min-block-size: 0;
+  padding: clamp(0.55rem, 0.8vw, 0.72rem);
+  border-radius: 14px;
+  border: 1px solid rgba(22, 21, 19, 0.12);
+  background: rgba(255, 253, 249, 0.88);
+  box-shadow: 0 4px 16px rgba(10, 49, 60, 0.04);
+  overflow: hidden;
+}
+
+.k-cine-press-stack .k-cine-press__thumb {
+  width: 100%;
+  height: 100%;
+  min-height: 96px;
+  aspect-ratio: auto;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #161513;
+}
+
+.k-cine-press-stack .k-cine-press__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.k-cine-press-stack .k-cine-press__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.42rem;
+  min-inline-size: 0;
+  padding: 0.25rem 0.55rem 0.25rem 0;
+}
+
+.k-cine-press-stack .k-cine-press__pub {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: #c84b31;
+  line-height: 1.2;
+}
+
+.k-cine-press-stack .k-cine-press__headline {
+  margin: 0;
+  font-size: clamp(0.92rem, 1.15vw, 1.08rem);
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  color: #161513;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-wrap: balance;
+}
+
+.k-cine-press-stack .k-cine-press__cta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(22, 21, 19, 0.58);
+  margin-top: 0.1rem;
+}
+
+body.is-deck-mode .k-cine-press-stack .k-cine-press__thumb {
+  min-height: 0;
 }
 
 @media (max-width: 900px) {
@@ -6865,5 +7035,99 @@ body.is-deck-mode #all-stories-about-hands .k-media-grid--contact-30 {
   #all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(19) {
     grid-column: span 2;
     grid-row: span 2;
+  }
+}
+
+/* Slide 51: £25,000/Month Daydream — A4 invoice (left) + 3:2 illustration (right)
+   Column ratio 0.7071fr : 1.5fr matches their exact natural aspect ratios (1200×1697 vs 1248×832),
+   so top and bottom edges align pixel-for-pixel at every viewport width with zero cropping. */
+.k-bfi-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7071fr) minmax(0, 1.5fr);
+  gap: clamp(0.9rem, 1.8vw, 1.6rem);
+  align-items: stretch;
+  width: 100%;
+}
+
+.k-bfi-invoice,
+.k-bfi-cartoon {
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.k-bfi-invoice__btn,
+.k-bfi-cartoon__btn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(10, 49, 60, 0.16);
+  box-shadow: 0 12px 30px rgba(10, 49, 60, 0.1);
+}
+
+.k-bfi-invoice__btn {
+  aspect-ratio: 1200 / 1697;
+  background: #231f20;
+}
+
+.k-bfi-cartoon__btn {
+  aspect-ratio: 1248 / 832;
+  background: transparent;
+}
+
+.k-bfi-invoice__btn img,
+.k-bfi-cartoon__btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+body.is-deck-mode .k-bfi-split {
+  flex: 1 1 0;
+  min-block-size: 0;
+  max-block-size: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+body.is-deck-mode .k-bfi-invoice,
+body.is-deck-mode .k-bfi-cartoon {
+  height: 100%;
+  max-height: 100%;
+  align-items: center;
+}
+
+body.is-deck-mode .k-bfi-invoice {
+  justify-content: flex-end;
+}
+
+body.is-deck-mode .k-bfi-cartoon {
+  justify-content: flex-start;
+}
+
+body.is-deck-mode .k-bfi-invoice__btn,
+body.is-deck-mode .k-bfi-cartoon__btn {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+@media (max-width: 780px) {
+  .k-bfi-split {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .k-bfi-invoice {
+    max-width: 340px;
+    width: 100%;
+    margin-inline: auto;
   }
 }

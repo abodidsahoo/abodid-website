@@ -86,7 +86,7 @@ interface FlatSlide {
   sectionTitle: string;
   label: string;
   surface: KaryaSurface;
-  kind: 'cover' | 'metrics' | 'pillars' | 'journey' | 'reel' | 'entry' | 'capability-wall' | 'close';
+  kind: 'cover' | 'metrics' | 'pillars' | 'journey' | 'reel' | 'entry' | 'capability-wall' | 'statement' | 'close';
   subtitle?: string;
   entry?: KaryaEntry;
   chapterIndex: number;
@@ -212,6 +212,19 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
       label: chapter.title,
       surface: chapter.surface,
       kind: 'capability-wall',
+      chapterIndex,
+    });
+    return;
+  }
+
+  if (chapter.kind === 'statement') {
+    pushSlide({
+      id: chapter.id,
+      chapterNumber: chapter.number,
+      chapterTitle: chapter.title,
+      label: chapter.title,
+      surface: chapter.surface,
+      kind: 'statement',
       chapterIndex,
     });
     return;
@@ -883,63 +896,33 @@ function getVideoProvider(item: KaryaMediaItem): string {
                           </button>
                         </figure>
 
-                        <div class="k-cine-right">
-                          <div class="k-cine-videos">
-                            {slide.entry.media.slice(1, 3).map((item) => (
-                              <figure class="k-media-frame k-cine-video-card">
-                                <div
-                                  class="k-inline-player"
-                                  data-inline-video="true"
-                                  data-video-src={item.href}
-                                  data-video-provider={getVideoProvider(item)}
-                                  data-video-title={item.caption || item.alt}
-                                >
-                                  <button
-                                    type="button"
-                                    class="k-player-facade"
-                                    aria-label={`Play ${item.caption || item.alt}`}
-                                  >
-                                    <img
-                                      src={item.src}
-                                      alt={item.alt}
-                                      loading="lazy"
-                                    />
-                                    <span class="k-play-pill" aria-hidden="true">
-                                      <svg viewBox="0 0 24 24">
-                                        <path d="M8 6.5v11l9-5.5z" />
-                                      </svg>
-                                    </span>
-                                  </button>
-                                </div>
-                                {item.caption && (
-                                  <figcaption class="k-caption">{item.caption}</figcaption>
-                                )}
-                              </figure>
-                            ))}
-                          </div>
-
-                          <a
-                            class="k-cine-press"
-                            href={slide.entry.media[3].href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Read EdexLive press feature"
-                          >
-                            <div class="k-cine-press__thumb">
-                              <img
-                                src={slide.entry.media[3].src}
-                                alt={slide.entry.media[3].alt}
-                                loading="lazy"
-                              />
-                            </div>
-                            <div class="k-cine-press__body">
-                              <span class="k-cine-press__pub">EdexLive · Press Feature</span>
-                              <p class="k-cine-press__headline">
-                                Four roommates shot a music video in their Mumbai flat and it received a premiere on VH1
-                              </p>
-                              <span class="k-cine-press__cta">Read article ↗</span>
-                            </div>
-                          </a>
+                        <div class="k-cine-right k-cine-press-stack">
+                          {[
+                            { pub: 'Rolling Stone India · Press Feature', item: slide.entry.media[1] },
+                            { pub: 'Homegrown · Press Feature', item: slide.entry.media[2] },
+                            { pub: 'EdexLive · Press Feature', item: slide.entry.media[3] },
+                          ].map(({ pub, item }) => (
+                            <a
+                              class="k-cine-press"
+                              href={item.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Read ${pub}`}
+                            >
+                              <div class="k-cine-press__thumb">
+                                <img
+                                  src={item.src}
+                                  alt={item.alt}
+                                  loading="lazy"
+                                />
+                              </div>
+                              <div class="k-cine-press__body">
+                                <span class="k-cine-press__pub">{pub}</span>
+                                <p class="k-cine-press__headline">{item.caption}</p>
+                                <span class="k-cine-press__cta">Read article ↗</span>
+                              </div>
+                            </a>
+                          ))}
                         </div>
                       </div>
                     )}
@@ -1012,7 +995,47 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.layout !== 'cries-wip' && slide.entry.layout !== 'cries-cover' && slide.entry.layout !== 'cries-spread' && slide.entry.layout !== 'cine-split' && slide.entry.layout !== 'photo-reader' && slide.entry.media.length > 0 && (
+                    {slide.entry.layout === 'bfi-invoice-split' && slide.entry.media.length >= 2 && (
+                      <div class="k-bfi-split">
+                        <figure class="k-bfi-invoice">
+                          <button
+                            type="button"
+                            class="k-media-trigger k-bfi-invoice__btn"
+                            data-lightbox-type="image"
+                            data-lightbox-src={slide.entry.media[0].src}
+                            data-lightbox-title={slide.entry.media[0].alt}
+                            aria-label={`Enlarge invoice: ${slide.entry.media[0].alt}`}
+                          >
+                            <img
+                              src={slide.entry.media[0].src}
+                              alt={slide.entry.media[0].alt}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </button>
+                        </figure>
+
+                        <figure class="k-bfi-cartoon">
+                          <button
+                            type="button"
+                            class="k-media-trigger k-bfi-cartoon__btn"
+                            data-lightbox-type="image"
+                            data-lightbox-src={slide.entry.media[1].src}
+                            data-lightbox-title={slide.entry.media[1].alt}
+                            aria-label={`Enlarge illustration: ${slide.entry.media[1].alt}`}
+                          >
+                            <img
+                              src={slide.entry.media[1].src}
+                              alt={slide.entry.media[1].alt}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </button>
+                        </figure>
+                      </div>
+                    )}
+
+                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.layout !== 'cries-wip' && slide.entry.layout !== 'cries-cover' && slide.entry.layout !== 'cries-spread' && slide.entry.layout !== 'cine-split' && slide.entry.layout !== 'photo-reader' && slide.entry.layout !== 'bfi-invoice-split' && slide.entry.media.length > 0 && (
                       <div
                         class={`k-media-grid k-media-grid--${slide.entry.layout || 'single'}`}
                       >
@@ -1234,10 +1257,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
                 {slide.kind === 'capability-wall' && (
                   <>
-                    <div class="k-slide__head">
+                    <div class="k-slide__head k-cap-head">
                       <h2
                         id={`heading-${slide.id}`}
-                        class="k-lead"
+                        class="k-cap-title"
                         tabindex="-1"
                       >
                         {slide.chapterTitle}
@@ -1245,13 +1268,37 @@ function getVideoProvider(item: KaryaMediaItem): string {
                     </div>
 
                     <div class="k-cap-wall" aria-label="Core capabilities">
-                      {(chapter.capabilities || []).map((cap) => (
-                        <span class={`k-cap-word k-cap-word--${cap.weight}`}>
-                          {cap.word}
-                        </span>
+                      {Array.from(
+                        { length: Math.ceil((chapter.capabilities || []).length / 3) },
+                        (_, rowIdx) => (chapter.capabilities || []).slice(rowIdx * 3, rowIdx * 3 + 3),
+                      ).map((row) => (
+                        <div class="k-cap-row">
+                          {row.map((cap, capIdx) => (
+                            <Fragment>
+                              {capIdx > 0 && (
+                                <span class="k-cap-dot" aria-hidden="true" />
+                              )}
+                              <span class={`k-cap-word k-cap-word--${cap.weight}`}>
+                                {cap.word}
+                              </span>
+                            </Fragment>
+                          ))}
+                        </div>
                       ))}
                     </div>
                   </>
+                )}
+
+                {slide.kind === 'statement' && (
+                  <div class="k-love-slide">
+                    <h2
+                      id={`heading-${slide.id}`}
+                      class="k-love-quote"
+                      tabindex="-1"
+                    >
+                      {slide.chapterTitle}
+                    </h2>
+                  </div>
                 )}
 
                 {slide.kind === 'close' && (
