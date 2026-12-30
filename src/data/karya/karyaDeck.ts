@@ -135,7 +135,7 @@ export interface KaryaEntry {
     count: number;
     title: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'auto-5' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -1001,7 +1001,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'MA Digital Direction · Research · Storytelling',
         fit: 'Connecting NID and RCA’s MA Digital Direction: inclusive storytelling across film, spatial media, and emerging technology.',
         keywords: ['NID', 'Royal College of Art', 'Digital Direction MA'],
-        layout: 'feature-left',
+        layout: 'feature-left-4',
         surface: 'backdrop-1',
         media: [
           {
@@ -1010,6 +1010,12 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             caption: 'Digital Direction MA, RCA White City',
             aspect: 'portrait',
             contain: true,
+          },
+          {
+            src: '/karya/digital-direction/nid-campus.webp',
+            alt: 'Abodid Sahoo smiling in front of the red-brick National Institute of Design (NID) sign wall holding books',
+            caption: 'National Institute of Design',
+            aspect: 'landscape',
           },
           {
             src: '/karya/digital-direction/white-city-station.webp',
