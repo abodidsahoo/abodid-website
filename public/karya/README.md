@@ -14,6 +14,7 @@ Each slide series lives in its own subfolder so images can be swapped, reordered
 | `rca/` | Royal College of Art: Process (numbered 01–07) | `rca-01.webp`–`rca-07.webp` |
 | `exhibition-design/` | Documenting People Experiencing Art (6 frames, 3×2) | `ex-01.webp`–`ex-06.webp` |
 | `digital-physical/` | Digital Meets Physical (3 frames) | `dual-screen-listening.webp`, `vr-guided-experience.webp`, `tactile-flip-archive.webp` |
+| `bfi-london/` | British Film Institute screenings (15 frames) + cartoon slide | `bfi-01.webp`–`bfi-15.webp`, `bfi-dayrate-cartoon.webp` |
 | `outernet/` | Outernet (London, with RCA) | `outernet-01.webp`–`outernet-03.webp` |
 | `london-moments/` | Chris Do & Adobe Firefly Launch | `chris-do.webp`, `adobe-firefly-london.webp` |
 | `workshop-children/` | Community Workshop with Children (11 frames) | `ws-01.webp`–`ws-11.webp` |

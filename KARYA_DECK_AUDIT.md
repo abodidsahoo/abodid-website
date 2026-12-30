@@ -57,7 +57,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 07 Exhibitions | Digital Meets Physical | 3 user uploads | `/karya/digital-physical/` (dual screens, guided VR, hand-cranked tactile archive) |
 | 07 Exhibitions | Into the Flux (IBA London) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
 | 07 Exhibitions | RCA Gradshow (White City & Digital Direction) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
-| 07 Exhibitions | British Film Institute (BFI) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
+| 07 Exhibitions | British Film Institute (BFI Southbank, £820 day rate) | 15 user uploads + generated cartoon | `/karya/bfi-london/bfi-01..15.webp`, `bfi-dayrate-cartoon.webp` |
 | 07 Exhibitions | Outernet (London, with RCA) | 3 user uploads + `/photography/outernet-london-2025` | `/karya/outernet/outernet-01..03.webp` |
 | 07 Exhibitions | Frameless London & Flat Time House | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
 | 07 Exhibitions | Chris Do & Adobe Firefly Launch (London) | 2 user uploads | `/karya/london-moments/chris-do.webp`, `adobe-firefly-london.webp` |
