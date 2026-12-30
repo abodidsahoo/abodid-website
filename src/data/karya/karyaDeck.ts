@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6';
+  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7';
   surface?: KaryaSurface;
 }
 
@@ -548,7 +548,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'Artist-Researcher · Interviewer · Photographer · Writer',
         fit: 'Core ethics lab: signed consent, what to ask, when to stop, what to leave out.',
         keywords: ['Consent forms', 'Signed ethics', 'Deep interviews', 'What not to include'],
-        layout: 'gallery-6',
+        layout: 'gallery-7',
         link: { label: 'Open research', href: '/research/do-ghosts-feel-jealous' },
         media: [
           {
@@ -569,6 +569,11 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: '/karya/ghosts/04-visitor-writing.webp',
             alt: 'Gallery visitor sitting on the floor writing a response onto the printed research sheet',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/ghosts/07-home-experience.webp',
+            alt: 'Guest at Abodid’s home reading through the printed stacks, rolled archive, and handwritten sheets on the floor',
             aspect: 'landscape',
           },
           {
