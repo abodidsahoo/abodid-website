@@ -1,0 +1,121 @@
+---
+import type { KaryaMediaItem } from '../../data/karya/karyaDeck';
+import { planKaryaGallery } from '../../lib/karyaGallery.mjs';
+interface Props { id: string; title: string; media: KaryaMediaItem[]; }
+const { id, title, media } = Astro.props;
+const plan = planKaryaGallery(media.map(item => ({ portrait: item.aspect === 'portrait' })));
+const firstPage = plan.pages[0];
+const getTallSet = (page: { indices: number[]; rows: number; tallIndex: number }, columns: number, isPortrait: (i: number) => boolean) => {
+  const tall = new Set<number>();
+  if (page.rows < 2 || page.indices.length <= 2) return tall;
+  const maxTall = Math.min(columns, Math.max(0, columns * page.rows - page.indices.length));
+  if (page.tallIndex !== -1 && maxTall > 0) tall.add(page.tallIndex);
+  for (const idx of page.indices) {
+    if (tall.size >= maxTall) break;
+    if (isPortrait(idx)) tall.add(idx);
+  }
+  return tall;
+};
+const firstTall = firstPage ? getTallSet(firstPage, plan.columns, i => media[i]?.aspect === 'portrait') : new Set<number>();
+const order = plan.pages.flatMap(page => {
+  const tall = getTallSet(page, plan.columns, i => media[i]?.aspect === 'portrait');
+  return [...page.indices.filter(i => tall.has(i)), ...page.indices.filter(i => !tall.has(i))];
+});
+---
+<div class="k-photo-gallery" data-photo-gallery aria-label={`${title} photographs`} role="group">
+  <div class="k-photo-gallery__grid" id={`gallery-${id}`} style={`--gallery-columns:${plan.columns};--gallery-rows:${firstPage.rows}`}>
+    {order.map(index => {
+      const item = media[index];
+      const isPortrait = item.aspect === 'portrait';
+      return (
+        <figure class="k-photo-gallery__tile" data-photo-index={index} data-photo-portrait={isPortrait ? 'true' : 'false'} data-photo-tall={firstTall.has(index) ? 'true' : undefined} hidden={!firstPage.indices.includes(index)}>
+          <button type="button" class="k-photo-gallery__image" data-lightbox-type="image" data-lightbox-group={id} data-lightbox-src={item.fullSrc || item.src} data-lightbox-title={item.caption ? `${item.caption} · ${item.alt}` : item.alt} aria-label={`Enlarge photograph: ${item.alt}`}>
+            <img src={item.src} alt={item.alt} loading="lazy" decoding="async" style={item.contain ? 'object-fit:contain' : undefined} />
+          </button>
+        </figure>
+      );
+    })}
+  </div>
+  <div class="k-photo-gallery__footer" data-photo-footer hidden={plan.pages.length === 1}>
+    <div class="k-photo-gallery__controls" data-photo-controls hidden={plan.pages.length === 1} role="group" aria-label={`${title} gallery pages`}>
+      <button type="button" data-photo-prev aria-controls={`gallery-${id}`} aria-label={`Previous photographs: ${title}`} disabled>←</button>
+      <button type="button" data-photo-next aria-controls={`gallery-${id}`} aria-label={`Next photographs: ${title}`}>→</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { planKaryaGallery } from '../../lib/karyaGallery.mjs';
+  document.querySelectorAll<HTMLElement>('[data-photo-gallery]').forEach(gallery => {
+    const grid = gallery.querySelector<HTMLElement>('.k-photo-gallery__grid')!;
+    const tiles = [...grid.querySelectorAll<HTMLElement>('[data-photo-index]')]
+      .sort((a, b) => Number(a.dataset.photoIndex) - Number(b.dataset.photoIndex));
+    const photos = tiles.map(tile => ({ portrait: tile.dataset.photoPortrait === 'true' }));
+    const previous = gallery.querySelector<HTMLButtonElement>('[data-photo-prev]')!;
+    const next = gallery.querySelector<HTMLButtonElement>('[data-photo-next]')!;
+    const footer = gallery.querySelector<HTMLElement>('[data-photo-footer]')!;
+    const controls = gallery.querySelector<HTMLElement>('[data-photo-controls]')!;
+    const getTallSet = (page: { indices: number[]; rows: number; tallIndex: number }, columns: number) => {
+      const tall = new Set<number>();
+      if (page.rows < 2 || page.indices.length <= 2) return tall;
+      const maxTall = Math.min(columns, Math.max(0, columns * page.rows - page.indices.length));
+      if (page.tallIndex !== -1 && maxTall > 0) tall.add(page.tallIndex);
+      for (const idx of page.indices) {
+        if (tall.size >= maxTall) break;
+        if (photos[idx]?.portrait) tall.add(idx);
+      }
+      return tall;
+    };
+    let narrow = false;
+    let plan = planKaryaGallery(photos, narrow);
+    let active = 0;
+    const render = () => {
+      const page = plan.pages[active];
+      const visible = new Set(page.indices);
+      const tall = getTallSet(page, plan.columns);
+      const focused = document.activeElement instanceof HTMLElement && grid.contains(document.activeElement)
+        ? document.activeElement : null;
+      tiles.forEach((tile, index) => {
+        tile.hidden = !visible.has(index);
+        tile.dataset.photoTall = tall.has(index) ? 'true' : 'false';
+      });
+      // Move the existing nodes (tall portraits first for dense packing), retaining lightbox listeners.
+      grid.append(...plan.pages.flatMap(p => {
+        const t = getTallSet(p, plan.columns);
+        return [...p.indices.filter(i => t.has(i)), ...p.indices.filter(i => !t.has(i))].map(i => tiles[i]);
+      }));
+      if (focused) {
+        const index = Number(focused.closest<HTMLElement>('[data-photo-index]')?.dataset.photoIndex);
+        if (visible.has(index)) focused.focus();
+        else grid.querySelector<HTMLButtonElement>('[data-photo-index]:not([hidden]) button')?.focus();
+      }
+      grid.style.setProperty('--gallery-columns', String(plan.columns));
+      grid.style.setProperty('--gallery-rows', String(page.rows));
+      previous.disabled = active === 0;
+      next.disabled = active === plan.pages.length - 1;
+      footer.hidden = plan.pages.length === 1;
+      controls.hidden = plan.pages.length === 1;
+    };
+    previous.addEventListener('click', () => { if (active > 0) { active--; render(); } });
+    next.addEventListener('click', () => { if (active < plan.pages.length - 1) { active++; render(); } });
+    gallery.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === 'ArrowLeft' && active > 0) { active--; render(); }
+      if (event.key === 'ArrowRight' && active < plan.pages.length - 1) { active++; render(); }
+    });
+    const resize = new ResizeObserver(([entry]) => {
+      // Ignore slides hidden by Deck mode; their zero width is not a breakpoint.
+      if (!entry.contentRect.width) return;
+      const nextNarrow = entry.contentRect.width < 560;
+      if (nextNarrow === narrow) return;
+      const anchor = plan.pages[active].indices[0];
+      narrow = nextNarrow;
+      plan = planKaryaGallery(photos, narrow);
+      active = Math.max(0, plan.pages.findIndex(page => page.indices.includes(anchor)));
+      render();
+    });
+    resize.observe(grid);
+  });
+</script>

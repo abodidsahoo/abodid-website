@@ -11,21 +11,100 @@ export type KaryaSurface =
   | 'soft-sky'
   | 'soft-sand';
 
-export type KaryaSectionId = 'prime' | 'karya-fit' | 'storytelling' | 'field';
+// Curated presentation order: purpose first, then medium. Project continuations
+// stay adjacent even when their source entries live in different collections.
+export const KARYA_SECTIONS = [
+  {
+    id: 'overview', number: '01', title: 'Overview', shortLabel: 'Overview',
+    description: 'A practice spanning image-making, research, spaces, and learning.',
+    slideIds: ['cover', 'right-hand', 'by-the-numbers'],
+  },
+  {
+    id: 'still-photography', number: '02', title: 'Documentary & Cultural Photography', shortLabel: 'Photography',
+    description: 'Regional rituals, kitchens, craft, film sets, studios, and personal photo essays.',
+    slideIds: [
+      'funeral-rituals-odisha',
+      'dambulla-food-culture',
+      'bhaguni-kalahandi',
+      'bhaguni-on-set',
+      'irushi-tennekoon-studio',
+      'all-stories-about-hands',
+      'personal-experiments',
+    ],
+  },
+  {
+    id: 'documentary-films', number: '03', title: 'Documentary Films', shortLabel: 'Documentary Films',
+    description: 'Showreel and non-fiction editing shaped around dignity, identity, and testimony.',
+    slideIds: ['filmmaking', 'educate-girls', 'living-room-tour'],
+  },
+  {
+    id: 'commercial-films', number: '04', title: 'Commercial Films & Campaigns', shortLabel: 'Commercial Films',
+    description: 'Brand storytelling, from treatment and budgeting to edit, colour, sound, and camera craft.',
+    slideIds: [
+      'hermosa',
+      'hermosa-ppm',
+      'budweiser-wk',
+      'odisha-tourism',
+      'show-me-the-way',
+      'cinematographer-skillset',
+    ],
+  },
+  {
+    id: 'commissioned-photography', number: '05', title: 'Commissioned Stills', shortLabel: 'Commissions',
+    description: 'Assigned coverage of screening audiences, commissions, and live creative events.',
+    slideIds: ['outernet-london', 'bfi-london', 'bfi-dayrate-dream', 'chris-do-adobe-firefly'],
+  },
+  {
+    id: 'exhibitions', number: '06', title: 'Exhibitions, Print & Spaces', shortLabel: 'Exhibitions & Print',
+    description: 'Spatial design, immersive installations, technical delivery, and physical prints.',
+    slideIds: [
+      'people-experiencing-art',
+      'into-the-flux',
+      'rca-bts',
+      'books-prints-analogue',
+    ],
+  },
+  {
+    id: 'memory-research', number: '07', title: 'Research, Archives & Writing', shortLabel: 'Research & Archives',
+    description: 'Education, grief inquiry, photobooks, thesis writing, and cultural heritage preservation.',
+    slideIds: [
+      'nid-rca-digital-direction',
+      'nid-ahmedabad',
+      'do-ghosts-feel-jealous',
+      'ghosts-visitor-responses',
+      'ghosts-process-film',
+      'thesis-why-did-you-cry',
+      'autoethnography-analogue',
+      'cries-unmarried-widow',
+      'cries-unmarried-widow-excerpt',
+      'cloud-memories',
+      'cambridge-cdh',
+      'fhf-preservation',
+    ],
+  },
+  {
+    id: 'systems-teaching', number: '08', title: 'Systems, Tools & Teaching', shortLabel: 'Systems & Teaching',
+    description: 'Living archives, custom web tools, conferences, university lectures, mentoring, and workshops.',
+    slideIds: [
+      'obsidian-vault',
+      'interactive-lab',
+      'art-in-every-corner',
+      'bsa-2026-conference',
+      'cambridge-du-nift',
+      'teaching-notes',
+      'superprof',
+      'children-community-workshop',
+    ],
+  },
+  {
+    id: 'working-together', number: '09', title: 'Working with Karya', shortLabel: 'Working Together',
+    description: 'The capabilities, motivation, and next conversation.',
+    slideIds: ['what-i-bring', 'in-their-words', 'by-the-numbers-reprise', 'close', 'for-love'],
+  },
+] as const;
 
-export interface KaryaSection {
-  id: KaryaSectionId;
-  number: string;
-  title: string;
-  shortLabel: string;
-}
-
-export const KARYA_SECTIONS: KaryaSection[] = [
-  { id: 'prime', number: '01', title: 'Core Work', shortLabel: 'Core Work' },
-  { id: 'karya-fit', number: '02', title: 'Karya Fit', shortLabel: 'Karya Fit' },
-  { id: 'storytelling', number: '03', title: 'Storytelling', shortLabel: 'Storytelling' },
-  { id: 'field', number: '04', title: 'Field & Video', shortLabel: 'Field & Video' },
-];
+export type KaryaSection = (typeof KARYA_SECTIONS)[number];
+export type KaryaSectionId = KaryaSection['id'];
 
 export const KARYA_KEY_METRICS = [
   { value: '6+', label: 'years in Creative\nDirection & Exhibition Design', tone: 'muted' },
@@ -34,106 +113,58 @@ export const KARYA_KEY_METRICS = [
   { value: '£820', label: 'one-day BFI\ncommission', tone: 'bright' },
 ] as const;
 
-const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
-  // 01 · Major Prime
-  cover: 'prime',
-  'right-hand': 'prime',
-  'by-the-numbers': 'prime',
-  filmmaking: 'prime',
-  'nid-rca-digital-direction': 'prime',
-  'do-ghosts-feel-jealous': 'prime',
-  'ghosts-process-film': 'prime',
-  'thesis-why-did-you-cry': 'prime',
-  'autoethnography-analogue': 'prime',
-  'cries-unmarried-widow': 'prime',
-  'cries-unmarried-widow-excerpt': 'prime',
-
-  // 02 · Karya Job Fit
-  'cambridge-cdh': 'karya-fit',
-  'bsa-2026-conference': 'karya-fit',
-  'cloud-memories': 'karya-fit',
-  'obsidian-vault': 'karya-fit',
-  'interactive-lab': 'karya-fit',
-  'people-experiencing-art': 'karya-fit',
-  'digital-meets-physical': 'karya-fit',
-  'into-the-flux': 'karya-fit',
-  'rca-gradshow': 'karya-fit',
-  'outernet-london': 'karya-fit',
-
-  // 03 · Storytelling Team
-  hermosa: 'storytelling',
-  'hermosa-ppm': 'storytelling',
-  'children-community-workshop': 'storytelling',
-  'cambridge-du-nift': 'storytelling',
-  superprof: 'storytelling',
-  'books-prints-analogue': 'storytelling',
-  'all-stories-about-hands': 'storytelling',
-  'personal-experiments': 'storytelling',
-  'irushi-tennekoon-studio': 'storytelling',
-  'chris-do-adobe-firefly': 'storytelling',
-  'rca-bts': 'storytelling',
-  'odia-craft-abroad': 'storytelling',
-  'fhf-preservation': 'storytelling',
-
-  // 04 · Field Photo & Video
-  'bhaguni-kalahandi': 'field',
-  'bhaguni-on-set': 'field',
-  'funeral-rituals-odisha': 'field',
-  'dambulla-food-culture': 'field',
-  'educate-girls': 'field',
-  'bfi-london': 'field',
-  'bfi-dayrate-dream': 'field',
-  'odisha-tourism': 'field',
-  'budweiser-wk': 'field',
-  bloombai: 'field',
-  'show-me-the-way': 'field',
-  'living-room-tour': 'field',
-  'jawa-rajasthan': 'field',
-  akelapan: 'field',
-  'cinematographer-skillset': 'field',
-  'what-i-bring': 'field',
-  'for-love': 'field',
-  close: 'field',
-};
+const slideSequence = KARYA_SECTIONS.flatMap((section) =>
+  section.slideIds.map((id) => ({ id, section })),
+);
+const slidePosition = new Map<string, { section: KaryaSection; index: number }>(slideSequence.map(({ id, section }, index) =>
+  [id, { section, index }],
+));
 
 export function getSectionForSlide(slideId: string): KaryaSection {
-  const id = SLIDE_SECTION_MAP[slideId] || 'storytelling';
-  return KARYA_SECTIONS.find((s) => s.id === id) || KARYA_SECTIONS[0];
+  const position = slidePosition.get(slideId);
+  if (!position) throw new Error(`Karya slide has no curated section: ${slideId}`);
+  return position.section;
+}
+
+export function getOrderForSlide(slideId: string): number {
+  const position = slidePosition.get(slideId);
+  if (!position) throw new Error(`Karya slide has no curated order: ${slideId}`);
+  return position.index;
 }
 
 // Cohesive soft-palette continuity map:
 // Consecutive slides within the same project or thematic cluster share one calm background,
 // then alternate softly so viewers instantly recognize project continuations vs. new chapters.
 const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
-  // 01 · Core Work (9 slides)
+  // Research and project surface continuity
   cover: 'soft-chalk',
   'by-the-numbers': 'charcoal',
   filmmaking: 'charcoal',
   'nid-rca-digital-direction': 'soft-sand',
+  'nid-ahmedabad': 'soft-sand',
   'do-ghosts-feel-jealous': 'soft-blush',
+  'ghosts-visitor-responses': 'soft-blush',
   'ghosts-process-film': 'soft-blush',
   'thesis-why-did-you-cry': 'soft-blush',
   'autoethnography-analogue': 'soft-sage',
   'cries-unmarried-widow': 'soft-sage',
   'cries-unmarried-widow-excerpt': 'soft-sage',
 
-  // 02 · Karya Fit (12 slides)
+  // Exhibitions and systems
   'right-hand': 'charcoal',
   'people-experiencing-art': 'soft-sky',
-  'digital-meets-physical': 'soft-sky',
   'into-the-flux': 'soft-sky',
-  'rca-gradshow': 'soft-sand',
   'outernet-london': 'soft-sand',
   'cloud-memories': 'soft-chalk',
   'cambridge-cdh': 'soft-chalk',
   'obsidian-vault': 'soft-sage',
   'interactive-lab': 'soft-sage',
+  'art-in-every-corner': 'soft-sage',
   'bsa-2026-conference': 'soft-sage',
 
-  // 03 · Storytelling (15 slides)
+  // Production, photography, and teaching
   hermosa: 'soft-blush',
   'hermosa-ppm': 'soft-blush',
-  'odia-craft-abroad': 'soft-sand',
   'fhf-preservation': 'soft-sand',
   'irushi-tennekoon-studio': 'soft-chalk',
   'books-prints-analogue': 'soft-chalk',
@@ -142,15 +173,14 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'rca-bts': 'soft-sage',
   'chris-do-adobe-firefly': 'soft-sage',
   'cambridge-du-nift': 'soft-sand',
+  'teaching-notes': 'soft-sand',
   superprof: 'soft-sand',
   'children-community-workshop': 'soft-sky',
 
-  // 04 · Field & Video (18 slides)
+  // Field and moving-image projects
   'odisha-tourism': 'soft-sand',
   'budweiser-wk': 'soft-blush',
-  bloombai: 'soft-sky',
   'show-me-the-way': 'soft-sky',
-  'jawa-rajasthan': 'soft-sage',
   akelapan: 'soft-sage',
   'cinematographer-skillset': 'soft-sage',
   'bhaguni-kalahandi': 'soft-sand',
@@ -162,6 +192,8 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'bfi-london': 'soft-sky',
   'bfi-dayrate-dream': 'soft-sky',
   'what-i-bring': 'vivid-yellow',
+  'in-their-words': 'charcoal',
+  'by-the-numbers-reprise': 'charcoal',
   'for-love': 'soft-chalk',
   close: 'charcoal',
 };
@@ -175,6 +207,8 @@ export interface KaryaMediaItem {
   video?: string;
   alt: string;
   caption?: string;
+  credit?: string;
+  details?: string;
   href?: string;
   provider?: 'youtube' | 'vimeo' | 'internal' | 'external' | 'mp4';
   missingLabel?: string;
@@ -188,9 +222,12 @@ export interface KaryaMediaItem {
 
 export interface KaryaEntry {
   id: string;
+  aliases?: string[];
   title: string;
   meta: string;
+  roleLabel?: string;
   role?: string;
+  note?: string;
   fit?: string;
   keywords?: string[];
   link?: { label: string; href: string; external?: boolean };
@@ -206,7 +243,7 @@ export interface KaryaEntry {
     count: number;
     title: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'cries-cover' | 'cries-spread' | 'cine-split' | 'photo-reader' | 'bfi-invoice-split' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'photo-gallery' | 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'cries-cover' | 'cries-spread' | 'cine-split' | 'photo-reader' | 'bfi-invoice-split' | 'photo-note' | 'writing-strip' | 'auto-4' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -232,7 +269,7 @@ export interface KaryaChapter {
   number: string;
   title: string;
   surface: KaryaSurface;
-  kind: 'cover' | 'pillars' | 'journey' | 'films' | 'collection' | 'capability-wall' | 'statement' | 'close';
+  kind: 'cover' | 'pillars' | 'metrics' | 'journey' | 'films' | 'collection' | 'capability-wall' | 'testimonials' | 'statement' | 'close';
   subtitle?: string;
   pillars?: KaryaPillar[];
   stops?: KaryaJourneyStop[];
@@ -271,7 +308,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'cover-identity',
         title: 'Prepared for Karya',
-        meta: 'India & UK · 6+ Years in Creative Direction & Exhibition Design · RCA Apple Scholar · Cambridge CDH · BSA 2026',
+        meta: 'Working between India & UK',
         keywords: ['Storytelling Team', 'Field + Strategy', 'Scroll or Deck'],
         media: [
           {
@@ -298,7 +335,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         index: '02',
         title: 'Exhibitions & Print',
-        keywords: ['Spatial installations', 'Safety & tech delivery', 'Photo books & zines', 'Live documentation'],
+        keywords: ['Spatial installations', 'Safety checks', 'Photo books & zines', 'Live documentation'],
       },
       {
         index: '03',
@@ -315,7 +352,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
   {
     id: 'filmmaking',
     number: '04',
-    title: 'Showreel',
+    title: 'Video Showreel',
     surface: 'backdrop-1',
     kind: 'films',
     reel: {
@@ -329,7 +366,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Tourism Films',
         meta: 'Odisha Tourism · Guatemala Tourism',
         role: 'Director, Producer, Editor & Colourist (Odisha) · Editor, Colourist & Sound (Guatemala)',
-        fit: 'Early solo ownership across regional landscapes alongside cultural travel pacing shaped across continents.',
+        fit: 'Narrative travel films showcasing culture.',
         layout: 'duo',
         surface: 'soft-sand',
         media: [
@@ -353,43 +390,26 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'budweiser-wk',
-        title: 'Budweiser',
-        meta: 'Wieden+Kennedy · Animal · Commercial Campaigns',
-        role: 'Editor (W+K) · DOP, Editor, Colourist & Sound (Animal)',
-        fit: 'Global agency discipline alongside scrappy micro-crew (3–5 people) execution.',
+        aliases: ['bloombai', 'budweiser-streetwear'],
+        title: 'Fashion Films',
+        meta: 'Budweiser Streetwear · Bloombai · Animal × Pursuit of Portraits',
+        role: 'Director, Cinematographer, Editor, Colourist & Sound',
+        fit: 'Pulling off films with extremely lean crews (1–3 members).',
         layout: 'duo',
         surface: 'soft-blush',
         media: [
           {
-            src: sb('misc/video-thumbnails/budweiser-bud-banter-club.webp'),
-            alt: 'Budweiser Bud Banter Club thumbnail',
-            caption: 'Bud Banter Club · Wieden+Kennedy · Editor',
-            href: 'https://vimeo.com/1081716668',
-            provider: 'vimeo',
-            aspect: 'landscape',
-          },
-          {
             src: sb('misc/video-thumbnails/budweiser-streetwear.webp'),
             alt: 'Budweiser Streetwear campaign film thumbnail',
-            caption: 'Budweiser Streetwear · Animal · DOP, Editor, Colourist & Sound',
+            caption: 'Budweiser Streetwear · Animal · Cinematographer, Editor, Colourist & Sound',
             href: 'https://vimeo.com/451507630?fl=pl&fe=vl',
             provider: 'vimeo',
             aspect: 'landscape',
           },
-        ],
-      },
-      {
-        id: 'bloombai',
-        title: 'Bloombai',
-        meta: 'Animal × Pursuit of Portraits · Fashion film',
-        role: 'Director · Editor · Colourist',
-        fit: 'Distinct visual voice and rhythm that travelled widely.',
-        layout: 'single',
-        surface: 'backdrop-3',
-        media: [
           {
             src: sb('misc/video-thumbnails/bloombai.webp'),
             alt: 'Bloombai fashion film thumbnail',
+            caption: 'Bloombai · Animal × Pursuit of Portraits · Director, Cinematographer, Editor & Colourist',
             href: 'https://vimeo.com/411314960',
             provider: 'vimeo',
             aspect: 'landscape',
@@ -398,19 +418,33 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'show-me-the-way',
-        title: 'Show Me the Way',
-        meta: 'Mumbai · Broadcast on VH1 India',
-        role: 'Director · DOP · Editor · Colourist · VFX',
-        fit: 'One-man army craft across shoot, cut, grade, and press.',
-        layout: 'single',
+        aliases: ['akelapan'],
+        title: 'Music Videos',
+        meta: 'Akelapan · Show Me the Way · Mumbai & remote locations',
+        role: 'Direction · Cinematography · Post-production',
+        fit: 'Music-led visual storytelling.',
+        layout: 'duo',
         surface: 'backdrop-1',
         media: [
+          {
+            src: sb('misc/video-thumbnails/akelapan.webp'),
+            alt: 'Akelapan music video thumbnail',
+            href: 'https://www.youtube.com/watch?v=ugOlw3Z4sbk',
+            provider: 'youtube',
+            aspect: 'landscape',
+            caption: 'Akelapan',
+            credit: 'Co-Director · DOP · VFX',
+            details: '2026 · Near the Pakistan border',
+          },
           {
             src: sb('misc/video-thumbnails/show-me-the-way-vh1-india.webp'),
             alt: 'Show Me the Way VH1 India music video still',
             href: 'https://www.youtube.com/watch?v=fooE0W_mFSY',
             provider: 'youtube',
             aspect: 'landscape',
+            caption: 'Show Me the Way',
+            credit: 'Director · DOP · Editor · Colourist · VFX',
+            details: 'Mumbai · Broadcast on VH1 India',
           },
         ],
       },
@@ -419,8 +453,8 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Hermosa Design Studio',
         meta: 'Hindi & English · Brand film · Furnmill · ₹9,68,000 working budget',
         role: 'Director · Producer · Casting · Budgeting · Editor',
-        fit: 'Bilingual storytelling, crew hiring, and full budget ownership across Mumbai & Jaipur.',
-        layout: 'case-study',
+        fit: 'Bilingual films, full production.',
+        layout: 'duo',
         surface: 'backdrop-2',
         link: {
           label: 'Budget PDF',
@@ -444,25 +478,38 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             caption: 'English',
             aspect: 'landscape',
           },
-          {
-            src: '/karya/hermosa-budget-spread.webp',
-            fullSrc: '/karya/hermosa-budget-spread.webp',
-            alt: 'Hermosa Design Studio: Furnmill Brand Film Working Budget Sheet (₹9,68,000 INR)',
-            contain: true,
-            aspect: 'landscape',
-          },
         ],
       },
       {
         id: 'hermosa-ppm',
         title: 'Hermosa Design Studio: PPM Deck',
-        meta: 'Furnmill Brand Film · 65 pages · Treatment, Script & Visual Research',
+        meta: 'Furnmill Brand Film · 65 pages · Treatment, Script & Working Budget',
         role: 'Director · Editor · Producer · Writer',
-        fit: 'Full pre-production architecture to final film with adherence to brand guidelines.',
+        fit: 'Brand scripts and shot plans.',
         keywords: ['Brand Guidelines', 'Moodboard', 'Scripts', 'References', 'Factory Photos'],
         layout: 'deck-scroll',
         surface: 'backdrop-1',
-        media: [],
+        link: {
+          label: 'Budget PDF',
+          href: '/karya/hermosa-brand-film-budget.pdf',
+          external: true,
+        },
+        media: [
+          {
+            src: '/karya/hermosa-budget-p1.webp',
+            fullSrc: '/karya/hermosa-budget-spread.webp',
+            alt: 'Hermosa Design Studio: Furnmill Brand Film Working Budget Sheet, top section (₹9,68,000 INR)',
+            caption: 'Working Budget Sheet (₹9,68,000 INR)',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/hermosa-budget-p2.webp',
+            fullSrc: '/karya/hermosa-budget-spread.webp',
+            alt: 'Hermosa Design Studio: Furnmill Brand Film Working Budget Sheet, totals and contact',
+            caption: 'Working Budget Sheet (₹9,68,000 INR)',
+            aspect: 'landscape',
+          },
+        ],
         pdfGallery: {
           folder: '/karya/furnmill-ppm',
           count: 65,
@@ -471,53 +518,12 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         },
       },
       {
-        id: 'jawa-rajasthan',
-        title: 'The Jawa Experience, Rajasthan',
-        meta: 'Campaign dir. Bharat Sikka · Rajasthan',
-        role: 'Editor · Sound Designer · Colourist',
-        fit: 'Field atmosphere and editorial pace from desert shoots.',
-        layout: 'single',
-        surface: 'backdrop-3',
-        media: [
-          {
-            src: sb('misc/video-thumbnails/the-jawa-experience-rajasthan.webp'),
-            alt: 'The Jawa Experience Rajasthan thumbnail',
-            href: 'https://www.youtube.com/watch?v=SYUQyPzpwhA',
-            provider: 'youtube',
-            aspect: 'landscape',
-          },
-        ],
-      },
-      {
-        id: 'akelapan',
-        title: 'Akelapan',
-        meta: '2026 · Near the Pakistan border',
-        role: 'Co-Director · DOP · VFX',
-        fit: 'Remote location shoots and poetic visual tone.',
-        layout: 'single',
-        surface: 'backdrop-1',
-        media: [
-          {
-            src: sb('misc/video-thumbnails/akelapan.webp'),
-            alt: 'Akelapan music video thumbnail',
-            href: 'https://www.youtube.com/watch?v=ugOlw3Z4sbk',
-            provider: 'youtube',
-            aspect: 'landscape',
-          },
-        ],
-      },
-      {
         id: 'cinematographer-skillset',
-        title: 'Effortless Play',
-        meta: 'Gimbal & Camera Craft · National Press',
-        role: 'Director · DOP · Editor · Colourist · VFX',
-        fit: 'Solo camera craft and music videos reaching broadcast and national press.',
+        title: 'Recognition',
+        meta: 'Featured in Rolling Stone, Homegrown, Edex Live',
+        note: 'Sometimes these kind words from strangers help you go through the tough times.',
+        fit: 'Because I understand how to make the work reach the right people and the media.',
         layout: 'cine-split',
-        link: {
-          label: 'Rolling Stone India',
-          href: 'https://rollingstoneindia.com/watch-electronic-pop-duo-xys-cinematic-video-for-debut-single-show-me-the-way/',
-          external: true,
-        },
         media: [
           {
             src: '/karya/cinematographer/abodid-gimbal.webp',
@@ -525,28 +531,22 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'portrait',
           },
           {
-            src: sb('misc/video-thumbnails/show-me-the-way-vh1-india.webp'),
-            alt: 'Show Me the Way featured on Rolling Stone India',
+            alt: 'Rolling Stone India',
+            caption: 'Rolling Stone',
             href: 'https://rollingstoneindia.com/watch-electronic-pop-duo-xys-cinematic-video-for-debut-single-show-me-the-way/',
             provider: 'external',
-            caption: 'Watch Electronic-Pop Duo XY’s Cinematic Video for Debut Single “Show Me the Way”',
-            aspect: 'landscape',
           },
           {
-            src: sb('misc/video-thumbnails/akelapan.webp'),
-            alt: 'Show Me the Way featured on Homegrown',
+            alt: 'Homegrown',
+            caption: 'Homegrown',
             href: 'https://homegrown.co.in/homegrown-explore/when-creative-minds-collide-xys-show-me-the-way-music-video-is-visual-pleasure',
             provider: 'external',
-            caption: 'When Creative Minds Collide: XY’s “Show Me the Way” Music Video Is Visual Pleasure',
-            aspect: 'landscape',
           },
           {
-            src: '/karya/cinematographer/edexlive-vh1-thumb.webp',
-            alt: 'Four roommates shot a music video in their Mumbai flat and it received a premiere on VH1',
+            alt: 'Edex Live',
+            caption: 'Edex Live',
             href: 'https://www.edexlive.com/breaking/2021/Jan/05/four-roommates-shot-a-music-video-in-their-mumbai-flat-and-it-received-a-premiere-on-vh1-17053.html',
             provider: 'external',
-            caption: 'Four roommates shot a music video in their Mumbai flat and it received a premiere on VH1',
-            aspect: 'landscape',
           },
         ],
       },
@@ -576,11 +576,11 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'bhaguni-kalahandi',
         title: 'Baghuni: Feature Film',
-        meta: 'Rural Locations in Odisha · Kalahandi District · 19 Frames',
+        meta: 'Rural Locations in Odisha · Kalahandi District · 13 Frames',
         role: 'Unit Still Photographer · Rural Field Documentation',
-        fit: 'Feature film shot across rural locations in Odisha: documenting local communities in Kalahandi without disturbing their spaces.',
+        fit: 'Quiet rural field observation.',
         keywords: ['Feature Film', 'Rural Odisha', 'Kalahandi', 'Unit Stills', 'Respectful Distance'],
-        layout: 'bhaguni-19',
+        layout: 'food-15',
         surface: 'backdrop-1',
         media: [
           {
@@ -648,46 +648,16 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Rural homestead nestled between terraced paddy fields and misty forested hills',
             aspect: 'landscape',
           },
-          {
-            src: '/karya/bhaguni-kalahandi/bh-14.webp',
-            alt: 'Brick and mud village home with tiled roof backed by banana trees',
-            aspect: 'landscape',
-          },
-          {
-            src: '/karya/bhaguni-kalahandi/bh-15.webp',
-            alt: 'Bangle-clad hand gently holding a black goat’s hoof against a vivid red sari',
-            aspect: 'landscape',
-          },
-          {
-            src: '/karya/bhaguni-kalahandi/bh-16.webp',
-            alt: 'Yellow and red Ghadi Detergent wall clock mounted on a bright blue village wall',
-            aspect: 'portrait',
-          },
-          {
-            src: '/karya/bhaguni-kalahandi/bh-17.webp',
-            alt: 'Red mud village house with terracotta tiled roof and grain drying in a bamboo winnowing basket',
-            aspect: 'landscape',
-          },
-          {
-            src: '/karya/bhaguni-kalahandi/bh-18.webp',
-            alt: 'Carved ancient stone temple surrounded by wild greenery with cows resting inside the shaded pavilion',
-            aspect: 'landscape',
-          },
-          {
-            src: '/karya/bhaguni-kalahandi/bh-19.webp',
-            alt: 'View from behind an auto-rickshaw driver crossing a rural bridge framed by yellow and green roof patterns',
-            aspect: 'landscape',
-          },
         ],
       },
       {
         id: 'bhaguni-on-set',
         title: 'Baghuni: On Set (Unit Stills)',
-        meta: 'Feature Film · Rural Locations in Odisha · Dance Like a Tiger · 17 Frames',
+        meta: 'Feature Film · Rural Locations in Odisha · Dance Like a Tiger · 15 Frames',
         role: 'Unit Still Photographer · Behind the Scenes',
-        fit: 'Feature film shot across rural locations in Odisha: working quietly beside cast, crew, and local families without interrupting the scene.',
+        fit: 'Unobtrusive unit stills.',
         keywords: ['Feature Film', 'Unit Stills', 'On Set', 'Rural Odisha', 'Kalahandi'],
-        layout: 'bhaguni-set-17',
+        layout: 'food-15',
         surface: 'backdrop-2',
         media: [
           {
@@ -765,24 +735,14 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Young actor in blue school uniform walking through dry straw past film lights',
             aspect: 'portrait',
           },
-          {
-            src: '/karya/bhaguni-kalahandi/set-14.webp',
-            alt: 'Mother holding a young child before a hand-painted mud wall and barred wooden window',
-            aspect: 'portrait',
-          },
-          {
-            src: '/karya/bhaguni-kalahandi/set-15.webp',
-            alt: 'Mother cradling her sleeping baby in a colourful patterned sari beside stacked firewood',
-            aspect: 'portrait',
-          },
         ],
       },
       {
         id: 'funeral-rituals-odisha',
-        title: 'Funeral Documentation in Village',
-        meta: 'Odisha · Family & Community Rituals · 15 Frames',
+        title: 'Funeral Documentation',
+        meta: 'Odisha · Family & Community Rituals · 13 Frames · Producer: Ganesh Prasad (Ex-Google)',
         role: 'Photographer · Filmmaker · Interviewer · Researcher',
-        fit: 'Photography, film, conversations, interviews, and oral research gathered with trust inside village rituals.',
+        fit: 'Trust-led ritual documentation.',
         layout: 'food-15',
         media: [
           {
@@ -850,24 +810,15 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Community members seated along the village lane for the daytime memorial feast under the white pandal',
             aspect: 'landscape',
           },
-          {
-            src: '/karya/funeral-rituals/fn-14.webp',
-            alt: 'Man in white dhoti offering cooked rice on a leaf plate beneath a wide tree at the riverbank',
-            aspect: 'landscape',
-          },
-          {
-            src: '/karya/funeral-rituals/fn-15.webp',
-            alt: 'Woven bamboo basket weighted by a dark stone with burning incense sticks on sunlit earth',
-            aspect: 'portrait',
-          },
         ],
       },
       {
         id: 'educate-girls',
-        title: 'Educate Girls',
-        meta: 'Rajasthan · NGO Documentary · Sovni & Monica',
+        title: 'Documentary Filmmaking',
+        meta: 'Educate Girls · Rajasthan · NGO Documentary · Sovni & Monica',
+        note: 'Client: Educate Girls',
         role: 'Editor · Colourist · Sound Designer',
-        fit: 'Dignity-first non-fiction: agency over charity.',
+        fit: 'Dignity-led documentary editing.',
         layout: 'duo',
         media: [
           {
@@ -890,10 +841,11 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'living-room-tour',
-        title: 'The Living Room Tour',
-        meta: 'Pursuit of Portraits, Brooklyn · Pride & Love Editions',
+        title: 'Nonfiction Storytelling',
+        meta: 'The Pursuit of Portraits, New York · Pride & Love Editions',
+        note: 'Client: The Pursuit of Portraits, New York',
         role: 'Editor · Colourist · Motion · Sound',
-        fit: 'Remote intimacy, queer love stories, cross-cultural trust.',
+        fit: 'Intimate documentary edits.',
         layout: 'duo',
         media: [
           {
@@ -915,43 +867,28 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         ],
       },
       {
-        id: 'odia-craft-abroad',
-        title: 'Odia Textiles Abroad',
-        meta: 'Sambalpuri · Kotpad · Pattachitra · UK 2026',
-        role: 'Storyteller · Collaborator',
-        fit: 'Bringing regional Indian craft into global spaces with respect.',
-        layout: 'single',
-        link: { label: 'Read story', href: '/blog/how-i-took-odia-culture-abroad-through-brand-collaborations' },
-        media: [
-          {
-            src: r2('photos/variants/uk-2026/1600/239_UK-Trip-2026-ce55701865.webp'),
-            alt: 'Odia textile craft collaboration documented during UK 2026 trip',
-            aspect: 'landscape',
-          },
-        ],
-      },
-      {
         id: 'fhf-preservation',
-        title: 'Film Heritage Foundation',
-        meta: 'Bhubaneswar · BFI · MET · Criterion',
-        role: 'Participant · Archival preservation workshop',
-        fit: 'Hands-on analogue film care and institutional preservation ethics.',
+        title: 'Long Form Nonfiction Writing',
+        meta: 'Film Heritage Foundation · Bhubaneswar · BFI · MET · Criterion',
+        role: 'AV Facilitation Expert',
+        fit: 'Analogue film preservation.',
         layout: 'photo-reader',
         link: { label: 'Read reflection', href: '/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop' },
         media: [
           {
             src: sb('blog/covers/1768387489315_yhwphx6kr.webp'),
             alt: 'Film Heritage Foundation preservation workshop in Bhubaneswar',
+            caption: 'Film Heritage Foundation',
             aspect: 'landscape',
           },
         ],
       },
       {
         id: 'dambulla-food-culture',
-        title: 'Food & Local Culture: Baappa’s Tasty Roti',
-        meta: 'Dambulla, Sri Lanka · 5-Star Kitchen · 15 Photographs',
+        title: 'Food & Local Culture',
+        meta: 'Baappa’s Tasty Roti · Dambulla, Sri Lanka · 5-Star Kitchen · 13 Photographs',
         role: 'Photographer · Field Storyteller · Researcher',
-        fit: 'Searched out the only all 5-star kitchen in Dambulla, asked permission, built comfort through casual conversation, and documented the full making process.',
+        fit: 'Trust-led food stories.',
         keywords: ['Food Culture', 'Permission First', 'Intimate Process', 'Sri Lanka', 'Conversation'],
         layout: 'food-15',
         surface: 'backdrop-3',
@@ -1021,33 +958,21 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Freshly charred Sri Lankan coconut pol roti cooking on an iron griddle',
             aspect: 'landscape',
           },
-          {
-            src: '/karya/dambulla-food/food-14.webp',
-            alt: 'Hand gesturing above the glowing wood-fired hearth as smoke rises around the roti',
-            aspect: 'landscape',
-          },
-          {
-            src: '/karya/dambulla-food/food-15.webp',
-            alt: 'Roadside signboard reading Welcome to Baappa’s Tasty Roti in Dambulla, Sri Lanka',
-            caption: 'Baappa’s Tasty Roti, Dambulla',
-            aspect: 'landscape',
-          },
         ],
       },
       {
         id: 'irushi-tennekoon-studio',
-        title: 'Studios & People at Work: Irushi Tennekoon',
-        meta: 'Animation Studio · Chevening Scholar · 9 Photographs',
+        title: 'Studio Documentation',
+        meta: 'Irushi Tennekoon · Animation Studio · Chevening Scholar · 9 Photographs',
         role: 'Photographer · Field Documenter',
-        fit: 'Documenting art spaces, design studios, and people at work: inside award-winning animator and Chevening Scholar Irushi Tennekoon’s animation studio.',
+        fit: 'Creative lives up close.',
         keywords: ['Art Spaces', 'Design Studios', 'People at Work', 'Animation', 'Chevening Scholar'],
-        layout: 'grid-9',
+        layout: 'food-15',
         surface: 'backdrop-2',
         media: [
           {
             src: '/karya/irushi-studio/studio-09.webp',
             alt: 'Irushi Tennekoon and Abodid Sahoo smiling together in front of her studio bookshelves',
-            caption: 'Irushi Tennekoon & Abodid',
             aspect: 'landscape',
           },
           {
@@ -1105,23 +1030,18 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         id: 'nid-rca-digital-direction',
         title: 'Royal College of Art',
         meta: 'MA Digital Direction · White City, London',
-        role: 'MA Digital Direction · Research · Storytelling',
-        fit: 'Inclusive storytelling across film, spatial media, and emerging technology.',
-        keywords: ['NID', 'Royal College of Art', 'Digital Direction MA'],
-        layout: 'feature-left-4',
+        roleLabel: 'Education',
+        role: 'MA Digital Direction, 2023',
+        fit: "RCA's focus on research & storytelling.",
+        keywords: ['Royal College of Art', 'Digital Direction MA', 'White City'],
+        layout: 'duo-mixed',
         surface: 'backdrop-1',
         media: [
           {
             src: '/karya/digital-direction/digital-direction-ma.webp',
             alt: 'Digital Direction MA wall manifesto at the Royal College of Art: NOW. GATHER. CHANGE.',
             caption: 'Digital Direction MA, RCA White City',
-            aspect: 'landscape',
-          },
-          {
-            src: '/karya/digital-direction/nid-campus.webp',
-            alt: 'Abodid Sahoo smiling in front of the red-brick National Institute of Design (NID) sign wall holding books',
-            caption: 'National Institute of Design',
-            aspect: 'landscape',
+            aspect: 'portrait',
           },
           {
             src: '/karya/digital-direction/white-city-station.webp',
@@ -1129,10 +1049,23 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             caption: 'White City Station, London',
             aspect: 'landscape',
           },
+        ],
+      },
+      {
+        id: 'nid-ahmedabad',
+        title: 'National Institute of Design',
+        meta: 'India · Design, Film & Visual Storytelling',
+        roleLabel: 'Education',
+        role: 'M.Des (2021), Discontinued',
+        fit: 'Foundations in design, film, and craft.',
+        keywords: ['NID', 'National Institute of Design', 'Design Education'],
+        layout: 'hero',
+        surface: 'backdrop-1',
+        media: [
           {
-            src: '/karya/digital-direction/rca-crest-screen.webp',
-            alt: 'Royal College of Art crest displayed on an exhibition screen over blue projection light',
-            caption: 'Royal College of Art, exhibition space',
+            src: '/karya/digital-direction/nid-campus.webp',
+            alt: 'Abodid Sahoo smiling in front of the red-brick National Institute of Design (NID) sign wall holding books',
+            caption: 'National Institute of Design',
             aspect: 'landscape',
           },
         ],
@@ -1142,9 +1075,9 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Do ghosts feel jealous if you miss the living ones more than them?',
         meta: 'RCA MA Digital Direction · Apple Scholarship (£28,000)',
         role: 'Artist-Researcher · Interviewer · Photographer · Writer',
-        fit: 'Core ethics lab: signed consent, what to ask, when to stop, what to leave out.',
+        fit: 'Sensitive, ethical interviews.',
         keywords: ['Consent forms', 'Signed ethics', 'Deep interviews', 'What not to include'],
-        layout: 'gallery-7',
+        layout: 'gallery-5',
         link: { label: 'Open research', href: '/research/do-ghosts-feel-jealous' },
         media: [
           {
@@ -1172,17 +1105,24 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Guest at Abodid’s home reading through the printed stacks, rolled archive, and handwritten sheets on the floor',
             aspect: 'landscape',
           },
+        ],
+      },
+      {
+        id: 'ghosts-visitor-responses',
+        title: 'Responses Across Languages',
+        meta: 'RCA Graduate Show · Multilingual Visitor Notes',
+        roleLabel: 'Graduate Show',
+        role: 'Multilingual handwritten responses from visitors',
+        fit: 'I absolutely love the interpretation of stories by people from different cultures!',
+        keywords: ['Multilingual', 'Cross-Cultural', 'Visitor Responses', 'RCA Graduate Show'],
+        layout: 'hero',
+        surface: 'soft-blush',
+        media: [
           {
             src: '/karya/ghosts/02-rca-responses.webp',
-            alt: 'Collection of handwritten visitor responses during the RCA Graduation Show',
+            alt: 'Collection of handwritten multilingual visitor responses during the RCA Graduation Show',
             contain: true,
             aspect: 'landscape',
-          },
-          {
-            src: '/karya/ghosts/06-photo-strip.webp',
-            alt: 'Five handwritten family photographs mounted on the gallery wall',
-            contain: true,
-            aspect: 'wide',
           },
         ],
       },
@@ -1191,7 +1131,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Graduate Project: Process Film',
         meta: 'RCA MA Digital Direction · Process Film · YouTube',
         role: 'Artist-Researcher · Filmmaker · Interviewer',
-        fit: 'After observation, research, and conversations with people.',
+        fit: 'Turning field inquiry into film.',
         keywords: ['Process Film', 'Real Photos > AI', 'Observation', 'Conversations'],
         layout: 'hero',
         surface: 'backdrop-3',
@@ -1208,10 +1148,10 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'thesis-why-did-you-cry',
-        title: 'Why did you cry?',
-        meta: 'Master’s Thesis · Photography · Storytelling · Psychology · 17 Pages',
+        title: 'Research Paper Writing',
+        meta: 'Why did you cry? · Master’s Thesis · 17 Pages',
         role: 'Author · Photographer · Researcher',
-        fit: 'Handwritten remarks, notes, and revision: 100 times more honest than AI-generated refinement. Flip or drag through the pages.',
+        fit: 'Research-driven writing from lived experiences.',
         keywords: ['Master’s Thesis', 'Handwritten Notes', 'Photography', 'Psychology', 'Storytelling'],
         layout: 'flipbook',
         surface: 'backdrop-1',
@@ -1227,16 +1167,11 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Autoethnography as Research Method',
         meta: 'Analogue Prints · Family Archive · Handwritten Inquiry · 5 Frames',
         role: 'Artist-Researcher · Archivist · Writer',
-        fit: 'Analogue photography, memory work, and visual writing combined: directly aligned with Karya’s love for film, zines, and human archives.',
+        fit: 'Archives as visual inquiry.',
         keywords: ['Analogue Photography', 'Autoethnography', 'Handwritten Notes', 'Family Archives'],
-        layout: 'auto-5',
+        layout: 'auto-4',
         surface: 'backdrop-2',
         media: [
-          {
-            src: '/karya/autoethnography-analogue-wall.webp',
-            alt: 'Wall of taped analogue family photographs with handwritten Do Ghosts Feel Jealous text layered on an archival print',
-            aspect: 'landscape',
-          },
           {
             src: '/karya/autoethnography/auto-01.webp',
             alt: 'Handwritten archival family photograph reading: I think Mummy cried the most after you left.',
@@ -1261,6 +1196,11 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             contain: true,
             aspect: 'portrait',
           },
+          {
+            src: '/karya/ghosts/06-photo-strip.webp',
+            alt: 'Five handwritten family photographs mounted on the gallery wall',
+            aspect: 'wide',
+          },
         ],
       },
       {
@@ -1268,7 +1208,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Books, Prints & Analogue',
         meta: 'Reading · Photo Printing · Physical Zines & Research Desks',
         role: 'Reader · Maker · Archivist',
-        fit: 'A lived love for books, prints, and analogue formats: bringing tactile editorial craft to Karya’s photo books, zines, and exhibitions.',
+        fit: 'Future plans for exhibitions, photo books, etc.',
         keywords: ['Books', 'Prints', 'Analogue', 'Photo Therapy', 'Sensory Ethnography'],
         layout: 'hero',
         surface: 'backdrop-3',
@@ -1282,13 +1222,13 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'all-stories-about-hands',
-        title: 'All stories are about hands.',
-        meta: 'Personal Series · 30 Frames · Monochrome Film Grain',
+        title: 'Experiments',
+        meta: 'All stories are about hands. · 25 Frames · Monochrome Film Grain',
         role: 'Photographer · Visual Essayist',
-        fit: 'Intimate visual listening: how touch, gesture, labour, and care carry human stories without a face.',
+        fit: 'Human stories through gesture.',
         layout: 'contact-30',
         surface: 'backdrop-1',
-        media: Array.from({ length: 30 }, (_, i) => {
+        media: Array.from({ length: 25 }, (_, i) => {
           const num = String(i + 1).padStart(2, '0');
           return {
             src: `/karya/hands/hand-${num}.webp`,
@@ -1299,10 +1239,10 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'personal-experiments',
-        title: 'Personal Projects & Experiments',
+        title: 'Creative Collaborations',
         meta: 'Photography Portfolio · Experimental Collaborations · 15 Frames',
         role: 'Photographer · Visual Artist · Collaborator',
-        fit: 'Where my heart lies: personal visual experiments I am eager to bring into India with a team that values independent storytelling.',
+        fit: 'Visual experimentation.',
         keywords: ['Personal Work', 'Experiments', 'Collaborations', 'India Scope', 'Play'],
         layout: 'landscape-15',
         surface: 'backdrop-3',
@@ -1389,7 +1329,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Cries of an Unmarried Widow (Work in Progress)',
         meta: 'Photo Book in Progress · Memoir · South Asian Grief',
         role: 'Author · Photographer · Book Maker',
-        fit: 'Analogue sensibility and long-form book/zine making from lived research.',
+        fit: 'Lived research into photobooks.',
         layout: 'cries-cover',
         link: { label: 'Read full prelude', href: '/blog/cries-of-an-unmarried-widow-book-excerpt' },
         media: [
@@ -1402,13 +1342,18 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'cries-unmarried-widow-excerpt',
-        title: 'Cries of an Unmarried Widow: Selected Photographs',
-        meta: 'Work in Progress · Conceptual Photographs',
+        title: 'Cries of an Unmarried Widow',
+        meta: 'Work in Progress · Conceptual Photographs · 15 Frames',
         role: 'Author · Photographer · Book Maker',
-        fit: 'Intimate photographs exploring grief, longing, and unrecognised loss.',
-        layout: 'cries-spread',
+        fit: 'Experimental Photoshoots',
+        layout: 'landscape-15',
         link: { label: 'Read full prelude', href: '/blog/cries-of-an-unmarried-widow-book-excerpt' },
         media: [
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1687-ab8572aee8.webp'),
+            alt: 'Vertical study from Cries of an Unmarried Widow',
+            aspect: 'portrait',
+          },
           {
             src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1669-dd03e060a3.webp'),
             alt: 'Woman resting her cheek sideways against tree bark in dappled woodland light',
@@ -1439,16 +1384,58 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Portrait with eyes closed embracing a tree branch in soft light',
             aspect: 'landscape',
           },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1635-543d6bc52d.webp'),
+            alt: 'Conceptual study from Cries of an Unmarried Widow',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1638-d2ab2569a1.webp'),
+            alt: 'Conceptual woodland frame from Cries of an Unmarried Widow',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1665-2e42244459.webp'),
+            alt: 'Conceptual photograph from Cries of an Unmarried Widow',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1675-b5273872ed.webp'),
+            alt: 'Light and stillness study from Cries of an Unmarried Widow',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1763-8115b21530.webp'),
+            alt: 'Figure and texture study from Cries of an Unmarried Widow',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1786-7d5aee1ba7.webp'),
+            alt: 'Movement and shadow study from Cries of an Unmarried Widow',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1805-9da4db5a0a.webp'),
+            alt: 'Atmospheric frame from Cries of an Unmarried Widow',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1851-8ae785d211.webp'),
+            alt: 'Closing conceptual frame from Cries of an Unmarried Widow',
+            aspect: 'landscape',
+          },
         ],
       },
       {
         id: 'rca-bts',
-        title: 'Royal College of Art: Process',
-        meta: 'London · 01 to 07 (Captions to be assigned)',
-        role: 'Exhibition Delivery · Print · Darkroom · Talks',
-        fit: 'Hands-on making, installing, printing, darkroom, and community life at RCA.',
+        aliases: ['rca-gradshow'],
+        title: 'RCA Graduate Shows & Process',
+        meta: '10+ spaces · 100,000+ visitors · White City & Battersea · 7 Frames',
+        role: 'Media Delivery · Spatial Planning · Print · Darkroom · Talks',
+        fit: 'Large-scale exhibition ops, print, and making.',
         layout: 'grid-7',
         surface: 'backdrop-2',
+        link: { label: 'View gallery', href: '/photography/digital-direction-rca-gradshow-in-white-city' },
         media: [
           {
             src: '/karya/rca/rca-01.webp',
@@ -1505,12 +1492,13 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     entries: [
       {
         id: 'people-experiencing-art',
-        title: 'Documenting People Experiencing Art',
-        meta: 'Exhibition Design Team · Safety Checks · Installations · Testing · Documentation',
+        aliases: ['digital-meets-physical'],
+        title: 'Art Exhibitions',
+        meta: 'Exhibition Design Team · Hybrid Installations · Screens · VR · Tactile Machines · 15 Frames',
         role: 'Exhibition Design · Safety Checks · Installations · Testing · Documentation',
-        fit: 'Helping set up spaces, testing installations, talking with visitors around art, and documenting people experiencing work firsthand.',
-        keywords: ['Installations', 'Testing', 'Safety Checks', 'Conversations', 'Documentation'],
-        layout: 'grid-3x2',
+        fit: 'Testing, screens, sound, touch, and audience care.',
+        keywords: ['Installations', 'Testing', 'Safety Checks', 'Digital + Physical', 'Tactile Media'],
+        layout: 'landscape-15',
         surface: 'backdrop-3',
         media: [
           {
@@ -1544,18 +1532,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Visitor holding a smartphone to experience an augmented reality artwork in the exhibition',
             aspect: 'landscape',
           },
-        ],
-      },
-      {
-        id: 'digital-meets-physical',
-        title: 'Digital Meets Physical',
-        meta: 'Hybrid Installations · Screens · VR · Tactile Machines',
-        role: 'Documenter · Exhibition Design Team',
-        fit: 'Where digital storytelling meets physical touch: moving between screens, VR headsets, and hand-cranked archival machines.',
-        keywords: ['Digital + Physical', 'Tactile Media', 'Spatial Storytelling', 'Human Presence'],
-        layout: 'trio',
-        surface: 'backdrop-2',
-        media: [
           {
             src: '/karya/digital-physical/dual-screen-listening.webp',
             alt: 'Two visitors wearing headphones watching dual screens mounted on concrete blocks beneath a colourful mural',
@@ -1574,66 +1550,110 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             caption: 'Hand-cranked tactile print archive',
             aspect: 'landscape',
           },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/breathe-variations-rca-2023-abodid-sahoo-12-d06e2bea64.webp'),
+            alt: 'Breathe Variations exhibition documentation at the Royal College of Art, 2023',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/breathe-variations-rca-2023-abodid-sahoo-7-e349cb9d57.webp'),
+            alt: 'Gallery installation view from Breathe Variations at RCA, 2023',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/hidden-exhibition-rca-abodid-17-72de495288.webp'),
+            alt: 'Hidden Exhibition at the Royal College of Art, London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/hidden-exhibition-rca-abodid-35-736387d606.webp'),
+            alt: 'Visitors experiencing installations at Hidden Exhibition, RCA',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/hidden-exhibition-rca-abodid-45-12b0da9ee8.webp'),
+            alt: 'Spatial documentation frame from Hidden Exhibition, RCA',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/hidden-exhibition-rca-abodid-6-065be47488.webp'),
+            alt: 'Exhibition space and atmosphere at Hidden Exhibition, RCA',
+            aspect: 'landscape',
+          },
         ],
       },
       {
         id: 'into-the-flux',
         title: 'Into the Flux',
-        meta: 'International Body of Art · 10,000+ visitors · 48 hours',
+        meta: 'International Body of Art · 10,000+ visitors · 48 hours · 13 Frames',
         role: 'Space Design · Lighting · H&S · Documentation',
-        fit: 'Turning raw spaces into dignified public exhibitions under pressure.',
-        layout: 'grid-3x2',
+        fit: 'Exhibition delivery under pressure.',
+        layout: 'landscape-15',
         link: { label: 'Open exhibition', href: '/work/into-the-flux' },
         media: [
           {
             src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london103-baac9bdf57.webp'),
-            alt: 'Visitors inside Into the Flux exhibition in London',
+            alt: 'A seated person surrounded by illuminated mechanical objects — Into the Flux, London',
             aspect: 'landscape',
           },
           {
             src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london25-c63d120285.webp'),
-            alt: 'Exhibition space lighting and installation at Into the Flux',
+            alt: 'An intricate illuminated installation of found objects — Into the Flux, London',
             aspect: 'landscape',
           },
           {
             src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london3-b6f687d4a1.webp'),
-            alt: 'Exhibition documentation frame from Into the Flux, London',
+            alt: 'A wall of projected text in a dark exhibition room — Into the Flux, London',
             aspect: 'landscape',
           },
           {
             src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london32-9358ff9710.webp'),
-            alt: 'Exhibition installation view from Into the Flux, London',
+            alt: 'A translucent sculptural installation illuminated in blue — Into the Flux, London',
             aspect: 'landscape',
           },
           {
             src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london64-b2eb638e38.webp'),
-            alt: 'Gallery atmosphere and crowd at Into the Flux, London',
+            alt: 'A monochrome projection of a gathering in an exhibition space — Into the Flux, London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london7-bd8c4f9201.webp'),
+            alt: 'An orange-lit detail of an immersive installation — Into the Flux, London',
             aspect: 'landscape',
           },
           {
             src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london88-28d7f7c01f.webp'),
-            alt: 'Wide documentation view of Into the Flux, IBA London',
-            aspect: 'landscape',
-          },
-        ],
-      },
-      {
-        id: 'rca-gradshow',
-        title: 'RCA Graduate Shows',
-        meta: '10+ spaces · 100,000+ visitors · White City & Battersea',
-        role: 'Media Delivery · Spatial Planning · Documentation',
-        fit: 'Large-scale on-ground exhibition ops ready for Karya community shows.',
-        layout: 'duo',
-        link: { label: 'View gallery', href: '/photography/digital-direction-rca-gradshow-in-white-city' },
-        media: [
-          {
-            src: r2('photos/variants/digital-direction-rca-gradshow-in-white-city/1600/_E3A0633-894a7c6a28.webp'),
-            alt: 'RCA Digital Direction graduate show in White City',
+            alt: 'A visitor moving through a blue-lit immersive installation — Into the Flux, London',
             aspect: 'landscape',
           },
           {
-            src: r2('photos/variants/rca-gradshow-in-london/1600/rca-grad-show-truman-brewery-abodid-118-54f011e9c1.webp'),
-            alt: 'RCA Graduate Show at Truman Brewery London',
+            src: r2('photos/variants/into-the-flux/1600/S07B2595-71490e60e8.webp'),
+            alt: 'Into the Flux exhibition documentation frame, London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/into-the-flux/1600/S07B2650-06cfc442a2.webp'),
+            alt: 'Into the Flux installation view, London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/into-the-flux/1600/S07B2666-591161e35d.webp'),
+            alt: 'Into the Flux exhibition atmosphere and lighting, London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/into-the-flux/1600/S07B2768-ab24f71619.webp'),
+            alt: 'Into the Flux gallery space documentation, London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/into-the-flux/1600/S07B2792-8d1014711f.webp'),
+            alt: 'Into the Flux spatial design and visitors, London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/into-the-flux/1600/S07B2840-5ea961611f.webp'),
+            alt: 'Into the Flux exhibition light study, London',
             aspect: 'landscape',
           },
         ],
@@ -1641,9 +1661,9 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'bfi-london',
         title: 'British Film Institute',
-        meta: 'Commissioned · £820 One-Day Shoot · BFI Southbank · 15 Frames',
+        meta: 'Commissioned · £820 One-Day Shoot · BFI Southbank · 13 Frames',
         role: 'Commissioned Photographer · Visual Storyteller',
-        fit: 'Branding and a human touch inside BFI Southbank: one of my highest-paid one-day shoots to date (£820).',
+        fit: 'Commissioned event storytelling.',
         keywords: ['BFI Southbank', 'Commissioned', '£820 Day Rate', 'Branding + Human Touch'],
         layout: 'landscape-15',
         surface: 'backdrop-3',
@@ -1714,24 +1734,12 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Three friends hugging and laughing warmly in front of BFI cinema posters',
             aspect: 'landscape',
           },
-          {
-            src: '/karya/bfi-london/bfi-14.webp',
-            alt: 'Illuminated BFI Southbank Riverfront exterior under Waterloo Bridge at dusk',
-            aspect: 'landscape',
-          },
-          {
-            src: '/karya/bfi-london/bfi-15.webp',
-            alt: 'Filmmakers relaxing along the Southbank terrace with the BFI IMAX dome behind them',
-            aspect: 'landscape',
-          },
         ],
       },
       {
         id: 'bfi-dayrate-dream',
         title: 'The £24,600 / Month Daydream',
         meta: 'BFI Day Rate · £820 × 30 Days',
-        role: 'Optimistic Filmmaker Doing Napkin Math',
-        fit: 'So if I get paid £820 in one day of a photoshoot, would I be able to pull off £24,600 in one month? Bhai Saabb.. Crazy ho jayega ye to!!!!! .',
         layout: 'bfi-invoice-split',
         surface: 'backdrop-2',
         media: [
@@ -1741,21 +1749,16 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'portrait',
             contain: true,
           },
-          {
-            src: '/karya/bfi-london/bfi-dayrate-cartoon.webp',
-            alt: 'Editorial cartoon illustration of a photographer with glasses and mustard shirt in a jaw-dropped wow expression beside a thought bubble reading £820 × 30 days = £24,600 (≈ £25,000 / month?!)',
-            aspect: 'landscape',
-          },
         ],
       },
       {
         id: 'outernet-london',
         title: 'Outernet',
-        meta: 'London · Royal College of Art · Immersive Spaces',
+        meta: 'London · Royal College of Art · 2023–2025 · 13 Frames',
         role: 'Photographer · Documentation',
-        fit: 'Frequently working with Outernet alongside RCA to document immersive spaces.',
+        fit: 'Immersive-space photography.',
         keywords: ['Outernet London', 'RCA', 'Immersive Space', 'Documentation'],
-        layout: 'trio',
+        layout: 'landscape-15',
         surface: 'backdrop-1',
         link: { label: 'View Outernet', href: '/photography/outernet-london-2025' },
         media: [
@@ -1774,28 +1777,71 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Visitor standing before vibrant illustrated murals projected across Outernet London screens',
             aspect: 'landscape',
           },
+          {
+            src: r2('photos/variants/outernet-london-2025/1600/Outernet-RCA-Abodid-Sahoo-GAL_2309-ae9067fd4d.webp'),
+            alt: 'Outernet London 2025 RCA showcase documentation frame',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-2025/1600/Outernet-RCA-Abodid-Sahoo-GAL_2381-2f4b703d60.webp'),
+            alt: 'Outernet London 2025 immersive LED screens and visitors',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-2025/1600/Outernet-RCA-Abodid-Sahoo-GAL_2554-6a8d882ad1.webp'),
+            alt: 'Outernet London 2025 spatial installation view',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-2025/1600/Outernet-RCA-Abodid-Sahoo-GAL_2781-d70ae15ebc.webp'),
+            alt: 'Outernet London 2025 exhibition atmosphere',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-2024/1600/8N7A0221-8461847289.webp'),
+            alt: 'Outernet London 2024 RCA Digital Direction showcase',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-2024/1600/8N7A0296-66f87d439e.webp'),
+            alt: 'Outernet London 2024 immersive screen projection',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-2024/1600/8N7A0354-7705f41149.webp'),
+            alt: 'Outernet London 2024 visitors inside the exhibition space',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-2024/1600/8N7A0522-24dad3c094.webp'),
+            alt: 'Outernet London 2024 documentation view',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-rca-2023/1600/369A1103-80cebd769f.webp'),
+            alt: 'Outernet London RCA 2023 showcase documentation',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-rca-2023/1600/369A1353-e9650e786b.webp'),
+            alt: 'Outernet London RCA 2023 immersive exhibition view',
+            aspect: 'landscape',
+          },
         ],
       },
       {
         id: 'chris-do-adobe-firefly',
-        title: 'Chris Do & Adobe Firefly Launch',
+        title: 'Meeting my Role Models',
         meta: 'London · Moments in Life',
-        role: 'Attendee · Creative Community',
-        fit: 'Staying close to creative leadership, design dialogue, and emerging AI tools.',
-        layout: 'duo-mixed',
+        layout: 'photo-note',
         surface: 'backdrop-1',
         media: [
           {
             src: '/karya/london-moments/chris-do.webp',
             alt: 'Abodid Sahoo with Chris Do in London',
-            caption: 'Meeting Chris Do, London',
+            caption: '4 years ago, I met Chris Do in London.',
+            details: '(Pinch me!!!)',
             aspect: 'portrait',
-          },
-          {
-            src: '/karya/london-moments/adobe-firefly-london.webp',
-            alt: 'Live stage demo at the Adobe Firefly launch event in London',
-            caption: 'Adobe Firefly launch event, London',
-            aspect: 'landscape',
           },
         ],
       },
@@ -1813,7 +1859,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Cloud Memories & Algorithmic Recall',
         meta: '180,000+ archive · 80,000 printed · BSA 2026 Poster',
         role: 'Researcher · Visual Autoethnographer',
-        fit: 'Stewardship, metadata, and consent across massive field archives.',
+        fit: 'Ethical photo archiving.',
         layout: 'duo',
         link: { label: 'Open study', href: '/research/cloud-memories-algorithmic-recall' },
         media: [
@@ -1834,7 +1880,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Cambridge Cultural Heritage Data School',
         meta: 'University of Cambridge · 2026 · Full Bursary · 5 Frames',
         role: 'Bursary Participant · Oral Heritage Researcher',
-        fit: 'Preserving intangible heritage and a vanishing dialect: children listen to a sung oral story, draw their interpretation around a theme, and the drawings are archived as living derivatives of the song.',
+        fit: 'Oral heritage through drawing.',
         keywords: ['Intangible Heritage', 'Oral History', 'Vanishing Dialect', 'Songs to Drawings'],
         layout: 'gallery-5',
         surface: 'backdrop-1',
@@ -1872,7 +1918,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Obsidian Living Vault',
         meta: 'Knowledge System · Field Notes · Consent Logs · RAG',
         role: 'Architect · Builder · Educator',
-        fit: 'Keeping multi-state footage, stories, and insights searchable for teams.',
+        fit: 'Designing content and archival systems.',
         layout: 'vault-split',
         link: { label: 'Open live vault', href: '/obsidian-vault' },
         media: [
@@ -1886,21 +1932,13 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'interactive-lab',
-        title: 'Web Tools Built In-House',
-        meta: 'Sequence Room · Punctum · Moodboard · Art in Every Corner',
+        title: 'AI-Assisted Coding Prototypes',
+        meta: 'Web Tools Built In-House · Sequence Room · Moodboard',
         role: 'Concept · UX · Full-stack (Astro, Supabase, R2)',
-        fit: 'Ready to co-build scrollytelling stories and internal media systems.',
-        layout: 'trio',
+        fit: 'Using AI to build storytelling tools and put existing archives to work.',
+        layout: 'duo',
         link: { label: 'Explore Lab', href: '/lab' },
         media: [
-          {
-            video: r2('videos/landing-page/sequence-room.mp4'),
-            alt: 'Sequence Room interactive photo sequencing canvas',
-            href: '/lab/sequence-room',
-            caption: 'Sequence Room',
-            provider: 'mp4',
-            aspect: 'landscape',
-          },
           {
             previewHref: '/karya/moodboard-preview',
             alt: 'Moodboard interface with color spectrum search and lightbox',
@@ -1909,10 +1947,28 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'landscape',
           },
           {
-            previewHref: '/karya/artist-globe-preview',
+            video: r2('videos/landing-page/sequence-room.mp4'),
+            alt: 'Sequence Room interactive photo sequencing canvas',
+            href: '/lab/sequence-room',
+            caption: 'Sequence Room',
+            provider: 'mp4',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'art-in-every-corner',
+        title: 'Art in Every Corner',
+        meta: 'Interactive Global Artist Atlas · Live Embed',
+        role: 'Concept · UX · Full-stack (Astro, Supabase, R2)',
+        fit: 'An interactive 3D globe mapping artists, stories, and creative communities around the world.',
+        layout: 'hero',
+        link: { label: 'Open full atlas', href: '/lab/art-in-every-corner' },
+        media: [
+          {
+            embedDirect: true,
+            href: '/karya/artist-globe-preview',
             alt: 'Art in Every Corner interactive global artist atlas',
-            href: '/lab/art-in-every-corner',
-            caption: 'Art in Every Corner',
             aspect: 'landscape',
           },
         ],
@@ -1928,10 +1984,11 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     entries: [
       {
         id: 'bsa-2026-conference',
-        title: 'British Sociological Association 2026',
-        meta: 'University of Manchester · 75th Annual Conference · Presenter & Session Chair',
-        role: 'Research Presenter · Session Chair',
-        fit: 'Presenting my research work to international delegates and chairing sessions.',
+        title: 'Conference Presentations',
+        meta: 'British Sociological Association (BSA) 2026 · University of Manchester · 75th Annual Conference',
+        roleLabel: 'Conference',
+        role: 'British Sociological Association (BSA) 2026 · Presenter & Session Chair',
+        fit: 'Research talks and chairing.',
         keywords: ['BSA 2026', 'Presenter', 'Session Chair', 'Cloud Memories', 'Manchester'],
         layout: 'trio',
         surface: 'backdrop-2',
@@ -1959,14 +2016,26 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'cambridge-du-nift',
-        title: 'Cambridge · Delhi University · NIFT',
-        meta: 'Guest Teaching · Ethnographic Film · Autoethnography',
+        title: 'Workshops & Teaching',
+        meta: 'Cambridge · Delhi University · NIFT · Utkal University',
         role: 'Visiting Lecturer · Workshop Lead · Moderator',
-        fit: 'Facilitating participatory storytelling with students and non-technical groups.',
+        fit: 'Participatory storytelling workshops.',
         keywords: ['CDH 2027 module', 'DU 50+ students', 'NIFT Bhubaneswar', 'Utkal University panel'],
-        layout: 'single',
+        layout: 'trio',
         link: { label: 'Academic portfolio', href: '/academic-portfolio' },
         media: [
+          {
+            src: '/karya/workshops-teaching/nift-02.webp',
+            alt: 'Abodid Sahoo teaching design students at NIFT Bhubaneswar on 3 November 2026 in front of a projected portfolio screen',
+            caption: 'NIFT Bhubaneswar · 3 November 2026',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/workshops-teaching/nift-01.webp',
+            alt: 'Abodid Sahoo speaking to students during a design workshop at NIFT Bhubaneswar',
+            caption: 'Guest lecture, NIFT Bhubaneswar',
+            aspect: 'landscape',
+          },
           {
             src: r2('photos/variants/my-life/1600/abodid-bsa-2026-conference-01-a67a42ea76.webp'),
             alt: 'Abodid Sahoo speaking to delegates at BSA Annual Conference 2026',
@@ -1977,10 +2046,10 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'superprof',
-        title: 'Superprof Mentoring',
-        meta: '5.0 rating · 5 reviews · 10 students · Premiere, Colour, Story',
+        title: 'Video Editing Workshops',
+        meta: 'Superprof · 5.0 rating · 5 reviews · 10 students · Premiere, Colour, Story',
         role: 'Tutor · Editing Mentor',
-        fit: 'Patient, clear coaching for beginners and emerging storytellers.',
+        fit: 'Practical editing mentorship.',
         layout: 'duo',
         link: { label: 'Superprof profile', href: KARYA_CONTACT.superprofUrl, external: true },
         media: [
@@ -2003,7 +2072,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Community Workshop with Children',
         meta: 'London · Cross-Cultural Participatory Workshop · 11 Photographs',
         role: 'Facilitator · Activity Designer · Documenter',
-        fit: 'Facilitating, documenting, and designing tactile storytelling activities with children from multiple countries.',
+        fit: 'Tactile stories with children.',
         keywords: ['Facilitation', 'Documentation', 'Activity Design', 'Children', 'Multi-cultural'],
         layout: 'workshop-11',
         surface: 'backdrop-2',
@@ -2068,9 +2137,16 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     ],
   },
   {
+    id: 'teaching-notes',
+    number: '09',
+    title: 'From Students & Mentees',
+    surface: 'soft-sand',
+    kind: 'testimonials',
+  },
+  {
     id: 'what-i-bring',
     number: '10',
-    title: 'What I can pull off',
+    title: 'Swiss Army Knife',
     surface: 'vivid-yellow',
     kind: 'capability-wall',
     capabilities: [
@@ -2087,28 +2163,43 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       { word: 'Participatory Storytelling', weight: 'serif' },
       { word: 'Exhibition Curation', weight: 'thin' },
       // Row 4 (3 — wider)
-      { word: 'Visual Guidelines', weight: 'serif' },
-      { word: 'Relentless Curiosity', weight: 'bold' },
+      { word: 'Brand Guidelines', weight: 'serif' },
+      { word: 'Visual Branding', weight: 'bold' },
       { word: 'Website & Backend', weight: 'thin' },
       // Row 5 (3 — gently narrower)
       { word: 'Team Building', weight: 'bold' },
-      { word: 'Conversation', weight: 'thin' },
+      { word: 'Conversations', weight: 'thin' },
       { word: 'Inspiring People', weight: 'serif' },
     ],
   },
   {
-    id: 'for-love',
+    id: 'in-their-words',
     number: '11',
-    title: 'The things we do for love.',
-    surface: 'soft-chalk',
-    kind: 'statement',
+    title: 'In their words',
+    surface: 'charcoal',
+    kind: 'testimonials',
+  },
+  {
+    id: 'by-the-numbers-reprise',
+    number: '12',
+    title: 'One person.',
+    subtitle: 'From the field to final archives.',
+    surface: 'charcoal',
+    kind: 'metrics',
   },
   {
     id: 'close',
-    number: '12',
+    number: '13',
     title: 'Ready to build with Karya.',
     surface: 'charcoal',
     kind: 'close',
     subtitle: 'Listen. Travel. Document. Archive. Build.',
+  },
+  {
+    id: 'for-love',
+    number: '14',
+    title: 'The things we do for love.',
+    surface: 'soft-chalk',
+    kind: 'statement',
   },
 ];

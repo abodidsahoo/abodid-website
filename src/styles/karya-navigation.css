@@ -1,0 +1,9 @@
+/* Navigation additions inherit the private presentation's established type.
+   Layout, spacing, borders, and chevron alignment live in karya-deck.css. */
+.k-chapter-label {
+  margin: 0;
+}
+
+.k-ctrl__section-picker select {
+  color-scheme: dark;
+}

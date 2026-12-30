@@ -9,6 +9,8 @@ const files = [
   'src/components/blog/BlogArticle.jsx',
   'src/components/blog/admin/BlogPublishingFields.jsx',
   'src/styles/blog-post.css',
+  'src/styles/karya-navigation.css',
+  'src/styles/karya-portfolio.css',
   'src/styles/blog-blocks.css',
   'src/components/admin/ResearchManager.jsx',
   'src/components/research/admin/ResearchEditor.jsx',

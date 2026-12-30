@@ -215,6 +215,15 @@ New saves include `__typographyVersion: 2`; later edits made in Design Studio
 remain effective on reload. Colour-only publication preserves the effective
 typography. No database rewrite or additional table is required.
 
+The private `/karya` interview presentation retains its existing Satoshi/Noto
+Serif slide typography and alternating light/dark editorial surfaces as an
+intentional art-directed exception. Chapter labels inherit the presentation's
+metadata style. New chapter controls inherit its text size, use the shared dark
+surface and foreground colour roles, and wrap descriptions without introducing
+a local type scale. `karya-navigation.css` and `karya-portfolio.css` are included
+in the typography check. The shared gallery, media-pair and header geometry is
+documented in [Karya portfolio design system](docs/KARYA_PORTFOLIO_DESIGN_SYSTEM.md).
+
 ## Publishing model
 
 - Editing updates the Design Studio preview only.

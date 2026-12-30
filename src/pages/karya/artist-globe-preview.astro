@@ -13,10 +13,101 @@ import '../../components/artist-globe/globe.css';
   </head>
   <body class="artist-globe-page">
     <main><ArtistGlobe client:load /></main>
+    <div id="k-globe-cursor-hint" class="k-globe-cursor-hint" aria-hidden="true">
+      Click and drag around to rotate the globe.
+    </div>
+    <script is:inline>
+      (() => {
+        const hint = document.getElementById('k-globe-cursor-hint');
+        if (!hint || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        let isDragging = false;
+        let insideGlobe = false;
+        let currentX = 0;
+        let currentY = 0;
+
+        const position = (x, y) => {
+          const pad = 16;
+          const w = hint.offsetWidth || 240;
+          const h = hint.offsetHeight || 32;
+          const left = Math.min(x + 14, Math.max(8, window.innerWidth - w - pad));
+          const top = Math.min(y + 16, Math.max(8, window.innerHeight - h - pad));
+          hint.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+        };
+
+        const sync = () => {
+          hint.classList.toggle('is-visible', insideGlobe && !isDragging);
+        };
+
+        const isOverGlobe = (target) =>
+          target instanceof Element &&
+          Boolean(target.closest('.globe-workspace')) &&
+          !target.closest('button, a, input, select, .globe-menu-content');
+
+        document.addEventListener('pointermove', (e) => {
+          currentX = e.clientX;
+          currentY = e.clientY;
+          insideGlobe = isOverGlobe(e.target);
+          if (insideGlobe && !isDragging) position(currentX, currentY);
+          sync();
+        }, { passive: true });
+
+        document.addEventListener('pointerdown', (e) => {
+          if (isOverGlobe(e.target)) {
+            isDragging = true;
+            sync();
+          }
+        }, { passive: true });
+
+        const endDrag = () => {
+          isDragging = false;
+          sync();
+        };
+
+        window.addEventListener('pointerup', endDrag, { passive: true });
+        window.addEventListener('pointercancel', endDrag, { passive: true });
+        document.addEventListener('pointerleave', () => {
+          insideGlobe = false;
+          isDragging = false;
+          sync();
+        }, { passive: true });
+      })();
+    </script>
   </body>
 </html>
 
 <style is:global>
+  .k-globe-cursor-hint {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    padding: 0.4rem 0.72rem;
+    border-radius: 999px;
+    background: rgba(12, 12, 12, 0.86);
+    color: #f4f1ea;
+    border: 1px solid rgba(244, 241, 234, 0.24);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: 'Satoshi-Variable', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms ease;
+    will-change: transform, opacity;
+  }
+
+  .k-globe-cursor-hint.is-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .k-globe-cursor-hint {
+      display: none;
+    }
+  }
   html { overscroll-behavior: contain; }
 
   .artist-atlas {
