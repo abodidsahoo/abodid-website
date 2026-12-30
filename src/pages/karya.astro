@@ -629,12 +629,39 @@ function getVideoProvider(item: KaryaMediaItem): string {
                           }
 
                           if (item.video && provider === 'mp4') {
+                            if (item.href) {
+                              return (
+                                <figure class="k-media-frame">
+                                  <a
+                                    class="k-media-trigger k-media-trigger--video"
+                                    href={item.href}
+                                    aria-label={`Open ${item.caption || item.alt}`}
+                                  >
+                                    <video
+                                      class="k-inline-mp4"
+                                      src={item.video}
+                                      autoplay
+                                      muted
+                                      loop
+                                      playsinline
+                                      preload="auto"
+                                      aria-label={item.alt}
+                                    />
+                                    {item.caption && (
+                                      <span class="k-media-tag">{item.caption}</span>
+                                    )}
+                                  </a>
+                                </figure>
+                              );
+                            }
+
                             return (
                               <figure class="k-media-frame">
                                 <div class="k-player-slot">
                                   <video
                                     class="k-inline-mp4"
                                     src={item.video}
+                                    autoplay
                                     controls
                                     muted
                                     loop
@@ -644,13 +671,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                   />
                                 </div>
                                 {item.caption && (
-                                  <figcaption class="k-meta">
-                                    {item.href ? (
-                                      <a class="k-link" href={item.href}>{item.caption}</a>
-                                    ) : (
-                                      item.caption
-                                    )}
-                                  </figcaption>
+                                  <figcaption class="k-meta">{item.caption}</figcaption>
                                 )}
                               </figure>
                             );
