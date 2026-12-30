@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -541,6 +541,37 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     surface: 'backdrop-1',
     kind: 'collection',
     entries: [
+      {
+        id: 'nid-rca-inlaks-digital-direction',
+        title: 'NID · Royal College of Art · INLAKS',
+        meta: 'MA Digital Direction · White City, London',
+        role: 'MA Digital Direction · Research · Storytelling',
+        fit: 'Connecting NID, INLAKS, and RCA’s MA Digital Direction: inclusive storytelling across film, spatial media, and emerging technology.',
+        keywords: ['NID', 'Royal College of Art', 'INLAKS', 'Digital Direction MA'],
+        layout: 'feature-left',
+        surface: 'backdrop-1',
+        media: [
+          {
+            src: '/karya/digital-direction/digital-direction-ma.webp',
+            alt: 'Digital Direction MA wall manifesto at the Royal College of Art: NOW. GATHER. CHANGE.',
+            caption: 'Digital Direction MA, RCA White City',
+            aspect: 'portrait',
+            contain: true,
+          },
+          {
+            src: '/karya/digital-direction/white-city-station.webp',
+            alt: 'White City London Underground station outside the Royal College of Art campus',
+            caption: 'White City Station, London',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/digital-direction/rca-crest-screen.webp',
+            alt: 'Royal College of Art crest displayed on an exhibition screen over blue projection light',
+            caption: 'Royal College of Art, exhibition space',
+            aspect: 'landscape',
+          },
+        ],
+      },
       {
         id: 'do-ghosts-feel-jealous',
         title: 'Do ghosts feel jealous if you miss the living ones more than them?',
