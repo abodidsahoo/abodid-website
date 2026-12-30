@@ -40,6 +40,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 05 Community | Atlas of People & Pictures | `src/pages/atlasofpeopleandpictures.astro` | `kent-project-responses-abodid-33 copy`, `abodid-project-photo-writing-fukun-01` |
 | 05 Community | Odia Textiles Abroad (Sambalpuri, Kotpad, Pattachitra) | Supabase `blog` | `/blog/how-i-took-odia-culture-abroad-through-brand-collaborations` + UK 2026 still |
 | 05 Community | Film Heritage Foundation (FHF) | Supabase `blog` | `/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop` + cover |
+| 05 Community | Food & Local Culture: Baappa’s Tasty Roti (Dambulla, Sri Lanka) | 15 user uploads | `/karya/dambulla-food/food-01..15.webp` (responsive 5×3 / 3×5 / 2-col grid + lightbox strip) |
 | 06 RCA & Ethics | NID · Royal College of Art · INLAKS (MA Digital Direction) | 3 user uploads | `/karya/digital-direction/` (prominent Digital Direction MA poster, White City Station, RCA crest) |
 | 06 RCA & Ethics | Do ghosts feel jealous if you miss the living ones more than them? | `src/data/researchPortfolio.ts` + 7 user uploads | `/karya/ghosts/01..07-*.webp` (red wall, 80k grid, projection, floor writing, home viewing, responses, photo strip) |
 | 06 RCA & Ethics | Autoethnography as Research Method (Analogue Wall) | User upload | `/karya/autoethnography-analogue-wall.webp` (2000×1333) |

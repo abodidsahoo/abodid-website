@@ -1008,6 +1008,51 @@ body.is-deck-mode .k-ppm-viewer {
   }
 }
 
+/* Responsive 15-photo documentary food grid: 5x3 desktop, 3x5 tablet, 2-col phone */
+.k-media-grid--food-15 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  gap: clamp(0.42rem, 0.75vw, 0.68rem);
+  align-items: stretch;
+}
+
+.k-media-grid--food-15 .k-media-trigger {
+  aspect-ratio: 4 / 3;
+  height: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+}
+
+.k-media-grid--food-15 > .k-media-frame:nth-child(3) img,
+.k-media-grid--food-15 > .k-media-frame:nth-child(4) img {
+  object-position: center 42%;
+}
+
+.k-media-grid--food-15 > .k-media-frame:nth-child(7) img,
+.k-media-grid--food-15 > .k-media-frame:nth-child(10) img,
+.k-media-grid--food-15 > .k-media-frame:nth-child(12) img {
+  object-position: center 18%;
+}
+
+@media (max-width: 1024px) {
+  .k-media-grid--food-15 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 0.55rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .k-media-grid--food-15 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .k-media-grid--food-15 > .k-media-frame:nth-child(15) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* 15-frame monochrome contact sheet: All stories are about hands. */
 .k-media-grid--contact-15 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1622,6 +1667,11 @@ body.is-deck-mode .k-media-grid--grid-3x2 {
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
+body.is-deck-mode .k-media-grid--food-15 {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+body.is-deck-mode .k-media-grid--food-15 .k-media-trigger,
 body.is-deck-mode .k-media-grid--grid-3x2 .k-media-trigger,
 body.is-deck-mode .k-media-grid--feature-left .k-media-trigger,
 body.is-deck-mode .k-media-grid--gallery-5 .k-media-trigger,

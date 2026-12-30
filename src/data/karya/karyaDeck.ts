@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'food-15' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -528,6 +528,94 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: sb('blog/covers/1768387489315_yhwphx6kr.webp'),
             alt: 'Film Heritage Foundation preservation workshop in Bhubaneswar',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'dambulla-food-culture',
+        title: 'Food & Local Culture: Baappa’s Tasty Roti',
+        meta: 'Dambulla, Sri Lanka · 5-Star Kitchen · 15 Photographs',
+        role: 'Photographer · Field Storyteller · Researcher',
+        fit: 'Searched out the only all 5-star kitchen in Dambulla, asked permission, built comfort through casual conversation, and documented the full making process.',
+        keywords: ['Food Culture', 'Permission First', 'Intimate Process', 'Sri Lanka', 'Conversation'],
+        layout: 'food-15',
+        surface: 'backdrop-3',
+        media: [
+          {
+            src: '/karya/dambulla-food/food-01.webp',
+            alt: 'Wooden kitchen rack stacked with blenders, lids, mugs, and utensils inside Baappa’s Tasty Roti in Dambulla',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/dambulla-food/food-02.webp',
+            alt: 'Gas stove, seasoned woks, spice rack, and marble wall inside the family kitchen',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/dambulla-food/food-03.webp',
+            alt: 'Hand holding a coconut as a curved kitchen blade splits it open with dust bursting mid-air',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/dambulla-food/food-04.webp',
+            alt: 'Hand-cranking a mounted metal coconut scraper over a steel bowl',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/dambulla-food/food-05.webp',
+            alt: 'Cook moving barefoot across the lived-in kitchen floor beside wooden prep tables and blue gas cylinder',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/dambulla-food/food-06.webp',
+            alt: 'Cook holding a steel bowl of freshly cut marinated fish',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/dambulla-food/food-07.webp',
+            alt: 'Cook pounding ingredients in a wooden mortar and pestle beneath a bare bulb',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/dambulla-food/food-08.webp',
+            alt: 'Hands squeezing fresh lime juice into a dark clay bowl alongside green mango and grater',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/dambulla-food/food-09.webp',
+            alt: 'Fingers gently mixing coconut sambal with onion and chilli inside a clay dish',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/dambulla-food/food-10.webp',
+            alt: 'Host smiling warmly while carrying a wooden tray with dinner plates and sambal bowls',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/dambulla-food/food-11.webp',
+            alt: 'Family living room framed with portraits, clocks, wooden chairs, and colourful cushions',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/dambulla-food/food-12.webp',
+            alt: 'Cook lifting a steel lid smiling beside the wood-fired clay stove as dinner is served behind her',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/dambulla-food/food-13.webp',
+            alt: 'Freshly charred Sri Lankan coconut pol roti cooking on an iron griddle',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/dambulla-food/food-14.webp',
+            alt: 'Hand gesturing above the glowing wood-fired hearth as smoke rises around the roti',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/dambulla-food/food-15.webp',
+            alt: 'Roadside signboard reading Welcome to Baappa’s Tasty Roti in Dambulla, Sri Lanka',
+            caption: 'Baappa’s Tasty Roti, Dambulla',
             aspect: 'landscape',
           },
         ],
