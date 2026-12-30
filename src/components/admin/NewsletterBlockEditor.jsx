@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Copy, SlidersHorizontal, Trash2 } from 'lucide-react';
 import ContextualAltControl from './ContextualAltControl';
+import PhotoDetailsFields from './PhotoDetailsFields';
+import { photoDetails } from '../../lib/media/photoCaption';
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -368,7 +370,7 @@ function ColumnItemFields({ blockId, columnId, item, updateItem, mediaAccessToke
                         filledLabel="Replace this image"
                     />
                     <div className="media-add-row is-secondary" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', width: '100%' }}>
-                        <button type="button" className="media-choice-button" onClick={() => setMediaPickerTarget({ onSelect: (media) => updateItem({ imageUrl: media.url, previewImageUrl: '', previewSource: 'manual', alt: item.alt || media.alt }) })}>
+                        <button type="button" className="media-choice-button" onClick={() => setMediaPickerTarget({ onSelect: (media) => updateItem({ imageUrl: media.url, previewImageUrl: '', previewSource: 'manual', alt: item.alt || media.alt, ...photoDetails(media) }) })}>
                             {item.imageUrl || item.previewImageUrl ? "Replace from library" : "Choose from library"}
                         </button>
                         <details className="image-url-action">
@@ -382,6 +384,7 @@ function ColumnItemFields({ blockId, columnId, item, updateItem, mediaAccessToke
                 <div className="control-grid">
                     <label className="field-group compact-field"><span>Caption</span><input className="box-input" value={item.caption || ''} onChange={(event) => updateItem({ caption: event.target.value })} placeholder="Optional caption" /></label>
                 </div>
+                <PhotoDetailsFields value={item} onChange={updateItem} />
                 <ContextualAltControl
                     placementKey={blockId && item?.id ? `newsletter:${blockId}:${item.id}` : ""}
                     area="newsletter"
@@ -684,7 +687,7 @@ function BlockFields({ block, updateBlock, settings, mediaAccessToken, getRandom
                         filledLabel={`Replace this ${isGif ? 'GIF' : 'image'}`}
                     />
                     <div className="media-add-row is-secondary" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', width: '100%' }}>
-                        <button type="button" className="media-choice-button" onClick={() => setMediaPickerTarget({ gifOnly: isGif, onSelect: (media) => updateBlock({ imageUrl: media.url, previewImageUrl: '', previewSource: 'manual', alt: block.alt || media.alt }) })}>
+                        <button type="button" className="media-choice-button" onClick={() => setMediaPickerTarget({ gifOnly: isGif, onSelect: (media) => updateBlock({ imageUrl: media.url, previewImageUrl: '', previewSource: 'manual', alt: block.alt || media.alt, ...photoDetails(media) }) })}>
                             {block.imageUrl || block.previewImageUrl ? "Replace from library" : "Choose from library"}
                         </button>
                         <details className="image-url-action">
@@ -708,6 +711,7 @@ function BlockFields({ block, updateBlock, settings, mediaAccessToken, getRandom
                         <input className="box-input" value={block.alt} onChange={(event) => updateBlock({ alt: event.target.value })} placeholder={`Describe the ${isGif ? 'GIF' : 'image'}`} />
                     </label>
                 </div>
+                {!isGif && <PhotoDetailsFields value={block} onChange={updateBlock} />}
                 {showCustomization && <div className="block-customization-panel">
                 <HorizontalEdgeControl block={block} updateBlock={updateBlock} />
                 <div className="control-grid">

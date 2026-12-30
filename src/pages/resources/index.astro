@@ -1,8 +1,10 @@
 ---
+export const prerender = false;
+
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ResourceFeed from "../../components/resources/ResourceFeed";
 import AuthHeader from "../../components/resources/AuthHeader";
-import { getApprovedResources } from "../../lib/resources/db";
+import { getApprovedResourcesServer } from "../../lib/resources/publicFeed";
 import { curationUrl } from "../../lib/curationRoutes.js";
 import "../../styles/resources.css";
 import "../../styles/resources-editorial.css";
@@ -11,9 +13,9 @@ import "../../styles/resources-editorial.css";
 const query = Astro.url.searchParams.get("q") || "";
 const audience = Astro.url.searchParams.get("audience") || "";
 
-// 2. Fetch Data
-// Keep the complete library available when a visitor clears a linked filter.
-const resources = await getApprovedResources();
+// 2. Fetch approved resources server-side so anonymous/mobile visitors always
+// receive full HTML immediately without relying on browser access to `profiles`.
+const resources = await getApprovedResourcesServer();
 
 const title = "Curation by Abodid";
 const description =

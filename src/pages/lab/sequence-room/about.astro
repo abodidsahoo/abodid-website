@@ -1,7 +1,11 @@
 ---
 export const prerender = false;
+import LabAboutPage from "../../../components/lab/LabAboutPage.astro";
+import { getNextPublishedLabAbout, getPublishedLabAbout } from "../../../lib/lab/studioServices.js";
 import { getPublishedPortfolioProject } from "../../../lib/portfolio/services";
-if (await getPublishedPortfolioProject("sequence-room")) {
+const publishedAbout = await getPublishedLabAbout("sequence-room");
+const nextAbout = publishedAbout ? await getNextPublishedLabAbout("sequence-room") : null;
+if (!publishedAbout && await getPublishedPortfolioProject("sequence-room")) {
   return Astro.rewrite("/work/sequence-room");
 }
 import LabCaseStudy from "../../../components/lab/LabCaseStudy.astro";
@@ -9,6 +13,9 @@ import { SEQUENCE_ROOM_VIDEO_URL } from "../../../lib/mediaAssets";
 import { labUrl } from "../../../lib/labRoutes.js";
 ---
 
+{publishedAbout ? (
+  <LabAboutPage project={publishedAbout} nextProject={nextAbout} />
+) : (
 <LabCaseStudy
   slug="sequence-room"
   title="Sequence Room"
@@ -39,3 +46,4 @@ import { labUrl } from "../../../lib/labRoutes.js";
   ]}
   relatedLinks={[{ label: "Browse photography", href: "/photography" }]}
 />
+)}

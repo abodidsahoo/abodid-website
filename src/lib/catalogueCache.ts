@@ -3,6 +3,7 @@ export const CATALOGUE_CACHE_TAGS = {
   work: "catalogue-work",
   research: "catalogue-research",
   lab: "catalogue-lab",
+  blog: "catalogue-blog",
 } as const;
 
 export type CatalogueCacheTag =

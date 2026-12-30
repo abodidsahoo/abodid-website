@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildR2PublicUrl, getR2Basename, inferR2MimeType, R2_BROWSER_MAX_ITEMS, type R2Config } from './r2';
+import { photoDetails } from './photoCaption';
 
 export const MEDIA_CATALOGUE_COLUMNS = 'id,object_key,folder_path,library_folder_path,original_filename,library_filename,mime_type,file_size,width,height,alt_text,alt_text_source,alt_text_status,alt_text_model,alt_text_generated_at,alt_text_error,alt_text_suggestion,alt_text_suggestion_model,alt_text_suggestion_at,caption,credit,created_at,updated_at,processing_status,processing_error,metadata,etag,deleted_at,media_variants(variant_key,target_width,actual_width,actual_height,object_key,public_url,file_size,mime_type)';
 export const libraryFolder = (asset: any) => asset.library_folder_path ?? asset.folder_path ?? asset.object_key.split('/').slice(0, -1).join('/');
@@ -50,6 +51,7 @@ export function mergeLibraryFiles(physical: any[], assets: any[], folder: string
             altTextSuggestionModel: asset?.alt_text_suggestion_model || null,
             altTextSuggestionAt: asset?.alt_text_suggestion_at || null,
             caption: asset?.caption || '', credit: asset?.credit || '',
+            ...photoDetails(asset?.metadata?.photoDetails),
             etag: object.etag, createdAt: asset?.created_at || object.lastModified,
             updatedAt: asset?.updated_at || object.lastModified, catalogued: Boolean(asset),
             processingStatus: asset?.processing_status || (asset ? 'uploaded' : 'uncatalogued'),

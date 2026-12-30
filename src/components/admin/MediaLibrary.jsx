@@ -42,6 +42,9 @@ import MediaLibraryDialog from './MediaLibraryDialog';
 import MediaLibraryFolderTree from './MediaLibraryFolderTree';
 import MediaLibraryQuickLook from './MediaLibraryQuickLook';
 import useMediaLibraryPanel from './useMediaLibraryPanel';
+import PhotoDetailsFields from './PhotoDetailsFields';
+import { photoDetails } from '../../lib/media/photoCaption';
+import { clearPortfolioMediaCache } from '../../lib/portfolio/services';
 import { buildSearchEntry, fileSearchHaystack, filterLibraryFiles, matchesMediaQuery, matchesSearchEntry, mediaType } from '../../lib/media/libraryView';
 import { createLibraryCache } from '../../lib/media/libraryCache';
 import '../../styles/media-library-tokens.css';
@@ -293,6 +296,7 @@ export default function MediaLibrary({ accessToken }) {
     const [moveLoading, setMoveLoading] = useState(false);
     const [altDraft, setAltDraft] = useState('');
     const altDrafts = useRef(new Map());
+    const [photoDrafts, setPhotoDrafts] = useState(() => new Map());
     const [savingDetails, setSavingDetails] = useState(false);
     const [missingAltOnly, setMissingAltOnly] = useState(false);
     const [generatingAltKeys, setGeneratingAltKeys] = useState(() => new Set());
@@ -1165,6 +1169,7 @@ export default function MediaLibrary({ accessToken }) {
             ...item,
             name: payload.name,
             altText: payload.altText,
+            ...photoDetails(payload),
             ...(payload.altTextSource !== undefined ? { altTextSource: payload.altTextSource } : {}),
             ...(payload.altTextStatus !== undefined ? { altTextStatus: payload.altTextStatus } : {}),
             ...(payload.altTextError !== undefined ? { altTextError: payload.altTextError } : {}),
@@ -1173,6 +1178,7 @@ export default function MediaLibrary({ accessToken }) {
         setFiles((current) => current.map(update));
         setSearchIndex((current) => Array.isArray(current) ? current.map(update) : current);
         setCheckedFiles((current) => new Map([...current].map(([key, item]) => [key, update(item)])));
+        if (patch.photoDetails) clearPortfolioMediaCache();
         if (!currentFolder && (sortBy.startsWith('name') || query.trim())) await loadFolder(currentFolder, { silent: true });
         return payload;
     };
@@ -1490,6 +1496,27 @@ export default function MediaLibrary({ accessToken }) {
         try { await saveFileMetadata(selectedFile, { altText: altDraft }); altDrafts.current.delete(selectedFile.objectKey); setNotice('Image description saved.'); }
         catch (saveError) { setError(saveError.message); }
         finally { setSavingDetails(false); }
+    };
+    const photoDraft = photoDrafts.get(selectedFile?.objectKey);
+    const savePhotoDetails = async (event) => {
+        event.preventDefault();
+        if (!selectedFile || !photoDraft || savingDetails) return;
+        const file = selectedFile;
+        setSavingDetails(true);
+        setError('');
+        try {
+            await saveFileMetadata(file, { photoDetails: photoDraft });
+            setPhotoDrafts((current) => {
+                const next = new Map(current);
+                next.delete(file.objectKey);
+                return next;
+            });
+            setNotice('Image details saved.');
+        } catch (saveError) {
+            setError(saveError.message);
+        } finally {
+            setSavingDetails(false);
+        }
     };
     const closeDetails = useCallback(() => setDetailsOpen(false), []);
     useMediaLibraryPanel(inspectorRef, mobileLayout, showInspector, closeDetails, inspectorReturnRef);
@@ -1959,6 +1986,21 @@ export default function MediaLibrary({ accessToken }) {
                                 </form>
                             );
                         })()}
+                        {mediaType(selectedFile) === 'images' && (
+                            <form className="alt-text-form" onSubmit={savePhotoDetails}>
+                                <PhotoDetailsFields
+                                    value={photoDraft || selectedFile}
+                                    disabled={savingDetails}
+                                    onChange={(patch) => setPhotoDrafts((current) => new Map(current).set(selectedFile.objectKey, {
+                                        ...(current.get(selectedFile.objectKey) || photoDetails(selectedFile)),
+                                        ...patch,
+                                    }))}
+                                />
+                                <button type="submit" className="secondary-button" disabled={busy || savingDetails || !photoDraft}>
+                                    Save image details
+                                </button>
+                            </form>
+                        )}
                         <div className="bulk-inspector-actions">
                             {mediaType(selectedFile) !== 'images' && <button type="button" className="secondary-button" onClick={() => setQuickLookKey(selectedFile.objectKey)}><Eye size={15} />Preview</button>}
                             <a className="secondary-button" href={selectedFile.publicUrl} target="_blank" rel="noreferrer"><ExternalLink size={15} />Open file</a>

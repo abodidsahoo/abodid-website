@@ -3,6 +3,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getPhotographyBySlug } from "../../lib/api";
 import { marked } from "marked";
 import ShareButtons from "../../components/ShareButtons.jsx";
+import { formatPhotoCaption } from "../../lib/media/photoCaption";
+import type { PhotographyFrame } from "../../lib/services/types";
+import "../../styles/photo-caption.css";
 import photographyImageDimensions from "../../data/photographyImageDimensions.generated.json";
 import {
   getOptimizedImageSrcSet,
@@ -27,6 +30,7 @@ type PhotographyPageProject = {
   cover_image?: string;
   image?: string;
   images: string[];
+  gallery_images?: PhotographyFrame[];
   date?: string;
 };
 
@@ -85,6 +89,8 @@ const structuredData = [
 const processedImages = (project.images || []).map((img, index) => {
   const dimensions = imageDimensionsByPath[storagePathFromUrl(img)];
   const isPriority = index < PRIORITY_IMAGE_COUNT;
+  const photo = project.gallery_images?.[index];
+  const caption = photo?.caption === photo?.originalFilename ? "" : photo?.caption;
   return {
     src: img,
     optimizedSrc: getOptimizedImageUrl(img, {
@@ -97,6 +103,8 @@ const processedImages = (project.images || []).map((img, index) => {
     }),
     dimensions,
     isPriority,
+    alt: photo?.alt,
+    caption: photo && formatPhotoCaption({ ...photo, caption }),
   };
 });
 
@@ -237,12 +245,13 @@ const pdfDownloadUrl = pdfFilename
                 src={item.optimizedSrc}
                 srcset={item.optimizedSrcSet}
                 sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1200px) 50vw, 800px"
-                alt={`${project.title} frame ${index + 1}`}
+                alt={item.alt || `${project.title} frame ${index + 1}`}
                 width={item.dimensions?.width}
                 height={item.dimensions?.height}
                 loading={item.isPriority ? "eager" : "lazy"}
                 decoding={index < 2 ? "sync" : "async"}
               />
+              {item.caption && <figcaption class="photo-caption">{item.caption}</figcaption>}
             </figure>
           ))}
         </div>

@@ -21,14 +21,9 @@ import {
 } from "lucide-react";
 import PortfolioBlockEditor, { BLOCK_ICONS } from "./PortfolioBlockEditor";
 import PortfolioMediaPicker from "./PortfolioMediaPicker";
-import {
-  createPortfolioProject,
-  loadAdminProject,
-  publishPortfolioProject,
-  savePortfolioDraft,
-  updatePortfolioProjectIdentity,
-  uploadPortfolioImage,
-} from "../../../lib/portfolio/services";
+import PhotoDetailsFields from "../../admin/PhotoDetailsFields";
+import { photoDetails } from "../../../lib/media/photoCaption";
+import { portfolioStudio } from "./projectStudio";
 import {
   BLOCK_DESCRIPTIONS,
   BLOCK_LABELS,
@@ -39,7 +34,6 @@ import {
   normalizeCaseStudyConfig,
   normalizeTaxonomyTerm,
   slugify,
-  toPublicPortfolioProjection,
   validateProjectForPublish,
 } from "../../../lib/portfolio/schema";
 import "../../../styles/portfolio-admin.css";
@@ -355,8 +349,9 @@ function CaseStudyLayoutPanel({ config, onChange }) {
   );
 }
 
-const buildSeoStudioUrl = (project, draft) => {
-  const pagePath = `/work/${slugify(project.slug) || "project-slug"}`;
+const buildSeoStudioUrl = (project, draft, studio = portfolioStudio) => {
+  const safeSlug = slugify(project.slug) || "project-slug";
+  const pagePath = studio.publicItemPath ? studio.publicItemPath(safeSlug) : `${studio.publicBase}/${safeSlug}`;
   const values = {
     section: "page_metadata",
     edit: pagePath,
@@ -538,7 +533,9 @@ class PortfolioEditorErrorBoundary extends React.Component {
   }
 }
 
-function PortfolioEditorContent({ projectId }) {
+function PortfolioEditorContent({ projectId, studio = portfolioStudio }) {
+  const { createPortfolioProject, loadAdminProject, publishPortfolioProject, savePortfolioDraft, updatePortfolioProjectIdentity, uploadPortfolioImage } = studio.services;
+  const validateProject = studio.validate || validateProjectForPublish;
   const [project, setProject] = useState(null);
   const [draft, setDraft] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -562,6 +559,7 @@ function PortfolioEditorContent({ projectId }) {
   const [uploading, setUploading] = useState(false);
   const [slugDraft, setSlugDraft] = useState("");
   const [savingSlug, setSavingSlug] = useState(false);
+  const slugFieldId = useId();
   const [pendingTags, setPendingTags] = useState(() => ({ ...EMPTY_PENDING_TAGS }));
 
   const closeMediaPicker = useCallback(() => setMediaPickerTarget(null), []);
@@ -598,8 +596,8 @@ function PortfolioEditorContent({ projectId }) {
     try {
       const result = await loadAdminProject(projectId);
       projectIdRef.current = result.project.id;
-      if (window.location.pathname !== `/admin/projects/${result.project.slug}`) {
-        window.history.replaceState({}, "", `/admin/projects/${result.project.slug}`);
+      if (window.location.pathname !== `${studio.editorBase}/${result.project.slug}`) {
+        window.history.replaceState({}, "", `${studio.editorBase}/${result.project.slug}`);
       }
       draftRef.current = result.draft;
       dirtyRef.current = false;
@@ -616,14 +614,14 @@ function PortfolioEditorContent({ projectId }) {
       setSpineOpen(spineIncomplete || !(result.draft.blocks || []).length);
     } catch (err) {
       if (err.message === "ADMIN_AUTH_REQUIRED") {
-        window.location.href = `/admin/login?next=/admin/projects/${projectId}`;
+        window.location.href = `/admin/login?next=${encodeURIComponent(`${studio.editorBase}/${projectId}`)}`;
       } else {
         setError(err.message || "Could not load this project.");
       }
     } finally {
       setLoading(false);
     }
-  }, [projectId]);
+  }, [projectId, studio]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -691,7 +689,7 @@ function PortfolioEditorContent({ projectId }) {
     });
     savePromiseRef.current = promise;
     return promise;
-  }, []);
+  }, [savePortfolioDraft]);
 
   const saveDraft = useCallback(async ({ showConfirmation = true } = {}) => {
     setSaving(true);
@@ -713,7 +711,7 @@ function PortfolioEditorContent({ projectId }) {
       if (slugDirty && slugClean) {
         await updatePortfolioProjectIdentity(projectIdRef.current, { slug: slugClean });
         setProject((current) => ({ ...current, slug: slugClean }));
-        window.history.replaceState({}, "", `/admin/projects/${slugClean}`);
+        window.history.replaceState({}, "", `${studio.editorBase}/${slugClean}`);
       }
       if (showConfirmation) setNotice(isPublished ? "Draft saved. Publish when ready." : "Draft saved.");
     } finally {
@@ -727,7 +725,7 @@ function PortfolioEditorContent({ projectId }) {
     const mergedDraft = hasPendingTags
       ? { ...draftRef.current, taxonomies: mergePendingTags(draftRef.current.taxonomies || [], pendingTags) }
       : draftRef.current;
-    const validation = validateProjectForPublish(mergedDraft);
+    const validation = validateProject(mergedDraft);
     if (validation.length) {
       setError(`Before publishing: ${validation.join(" · ")}`);
       setWorkspaceTab("details");
@@ -743,7 +741,7 @@ function PortfolioEditorContent({ projectId }) {
       if (dirtyRef.current || hasPendingTags || slugDirty) {
         await saveDraft({ showConfirmation: false });
       }
-      await publishPortfolioProject(projectIdRef.current);
+      await publishPortfolioProject(projectIdRef.current, draftRef.current?.lockVersion);
       const refreshed = await loadAdminProject(projectIdRef.current);
       setProject(refreshed.project);
       setSlugDraft(refreshed.project.slug || "");
@@ -774,7 +772,7 @@ function PortfolioEditorContent({ projectId }) {
       await updatePortfolioProjectIdentity(projectIdRef.current, { slug: clean });
       setProject((current) => ({ ...current, slug: clean }));
       setSlugDraft(clean);
-      window.history.replaceState({}, "", `/admin/projects/${clean}`);
+      window.history.replaceState({}, "", `${studio.editorBase}/${clean}`);
       setNotice("URL slug updated.");
     } catch (err) {
       setError(err.message || "Slug update failed.");
@@ -787,7 +785,7 @@ function PortfolioEditorContent({ projectId }) {
     if (uploadingRef.current || !draftRef.current || !project) return false;
     try {
       const nextPreview = {
-        ...toPublicPortfolioProjection(draftRef.current),
+        ...studio.toPublic(draftRef.current),
         id: project.id,
         slug: project.slug,
         status: project.status,
@@ -800,7 +798,7 @@ function PortfolioEditorContent({ projectId }) {
     } catch {
       return false;
     }
-  }, [project]);
+  }, [project, studio]);
 
   useEffect(() => {
     if (!draft || !project) return undefined;
@@ -822,7 +820,7 @@ function PortfolioEditorContent({ projectId }) {
     event.preventDefault();
     if (hasUnsaved && !window.confirm("You have unsaved changes. Leave without saving them?")) return;
     allowUnloadRef.current = true;
-    window.location.href = "/admin/dashboard?section=portfolio_projects";
+    window.location.href = studio.listHref;
   };
 
   const duplicateConflict = async () => {
@@ -836,7 +834,7 @@ function PortfolioEditorContent({ projectId }) {
         title: `${draft.title} (conflict copy)`,
       });
       allowUnloadRef.current = true;
-      window.location.href = `/admin/projects/${newId}`;
+      window.location.href = `${studio.editorBase}/${newId}`;
     } catch (err) {
       setError(err.message || "Could not duplicate local draft.");
     }
@@ -921,6 +919,7 @@ function PortfolioEditorContent({ projectId }) {
                 mediaId: selected.id,
                 mimeType: selected.mimeType,
                 url: selected.url,
+                ...photoDetails(selected),
                 alt: items[target.itemIndex].alt || selected.alt || "",
               };
             }
@@ -1016,14 +1015,14 @@ function PortfolioEditorContent({ projectId }) {
       <main className="pe-loading-screen">
         <div className="pe-card pe-card-pad" style={{ maxWidth: 420 }}>
           <strong>{error || "Project not found."}</strong>
-          <a className="pe-secondary-btn" href="/admin/dashboard?section=portfolio_projects">Back to projects</a>
+          <a className="pe-secondary-btn" href={studio.listHref}>Back to {studio.title.toLowerCase()}</a>
         </div>
       </main>
     );
   }
 
   const status = statusMeta(project.status);
-  const validation = validateProjectForPublish(
+  const validation = validateProject(
     hasPendingTags ? { ...draft, taxonomies: mergePendingTags(draft.taxonomies || [], pendingTags) } : draft,
   );
   const blocks = draft.blocks || [];
@@ -1038,13 +1037,13 @@ function PortfolioEditorContent({ projectId }) {
     <div className="pe-shell">
       <header className="pe-topbar">
         <div className="pe-topbar-left">
-          <a className="pe-back-link" href="/admin/dashboard?section=portfolio_projects" onClick={navigateBack}>
+          <a className="pe-back-link" href={studio.listHref} onClick={navigateBack}>
             <ArrowLeft size={16} strokeWidth={1.7} aria-hidden="true" />
-            Projects
+            {studio.title}
           </a>
           <span className="pe-topbar-divider" aria-hidden="true" />
           <div className="pe-topbar-title-group">
-            <h1>{draft.title || "Untitled project"}</h1>
+            <h1>{draft.title || studio.untitledLabel || "Untitled project"}</h1>
             {hasUnsaved && <span className="pe-save-indicator is-unsaved">Unsaved</span>}
             {!hasUnsaved && saveState === "Saving…" && <span className="pe-save-indicator">Saving…</span>}
             {!hasUnsaved && saveState === "Save failed" && <span className="pe-save-indicator is-error">Save failed</span>}
@@ -1076,7 +1075,7 @@ function PortfolioEditorContent({ projectId }) {
             {status.label}
           </span>
           {!showPublishButton && isPublished && project.slug && (
-            <a className="pe-secondary-btn" href={`/work/${project.slug}`} target="_blank" rel="noopener noreferrer">
+            <a className="pe-secondary-btn" href={studio.publicItemPath ? studio.publicItemPath(project.slug) : `${studio.publicBase}/${project.slug}`} target="_blank" rel="noopener noreferrer">
               View live
               <ExternalLink size={14} strokeWidth={1.7} aria-hidden="true" />
             </a>
@@ -1105,15 +1104,20 @@ function PortfolioEditorContent({ projectId }) {
       </header>
 
       <div className="pe-workspace">
-        {conflict && (
+        {(studio.EditorNotice || conflict) && (
           <div className="pe-banner-stack">
-            <div className="pe-banner is-warning" role="alert">
-              <span><strong>Conflict detected.</strong> A newer draft was saved elsewhere.</span>
-              <div className="pe-banner-actions">
-                <button type="button" className="pe-secondary-btn" onClick={load}>Reload latest</button>
-                <button type="button" className="pe-secondary-btn" onClick={duplicateConflict}>Duplicate copy</button>
+            {studio.EditorNotice && (
+              <studio.EditorNotice draft={draft} project={project} />
+            )}
+            {conflict && (
+              <div className="pe-banner is-warning" role="alert">
+                <span><strong>Conflict detected.</strong> A newer draft was saved elsewhere.</span>
+                <div className="pe-banner-actions">
+                  <button type="button" className="pe-secondary-btn" onClick={load}>Reload latest</button>
+                  <button type="button" className="pe-secondary-btn" onClick={duplicateConflict}>Duplicate copy</button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 
@@ -1121,7 +1125,7 @@ function PortfolioEditorContent({ projectId }) {
           {workspaceTab === "story" && (
             <div className="pe-story-column">
               {/* Collapsible Project Spine */}
-              <section className="pe-card" aria-label="Project spine">
+              {studio.projectMetadata !== false && <section className="pe-card" aria-label="Project spine">
                 <button
                   type="button"
                   className="pe-spine-toggle"
@@ -1160,7 +1164,7 @@ function PortfolioEditorContent({ projectId }) {
                     </div>
                   </div>
                 </div>
-              </section>
+              </section>}
 
               {/* Story Sequence */}
               <div className="pe-sequence-head">
@@ -1170,7 +1174,7 @@ function PortfolioEditorContent({ projectId }) {
 
               {blocks.length === 0 ? (
                 <div className="pe-empty-story">
-                  <strong>Start building this case study</strong>
+                  <strong>Start writing your {studio.singularLabel || "project"}</strong>
                   <span>Add writing, photos, galleries, lightboxes, videos, embeds, or two-column layouts.</span>
                 </div>
               ) : (
@@ -1301,7 +1305,7 @@ function PortfolioEditorContent({ projectId }) {
                 <div className={`pe-preview-frame-shell is-${previewDevice}`}>
                   <iframe
                     ref={inlinePreviewRef}
-                    src={`/admin/projects/preview?project=${project.id}`}
+                    src={`${studio.previewHref}?project=${project.id}`}
                     onLoad={writePreviewData}
                     title={`${draft.title} live preview`}
                   />
@@ -1313,34 +1317,35 @@ function PortfolioEditorContent({ projectId }) {
           {workspaceTab === "details" && (
             <div className="pe-details-sheet">
               <section className="pe-card pe-card-pad">
-                <h2 className="pe-card-title">Project identity</h2>
+                <h2 className="pe-card-title">{studio.identityLabel || "Project identity"}</h2>
                 <label className="pe-field">
-                  <span className="pe-field-label">Project title</span>
+                  <span className="pe-field-label">{studio.titleLabel || "Project title"}</span>
                   <input
                     className="pe-input"
                     type="text"
                     value={draft.title || ""}
-                    placeholder="Untitled project"
+                    placeholder={studio.untitledLabel || "Untitled project"}
                     onChange={(event) => updateDraft({ title: event.target.value })}
                   />
                 </label>
                 <label className="pe-field">
-                  <span className="pe-field-label">Short description</span>
+                  <span className="pe-field-label">{studio.descriptionLabel || "Short description"}</span>
                   <textarea
                     className="pe-textarea"
                     rows={3}
                     value={draft.oneLineDescription || ""}
-                    placeholder="One-line proposition shown on the Work index"
+                    placeholder={`One-line proposition shown on the ${studio.publicLabel} index`}
                     onChange={(event) => updateDraft({ oneLineDescription: event.target.value })}
                   />
                 </label>
                 <div className="pe-field">
                   <div className="pe-field-head">
-                    <span className="pe-field-label">URL slug</span>
-                    <span className="pe-field-hint">/work/{slugify(slugDraft) || "project-slug"}</span>
+                    <label className="pe-field-label" htmlFor={slugFieldId}>{studio.slugLabel || "URL slug"}</label>
+                    <span className="pe-field-hint">{studio.publicItemPath ? studio.publicItemPath(slugify(slugDraft) || "project-slug") : `${studio.publicBase}/${slugify(slugDraft) || "project-slug"}`}</span>
                   </div>
                   <div className="pe-slug-row">
                     <input
+                      id={slugFieldId}
                       className="pe-input"
                       type="text"
                       value={slugDraft}
@@ -1400,12 +1405,22 @@ function PortfolioEditorContent({ projectId }) {
                     onChange={(event) => updateDraft({ coverAlt: event.target.value })}
                   />
                 </label>
+                {draft.coverUrl && !isVideoMediaUrl(draft.coverUrl) && (
+                  <PhotoDetailsFields
+                    legend="Cover image details (optional)"
+                    value={draft.coverMedia}
+                    onChange={(patch) => updateDraft((current) => ({
+                      ...current,
+                      coverMedia: { url: current.coverUrl, ...current.coverMedia, ...patch },
+                    }))}
+                  />
+                )}
               </section>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
                 <section className="pe-card pe-card-pad">
                   <h2 className="pe-card-title">Classification &amp; visibility</h2>
-                  <div className="pe-field-row-3">
+                  {studio.projectMetadata !== false && <div className="pe-field-row-3">
                     <label className="pe-field">
                       <span className="pe-field-label">Year</span>
                       <input
@@ -1435,9 +1450,9 @@ function PortfolioEditorContent({ projectId }) {
                         onChange={(event) => updateDraft({ location: event.target.value })}
                       />
                     </label>
-                  </div>
+                  </div>}
 
-                  {TAXONOMY_GROUPS.map((group) => (
+                  {(studio.taxonomyGroups || TAXONOMY_GROUPS).map((group) => (
                     <InlineTagField
                       key={group.groupType}
                       {...group}
@@ -1448,7 +1463,7 @@ function PortfolioEditorContent({ projectId }) {
                     />
                   ))}
 
-                  <label className="pe-toggle-row">
+                  {studio.projectMetadata !== false && <label className="pe-toggle-row">
                     <span>
                       <strong>Work in progress</strong>
                       <small>
@@ -1465,7 +1480,7 @@ function PortfolioEditorContent({ projectId }) {
                         updateDraft({ workInProgress: wip, limitedPublic: wip });
                       }}
                     />
-                  </label>
+                  </label>}
 
                   {validation.length > 0 && showPublishButton && (
                     <div className="pe-validation-box">
@@ -1475,18 +1490,20 @@ function PortfolioEditorContent({ projectId }) {
                   )}
                 </section>
 
-                <CaseStudyLayoutPanel
+                {studio.DetailsFields && <studio.DetailsFields draft={draft} onChange={updateDraft} />}
+
+                {studio.projectMetadata !== false && <CaseStudyLayoutPanel
                   config={draft.caseStudyConfig}
                   onChange={(caseStudyConfig) => updateDraft({
                     caseStudyConfig,
                     layoutStyle: caseStudyConfig.layout === "pop" ? 1 : 2,
                   })}
-                />
+                />}
 
                 <section className="pe-card pe-card-pad">
                   <div className="pe-field-head">
                     <h2 className="pe-card-title">SEO</h2>
-                    <a className="pe-link-btn" href={buildSeoStudioUrl(project, draft)} target="_blank" rel="noopener noreferrer">
+                    <a className="pe-link-btn" href={buildSeoStudioUrl(project, draft, studio)} target="_blank" rel="noopener noreferrer">
                       Open in SEO Studio
                       <ExternalLink size={13} strokeWidth={1.7} aria-hidden="true" />
                     </a>
@@ -1607,7 +1624,7 @@ function PortfolioEditorContent({ projectId }) {
           <div className={`pe-preview-frame-shell is-${previewDevice}`}>
             <iframe
               ref={modalPreviewRef}
-              src={`/admin/projects/preview?project=${project.id}`}
+              src={`${studio.previewHref}?project=${project.id}`}
               onLoad={writePreviewData}
               title={`${draft.title} full screen preview`}
             />

@@ -110,6 +110,8 @@ function PickerThumbnail({ asset, eager = false, children }) {
 export default function PortfolioMediaPicker({
   open,
   multiple = false,
+  renderTools,
+  pending = false,
   gifOnly = false,
   mediaTypes = "visual",
   allowUncatalogued = false,
@@ -319,7 +321,8 @@ export default function PortfolioMediaPicker({
 
   const visibleAssets = useMemo(() => {
     const filtered = sourcePool.filter((asset) => {
-      if (mediaTypes !== "all" && !["image", "video"].includes(mediaKind(asset))) return false;
+      if (mediaTypes === "images" && mediaKind(asset) !== "image") return false;
+      if (mediaTypes === "visual" && !["image", "video"].includes(mediaKind(asset))) return false;
       if (gifOnly && !(asset.mimeType === "image/gif" || /\.gif(?:[?#]|$)/i.test(asset.publicUrl || asset.originalFilename || ""))) return false;
       if (!asset.catalogued && !allowUncatalogued && !showUncatalogued) return false;
       if (!normalizedQuery) return true;
@@ -358,7 +361,7 @@ export default function PortfolioMediaPicker({
         : "All media";
 
   const selectionIndex = (asset) => selectedAssets.findIndex((item) => item.objectKey === asset.objectKey);
-  const canSelect = (asset) => Boolean(asset.catalogued || allowUncatalogued);
+  const canSelect = (asset) => !pending && Boolean(asset.catalogued || allowUncatalogued);
 
   const toggleAsset = (asset) => {
     if (!canSelect(asset)) return;
@@ -373,7 +376,7 @@ export default function PortfolioMediaPicker({
   };
 
   const confirmSelection = () => {
-    if (!selectedAssets.length) return;
+    if (pending || !selectedAssets.length) return;
     onSelect(multiple ? selectedAssets : selectedAssets[0]);
     onClose();
   };
@@ -566,6 +569,13 @@ export default function PortfolioMediaPicker({
               </div>
             </div>
 
+            {renderTools?.({
+              folder: recentView || isGlobalSearch ? "" : currentFolder,
+              openFolder: (path) => { setQuery(""); navigateTo(path); },
+              selected: selectedAssets,
+              setSelected: setSelectedAssets,
+              refresh: handleRefresh,
+            })}
             {error && <div className="pmp-error" role="alert">{error}</div>}
 
             <div className="pmp-scroll" ref={scrollRef}>
@@ -723,7 +733,7 @@ export default function PortfolioMediaPicker({
           </span>
           <div className="pmp-footer-actions">
             <button type="button" className="pmp-secondary-btn" onClick={onClose}>Cancel</button>
-            <button type="button" className="pmp-primary-btn" disabled={!selectedAssets.length} onClick={confirmSelection}>
+            <button type="button" className="pmp-primary-btn" disabled={pending || !selectedAssets.length} onClick={confirmSelection}>
               {multiple
                 ? `Use ${selectedAssets.length || "selected"} ${itemNoun}${selectedAssets.length === 1 ? "" : "s"}`
                 : mediaTypes === "all" ? "Use selected file" : "Use selected image"}

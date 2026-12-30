@@ -4,9 +4,28 @@ import postcss from 'postcss';
 // Standard page families adopted into the shared scale. Art-directed lab and
 // archived layouts are deliberately outside this contract.
 const files = [
+  'src/components/admin/BlogAdminList.jsx',
+  'src/components/admin/BlogStudio.jsx',
+  'src/components/blog/BlogArticle.jsx',
+  'src/components/blog/admin/BlogPublishingFields.jsx',
+  'src/styles/blog-post.css',
+  'src/styles/blog-blocks.css',
+  'src/components/admin/ResearchManager.jsx',
+  'src/components/research/admin/ResearchEditor.jsx',
+  'src/components/research/admin/ResearchDetailsFields.jsx',
+  'src/components/admin/LabExperimentsManager.jsx',
+  'src/components/lab/admin/LabEditor.jsx',
+  'src/components/lab/admin/LabDetailsFields.jsx',
+  'src/components/lab/admin/LabAboutNotice.jsx',
   'src/components/admin/MediaLibrary.jsx',
   'src/components/admin/MediaLibraryFolderTree.jsx',
   'src/components/admin/media-library.css',
+  'src/components/admin/photo-details-fields.css',
+  'src/components/admin/photography-studio.css',
+  'src/components/admin/resources-studio.css',
+  'src/components/admin/FilmManager.jsx',
+  'src/components/admin/films-studio.css',
+  'src/styles/photo-caption.css',
   'src/components/portfolio/admin/PortfolioAdminList.jsx',
   'src/components/portfolio/admin/PortfolioProjectInspector.jsx',
   'src/components/portfolio/admin/portfolio-projects-studio.css',
@@ -24,7 +43,6 @@ const files = [
   'src/pages/services.astro',
   'src/pages/experience.astro',
   'src/pages/work/index.astro',
-  'src/pages/blog/[...slug].astro',
   'src/pages/blog/demo-book-review.astro',
   'src/components/affiliate/AffiliateDisclosure.astro',
   'src/components/affiliate/ProductCard.astro',
@@ -56,6 +74,7 @@ const files = [
   'src/styles/obsidian-coaching.css',
   'src/styles/outreach-dossier.css',
   'src/styles/book.css',
+  'src/styles/odisha-archive.css',
 ];
 const failures = [];
 for (const file of files) {

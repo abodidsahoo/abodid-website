@@ -1,0 +1,37 @@
+fieldset.photo-details-fields {
+  min-inline-size: 0;
+  display: grid;
+  gap: .6rem;
+  margin: 0;
+  padding: .6rem 0 0;
+  border: 0;
+}
+
+.photo-details-fields :is(legend, label) {
+  color: var(--text-primary);
+  font: var(--type-role-ui-font);
+  letter-spacing: var(--type-role-ui-track);
+}
+
+.photo-details-fields label {
+  display: grid;
+  gap: .25rem;
+}
+
+.photo-details-fields input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: .5rem .65rem;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--design-radius-control);
+  background: var(--ui-field-bg);
+  color: var(--text-primary);
+  font: var(--type-role-ui-font);
+  letter-spacing: var(--type-role-ui-track);
+}
+
+.photo-details-fields input:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}

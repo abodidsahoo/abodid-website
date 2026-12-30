@@ -14,17 +14,11 @@ import {
   isVideoMediaUrl,
   normalizeTaxonomyTerm,
   slugify,
-  toPublicPortfolioProjection,
   validateProjectForPublish,
 } from "../../../lib/portfolio/schema";
-import {
-  loadAdminProject,
-  publishPortfolioProject,
-  savePortfolioDraft,
-  updatePortfolioProjectIdentity,
-  uploadPortfolioImage,
-} from "../../../lib/portfolio/services";
+import { portfolioStudio } from "./projectStudio";
 import PortfolioMediaPicker from "./PortfolioMediaPicker";
+import PhotoDetailsFields from "../../admin/PhotoDetailsFields";
 
 const TABS = [
   { id: "details", label: "Details" },
@@ -47,8 +41,9 @@ const statusMeta = (status) => {
   }
 };
 
-const buildSeoStudioUrl = (slug, draft) => {
-  const pagePath = `/work/${slugify(slug) || "project-slug"}`;
+const buildSeoStudioUrl = (slug, draft, studio = portfolioStudio) => {
+  const safeSlug = slugify(slug) || "project-slug";
+  const pagePath = studio.publicItemPath ? studio.publicItemPath(safeSlug) : `${studio.publicBase}/${safeSlug}`;
   const values = {
     section: "page_metadata",
     edit: pagePath,
@@ -173,11 +168,14 @@ function InlineTagField({ groupType, label, placeholder, terms = [], inputValue 
 
 export default function PortfolioProjectInspector({
   summaryProject,
+  studio = portfolioStudio,
   onClose,
   onProjectUpdated,
   onArchiveProject,
   onDirtyChange,
 }) {
+  const { loadAdminProject, publishPortfolioProject, savePortfolioDraft, updatePortfolioProjectIdentity, uploadPortfolioImage } = studio.services;
+  const validateProject = studio.validate || validateProjectForPublish;
   const headingId = useId();
   const tabPanelId = useId();
   const altId = useId();
@@ -247,7 +245,7 @@ export default function PortfolioProjectInspector({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [loadAdminProject]);
 
   useEffect(() => {
     if (!summaryProject?.id) return;
@@ -272,7 +270,7 @@ export default function PortfolioProjectInspector({
   };
 
   const status = statusMeta(activeProject?.status);
-  const fullEditorHref = `/admin/projects/${activeProject?.slug || activeProject?.id}`;
+  const fullEditorHref = `${studio.editorBase}/${activeProject?.slug || activeProject?.id}`;
   const coverUrl = draft?.coverUrl ?? summaryProject?.draft?.cover_url ?? "";
   const coverIsVideo = isVideoMediaUrl(coverUrl);
   const socialUrl = draft?.socialImageUrl || coverUrl;
@@ -355,7 +353,7 @@ export default function PortfolioProjectInspector({
       ? mergePendingTags(draft.taxonomies || [], pendingTags)
       : (draft.taxonomies || []);
     const draftToSave = hasPendingTags ? { ...draft, taxonomies: mergedTaxonomies } : draft;
-    const issues = validateProjectForPublish(draftToSave);
+    const issues = validateProject(draftToSave);
     if (issues.length) {
       setError(`Publish blocked: ${issues[0]}.`);
       return;
@@ -364,9 +362,11 @@ export default function PortfolioProjectInspector({
     setError("");
     setHasConflict(false);
     try {
+      let publishVersion = draftToSave.lockVersion;
       if (dirty || hasPendingTags) {
         const nextLockVersion = await savePortfolioDraft(activeProject.id, draftToSave);
         const savedDraft = { ...draftToSave, lockVersion: Number(nextLockVersion) };
+        publishVersion = Number(nextLockVersion);
         setDraft(savedDraft);
         setBaselineDraft(savedDraft);
         setPendingTags({ ...EMPTY_PENDING_TAGS });
@@ -376,7 +376,7 @@ export default function PortfolioProjectInspector({
         await updatePortfolioProjectIdentity(activeProject.id, { slug: slugClean });
         setSlugDraft(slugClean);
       }
-      await publishPortfolioProject(activeProject.id);
+      await publishPortfolioProject(activeProject.id, publishVersion);
       const refreshed = await loadAdminProject(activeProject.id);
       setLoadedProject(refreshed.project);
       setDraft(refreshed.draft);
@@ -466,21 +466,22 @@ export default function PortfolioProjectInspector({
   const handlePreview = () => {
     if (!activeProject?.id) return;
     if (isPublished && !hasUnsaved && !hasUnpublishedDraft && activeProject.slug) {
-      window.open(`/work/${activeProject.slug}`, "_blank", "noopener,noreferrer");
+      const targetUrl = studio.publicItemPath ? studio.publicItemPath(activeProject.slug) : `${studio.publicBase}/${activeProject.slug}`;
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
       return;
     }
     if (!draftRef.current) return;
     try {
       const previewToken = crypto.randomUUID();
       const previewData = {
-        ...toPublicPortfolioProjection(draftRef.current),
+        ...studio.toPublic(draftRef.current),
         id: activeProject.id,
         slug: slugClean || activeProject.slug,
         status: activeProject.status,
       };
       // A one-use snapshot transfers the draft to a tab opened without an opener.
       window.localStorage.setItem(`portfolio:preview-transfer:${previewToken}`, JSON.stringify(previewData));
-      window.open(`/admin/projects/preview?project=${encodeURIComponent(activeProject.id)}&snapshot=${previewToken}`, "_blank", "noopener,noreferrer");
+      window.open(`${studio.previewHref}?project=${encodeURIComponent(activeProject.id)}&snapshot=${previewToken}`, "_blank", "noopener,noreferrer");
     } catch {
       setError("Could not open the draft preview. Check browser storage access and try again.");
     }
@@ -542,7 +543,7 @@ export default function PortfolioProjectInspector({
       <aside className="ps-inspector" aria-labelledby={headingId}>
         <header className="ps-inspector-header">
           <div className="ps-inspector-title-row">
-            <h2 id={headingId}>Project details</h2>
+            <h2 id={headingId}>{studio.detailsLabel || (studio.singularLabel ? `${studio.singularLabel.charAt(0).toUpperCase()}${studio.singularLabel.slice(1)} details` : "Project details")}</h2>
           </div>
           <div className="ps-inspector-actions">
             <a
@@ -589,6 +590,9 @@ export default function PortfolioProjectInspector({
         </div>
 
         <div className="ps-inspector-body" id={tabPanelId} role="tabpanel">
+          {studio.EditorNotice && draft && (
+            <studio.EditorNotice draft={draft} project={activeProject} compact />
+          )}
           {loading ? (
             <div className="ps-empty">
               <LoaderCircle size={20} strokeWidth={1.7} className="is-spinning" aria-hidden="true" />
@@ -599,33 +603,33 @@ export default function PortfolioProjectInspector({
               {activeTab === "details" && (
                 <>
                   <div className="ps-field-group">
-                    <label className="ps-field-label" htmlFor={titleId}>Project title</label>
+                    <label className="ps-field-label" htmlFor={titleId}>{studio.titleLabel || "Project title"}</label>
                     <input
                       id={titleId}
                       className="ps-input"
                       type="text"
                       value={draft.title || ""}
-                      placeholder="Untitled project"
+                      placeholder={studio.untitledLabel || "Untitled project"}
                       onChange={(event) => updateDraft({ title: event.target.value })}
                     />
                   </div>
 
                   <div className="ps-field-group">
-                    <label className="ps-field-label" htmlFor={descId}>Short description</label>
+                    <label className="ps-field-label" htmlFor={descId}>{studio.descriptionLabel || "Short description"}</label>
                     <textarea
                       id={descId}
                       className="ps-textarea"
                       rows={2}
                       value={draft.oneLineDescription || ""}
-                      placeholder="One-line proposition shown on the Work index"
+                      placeholder={`One-line proposition shown on the ${studio.publicLabel} index`}
                       onChange={(event) => updateDraft({ oneLineDescription: event.target.value })}
                     />
                   </div>
 
                   <div className="ps-field-group">
                     <div className="ps-field-head">
-                      <label className="ps-field-label" htmlFor={slugId}>URL slug</label>
-                      <span className="ps-slug-prefix">/work/{slugify(slugDraft) || "project-slug"}</span>
+                      <label className="ps-field-label" htmlFor={slugId}>{studio.slugLabel || "URL slug"}</label>
+                      <span className="ps-slug-prefix">{studio.publicItemPath ? studio.publicItemPath(slugify(slugDraft) || "project-slug") : `${studio.publicBase}/${slugify(slugDraft) || "project-slug"}`}</span>
                     </div>
                     <div className="ps-slug-row">
                       <input
@@ -704,6 +708,16 @@ export default function PortfolioProjectInspector({
                       onChange={(event) => updateDraft({ coverAlt: event.target.value })}
                     />
                   </div>
+                  {coverUrl && !coverIsVideo && (
+                    <PhotoDetailsFields
+                      legend="Cover image details (optional)"
+                      value={draft.coverMedia}
+                      onChange={(patch) => updateDraft((current) => ({
+                        ...current,
+                        coverMedia: { url: current.coverUrl, ...current.coverMedia, ...patch },
+                      }))}
+                    />
+                  )}
 
                   <div className="ps-disclosure">
                     <button
@@ -717,6 +731,7 @@ export default function PortfolioProjectInspector({
                     </button>
                     <div className={`ps-disclosure-panel${moreOpen ? " is-open" : ""}`} aria-hidden={!moreOpen}>
                       <div className="ps-disclosure-inner">
+                        {studio.projectMetadata !== false && <>
                         <div className="ps-field-row">
                           <div className="ps-field-group">
                             <label className="ps-field-label" htmlFor={yearId}>Year</label>
@@ -756,7 +771,9 @@ export default function PortfolioProjectInspector({
                           />
                         </div>
 
-                        {TAXONOMY_GROUPS.map((group) => (
+                        </>}
+
+                        {(studio.taxonomyGroups || TAXONOMY_GROUPS).map((group) => (
                           <InlineTagField
                             key={group.groupType}
                             {...group}
@@ -771,7 +788,7 @@ export default function PortfolioProjectInspector({
                           />
                         ))}
 
-                        <label className="ps-toggle-row">
+                        {studio.projectMetadata !== false && <label className="ps-toggle-row">
                           <span>
                             <strong>Work in progress</strong>
                             <small>
@@ -788,7 +805,9 @@ export default function PortfolioProjectInspector({
                               updateDraft({ workInProgress: nextWip, limitedPublic: nextWip });
                             }}
                           />
-                        </label>
+                        </label>}
+
+                        {studio.DetailsFields && <studio.DetailsFields draft={draft} onChange={updateDraft} compact />}
 
                         <div className="ps-danger-zone">
                           <span className="ps-field-hint">
@@ -857,6 +876,7 @@ export default function PortfolioProjectInspector({
 
               {activeTab === "story" && (
                 <>
+                  {studio.projectMetadata !== false && <>
                   <div className="ps-field-group">
                     <label className="ps-field-label" htmlFor={briefId}>Brief</label>
                     <textarea
@@ -881,9 +901,10 @@ export default function PortfolioProjectInspector({
                     />
                   </div>
 
+                  </>}
                   <div className="ps-story-blocks-card">
                     <div className="ps-field-head">
-                      <span className="ps-field-label">Case study blocks</span>
+                      <span className="ps-field-label">Story blocks</span>
                       <span className="ps-field-hint">{blocks.length} {blocks.length === 1 ? "block" : "blocks"}</span>
                     </div>
                     {blocks.length > 0 ? (
@@ -990,7 +1011,7 @@ export default function PortfolioProjectInspector({
                   <div>
                     <a
                       className="ps-secondary-btn"
-                      href={buildSeoStudioUrl(activeProject?.slug, draft)}
+                      href={buildSeoStudioUrl(activeProject?.slug, draft, studio)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

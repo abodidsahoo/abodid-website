@@ -7,6 +7,7 @@ import {
     getNewsletterFontOption,
     NEWSLETTER_FONT_OPTIONS,
 } from './blocks.js';
+import { formatPhotoCaption } from '../media/photoCaption.js';
 
 const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 const ALIGNMENTS = new Set(['left', 'center', 'right']);
@@ -328,7 +329,7 @@ const renderImagePlaceholderMarkup = (block, settings, availableWidth, height = 
 const renderImagePlaceholder = (block, settings, availableWidth, interactivePreview = false) => sectionTable(
     block,
     settings,
-    `${renderImagePlaceholderMarkup(block, settings, availableWidth)}${renderImageCaption(block.caption, settings)}`,
+    `${renderImagePlaceholderMarkup(block, settings, availableWidth)}${renderImageCaption(formatPhotoCaption(block), settings)}`,
     '',
     '',
     interactivePreview,
@@ -360,7 +361,7 @@ const renderImage = (block, settings, { renderPlaceholders = false, interactiveP
         availableWidth,
     });
 
-    return sectionTable(block, settings, `${imageMarkup}${renderImageCaption(block.caption, settings)}`, '', '', interactivePreview);
+    return sectionTable(block, settings, `${imageMarkup}${renderImageCaption(formatPhotoCaption(block), settings)}`, '', '', interactivePreview);
 };
 
 const renderButton = (block, settings, { renderPlaceholders = false, interactivePreview = false } = {}) => {
@@ -464,7 +465,7 @@ const renderColumnItem = (item, block, settings, availableWidth, { renderPlaceho
             : renderPlaceholders
                 ? renderImagePlaceholderMarkup(item, settings, availableWidth, item.frameHeight ?? 150)
                 : '';
-        return wrapColumnItem(`${image}${renderImageCaption(item.caption, settings)}`, item.spacingBottom);
+        return wrapColumnItem(`${image}${renderImageCaption(formatPhotoCaption(item), settings)}`, item.spacingBottom);
     }
 
     if (item.type === 'button') {

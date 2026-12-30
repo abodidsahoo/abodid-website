@@ -157,6 +157,10 @@ This variant is specific to individual note reading; the archive and other
 ordinary pages retain their existing role scale. Authored emphasis in this
 reader preserves Markdown italics through a scoped typography-layer exception.
 
+Exhibition-style photo captions use the metadata role and tracking in italics
+with sentence case and no surface or border. A solid dot separates caption
+sections when more than one section is present.
+
 Cap reading columns with `--type-measure-body` (62ch), introductory text with
 `--type-measure-lead` (32ch), and headings where appropriate with
 `--type-measure-heading` (20ch). Narrow containers can shrink below these caps.
@@ -267,7 +271,7 @@ colophon alone. **Divider lines** uses full-width separators. **Boxed** frames
 the menu button and applies the theme’s panel corners to the postcard.
 Earlier themes without a layout setting use Boxed.
 
-Use upright type throughout the site. Pair light and bold weights for
+Use upright type by default throughout the site. Pair light and bold weights for
 editorial contrast and preserve semantic emphasis in article markup.
 
 Use `NativeSelect` for styled dropdown fields. It keeps the browser's picker

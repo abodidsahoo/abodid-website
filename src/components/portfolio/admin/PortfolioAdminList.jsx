@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -19,10 +19,13 @@ import {
   X,
 } from "lucide-react";
 import { isVideoMediaUrl } from "../../../lib/portfolio/schema";
-import { archivePortfolioProject, createPortfolioProject, listAdminProjects, reorderPortfolioProjects, updatePortfolioProjectIdentity } from "../../../lib/portfolio/services";
+import { getCachedAdminData, setCachedAdminData } from "../../../lib/admin/adminDataCache";
+import { portfolioStudio } from "./projectStudio";
 import PortfolioProjectInspector from "./PortfolioProjectInspector";
 import "../../../styles/portfolio-admin.css";
 import "./portfolio-projects-studio.css";
+
+const StudioContext = createContext(portfolioStudio);
 
 const PUBLIC_ORDER_CHANNEL = "portfolio-public-order";
 
@@ -116,6 +119,7 @@ function ProjectThumb({ coverUrl, className = "ps-thumb" }) {
 }
 
 function RowMenu({ project, isOpen, onToggle, onClose, onInspect, onArchive, onRestore }) {
+  const studio = useContext(StudioContext);
   const menuRef = useRef(null);
   const title = project.draft?.title || "Untitled project";
   const isLive = project.status === "published" || project.status === "wip";
@@ -165,7 +169,7 @@ function RowMenu({ project, isOpen, onToggle, onClose, onInspect, onArchive, onR
           <a
             role="menuitem"
             className="ps-menu-item"
-            href={`/admin/projects/${project.slug || project.id}`}
+            href={`${studio.editorBase}/${project.slug || project.id}`}
             onClick={onClose}
           >
             <Pencil size={15} strokeWidth={1.7} aria-hidden="true" />
@@ -175,7 +179,7 @@ function RowMenu({ project, isOpen, onToggle, onClose, onInspect, onArchive, onR
             <a
               role="menuitem"
               className="ps-menu-item"
-              href={`/work/${project.slug}`}
+              href={studio.publicItemPath ? studio.publicItemPath(project.slug) : `${studio.publicBase}/${project.slug}`}
               target="_blank"
               rel="noopener noreferrer"
               onClick={onClose}
@@ -361,9 +365,12 @@ function ProjectCard({ project, disabled, isSelected, menuOpen, onToggleMenu, on
   );
 }
 
-export default function PortfolioAdminList({ embedded = false }) {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function PortfolioAdminList({ embedded = false, studio = portfolioStudio }) {
+  const { archivePortfolioProject, createPortfolioProject, listAdminProjects, reorderPortfolioProjects, updatePortfolioProjectIdentity } = studio.services;
+  const cacheKey = `studio:${studio.listHref || studio.title}`;
+  const cachedProjects = getCachedAdminData(cacheKey);
+  const [projects, setProjects] = useState(() => cachedProjects || []);
+  const [loading, setLoading] = useState(() => !cachedProjects);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
@@ -381,14 +388,23 @@ export default function PortfolioAdminList({ embedded = false }) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const commitProjects = useCallback((updater) => {
+    setProjects((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      setCachedAdminData(cacheKey, next);
+      return next;
+    });
+  }, [cacheKey]);
+
+  const load = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setError("");
     try {
-      setProjects(await listAdminProjects());
+      const data = await listAdminProjects();
+      commitProjects(data);
     } catch (err) {
       if (err.message === "ADMIN_AUTH_REQUIRED") {
-        const next = embedded ? "/admin/dashboard?section=portfolio_projects" : "/admin/projects";
+        const next = studio.listHref;
         window.location.href = `/admin/login?next=${encodeURIComponent(next)}`;
       } else {
         setError(err.message || "Could not load portfolio projects.");
@@ -396,9 +412,11 @@ export default function PortfolioAdminList({ embedded = false }) {
     } finally {
       setLoading(false);
     }
-  }, [embedded]);
+  }, [studio, listAdminProjects, commitProjects]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load({ silent: Boolean(getCachedAdminData(cacheKey)) });
+  }, [load, cacheKey]);
 
   const statusCounts = useMemo(() => {
     const counts = { all: projects.length, published: 0, draft: 0, wip: 0, archived: 0 };
@@ -474,9 +492,9 @@ export default function PortfolioAdminList({ embedded = false }) {
     setCreating(true);
     setError("");
     try {
-      const projectId = await createPortfolioProject("Untitled project");
+      const projectId = await createPortfolioProject(studio.untitledLabel || "Untitled project");
       const refreshed = await listAdminProjects();
-      setProjects(refreshed);
+      commitProjects(refreshed);
       setStatus("all");
       setSearch("");
       setSelectedId(projectId);
@@ -512,11 +530,12 @@ export default function PortfolioAdminList({ embedded = false }) {
     const newIndex = projects.findIndex((item) => item.id === over.id);
     if (oldIndex < 0 || newIndex < 0) return;
     const next = arrayMove(projects, oldIndex, newIndex);
-    setProjects(next);
+    commitProjects(next);
     try {
       const ids = next.map((item) => item.id);
       await reorderPortfolioProjects(ids);
-      announcePublicOrder(ids);
+      if (studio === portfolioStudio) announcePublicOrder(ids);
+      else studio.announceOrder?.(ids);
     } catch (err) {
       setError(err.message || "Ordering failed.");
       await load();
@@ -528,7 +547,7 @@ export default function PortfolioAdminList({ embedded = false }) {
     if (!window.confirm(`Archive “${title}”? Published revisions remain recoverable.`)) return;
     try {
       await archivePortfolioProject(project.id);
-      setProjects((items) => items.map((item) => (item.id === project.id ? { ...item, status: "archived" } : item)));
+      commitProjects((items) => items.map((item) => (item.id === project.id ? { ...item, status: "archived" } : item)));
       setNotice(`Archived “${title}”.`);
     } catch (err) {
       setError(err.message || "Archive failed.");
@@ -539,7 +558,7 @@ export default function PortfolioAdminList({ embedded = false }) {
     const title = project.draft?.title || "this project";
     try {
       await updatePortfolioProjectIdentity(project.id, { status: "draft" });
-      setProjects((items) => items.map((item) => (item.id === project.id ? { ...item, status: "draft" } : item)));
+      commitProjects((items) => items.map((item) => (item.id === project.id ? { ...item, status: "draft" } : item)));
       setNotice(`Restored “${title}” to drafts.`);
     } catch (err) {
       setError(err.message || "Restore failed.");
@@ -547,7 +566,7 @@ export default function PortfolioAdminList({ embedded = false }) {
   };
 
   const handleProjectUpdated = useCallback((patch) => {
-    setProjects((items) => items.map((item) => {
+    commitProjects((items) => items.map((item) => {
       if (item.id !== patch.id) return item;
       return {
         ...item,
@@ -563,9 +582,10 @@ export default function PortfolioAdminList({ embedded = false }) {
         },
       };
     }));
-  }, []);
+  }, [commitProjects]);
 
   return (
+    <StudioContext.Provider value={studio}>
     <div
       className={`projects-studio${selectedProject ? " has-inspector" : ""}`}
       aria-labelledby="portfolio-projects-title"
@@ -573,23 +593,23 @@ export default function PortfolioAdminList({ embedded = false }) {
       <section className="ps-list-pane">
         <header className="ps-list-header">
           <div className="ps-heading-group">
-            <h1 id="portfolio-projects-title">Projects</h1>
+            <h1 id="portfolio-projects-title">{studio.title}</h1>
             {!loading && <span className="ps-count">{projects.length}</span>}
           </div>
           <div className="ps-header-actions">
-            <a className="ps-text-link" href="/work" target="_blank" rel="noopener noreferrer">
-              View portfolio
+            <a className="ps-text-link" href={studio.publicBase} target="_blank" rel="noopener noreferrer">
+              View {studio.publicLabel}
               <ArrowUpRight size={15} strokeWidth={1.7} aria-hidden="true" />
             </a>
             <button type="button" className="ps-primary-btn" onClick={onCreate} disabled={creating}>
               <Plus size={16} strokeWidth={2} aria-hidden="true" />
-              {creating ? "Creating…" : "New project"}
+              {creating ? "Creating…" : studio.createLabel || "New project"}
             </button>
           </div>
         </header>
 
         <nav className="ps-underline-tabs" role="tablist" aria-label="Filter projects by status">
-          {STATUS_TABS.map((tab) => (
+          {(studio.statusTabs || STATUS_TABS).map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -635,7 +655,7 @@ export default function PortfolioAdminList({ embedded = false }) {
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value)}
               >
-                {SORT_OPTIONS.map((opt) => (
+                {(studio.sortOptions || SORT_OPTIONS).map((opt) => (
                   <option key={opt.id} value={opt.id}>{opt.label}</option>
                 ))}
               </select>
@@ -666,7 +686,7 @@ export default function PortfolioAdminList({ embedded = false }) {
         </div>
 
         {orderingDisabled && !loading && (
-          <p className="ps-inline-note">Switch to All and Manual order to drag-reorder the public Work grid.</p>
+          <p className="ps-inline-note">Switch to All and Manual order to drag-reorder the public {studio.publicLabel} grid.</p>
         )}
 
         {error && (
@@ -695,14 +715,14 @@ export default function PortfolioAdminList({ embedded = false }) {
             </div>
           ) : !filtered.length ? (
             <div className="ps-empty">
-              <strong>No projects match this view</strong>
+              <strong>No {studio.title.toLowerCase()} match this view</strong>
               <span>Try clearing your search or switching status tabs.</span>
             </div>
           ) : viewMode === "list" ? (
             <>
               <div className="ps-table-head" aria-hidden="true">
-                <span className="ps-head-project">Project</span>
-                <span className="ps-col-secondary">Type</span>
+                <span className="ps-head-project">{studio.itemLabel || (studio.singularLabel ? `${studio.singularLabel.charAt(0).toUpperCase()}${studio.singularLabel.slice(1)}` : "Project")}</span>
+                <span className="ps-col-secondary">{studio.typeLabel || "Type"}</span>
                 <span className="ps-col-secondary">Status</span>
                 <span className="ps-col-secondary">Updated</span>
               </div>
@@ -787,6 +807,7 @@ export default function PortfolioAdminList({ embedded = false }) {
 
       {selectedProject && (
         <PortfolioProjectInspector
+          studio={studio}
           summaryProject={selectedProject}
           onClose={closeInspector}
           onProjectUpdated={handleProjectUpdated}
@@ -795,5 +816,6 @@ export default function PortfolioAdminList({ embedded = false }) {
         />
       )}
     </div>
+    </StudioContext.Provider>
   );
 }

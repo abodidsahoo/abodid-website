@@ -27,6 +27,7 @@ import {
   Video,
 } from "lucide-react";
 import ContextualAltControl from "../../admin/ContextualAltControl";
+import PhotoDetailsFields from "../../admin/PhotoDetailsFields";
 import { DndContext, closestCenter, useDraggable } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -183,6 +184,7 @@ function TwoColumnsFields({ columns, onChange, onChooseColumnMedia }) {
                     <Text label="Alt text" value={item.alt} onChange={(alt) => updateItem(itemIndex, { alt })} />
                     <Text label="Caption" value={item.caption} onChange={(caption) => updateItem(itemIndex, { caption })} />
                   </div>
+                  <PhotoDetailsFields value={item} onChange={(patch) => updateItem(itemIndex, patch)} />
                 </>
               )}
               {item.type === "button" && (
@@ -255,6 +257,7 @@ function MediaField({ item, index, update, remove, dragHandle = null, sequenceLa
           onChange={({ alt, decorative }) => update(index, { alt, decorative })}
         />
         <Text label="Caption" value={item.caption} onChange={(caption) => update(index, { caption })} />
+        {kind === "image" && <PhotoDetailsFields value={item} onChange={(patch) => update(index, patch)} />}
         <Text label="Credit" value={item.credit} onChange={(credit) => update(index, { credit })} />
         <button type="button" className="media-remove-button" onClick={() => remove(index)}>Remove media</button>
       </div>

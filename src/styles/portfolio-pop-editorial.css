@@ -460,11 +460,11 @@ body.work-project-page .page-content-full { padding: 0; }
 
 
 .rp-case__showcase-caption,
-.rp-case__gallery figcaption,
+.rp-case__gallery figcaption:not(:where(.photo-caption)),
 .rp-case__gallery-caption,
-.portfolio-media-figure figcaption,
+.portfolio-media-figure figcaption:not(:where(.photo-caption)),
 .pf-video-figure figcaption,
-.portfolio-lightbox-cover figcaption {
+.portfolio-lightbox-cover figcaption:not(:where(.photo-caption)) {
   margin-top: clamp(6px, 0.9vw, 10px) !important;
   padding: clamp(0.45rem, 0.8vw, 0.65rem) clamp(0.75rem, 1.2vw, 1rem) !important;
   background: var(--pe-cream) !important;
@@ -501,11 +501,11 @@ body.work-project-page .page-content-full { padding: 0; }
 
 .rp-case__caption-text,
 .rp-case__showcase-caption > span:not(.rp-case__caption-badge),
-.rp-case__gallery figcaption :is(p, span:not(.rp-case__caption-badge), strong, em, b),
+.rp-case__gallery figcaption:not(:where(.photo-caption)) :is(p, span:not(.rp-case__caption-badge), strong, em, b),
 .rp-case__gallery-caption :is(p, span:not(.rp-case__caption-badge), strong, em, b),
-.portfolio-media-figure figcaption :is(p, span:not(.rp-case__caption-badge), strong, em, b),
+.portfolio-media-figure figcaption:not(:where(.photo-caption)) :is(p, span:not(.rp-case__caption-badge), strong, em, b),
 .pf-video-figure figcaption :is(p, span:not(.rp-case__caption-badge), strong, em, b),
-.portfolio-lightbox-cover figcaption :is(p, span:not(.rp-case__caption-badge), strong, em, b) {
+.portfolio-lightbox-cover figcaption:not(:where(.photo-caption)) :is(p, span:not(.rp-case__caption-badge), strong, em, b) {
   margin: 0 !important;
   text-transform: uppercase !important;
   color: var(--pe-ink, var(--color-text));
@@ -515,11 +515,11 @@ body.work-project-page .page-content-full { padding: 0; }
 
 :is(
   .rp-case__showcase-caption,
-  .rp-case__gallery figcaption,
+  .rp-case__gallery figcaption:not(:where(.photo-caption)),
   .rp-case__gallery-caption,
-  .portfolio-media-figure figcaption,
+  .portfolio-media-figure figcaption:not(:where(.photo-caption)),
   .pf-video-figure figcaption,
-  .portfolio-lightbox-cover figcaption
+  .portfolio-lightbox-cover figcaption:not(:where(.photo-caption))
 ) :is(span:not(.rp-case__caption-badge), p, strong, em, b, a, small, code) {
   color: var(--pe-ink, var(--color-text));
 }

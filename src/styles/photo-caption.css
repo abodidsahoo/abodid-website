@@ -1,0 +1,13 @@
+figure > figcaption.photo-caption {
+  display: block;
+  margin: .55rem 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--type-role-label-font);
+  letter-spacing: var(--type-role-label-track);
+  text-align: start;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}

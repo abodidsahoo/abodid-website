@@ -1,0 +1,23 @@
+---
+export const prerender = false;
+import LabAboutPage from "../../../components/lab/LabAboutPage.astro";
+import { getNextPublishedLabAbout, getPublishedLabAbout } from "../../../lib/lab/studioServices.js";
+import { CATALOGUE_CACHE_TAGS } from "../../../lib/catalogueCache";
+
+Astro.response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+Astro.response.headers.set("Vercel-CDN-Cache-Control", "s-maxage=31536000");
+Astro.response.headers.set("Vercel-Cache-Tag", CATALOGUE_CACHE_TAGS.lab);
+
+const { slug } = Astro.params;
+const [project, nextProject] = await Promise.all([
+  slug ? getPublishedLabAbout(slug) : null,
+  slug ? getNextPublishedLabAbout(slug) : null,
+]);
+
+if (!project) {
+  Astro.response.status = 404;
+  return Astro.rewrite("/404");
+}
+---
+
+<LabAboutPage project={project} nextProject={nextProject} />

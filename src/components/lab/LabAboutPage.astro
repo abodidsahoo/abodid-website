@@ -1,0 +1,45 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PortfolioProjectRenderer from "../portfolio/PortfolioProjectRenderer.jsx";
+import { breadcrumbJsonLd, creativeWorkJsonLd, personJsonLd, seoIdentity } from "../../lib/seoData";
+import "../../styles/portfolio-pop-editorial.css";
+
+const { project, nextProject = null } = Astro.props;
+const title = project.seoTitle || `${project.title} — Lab — Abodid Sahoo`;
+const description = project.metaDescription || project.oneLineDescription || project.context;
+const image = project.socialImageUrl || project.coverUrl;
+const canonicalUrl = `${seoIdentity.siteUrl}/lab/${project.slug}/about`;
+
+const structuredData = [
+  personJsonLd(),
+  breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Lab", path: "/lab" },
+    { name: project.title, path: `/lab/${project.slug}/about` },
+  ]),
+  creativeWorkJsonLd({
+    title: project.title,
+    description: description || project.title,
+    url: canonicalUrl,
+    image: image || undefined,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={image}
+  imageAlt={project.coverAlt}
+  noindex={project.searchVisible === false}
+  canonicalUrl={canonicalUrl}
+  fullWidth={true}
+  hideHeader={true}
+  showNewsletterPopup={false}
+  showGlobalGrid={false}
+  showCursorFollower={false}
+  bodyClass="work-project-page"
+  structuredData={structuredData}
+>
+  <PortfolioProjectRenderer project={project} nextProject={nextProject} client:load />
+</BaseLayout>

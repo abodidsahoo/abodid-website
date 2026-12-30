@@ -25,7 +25,20 @@ export interface Project extends BaseEntity {
     outcome?: string;
     accent?: 'lime' | 'pink' | 'yellow' | 'cyan' | 'orange' | 'purple';
     cover_image?: string;
+    editor_settings?: Record<string, any>;
     gallery_images?: { id?: string; url: string; caption?: string; sort_order?: number }[];
+}
+
+export interface PhotographyFrame {
+    url: string;
+    alt?: string;
+    caption?: string;
+    credit?: string;
+    originalFilename?: string;
+    imageTitle?: string;
+    imageMedium?: string;
+    captureYear?: string;
+    sort_order?: number;
 }
 
 export interface PhotographyProject extends BaseEntity {
@@ -38,7 +51,7 @@ export interface PhotographyProject extends BaseEntity {
     sort_order?: number;
     tags?: string[];
     images?: string[]; // gallery_images URLs
-    gallery_images?: { url: string }[] | string[]; // DB might return object or strings
+    gallery_images?: PhotographyFrame[] | string[];
 }
 
 export interface BlogPost extends BaseEntity {

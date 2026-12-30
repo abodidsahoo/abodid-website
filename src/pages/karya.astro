@@ -329,30 +329,28 @@ function getVideoProvider(item: KaryaMediaItem): string {
                 )}
 
                 {slide.kind === 'pillars' && (
-                  <>
-                    <div class="k-slide__head">
+                  <div class="k-world-split">
+                    <div class="k-world-left">
                       <h2
                         id={`heading-${slide.id}`}
-                        class="k-display"
+                        class="k-world-title"
                         tabindex="-1"
                       >
                         {slide.chapterTitle}
                       </h2>
                     </div>
 
-                    <div class="k-pillars">
+                    <div class="k-world-list" role="list">
                       {(chapter.pillars || []).map((pillar) => (
-                        <article class="k-pillar">
-                          <h3 class="k-pillar__title">{pillar.title}</h3>
-                          <ul class="k-keyword-row" role="list">
-                            {pillar.keywords.map((kw) => (
-                              <li>{kw}</li>
-                            ))}
-                          </ul>
+                        <article class="k-world-item" role="listitem">
+                          <h3 class="k-world-item__title">{pillar.title}</h3>
+                          <p class="k-world-item__points">
+                            {pillar.keywords.join(' · ')}
+                          </p>
                         </article>
                       ))}
                     </div>
-                  </>
+                  </div>
                 )}
 
                 {slide.kind === 'journey' && (
@@ -852,7 +850,88 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.layout !== 'cries-wip' && slide.entry.media.length > 0 && (
+                    {slide.entry.layout === 'cine-split' && slide.entry.media.length >= 4 && (
+                      <div class="k-cine-split">
+                        <figure class="k-cine-portrait">
+                          <button
+                            type="button"
+                            class="k-media-trigger"
+                            data-lightbox-type="image"
+                            data-lightbox-src={slide.entry.media[0].src}
+                            data-lightbox-title={slide.entry.media[0].alt}
+                            data-lightbox-group={`group-${slide.id}`}
+                            aria-label={`Enlarge: ${slide.entry.media[0].alt}`}
+                          >
+                            <img
+                              src={slide.entry.media[0].src}
+                              alt={slide.entry.media[0].alt}
+                              loading="eager"
+                            />
+                          </button>
+                        </figure>
+
+                        <div class="k-cine-right">
+                          <div class="k-cine-videos">
+                            {slide.entry.media.slice(1, 3).map((item) => (
+                              <figure class="k-media-frame k-cine-video-card">
+                                <div
+                                  class="k-inline-player"
+                                  data-inline-video="true"
+                                  data-video-src={item.href}
+                                  data-video-provider={getVideoProvider(item)}
+                                  data-video-title={item.caption || item.alt}
+                                >
+                                  <button
+                                    type="button"
+                                    class="k-player-facade"
+                                    aria-label={`Play ${item.caption || item.alt}`}
+                                  >
+                                    <img
+                                      src={item.src}
+                                      alt={item.alt}
+                                      loading="lazy"
+                                    />
+                                    <span class="k-play-pill" aria-hidden="true">
+                                      <svg viewBox="0 0 24 24">
+                                        <path d="M8 6.5v11l9-5.5z" />
+                                      </svg>
+                                    </span>
+                                    {item.caption && (
+                                      <span class="k-media-tag">{item.caption}</span>
+                                    )}
+                                  </button>
+                                </div>
+                              </figure>
+                            ))}
+                          </div>
+
+                          <a
+                            class="k-cine-press"
+                            href={slide.entry.media[3].href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Read EdexLive press feature"
+                          >
+                            <div class="k-cine-press__thumb">
+                              <img
+                                src={slide.entry.media[3].src}
+                                alt={slide.entry.media[3].alt}
+                                loading="lazy"
+                              />
+                            </div>
+                            <div class="k-cine-press__body">
+                              <span class="k-cine-press__pub">EdexLive · Press Feature</span>
+                              <p class="k-cine-press__headline">
+                                Four roommates shot a music video in their Mumbai flat and it received a premiere on VH1
+                              </p>
+                              <span class="k-cine-press__cta">Read article ↗</span>
+                            </div>
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
+                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.layout !== 'cries-wip' && slide.entry.layout !== 'cine-split' && slide.entry.media.length > 0 && (
                       <div
                         class={`k-media-grid k-media-grid--${slide.entry.layout || 'single'}`}
                       >

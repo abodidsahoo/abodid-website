@@ -92,6 +92,39 @@ const files = ['Book.pdf', 'Notes.txt', 'Design.psd'].map((name, index) => ({
     publicUrl: `https://assets.example/${name}`, fileSize: 20, createdAt: '2026-11-04T00:00:00Z',
 }));
 
+test('image details can be entered and reopened after saving', async ({ page }) => {
+    const image = {
+        objectKey: 'photos/morning.jpg', name: 'morning.jpg', mimeType: 'image/jpeg',
+        publicUrl: 'https://assets.example/morning.jpg', altText: 'A window at sunrise',
+    };
+    const expected = { imageTitle: 'Morning light', imageMedium: 'Film photograph', captureYear: '2024' };
+    let saved = {};
+    await page.route('**/api/admin/media?*', (route) => route.fulfill({ json: { files: [{ ...image, ...saved }], folders: [] } }));
+    await page.route('**/api/admin/media/metadata', (route) => {
+        expect(route.request().postDataJSON()).toEqual({ objectKey: image.objectKey, photoDetails: expected });
+        saved = expected;
+        return route.fulfill({ json: { ...image, ...saved } });
+    });
+    const openDetails = async () => {
+        await page.getByRole('checkbox', { name: 'Select morning.jpg', exact: true }).check();
+        await selectionAction(page, 'Details');
+    };
+    await expect.poll(async () => (await page.request.get('/media-library-qa')).status(), { timeout: 15000 }).toBe(200);
+    await page.goto('/media-library-qa');
+    await openDetails();
+    await page.getByRole('textbox', { name: 'Image title', exact: true }).fill(expected.imageTitle);
+    await page.getByRole('textbox', { name: 'Medium', exact: true }).fill(expected.imageMedium);
+    await page.getByRole('textbox', { name: 'Capture year', exact: true }).fill(expected.captureYear);
+    await page.getByRole('button', { name: 'Save image details', exact: true }).click();
+    await expect(page.getByText('Image details saved.', { exact: true })).toBeVisible();
+    await page.reload();
+    await openDetails();
+    await expect(page.getByRole('textbox', { name: 'Image title', exact: true })).toHaveValue(expected.imageTitle);
+    await expect(page.getByRole('textbox', { name: 'Medium', exact: true })).toHaveValue(expected.imageMedium);
+    await expect(page.getByRole('textbox', { name: 'Capture year', exact: true })).toHaveValue(expected.captureYear);
+    await expect(page.getByRole('textbox', { name: 'Image description', exact: true })).toHaveValue(image.altText);
+});
+
 test('mixed uploads bypass site body limits; checkboxes download complete ZIP in grid and list', async ({ page }, testInfo) => {
     const completed: string[] = [];
     const presigned: any[] = [];

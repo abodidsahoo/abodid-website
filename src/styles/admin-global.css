@@ -79,6 +79,10 @@
   outline-offset: 2px;
 }
 
+.admin-document :is(h1, h2, h3, h4, h5, h6)[tabindex="-1"]:is(:focus, :focus-visible) {
+  outline: none;
+}
+
 .admin-document :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):is(:focus, :focus-visible) {
   outline: none;
   box-shadow: none;

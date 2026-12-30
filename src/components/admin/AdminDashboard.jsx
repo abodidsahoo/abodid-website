@@ -6,6 +6,7 @@ import {
     pickNewsletterMedia,
 } from '../../lib/newsletter/media.js';
 import { prefetchNetworkIntelligence } from '../../lib/network/prefetch.js';
+import { clearAdminDataCache, prefetchAdminData } from '../../lib/admin/adminDataCache.js';
 import { clearPhotoStoryCache } from '../../lib/services/photoStoriesCache';
 import AdminPageHeader from './AdminPageHeader';
 import CreatorStudioSidebar from './CreatorStudioSidebar';
@@ -76,7 +77,6 @@ const SECTION_LOADERS = {
     instagram: () => import('./InstagramPublisher'),
     brands: () => import('./BrandManager'),
     newsletter: () => import('./NewsletterSender'),
-    photo_stories: () => import('./PhotoStoryManager'),
     moodboard_items: () => import('./MoodboardManager'),
     films: () => import('./FilmManager'),
     research: () => import('./ResearchManager'),
@@ -105,7 +105,6 @@ const MediaLibrary = lazy(SECTION_LOADERS.media_library);
 const InstagramPublisher = lazy(SECTION_LOADERS.instagram);
 const BrandManager = lazy(SECTION_LOADERS.brands);
 const NewsletterSender = lazy(SECTION_LOADERS.newsletter);
-const PhotoStoryManager = lazy(SECTION_LOADERS.photo_stories);
 const MoodboardManager = lazy(SECTION_LOADERS.moodboard_items);
 const FilmManager = lazy(SECTION_LOADERS.films);
 const ResearchManager = lazy(SECTION_LOADERS.research);
@@ -115,14 +114,54 @@ const ListView = lazy(SECTION_LOADERS.list_view);
 const AdminOpportunityDetailModal = lazy(loadOpportunityDetailModal);
 
 const prefetchedSections = new Set();
+const prefetchedSectionData = new Set();
+
+const prefetchSectionData = (sectionId) => {
+    if (prefetchedSectionData.has(sectionId)) return;
+    prefetchedSectionData.add(sectionId);
+    const task = (() => {
+        switch (sectionId) {
+            case 'photography':
+                return SECTION_LOADERS.photography().then((mod) => mod.prefetchPhotographyList?.());
+            case 'films':
+                return SECTION_LOADERS.films().then((mod) => mod.prefetchFilmsList?.());
+            case 'portfolio_projects':
+                return import('../portfolio/admin/projectStudio').then(({ portfolioStudio }) =>
+                    prefetchAdminData(`studio:${portfolioStudio.listHref || portfolioStudio.title}`, portfolioStudio.services.listAdminProjects),
+                );
+            case 'lab_experiments':
+                return import('../lab/admin/labStudio').then(({ labStudio }) =>
+                    prefetchAdminData(`studio:${labStudio.listHref || labStudio.title}`, labStudio.services.listAdminProjects),
+                );
+            case 'research':
+                return import('../research/admin/researchStudio').then(({ researchStudio }) =>
+                    prefetchAdminData(`studio:${researchStudio.listHref || researchStudio.title}`, researchStudio.services.listAdminProjects),
+                );
+            case 'blog':
+                return import('../blog/admin/blogStudio').then(({ blogStudio }) =>
+                    prefetchAdminData(`studio:${blogStudio.listHref || blogStudio.title}`, blogStudio.services.listAdminProjects),
+                );
+            default:
+                return null;
+        }
+    })();
+    if (task) {
+        task.catch(() => {
+            prefetchedSectionData.delete(sectionId);
+        });
+    }
+};
+
 const prefetchSection = (sectionId) => {
     const loader = SECTION_LOADERS[sectionId] || SECTION_LOADERS.list_view;
     const key = SECTION_LOADERS[sectionId] ? sectionId : 'list_view';
-    if (prefetchedSections.has(key)) return;
-    prefetchedSections.add(key);
-    loader().catch(() => {
-        prefetchedSections.delete(key);
-    });
+    if (!prefetchedSections.has(key)) {
+        prefetchedSections.add(key);
+        loader().catch(() => {
+            prefetchedSections.delete(key);
+        });
+    }
+    prefetchSectionData(sectionId);
 };
 
 let opportunityModalPrefetched = false;
@@ -165,7 +204,6 @@ const NAV_GROUPS = [
         sections: [
             { id: 'portfolio_projects', label: 'Projects', icon: FolderKanban },
             { id: 'photography', label: 'Photography', icon: Camera },
-            { id: 'photo_stories', label: 'Photo Stories', icon: FileText },
             { id: 'films', label: 'Films', icon: Clapperboard },
         ],
     },
@@ -743,6 +781,9 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
             void prefetchNetworkIntelligence(accessToken).catch((error) => {
                 console.warn('Could not prefetch Network Intelligence:', error);
             });
+            for (const sectionId of ['portfolio_projects', 'photography', 'films', 'lab_experiments', 'research', 'blog', 'media_library']) {
+                prefetchSection(sectionId);
+            }
         };
 
         if (typeof window.requestIdleCallback === 'function') {
@@ -832,7 +873,11 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
         }
     };
 
-    const handleLogout = async () => { await supabase.auth.signOut({ scope: 'local' }); };
+    const handleLogout = async () => {
+        clearAdminDataCache();
+        prefetchedSectionData.clear();
+        await supabase.auth.signOut({ scope: 'local' });
+    };
 
     const handleAdminAccountSwitch = async () => {
         const destination = adminLoginHref(
@@ -964,7 +1009,7 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
             />
 
             {/* Main Content Area */}
-            <main className={`main-content ${activeSection === 'dashboard' ? 'dashboard-main' : 'admin-page-main'} ${activeSection === 'analytics' ? 'analytics-main' : ''} ${activeSection === 'photo_stories' ? 'photo-stories-main' : ''}`}>
+            <main className={`main-content ${activeSection === 'dashboard' ? 'dashboard-main' : 'admin-page-main'} ${activeSection === 'analytics' ? 'analytics-main' : ''}`}>
                 <div className="mobile-studio-bar">
                     <button
                         type="button"
@@ -1217,7 +1262,18 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                                         case 'xr_showcase':
                                             return <XRShowcaseManager accessToken={session?.access_token} />;
                                         case 'hub_resources':
-                                            return <AdminResourceManager />;
+                                            return (
+                                                <AdminResourceManager
+                                                    onOpenNewsletterDraft={(draftId) => {
+                                                        const url = new URL('/admin/dashboard', window.location.origin);
+                                                        url.searchParams.set('section', 'newsletter');
+                                                        if (draftId) url.searchParams.set('draft', draftId);
+                                                        window.history.pushState({}, '', url);
+                                                        document.title = 'Newsletter | Admin';
+                                                        setActiveSection('newsletter');
+                                                    }}
+                                                />
+                                            );
                                         case 'photography':
                                             return <PhotographyManager />;
                                         case 'media_library':
@@ -1237,8 +1293,6 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                                                     />
                                                 </div>
                                             );
-                                        case 'photo_stories':
-                                            return <PhotoStoryManager userId={session?.user?.id} />;
                                         case 'moodboard_items':
                                             return (
                                                 <MoodboardManager
@@ -1914,29 +1968,6 @@ export default function AdminDashboard({ initialSection = 'dashboard' }) {
                 .main-content.dashboard-main {
                     height: auto; min-height: 100vh; overflow: visible;
                     padding: 0 clamp(1.25rem, 3vw, 3rem) 4rem;
-                }
-                .main-content.admin-page-main.photo-stories-main,
-                .main-content.photo-stories-main {
-                    height: 100dvh;
-                    overflow: hidden;
-                    padding-top: 1.25rem;
-                    padding-bottom: 1.25rem;
-                    display: flex;
-                    flex-direction: column;
-                }
-                .main-content.photo-stories-main .content-body {
-                    flex: 1 1 auto;
-                    min-height: 0;
-                    display: flex;
-                    flex-direction: column;
-                }
-                @media (max-width: 1100px) {
-                    .main-content.admin-page-main.photo-stories-main,
-                    .main-content.photo-stories-main {
-                        height: auto;
-                        overflow: visible;
-                        padding-bottom: 2.5rem;
-                    }
                 }
                 .dashboard-main .content-body { height: auto; overflow: visible; }
                 .mobile-studio-bar { display: none; }

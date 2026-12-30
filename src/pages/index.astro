@@ -1062,8 +1062,9 @@ const structuredData = [
     transform: translateY(-2px);
   }
 
-  body.story-home-page a:hover,
-  body.story-home-page a:focus-visible {
+  /* Let the shared header keep its own hover and keyboard-focus styling. */
+  body.story-home-page a:not(:where(.site-header a)):hover,
+  body.story-home-page a:not(:where(.site-header a)):focus-visible {
     color: inherit;
     text-decoration: none;
   }

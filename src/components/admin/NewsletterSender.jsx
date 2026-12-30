@@ -772,6 +772,14 @@ export default function NewsletterSender({
     const moodboardMediaRef = useRef([]);
     const moodboardMediaPromiseRef = useRef(null);
     const activeTemplateIdRef = useRef(null);
+    const loadedDraftIdRef = useRef(null);
+    const [pendingDraftId, setPendingDraftId] = useState(() => {
+        try {
+            return new URLSearchParams(window.location.search).get('draft') || null;
+        } catch {
+            return null;
+        }
+    });
     const historyRef = useRef({ past: [], future: [], lastTypingAt: 0 });
     const latestStateRef = useRef(null);
     latestStateRef.current = { blocks, subject, previewText, emailSettings };
@@ -1381,13 +1389,72 @@ export default function NewsletterSender({
     };
 
     useEffect(() => {
+        if (!pendingDraftId || loadedDraftIdRef.current === pendingDraftId) return;
+        let cancelled = false;
+        loadedDraftIdRef.current = pendingDraftId;
+
+        const loadDraftById = async () => {
+            const { data, error } = await supabase
+                .from('newsletters')
+                .select('id, subject, preview_text, blocks, settings, sender_name, sender_email')
+                .eq('id', pendingDraftId)
+                .single();
+
+            if (cancelled) return;
+            if (error || !data) {
+                setPendingDraftId(null);
+                setDraftStatus('error');
+                setDraftStatusMsg('Could not load that curated newsletter draft.');
+                return;
+            }
+
+            activeTemplateIdRef.current = null;
+            setNewsletterId(data.id);
+            setSelectedTemplateId(null);
+            setSubject(data.subject || '');
+            setPreviewText(data.preview_text || '');
+            setBlocks(removeRetiredNewsletterBlocks(data.blocks || []));
+            setEmailSettings({
+                ...DEFAULT_NEWSLETTER_SETTINGS,
+                ...(data.settings || {}),
+                canvasBackgroundColor: DEFAULT_NEWSLETTER_SETTINGS.canvasBackgroundColor,
+            });
+            if (data.sender_name) setSenderName(data.sender_name);
+            if (data.sender_email) setSenderEmail(data.sender_email);
+            setIsDraftDirty(false);
+            setRecoverableDraft(null);
+            setDraftStatus('saved');
+            setDraftStatusMsg('Loaded your curated picks draft. Review and send whenever ready.');
+            setActiveCampaignTab('design');
+
+            // Clear query param so refreshes don't override later edits
+            try {
+                const url = new URL(window.location.href);
+                if (url.searchParams.has('draft')) {
+                    url.searchParams.delete('draft');
+                    window.history.replaceState({}, '', url);
+                }
+            } catch {
+                // Ignore history errors.
+            }
+        };
+
+        void loadDraftById();
+        return () => { cancelled = true; };
+    }, [pendingDraftId]);
+
+    useEffect(() => {
         if (!savedTemplates.length
+            || pendingDraftId
+            || newsletterId
             || selectedTemplateId
             || isDraftDirty
             || !exhibitionMediaReady) return;
         loadTemplate(savedTemplates[0].id);
     }, [
         savedTemplates,
+        pendingDraftId,
+        newsletterId,
         selectedTemplateId,
         isDraftDirty,
         exhibitionMediaReady,

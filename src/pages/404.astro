@@ -15,7 +15,7 @@ const description = "Sorry, this is a ghost town.";
     noindex={true}
     robots="noindex, nofollow"
     fullWidth={true}
-    initialBackgroundColor="#d52b1e"
+    initialBackgroundColor="#db062f"
     bodyClass="pop-editorial-404"
 >
     <div class="error-container">
@@ -94,10 +94,15 @@ const description = "Sorry, this is a ghost town.";
 
 <script>
     // Randomize Meteor Path on every iteration
-    const meteor = document.querySelector(".meteor") as HTMLElement;
-    const wrapper = document.querySelector(".meteor-wrapper") as HTMLElement;
+    const initMeteor = () => {
+        const meteor = document.querySelector(".meteor") as HTMLElement | null;
+        const wrapper = document.querySelector(
+            ".meteor-wrapper",
+        ) as HTMLElement | null;
 
-    if (meteor && wrapper) {
+        if (!meteor || !wrapper || meteor.dataset.meteorBound === "true") return;
+        meteor.dataset.meteorBound = "true";
+
         meteor.addEventListener("animationiteration", () => {
             // Avoid Vertical (-90+/-10deg = -100 to -80).
             // Range 1: -160 to -110 (Top Left -> Bottom Right)
@@ -118,7 +123,10 @@ const description = "Sorry, this is a ghost town.";
 
         // Initial random: Diagonal (-45)
         wrapper.style.transform = `rotate(-45deg)`;
-    }
+    };
+
+    initMeteor();
+    document.addEventListener("astro:page-load", initMeteor);
 </script>
 
 <style>
@@ -136,6 +144,9 @@ const description = "Sorry, this is a ghost town.";
         --error-gray-light: #eeeeeb;
         --error-gray-mid: #c9c9c5;
         --error-gray-dark: #4d4d49;
+        --error-ink: var(--site-palette-ink, var(--error-white));
+        --error-hover-bg: var(--site-palette-ink, var(--error-white));
+        --error-hover-text: var(--site-palette-paper, #000000);
 
         min-height: calc(100vh - 120px);
         display: flex;
@@ -171,14 +182,12 @@ const description = "Sorry, this is a ghost town.";
         height: 80px;
         border-radius: 50%;
         background: transparent;
-        box-shadow: 12px 0 0 0 var(--error-white);
+        box-shadow: 12px 0 0 0 var(--error-ink);
         opacity: 0.9;
         transform: rotate(135deg);
-        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.38));
-    }
-    :global(.dark) .moon {
-        box-shadow: 12px 0 0 0 var(--error-white);
-        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.38));
+        filter: drop-shadow(
+            0 0 10px color-mix(in srgb, var(--error-ink) 38%, transparent)
+        );
     }
 
     /* Meteor System */
@@ -192,26 +201,21 @@ const description = "Sorry, this is a ghost town.";
     }
 
     .meteor {
+        --site-palette-paper: var(--error-ink);
         position: absolute;
         top: 0;
         left: 0;
         width: 4px;
         height: 4px;
         border-radius: 50%;
-        background: var(--error-white);
+        background: var(--error-ink);
         box-shadow:
-            0 0 10px 2px var(--error-white),
-            -10px 0 20px 1px rgba(238, 238, 235, 0.55);
+            0 0 10px 2px var(--error-ink),
+            -10px 0 20px 1px
+                color-mix(in srgb, var(--error-ink) 55%, transparent);
         opacity: 0;
         animation: travelAcross 12s linear infinite;
         animation-delay: 1s;
-    }
-
-    :global(.dark) .meteor {
-        background: var(--error-white);
-        box-shadow:
-            0 0 10px 2px var(--error-white),
-            -10px 0 20px 1px rgba(238, 238, 235, 0.55);
     }
 
     @keyframes travelAcross {
@@ -228,7 +232,8 @@ const description = "Sorry, this is a ghost town.";
             /* Peak Glow in middle */
             box-shadow:
                 0 0 25px 5px currentColor,
-                -10px 0 30px 2px rgba(238, 238, 235, 0.8);
+                -10px 0 30px 2px
+                    color-mix(in srgb, var(--error-ink) 80%, transparent);
             transform: translateX(0) scale(1.2);
         }
 
@@ -245,10 +250,11 @@ const description = "Sorry, this is a ghost town.";
 
     /* Stars */
     .star {
+        --site-palette-paper: var(--error-ink);
         position: absolute;
         width: 4px;
         height: 4px;
-        background: var(--error-gray-light);
+        background: var(--error-ink);
         border-radius: 50%;
         opacity: 0.6;
         animation: twinkle 5s ease-in-out infinite;
@@ -343,21 +349,16 @@ const description = "Sorry, this is a ghost town.";
         z-index: 10;
     }
 
+    /* Preserve the ghost illustration palette even under two-colour site themes. */
     .ghost {
+        --site-palette-paper: var(--error-gray-light);
+        --site-palette-ink: var(--error-gray-dark);
         position: absolute;
         background: var(--error-gray-light);
+        border: 1px solid var(--error-gray-mid);
         border-radius: 60px 60px 10px 10px;
         z-index: 2;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-    }
-
-    :global(.dark) .ghost {
-        background: var(--error-gray-light);
         box-shadow: 0 5px 15px rgba(77, 77, 73, 0.14);
-    }
-    :global(:root:not(.dark)) .ghost {
-        background: var(--error-gray-light);
-        border: 1px solid var(--error-gray-mid);
     }
 
     /* Main Ghost */
@@ -406,6 +407,8 @@ const description = "Sorry, this is a ghost town.";
 
     /* --- Speech Bubbles --- */
     .speech-bubble {
+        --site-palette-paper: var(--error-gray-light);
+        --site-palette-ink: var(--error-gray-dark);
         position: absolute;
         background: var(--error-gray-light);
         border: 2px solid var(--error-gray-dark);
@@ -437,7 +440,9 @@ const description = "Sorry, this is a ghost town.";
         bottom: 160px;
         left: 50%;
         transform: translateX(-50%);
-        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        transform-origin: bottom center;
+        animation: popInCentered 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)
+            forwards;
         animation-delay: 0.5s;
         width: 220px;
         font-size: 1rem;
@@ -489,12 +494,14 @@ const description = "Sorry, this is a ghost town.";
         gap: 20px;
     }
     .eye {
+        --site-palette-paper: var(--error-gray-dark);
         width: 12px;
         height: 12px;
         background: var(--error-gray-dark);
         border-radius: 50%;
     }
     .mouth {
+        --site-palette-paper: var(--error-gray-dark);
         position: absolute;
         bottom: -10px;
         left: 50%;
@@ -518,6 +525,7 @@ const description = "Sorry, this is a ghost town.";
         border-radius: 2px;
     }
     .blush {
+        --site-palette-paper: var(--error-gray-mid);
         position: absolute;
         top: 55px;
         width: 12px;
@@ -559,19 +567,19 @@ const description = "Sorry, this is a ghost town.";
     @keyframes floatBaby {
         0%,
         100% {
-            transform: translateY(0);
+            translate: 0 0;
         }
         50% {
-            transform: translateY(-15px);
+            translate: 0 -15px;
         }
     }
     @keyframes sway {
         0%,
         100% {
-            transform: translateX(0) translateY(0);
+            transform: translateX(0);
         }
         50% {
-            transform: translateX(10px) translateY(-10px);
+            transform: translateX(10px);
         }
     }
     @keyframes shadow {
@@ -595,6 +603,31 @@ const description = "Sorry, this is a ghost town.";
             opacity: 1;
         }
     }
+    @keyframes popInCentered {
+        0% {
+            transform: translateX(-50%) scale(0);
+            opacity: 0;
+        }
+        100% {
+            transform: translateX(-50%) scale(1);
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .main-ghost,
+        .g1,
+        .g2,
+        .shadow,
+        .star,
+        .meteor {
+            animation: none;
+        }
+        .speech-bubble {
+            animation: none;
+            opacity: 1;
+        }
+    }
 
     .content-wrapper {
         position: relative;
@@ -611,7 +644,7 @@ const description = "Sorry, this is a ghost town.";
         display: inline-block;
         padding: 1.2rem 2.5rem;
         background: transparent;
-        color: #ffffff;
+        color: var(--error-white);
         text-decoration: none;
         border-radius: 100px;
         font-family: var(--font-mono);
@@ -619,12 +652,14 @@ const description = "Sorry, this is a ghost town.";
         text-transform: uppercase;
         letter-spacing: 0.05em;
         transition: all 0.3s ease;
-        border: 1px solid #ffffff;
+        border: 1px solid var(--error-ink);
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     }
     .home-button:hover {
-        background: #ffffff;
-        color: #000000;
+        --ui-inverse-bg: var(--error-hover-bg);
+        --ui-inverse-text: var(--error-hover-text);
+        background: var(--ui-inverse-bg);
+        color: var(--ui-inverse-text);
         transform: translateY(-3px);
     }
 

@@ -1,0 +1,10 @@
+---
+export const prerender = false;
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import BlogStudio from "../../../components/admin/BlogStudio.jsx";
+const { id } = Astro.params;
+---
+
+<AdminLayout title="Blog Post Editor" fullWidth={true}>
+  <BlogStudio id={id} client:only="react" />
+</AdminLayout>

@@ -1,12 +1,20 @@
 ---
 export const prerender = false;
+import LabAboutPage from "../../../components/lab/LabAboutPage.astro";
+import { getNextPublishedLabAbout, getPublishedLabAbout } from "../../../lib/lab/studioServices.js";
 import { getPublishedPortfolioProject } from "../../../lib/portfolio/services";
-if (await getPublishedPortfolioProject("punctum")) {
+const publishedAbout = await getPublishedLabAbout("punctum");
+const nextAbout = publishedAbout ? await getNextPublishedLabAbout("punctum") : null;
+const showWorkFallback = !publishedAbout && Boolean(await getPublishedPortfolioProject("punctum"));
+if (showWorkFallback) {
   return Astro.rewrite("/work/punctum");
 }
 import PunctumLayout from "../../../layouts/PunctumLayout.astro";
 ---
 
+{publishedAbout ? (
+  <LabAboutPage project={publishedAbout} nextProject={nextAbout} />
+) : (
 <PunctumLayout
   title="About Punctum — A study of situated attention"
   description="A photographic experiment about the private details that catch and stay with us."
@@ -63,3 +71,4 @@ import PunctumLayout from "../../../layouts/PunctumLayout.astro";
     </div>
   </main>
 </PunctumLayout>
+)}

@@ -354,7 +354,7 @@
 .portfolio-external-link:focus-visible { outline: 2px solid color-mix(in srgb, var(--text-primary) 55%, transparent); outline-offset: 3px; }
 .portfolio-external-link.is-column-link { border-top: 1px solid var(--border-subtle); }
 .portfolio-block hr { border: 0; border-top: 1px solid var(--border-subtle); }
-.portfolio-block-spacer { max-width: 100%; margin-top: 0; margin-bottom: 0; }
+.portfolio-block.portfolio-block-spacer { max-width: 100%; margin-top: 0; margin-bottom: 0; }
 .portfolio-spacer { width: 100%; }
 /* Lightbox — studio viewer shell using darkened shades of the active theme colour */
 .portfolio-lightbox {

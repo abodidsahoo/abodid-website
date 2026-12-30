@@ -485,20 +485,37 @@ body.work-project-page:has(.se-shell) {
 
 .se-blocks .portfolio-project-body,
 .se-blocks .portfolio-blocks {
+  --se-block-gap: clamp(1.6rem, 3vw, 2.5rem);
   display: flex;
   flex-direction: column;
-  gap: clamp(1.6rem, 3vw, 2.5rem);
+  gap: var(--se-block-gap);
   width: 100%;
   margin: 0;
   padding: 0;
 }
 
-.se-blocks .portfolio-block {
+.se-blocks .portfolio-block,
+.se-blocks .portfolio-block.spacing-compact,
+.se-blocks .portfolio-block.spacing-default,
+.se-blocks .portfolio-block.spacing-spacious {
   width: 100%;
   max-width: 100%;
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* Explicit spacer blocks control the exact vertical gap instead of stacking with flex gap on both sides */
+.se-blocks .portfolio-blocks > .portfolio-block-spacer:not(:first-child) {
+  margin-top: calc(var(--se-block-gap) * -1);
+}
+
+.se-blocks .portfolio-blocks > .portfolio-block-spacer:not(:last-child) {
+  margin-bottom: calc(var(--se-block-gap) * -1);
+}
+
+.se-blocks .portfolio-blocks > .portfolio-block-spacer + .portfolio-block-spacer {
+  margin-top: 0;
 }
 
 /* Honor width presets relative to the right-hand stream */
@@ -691,9 +708,9 @@ body.work-project-page:has(.se-shell) {
   object-fit: contain;
 }
 
-.se-blocks .portfolio-media-figure figcaption,
+.se-blocks .portfolio-media-figure figcaption:not(:where(.photo-caption)),
 .se-blocks .pf-video-figure figcaption,
-.se-blocks .portfolio-lightbox-cover figcaption {
+.se-blocks .portfolio-lightbox-cover figcaption:not(:where(.photo-caption)) {
   margin: 0;
   padding: 0;
   border: 0;

@@ -41,29 +41,31 @@ const files = [1, 2].map((index) => ({
     variants: { '800': { url: `https://assets.example.com/800-${index}.webp` }, '1600': { url: `https://assets.example.com/1600-${index}.webp` } },
 }));
 
-test('automatically unlocks newly catalogued photos and preserves ordered selections on refresh', async ({ page }) => {
+test('shows newly catalogued photos on refresh and preserves ordered selections', async ({ page }) => {
     await page.clock.install();
     let requests = 0;
-    await page.route('**/api/admin/media?*', (route) => {
-        expect(new URL(route.request().url()).searchParams.get('view')).toBe('picker');
+    await page.route(/\/api\/admin\/media(?:\?.*)?$/, (route) => {
+        const view = new URL(route.request().url()).searchParams.get('view');
+        if (view === 'tree') return route.fulfill({ json: { nodes: [] } });
+        if (view === 'search-index') return route.fulfill({ json: { files: [] } });
+        expect(view).toBeNull();
         expect(route.request().headers().authorization).toBe('Bearer qa-admin');
         requests += 1;
         return route.fulfill({ json: { files: requests === 1 ? files.map((file) => ({ ...file, catalogued: false, processingStatus: 'uncatalogued' })) : files, folders: [] } });
     });
     await page.goto('/media-picker-qa');
-    const images = page.locator('.portfolio-media-picker-grid > button');
+    const images = page.locator('.pmp-asset-grid > button');
+    await expect(page.getByText('2 uncatalogued hidden', { exact: true })).toBeVisible();
+    await expect(images).toHaveCount(0);
+    await page.getByRole('button', { name: 'Refresh Media Library', exact: true }).click();
     await expect(images).toHaveCount(2);
-    await expect(images.first()).toBeDisabled();
-    await expect(page.getByText('Not catalogued', { exact: true })).toHaveCount(2);
-    await page.clock.runFor(5_100);
     await expect(images.first()).toBeEnabled();
-    await expect(page.getByText('Optimized', { exact: true })).toHaveCount(2);
     await images.nth(1).click();
     await images.nth(0).click();
     await page.getByRole('button', { name: 'Refresh Media Library', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Use 2 images', exact: true })).toBeEnabled();
-    await expect(images.nth(1).locator('i')).toHaveText('1');
-    await expect(images.nth(0).locator('i')).toHaveText('2');
+    await expect(images.nth(1).locator('.pmp-check-badge')).toHaveText('1');
+    await expect(images.nth(0).locator('.pmp-check-badge')).toHaveText('2');
     await page.getByRole('button', { name: 'Use 2 images', exact: true }).click();
     const selected = JSON.parse(await page.getByTestId('selection').textContent() || '[]');
     expect(selected.map((file: any) => file.id)).toEqual(['uuid-2', 'uuid-1']);
@@ -74,17 +76,17 @@ test('automatically unlocks newly catalogued photos and preserves ordered select
     expect(requests).toBe(completed);
 });
 
-test('Photography can select stored files immediately and closing cancels polling', async ({ page }) => {
+test('Photography can select stored files immediately without requiring catalogue processing', async ({ page }) => {
     await page.clock.install();
     let requests = 0;
-    await page.route('**/api/admin/media?*', (route) => {
+    await page.route(/\/api\/admin\/media(?:\?.*)?$/, (route) => {
         requests += 1;
         return route.fulfill({ json: { files: files.map((file) => ({ ...file, catalogued: false, processingStatus: 'uncatalogued' })), folders: [] } });
     });
     await page.goto('/media-picker-qa?stored');
-    const images = page.locator('.portfolio-media-picker-grid > button');
+    const images = page.locator('.pmp-asset-grid > button');
     await expect(images.first()).toBeEnabled();
-    await expect(page.getByText('Stored file', { exact: true })).toHaveCount(2);
+    await expect(page.getByText('Uncatalogued', { exact: true })).toHaveCount(2);
     await images.first().click();
     await page.getByRole('button', { name: 'Use 1 image', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -96,7 +98,10 @@ test('Photography can select stored files immediately and closing cancels pollin
 
 test('reports loading failures and supports retry without closing the picker', async ({ page }) => {
     let requests = 0;
-    await page.route('**/api/admin/media?*', (route) => {
+    await page.route(/\/api\/admin\/media(?:\?.*)?$/, (route) => {
+        const view = new URL(route.request().url()).searchParams.get('view');
+        if (view === 'tree') return route.fulfill({ json: { nodes: [] } });
+        if (view === 'search-index') return route.fulfill({ json: { files: [] } });
         requests += 1;
         return requests === 1
             ? route.fulfill({ status: 500, json: { error: 'Catalogue unavailable' } })
@@ -106,7 +111,7 @@ test('reports loading failures and supports retry without closing the picker', a
     await expect(page.getByText('Catalogue unavailable', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Refresh Media Library', exact: true }).click();
     await expect(page.getByText('Catalogue unavailable', { exact: true })).toHaveCount(0);
-    await expect(page.locator('.portfolio-media-picker-grid > button')).toHaveCount(2);
+    await expect(page.locator('.pmp-asset-grid > button')).toHaveCount(2);
 });
 
 

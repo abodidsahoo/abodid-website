@@ -1,5 +1,7 @@
 import { getPostBySlug, getNextPost, getRelatedPost } from "../../lib/api";
-import { marked } from "marked";
+import { renderMarkdownWithAffiliate } from "../../lib/affiliate/amazon";
+import { blogRowToDraft, toPublicBlogPost } from "../../lib/blog/studioModel";
+import { CATALOGUE_CACHE_TAGS } from "../../lib/catalogueCache";
 import { renderBlocksToHtml } from "../../lib/blogBlockRenderer.js";
 
 export const prerender = false;
@@ -16,7 +18,8 @@ export async function GET({ request }: { request: Request }) {
   }
 
   try {
-    const post = await getPostBySlug(slug);
+    const row = await getPostBySlug(slug);
+    const post = row ? { ...row, ...toPublicBlogPost(blogRowToDraft(row)) } : null;
 
     if (!post) {
       return new Response(JSON.stringify({ error: "Post not found" }), {
@@ -28,7 +31,7 @@ export async function GET({ request }: { request: Request }) {
     const hasBlocks = Array.isArray(post.blocks) && post.blocks.length > 0;
     const contentHtml = hasBlocks
       ? renderBlocksToHtml(post.blocks)
-      : await marked.parse(post.content || "");
+      : renderMarkdownWithAffiliate(post.content || "").html;
 
     const primaryCategory = post?.category
       ? Array.isArray(post.category)
@@ -53,6 +56,7 @@ export async function GET({ request }: { request: Request }) {
         headers: {
           "Content-Type": "application/json",
           "Cache-Control": "public, max-age=60, s-maxage=31536000, stale-while-revalidate=31536000",
+          "Vercel-Cache-Tag": CATALOGUE_CACHE_TAGS.blog,
           "Vercel-CDN-Cache-Control": "s-maxage=31536000, stale-while-revalidate=31536000",
         },
       }

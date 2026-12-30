@@ -1,4 +1,6 @@
 import { mediaKind } from "../../lib/media/uploadPolicy";
+import { formatPhotoCaption } from "../../lib/media/photoCaption";
+import PhotoCaption from "../PhotoCaption";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isExternalPortfolioHref, isVideoMediaUrl, normalizeCaseStudyConfig, normalizePortfolioHref, serializeFilters } from "../../lib/portfolio/schema";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../../lib/imageOptimization.js";
@@ -54,13 +56,7 @@ function PortfolioLightboxCover({ mediaList, onOpen, triggerRef }) {
         <span className="portfolio-lightbox-open">Open lightbox <b aria-hidden="true">+</b></span>
       </button>
     </div>
-    {(cover.caption || cover.credit) && (
-      <figcaption className="rp-case__showcase-caption">
-        <span className="rp-case__caption-text">
-          {cover.caption}{cover.caption && cover.credit ? " " : ""}{cover.credit && <span>Credit: {cover.credit}</span>}
-        </span>
-      </figcaption>
-    )}
+    <PhotoCaption media={cover} />
   </figure>;
 }
 
@@ -384,13 +380,7 @@ function ImageFigure({ media, fit = "cover", onOpen, index, triggerRef, onImageL
           </button>
         ) : image}
       </div>
-      {(media.caption || media.credit) && (
-        <figcaption className="rp-case__showcase-caption">
-          <span className="rp-case__caption-text">
-            {media.caption}{media.caption && media.credit ? " " : ""}{media.credit && <span>Credit: {media.credit}</span>}
-          </span>
-        </figcaption>
-      )}
+      <PhotoCaption media={media} />
     </figure>
   );
 }
@@ -575,8 +565,8 @@ function Lightbox({ media, index, onIndex, onClose, title = "" }) {
     if (event.target === event.currentTarget) handleClose();
   };
 
-  const captionText = current.caption || current.alt || "";
-  const hasDetails = Boolean(current.caption || current.alt || current.credit || (current.width && current.height) || filename);
+  const captionText = formatPhotoCaption(current) || current.alt || "";
+  const hasDetails = Boolean(captionText || (current.width && current.height) || filename);
 
   return (
     <div
@@ -721,16 +711,7 @@ function Lightbox({ media, index, onIndex, onClose, title = "" }) {
               style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}
             />
           </div>
-          {(captionText || current.credit) && (
-            <figcaption className="lightbox-caption">
-              {captionText}
-              {current.credit && (
-                <span className="lightbox-credit">
-                  {captionText ? " · " : ""}Credit: {current.credit}
-                </span>
-              )}
-            </figcaption>
-          )}
+          {captionText && <figcaption className="lightbox-caption">{captionText}</figcaption>}
         </figure>
         {hasSiblings && (
           <button
@@ -909,7 +890,7 @@ function Block({ block, projectTitle = "" }) {
               const href = safeHref(item.url || item.linkUrl);
               if (item.type === "heading" && item.text) return <h3 key={item.id || itemIndex}>{item.text}</h3>;
               if (item.type === "text" && item.text) return <div className="portfolio-rich-text" key={item.id || itemIndex}><RichText text={item.text} /></div>;
-              if (item.type === "image" && href) return <ImageFigure key={item.id || itemIndex} media={{ url: href, alt: item.alt, caption: item.caption }} fit="cover" />;
+              if (item.type === "image" && href) return <ImageFigure key={item.id || itemIndex} media={{ ...item, url: href }} fit="cover" />;
               if (item.type === "button" && href) return <a className="portfolio-cta portfolio-column-button" key={item.id || itemIndex} href={href} {...externalLinkProps(href)}><span>{item.label || "Open link"}</span><UiIcon name={resolveArrowIconName({ href })} className="link-destination-arrow" /></a>;
               if (["link", "external_link"].includes(item.type) && href && item.text) return <ExternalProjectLink className="is-column-link" key={item.id || itemIndex} href={href} label={item.text} />;
               return null;
@@ -1384,6 +1365,7 @@ function SplitEditorialProject({ p, nextProject, config }) {
     p.backHref?.includes("/research") ||
     p.backLabel?.toLowerCase().includes("research")
   );
+  const isLabAbout = Boolean(p.isLabAbout || p.backHref === "/lab");
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState("");
 
@@ -1399,9 +1381,9 @@ function SplitEditorialProject({ p, nextProject, config }) {
   const limited = Boolean(p.workInProgress && p.limitedPublic);
   const briefText = limited ? "" : String(p.context || p.premise || "").trim();
   const contributionText = limited ? "" : String(p.specificContribution || p.contribution || "").trim();
-  // Work case studies author outcomes via the Outcome story block; keep overview outcome only for legacy research pages.
-  const outcomeText = limited || !isResearch ? "" : String(p.outcomeText || p.outcome || "").trim();
-  const outcomeHeading = p.outcomeHeading || "Research Outcome";
+  // Work case studies author outcomes via the Outcome story block; keep overview outcome for research and lab about pages.
+  const outcomeText = limited || !(isResearch || isLabAbout) ? "" : String(p.outcomeText || p.outcome || "").trim();
+  const outcomeHeading = p.outcomeHeading || (isLabAbout ? "Outcome" : "Research Outcome");
   const hasOverview = config.showOverview && Boolean(briefText || contributionText || outcomeText);
 
   const experimentUrl = getExperimentUrl(p);
@@ -1636,9 +1618,9 @@ function SplitEditorialProject({ p, nextProject, config }) {
                   />
                 )}
               </div>
-              {p.coverAlt && (
-                <figcaption className="se-cover__caption">{p.coverAlt}</figcaption>
-              )}
+              {parsedVideo
+                ? p.coverAlt && <figcaption className="se-cover__caption">{p.coverAlt}</figcaption>
+                : <PhotoCaption media={p.coverMedia} fallback={p.coverAlt} />}
             </figure>
           )}
 
@@ -1719,12 +1701,12 @@ function SplitEditorialProject({ p, nextProject, config }) {
               href={nextProject.href || (isResearch ? `/research/${nextProject.slug || nextProject.id}` : `/work/${nextProject.slug || nextProject.id}`)}
             >
               <div className="se-next__copy">
-                <span className="se-next__eyebrow">{isResearch ? "Next Research Project" : "Next Project"}</span>
+                <span className="se-next__eyebrow">{isResearch ? "Next Research Project" : isLabAbout ? "Next Experiment" : "Next Project"}</span>
                 <strong className="se-next__title">{nextProject.title}</strong>
                 {nextProject.category && <span className="se-next__cat">{nextProject.category}</span>}
               </div>
               <span className="se-next__btn">
-                <span>{isResearch ? "Next Research" : "Next Project"}</span>
+                <span>{isResearch ? "Next Research" : isLabAbout ? "Next Experiment" : "Next Project"}</span>
                 <UiIcon name="arrow-right" />
               </span>
             </a>
@@ -1745,6 +1727,7 @@ function PopEditorialProject({ p, nextProject }) {
     p.backHref?.includes("/research") ||
     p.backLabel?.toLowerCase().includes("research")
   );
+  const isLabAbout = Boolean(p.isLabAbout || p.backHref === "/lab");
 
   const experimentUrl = getExperimentUrl(p);
   const experimentBlock = (p.blocks || []).find((block) =>
@@ -1788,7 +1771,7 @@ function PopEditorialProject({ p, nextProject }) {
     if (Array.isArray(p.images)) {
       p.images.forEach(img => {
         const url = img?.src || img?.url;
-        if (url && url !== coverMediaUrl && (!parsedVideo || url !== parsedVideo.poster)) list.push({ url, alt: img.alt || "", caption: img.caption || "" });
+        if (url && url !== coverMediaUrl && (!parsedVideo || url !== parsedVideo.poster)) list.push({ ...img, url });
       });
     }
     return list;
@@ -2006,9 +1989,11 @@ function PopEditorialProject({ p, nextProject }) {
                   <img src={coverMediaUrl} alt={p.coverDecorative ? "" : (p.coverAlt || p.coverMedia?.alt || "")} loading="eager" decoding="async" />
                 )}
               </div>
-              <figcaption className="rp-case__showcase-caption">
-                <span className="rp-case__caption-text">{p.coverAlt || `${p.title} — ${p.category || "Interactive System & Visual Attention Experiment"}`}</span>
-              </figcaption>
+              {parsedVideo ? (
+                <figcaption className="rp-case__showcase-caption">
+                  <span className="rp-case__caption-text">{p.coverAlt || `${p.title} — ${p.category || "Interactive System & Visual Attention Experiment"}`}</span>
+                </figcaption>
+              ) : <PhotoCaption media={p.coverMedia} fallback={p.coverAlt || p.title} />}
             </figure>
           )}
 
@@ -2027,11 +2012,7 @@ function PopEditorialProject({ p, nextProject }) {
                     <div className="rp-case__media">
                       <img src={img.url} alt={img.decorative ? "" : (img.alt || "")} loading="lazy" decoding="async" />
                     </div>
-                    {(img.caption || img.alt) && (
-                      <figcaption className="rp-case__showcase-caption">
-                        <span className="rp-case__caption-text">{img.caption || img.alt}</span>
-                      </figcaption>
-                    )}
+                    <PhotoCaption media={img} fallback={img.alt} />
                   </figure>
                 ))}
               </div>

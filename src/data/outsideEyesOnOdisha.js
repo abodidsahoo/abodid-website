@@ -4,10 +4,10 @@ export const odishaPage = {
         "International photographers, anthropologists and art historians who documented Orissa / Odisha through photographs, field notes, temple studies and visual archives.",
     intro: [
         "For more than a century, Odisha has appeared in the work of international photographers, anthropologists, art historians, museum researchers and field scholars. Some photographed the beaches of Puri and the painting village of Raghurajpur. Some built visual archives around Adivasi communities in Koraput, Rayagada, Phulbani and southern Odisha. Others studied temple architecture, Jagannath culture, palm-leaf manuscripts, pata painting and ritual life through books, photographs, field notes and museum collections.",
-        "This page should not claim that outsiders saw Odisha more truthfully than Odias themselves. It should be framed as a research index: a way to trace how Odisha has been photographed, studied, framed and archived through international eyes, while linking every image or reference back to its original source.",
+        "Not a claim that outsiders saw Odisha more truthfully than Odias themselves—a research index tracing how Odisha has been photographed, studied, framed and archived through international eyes, with every reference linked back to its original source.",
     ],
     ethicalNote:
-        "Ethical note: Many of these images were made within anthropology, museum collecting, colonial-era research, travel photography or art-history fieldwork. They should be viewed with care. The purpose is not to romanticise tribe, poverty, ritual or “rawness,” but to make visible the histories of looking, collecting and documenting that shaped Odisha’s presence in global visual archives.",
+        "Many of these images were made within anthropology, museum collecting, colonial-era research, travel photography or art-history fieldwork. They should be viewed with care. The purpose is not to romanticise tribe, poverty, ritual or “rawness,” but to make visible the histories of looking, collecting and documenting that shaped Odisha’s presence in global visual archives.",
     footerNote:
         "This page is a research index. All copyrights remain with the photographers, estates, museums, archives or publishers named in each source.",
 };
@@ -82,25 +82,19 @@ export const odishaEntries = [
         tags: ["Photography", "Puri / Jagannath", "Manuscript / Pata"],
         locations: ["Puri", "Raghurajpur", "Pipli"],
         rightsStatus: "Permission required",
-        why: "Franck photographed Odisha in 1980, including Raghurajpur, the village of painters near Puri, Pipli, and Puri beach. Her Odisha images are useful for a visual section on craft villages, coastal life and the way Odishan culture entered international photographic circulation.",
+        why: "Franck photographed Odisha in 1980, including Raghurajpur, the village of painters near Puri, Pipli, and Puri beach. Her Odisha images document craft villages, coastal life and how Odishan culture entered international photographic circulation.",
         sourceLinks: [
-            {
-                label: "Raghurajpur, village of painters near Puri. Orissa, India. 1980",
-                url: "https://www.magnumphotos.com/theory-and-practice/the-grace-and-tenacity-of-martine-franck/",
-                previewImage:
-                    "https://www.magnumphotos.com/wp-content/uploads/2019/02/cortex/par65733.jpg",
-            },
-            {
-                label: "Village of Pipli, Orissa, India. 1980",
-                url: "https://www.magnumphotos.com/theory-and-practice/the-grace-and-tenacity-of-martine-franck/",
-                previewImage:
-                    "https://www.magnumphotos.com/wp-content/uploads/2019/02/cortex/par65733.jpg",
-            },
             {
                 label: "Figure jumping, Puri, State of Orissa, India. 1980",
                 url: "https://www.magnumphotos.com/arts-culture/art/dun-jour-lautre-by-martine-franck/",
                 previewImage:
                     "https://www.magnumphotos.com/wp-content/uploads/2016/05/cortex/par11613.jpg",
+            },
+            {
+                label: "Raghurajpur & Village of Pipli, Orissa, India. 1980",
+                url: "https://www.magnumphotos.com/theory-and-practice/the-grace-and-tenacity-of-martine-franck/",
+                previewImage:
+                    "https://www.magnumphotos.com/wp-content/uploads/2019/02/cortex/par65733.jpg",
             },
             {
                 label: "The beach at Puri, Orissa, India. 1980",
@@ -136,7 +130,7 @@ export const odishaEntries = [
         tags: ["Photography", "Puri / Jagannath"],
         locations: ["Puri"],
         rightsStatus: "Permission required",
-        why: "Cartier-Bresson has a known Odisha work titled “A fisherman and his son, Puri, Orissa, 1980.” It is a strong single-image entry for a Puri/coastal Odisha section.",
+        why: "Cartier-Bresson has a known Odisha work titled “A fisherman and his son, Puri, Orissa, 1980.”",
         sourceLinks: [
             {
                 label: "A fisherman and his son, Puri, Orissa, 1980 - Art UK",
@@ -145,8 +139,6 @@ export const odishaEntries = [
             {
                 label: "Fisherman and his son, Puri, Orissa, 1980 - Christie’s lot page",
                 url: "https://onlineonly.christies.com/s/photographs/henri-cartier-bresson-1908-2004-16/84245",
-                previewImage:
-                    "https://www.christies.com/img/LotImages/2020/NYR/2020_NYR_19581_0016_000(henri_cartierbresson_fisherman_and_his_son_puri_orissa_1980033246).jpg?mode=max",
             },
         ],
         profileLinks: [
@@ -229,12 +221,7 @@ export const odishaEntries = [
                 url: "https://www.frobenius-institut.de/en/mia-researchers",
             },
         ],
-        profileLinks: [
-            {
-                label: "No reliable open portrait link found in this pass; use the Frobenius researcher/archive page for context.",
-                url: "https://www.frobenius-institut.de/en/mia-researchers",
-            },
-        ],
+        profileLinks: [],
         creditLine:
             "Hermann Niggemeyer / Frobenius Institute, Frankfurt, where applicable.",
         reuseNote:
@@ -303,12 +290,7 @@ export const odishaEntries = [
                 url: "https://asianethnology.scholasticahq.com/article/138177-peter-berger-_subaltern-sovereigns-rituals-of-rule-and-regeneration-in-highland-odisha-india_.pdf",
             },
         ],
-        profileLinks: [
-            {
-                label: "Peter Berger profile - Frobenius Institute",
-                url: "https://www.frobenius-institut.de/en/?catid=85&id=821&view=article",
-            },
-        ],
+        profileLinks: [],
         creditLine: "Peter Berger / archive or publisher as stated.",
         reuseNote:
             "Check publisher/archive permission before reproducing photographs.",
@@ -322,19 +304,14 @@ export const odishaEntries = [
         tags: ["Anthropology", "Adivasi Odisha"],
         locations: ["Highland Orissa"],
         rightsStatus: "Licence required",
-        why: "The UK Data Service holds materials for a restudy of a tribal village in Orissa, including FG_Bailey_Photographs.zip, described as photos taken in Orissa in the 1950s. This is a useful archival lead, but access is license-controlled.",
+        why: "The UK Data Service holds materials for a restudy of a tribal village in Orissa, including FG_Bailey_Photographs.zip, described as photos taken in Orissa in the 1950s. Access is license-controlled.",
         sourceLinks: [
             {
                 label: "UK Data Service - Restudy of a Tribal Village in Orissa collection",
                 url: "https://reshare.ukdataservice.ac.uk/852771/",
             },
         ],
-        profileLinks: [
-            {
-                label: "No reliable open portrait link located in this pass.",
-                url: "https://reshare.ukdataservice.ac.uk/852771/",
-            },
-        ],
+        profileLinks: [],
         creditLine:
             "F. G. Bailey / UK Data Service collection, as required by licence.",
         reuseNote:
@@ -389,7 +366,7 @@ export const odishaEntries = [
         tags: ["Anthropology", "Bhubaneswar"],
         locations: ["Bhubaneswar"],
         rightsStatus: "Permission required",
-        why: "The University of Chicago finding aid says the DuBois Papers were compiled during eleven years in India collecting information on socio-cultural change in Bhubaneswar, Orissa. Team members included James Freeman and others. This is important for a Bhubaneswar section, even if not every photograph is directly accessible online.",
+        why: "The University of Chicago finding aid says the DuBois Papers were compiled during eleven years in India collecting information on socio-cultural change in Bhubaneswar, Orissa. Team members included James Freeman and others. Not every photograph is directly accessible online.",
         sourceLinks: [
             {
                 label: "University of Chicago - Guide to the Cora DuBois Papers",
@@ -400,12 +377,7 @@ export const odishaEntries = [
                 url: "https://www.newindianexpress.com/states/odisha/2018/Nov/30/bhubaneswars-past-preserved-in-pictures-1905350.html",
             },
         ],
-        profileLinks: [
-            {
-                label: "No direct open portrait/image-source page verified for site use; use archive link for context.",
-                url: "https://www.lib.uchicago.edu/e/scrc/findingaids/view.php?eadid=ICU.SPCL.DUBOISC",
-            },
-        ],
+        profileLinks: [],
         creditLine:
             "Cora DuBois Papers / University of Chicago Library, where applicable.",
         reuseNote: "Archive permission likely required for images.",
@@ -484,12 +456,7 @@ export const odishaEntries = [
                 url: "https://find.slv.vic.gov.au/discovery/fulldisplay/alma996268323607636/61SLV_INST%3ASLV",
             },
         ],
-        profileLinks: [
-            {
-                label: "Museum Rietberg - An Eye for Art page",
-                url: "https://rietberg.ch/en/exhibitions/eye-for-art",
-            },
-        ],
+        profileLinks: [],
         creditLine:
             "Eberhard Fischer / Museum Rietberg or publisher, as stated.",
         reuseNote: "Museum/publisher permission required for images.",
@@ -515,12 +482,7 @@ export const odishaEntries = [
                 url: "https://publications.dainst.org/journals/bava/article/view/5399/8948",
             },
         ],
-        profileLinks: [
-            {
-                label: "No reliable open portrait link located in this pass.",
-                url: "https://architexturez.net/doc/az-cf-21228",
-            },
-        ],
+        profileLinks: [],
         creditLine: "Niels Gutschow / publisher or article source as stated.",
         reuseNote: "Check article/book rights before reproduction.",
     },
@@ -551,12 +513,7 @@ export const odishaEntries = [
                     "https://books.google.co.in/books/publisher/content?id=ZeXeEAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE73HizjaA7XEceBbO7nMeSPE0GK9RPr655fZ5dKQB8cHAKj0iOrTTJPVP_YIS2KdCdS6v2vtGifpOllGRPkHfmDaua9y7JVWmuvsqQSa2XjU13wyJY2KuNh4xu3bYpz78cAkBO6V",
             },
         ],
-        profileLinks: [
-            {
-                label: "No reliable open portrait link located in this pass.",
-                url: "https://arthistory.berkeley.edu/publications/two-headed-deer-illustrations-ramayana-orissa",
-            },
-        ],
+        profileLinks: [],
         creditLine: "Images/plates as listed in the book/source.",
         reuseNote:
             "Publication images require publisher or rights-holder permission.",
@@ -593,7 +550,7 @@ export const odishaEntries = [
         ],
         profileLinks: [
             {
-                label: "Open Library author page notes that no photo is available there",
+                label: "Open Library author page",
                 url: "https://openlibrary.org/authors/OL1054348A/Thomas_E._Donaldson",
             },
         ],
@@ -610,7 +567,7 @@ export const odishaEntries = [
         tags: ["Puri / Jagannath", "Anthropology"],
         locations: ["Orissa"],
         rightsStatus: "Permission required",
-        why: "Eschmann co-edited “The Cult of Jagannath and the Regional Tradition of Orissa” with Hermann Kulke and Gaya Charan Tripathi. The source record describes this as part of the Orissa Research Project and notes plates/maps. Use her as a research-context entry rather than a photographer entry.",
+        why: "Eschmann co-edited “The Cult of Jagannath and the Regional Tradition of Orissa” with Hermann Kulke and Gaya Charan Tripathi. The source record describes this as part of the Orissa Research Project and notes plates and maps.",
         sourceLinks: [
             {
                 label: "The Cult of Jagannath and the Regional Tradition of Orissa - Internet Archive record",
@@ -623,12 +580,7 @@ export const odishaEntries = [
                 url: "https://www.cambridge.org/core/journals/bulletin-of-the-school-of-oriental-and-african-studies/article/anncharlott-eschmann-and-othersed-the-cult-of-jagannath-and-the-regional-tradition-of-orissa-south-asia-interdisciplinary-regional-research-programme-orissa-research-project-edited-by-anncharlott-eschmann-hermann-kulke-and-gaya-charan-tripathi-south-asia-institute-new-delhi-branch-heidelberg-university-south-asian-studies-no-viii-xxi-536-pp-front-28-plates-8-maps-new-delhi-manohar-1978-es-100/CD454D38CB75788BB3462FCC2AFA3D17",
             },
         ],
-        profileLinks: [
-            {
-                label: "No reliable open portrait link located in this pass.",
-                url: "https://archive.org/details/thecultofjagannathandtheregionaltradionoforissaaeschmannhkulkegctripathi1986",
-            },
-        ],
+        profileLinks: [],
         creditLine: "Book/source credits as listed by publisher/archive.",
         reuseNote: "Use source links; do not reproduce plates without rights clearance.",
     },
@@ -641,7 +593,7 @@ export const odishaEntries = [
         tags: ["Puri / Jagannath", "Anthropology"],
         locations: ["Orissa", "Puri"],
         rightsStatus: "Permission required",
-        why: "Kulke is one of the major international scholars of Odisha’s political and religious history. He co-edited the Jagannath volume with Eschmann and Tripathi, and his work helps frame Puri/Jagannath beyond visual surface documentation.",
+        why: "Kulke is one of the major international scholars of Odisha’s political and religious history. He co-edited the Jagannath volume with Eschmann and Tripathi.",
         sourceLinks: [
             {
                 label: "The Cult of Jagannath and the Regional Tradition of Orissa - Internet Archive record",
@@ -652,12 +604,6 @@ export const odishaEntries = [
             {
                 label: "Cambridge review/source page",
                 url: "https://www.cambridge.org/core/journals/bulletin-of-the-school-of-oriental-and-african-studies/article/anncharlott-eschmann-and-othersed-the-cult-of-jagannath-and-the-regional-tradition-of-orissa-south-asia-interdisciplinary-regional-research-programme-orissa-research-project-edited-by-anncharlott-eschmann-hermann-kulke-and-gaya-charan-tripathi-south-asia-institute-new-delhi-branch-heidelberg-university-south-asian-studies-no-viii-xxi-536-pp-front-28-plates-8-maps-new-delhi-manohar-1978-es-100/CD454D38CB75788BB3462FCC2AFA3D17",
-            },
-            {
-                label: "Wikipedia page/profile context",
-                url: "https://en.wikipedia.org/wiki/Hermann_Kulke",
-                previewImage:
-                    "https://upload.wikimedia.org/wikipedia/en/b/ba/Hermann_Kulke_%281a%29.jpg",
             },
         ],
         profileLinks: [
@@ -681,7 +627,7 @@ export const odishaEntries = [
         tags: ["Puri / Jagannath", "Anthropology"],
         locations: ["Puri"],
         rightsStatus: "Permission required",
-        why: "Her book “Wives of the God-King: The Rituals of the Devadasis of Puri” is a major work on Puri temple dancers/devadasis. Catalogue records note illustrations/maps/plates. Use as a Puri ritual/performance entry, not as a photographer entry.",
+        why: "Her book “Wives of the God-King: The Rituals of the Devadasis of Puri” is a major work on Puri temple dancers/devadasis. Catalogue records note illustrations, maps and plates.",
         sourceLinks: [
             {
                 label: "Wives of the God-King - Internet Archive record",
@@ -720,7 +666,7 @@ export const odishaEntries = [
         tags: ["Anthropology", "Adivasi Odisha"],
         locations: ["Southern Odisha"],
         rightsStatus: "Check archive",
-        why: "Vitebsky first lived with the Sora in southern Odisha in 1975 and has an archive of oral texts, recordings, photos and life stories. His work belongs in the Adivasi Odisha section and is especially valuable for linking images to oral memory and ritual change.",
+        why: "Vitebsky first lived with the Sora in southern Odisha in 1975 and has an archive of oral texts, recordings, photos and life stories. His work links photography to oral memory and ritual change.",
         sourceLinks: [
             {
                 label: "KCL event page - Adivasi futures and fieldnotes",
@@ -746,12 +692,7 @@ export const odishaEntries = [
                     "https://books.google.co.in/books/content?id=A9A6AFOR1RQC&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE73wn09K3FAuxf6jsXxdOKTYzhOgQj6YRC4o4ZaL4c7wQvJLQModtlhOM8Qja4nXPyNpq-8L17pZjAPz3jxDtN-aHHC84mZ52TiO3wjxTy0zts3EJgbgu_0t3O-e0VEB81WMUdlI",
             },
         ],
-        profileLinks: [
-            {
-                label: "KCL speaker/event page",
-                url: "https://www.kcl.ac.uk/events/2024-mn-srinivas-lecture-by-dr-piers-vitebsky-adivasi-futures",
-            },
-        ],
+        profileLinks: [],
         creditLine: "Piers Vitebsky / publisher or archive as stated.",
         reuseNote:
             "Check archive/publisher rights before reproducing photos.",
@@ -781,12 +722,7 @@ export const odishaEntries = [
                 url: "https://reichert-verlag.de/en/subjects/ethnology_social_sciences/ethnology_social_sciences_ethnology_social_sciences_general/9783752008685_resourcecultures-detail",
             },
         ],
-        profileLinks: [
-            {
-                label: "Frobenius team profile page",
-                url: "https://www.frobenius-institut.de/en/institut-2/team/team-direction/prof-hardenberg-en",
-            },
-        ],
+        profileLinks: [],
         creditLine: "Roland Hardenberg / publisher or institute as stated.",
         reuseNote: "Use source links; obtain permission for any photographs.",
     },
@@ -800,7 +736,7 @@ export const odishaEntries = [
         tags: ["Anthropology", "Adivasi Odisha", "Photography"],
         locations: ["Highland Odisha"],
         rightsStatus: "Permission required",
-        why: "The Frobenius profile states that Skoda works on visual culture, especially photography, and on political anthropology, indigenous societies and kingship. His work is useful for framing the page as a visual-culture archive rather than a simple photo gallery.",
+        why: "The Frobenius profile states that Skoda works on visual culture, especially photography, and on political anthropology, indigenous societies and kingship.",
         sourceLinks: [
             {
                 label: "Frobenius Institute profile - Uwe Skoda",
@@ -811,12 +747,7 @@ export const odishaEntries = [
                 url: "https://emu.tind.io/record/322205",
             },
         ],
-        profileLinks: [
-            {
-                label: "Frobenius profile page",
-                url: "https://www.frobenius-institut.de/en/?catid=85&id=812&view=article",
-            },
-        ],
+        profileLinks: [],
         creditLine: "Uwe Skoda / publisher or institute as stated.",
         reuseNote: "Use source links; obtain permission for photographs.",
     },
@@ -844,12 +775,7 @@ export const odishaEntries = [
                 url: "https://archive.pib.gov.in/release02/lyr2002/rfeb2002/12022002/r120220028.html",
             },
         ],
-        profileLinks: [
-            {
-                label: "Frobenius profile page",
-                url: "https://www.frobenius-institut.de/en/?catid=85&id=818&view=article",
-            },
-        ],
+        profileLinks: [],
         creditLine: "Cornelia Mallebrein / publisher or institute as stated.",
         reuseNote:
             "Check source/publisher permissions before reproducing images.",

@@ -1,4 +1,5 @@
 import { getNewsletterColumnItems } from './blocks.js';
+import { formatPhotoCaption } from '../media/photoCaption.js';
 import { isLegacySupabaseMoodboardUrl } from './media.js';
 
 export const GMAIL_CLIP_LIMIT_BYTES = 102 * 1024; // 104,448 bytes (102 KB)
@@ -96,11 +97,12 @@ export const generateNewsletterPlainText = ({ blocks = [], subject = '', preview
     const renderItem = (item) => {
         if (!item || typeof item !== 'object') return '';
         if (item.type === 'heading' || item.type === 'text') return String(item.text || '').trim();
-        if (item.type === 'image') {
+        if (item.type === 'image' || item.type === 'gif') {
             const url = String(item.imageUrl || item.previewImageUrl || '').trim();
             if (!url) return '';
             const alt = String(item.alt || item.previewImageAlt || 'Image').trim();
-            return item.caption ? `[${alt}] — ${String(item.caption).trim()}` : `[${alt}]`;
+            const caption = formatPhotoCaption(item);
+            return caption ? `[${alt}] — ${caption}` : `[${alt}]`;
         }
         if (item.type === 'button') {
             const label = String(item.label || '').trim();

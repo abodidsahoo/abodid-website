@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import PortfolioProjectRenderer from "../PortfolioProjectRenderer";
 
-export default function PortfolioDraftPreview({ projectId }) {
+export default function PortfolioDraftPreview({ projectId, Renderer = PortfolioProjectRenderer }) {
   const [project, setProject] = useState(null);
 
   useEffect(() => {
@@ -41,5 +41,5 @@ export default function PortfolioDraftPreview({ projectId }) {
     return <div className="portfolio-draft-preview-empty">Preview data is unavailable. Close this preview and open it again from the editor.</div>;
   }
 
-  return <PortfolioProjectRenderer project={project} preview />;
+  return <Renderer project={project} preview />;
 }

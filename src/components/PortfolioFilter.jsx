@@ -15,9 +15,8 @@ const slugify = (str) =>
 
 const getItemCategories = (item) => {
     const rawLabels = [
-        ...(Array.isArray(item.labels) ? item.labels : (item.labels ? [item.labels] : [])),
         ...(Array.isArray(item.category) ? item.category : (item.category ? [item.category] : [])),
-        ...(Array.isArray(item.tags) ? item.tags : (item.tags ? String(item.tags).split(',').map((t) => t.trim()) : [])),
+        ...(Array.isArray(item.labels) ? item.labels : (item.labels ? [item.labels] : [])),
     ].map((l) => String(l || '').toLowerCase());
 
     const matched = CORE_CATEGORIES.filter((cat) => {

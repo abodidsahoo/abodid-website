@@ -94,6 +94,7 @@ const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   'living-room-tour': 'field',
   'jawa-rajasthan': 'field',
   akelapan: 'field',
+  'cinematographer-skillset': 'field',
   'what-i-bring': 'field',
   close: 'field',
 };
@@ -119,7 +120,7 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'cries-unmarried-widow': 'soft-sage',
 
   // 02 · Karya Fit (12 slides)
-  'right-hand': 'vivid-yellow',
+  'right-hand': 'charcoal',
   'people-experiencing-art': 'soft-sky',
   'digital-meets-physical': 'soft-sky',
   'into-the-flux': 'soft-sky',
@@ -159,6 +160,7 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'show-me-the-way': 'soft-sky',
   'jawa-rajasthan': 'soft-sage',
   akelapan: 'soft-sage',
+  'cinematographer-skillset': 'soft-sage',
   'bhaguni-kalahandi': 'soft-sand',
   'bhaguni-on-set': 'soft-sand',
   'educate-girls': 'soft-blush',
@@ -209,7 +211,7 @@ export interface KaryaEntry {
     count: number;
     title: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'cine-split' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -289,8 +291,8 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
   {
     id: 'right-hand',
     number: '02',
-    title: 'Right hand to the Storytelling Lead',
-    surface: 'vivid-yellow',
+    title: 'My World',
+    surface: 'charcoal',
     kind: 'pillars',
     pillars: [
       {
@@ -301,12 +303,12 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         index: '02',
         title: 'Strategy & Research',
-        keywords: ['Visual ethnography', 'Ethical guidelines', 'Narrative architecture', 'Impact reports'],
+        keywords: ['Visual ethnography', 'Ethical guidelines', 'Narrative architecture'],
       },
       {
         index: '03',
-        title: 'Exhibitions, Print & Web',
-        keywords: ['Physical installs', 'Photo books & zines', 'Scrollytelling web', 'Spatial media'],
+        title: 'Exhibitions & Print',
+        keywords: ['Physical installs', 'Photo books & zines', 'Spatial media'],
       },
       {
         index: '04',
@@ -577,6 +579,50 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Akelapan music video thumbnail',
             href: 'https://www.youtube.com/watch?v=ugOlw3Z4sbk',
             provider: 'youtube',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'cinematographer-skillset',
+        title: 'Cinematographer Skillset',
+        meta: 'Music Videos · Gimbal & Camera Craft · Press',
+        role: 'Director · DOP · Editor · Colourist · VFX',
+        fit: 'Solo camera craft and music videos reaching broadcast and national press.',
+        layout: 'cine-split',
+        link: {
+          label: 'EdexLive feature',
+          href: 'https://www.edexlive.com/breaking/2021/Jan/05/four-roommates-shot-a-music-video-in-their-mumbai-flat-and-it-received-a-premiere-on-vh1-17053.html',
+          external: true,
+        },
+        media: [
+          {
+            src: '/karya/cinematographer/abodid-gimbal.webp',
+            alt: 'Abodid Sahoo calibrating a cinema camera on a gimbal in warm golden-hour light',
+            aspect: 'portrait',
+          },
+          {
+            src: sb('misc/video-thumbnails/show-me-the-way-vh1-india.webp'),
+            alt: 'Show Me the Way music video premiered on VH1 India',
+            href: 'https://www.youtube.com/watch?v=fooE0W_mFSY',
+            provider: 'youtube',
+            caption: 'Show Me the Way · VH1 India',
+            aspect: 'landscape',
+          },
+          {
+            src: sb('misc/video-thumbnails/akelapan.webp'),
+            alt: 'Akelapan music video shot near the Pakistan border',
+            href: 'https://www.youtube.com/watch?v=ugOlw3Z4sbk',
+            provider: 'youtube',
+            caption: 'Akelapan',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/cinematographer/edexlive-vh1-thumb.webp',
+            alt: 'Four roommates shot a music video in their Mumbai flat and it received a premiere on VH1',
+            href: 'https://www.edexlive.com/breaking/2021/Jan/05/four-roommates-shot-a-music-video-in-their-mumbai-flat-and-it-received-a-premiere-on-vh1-17053.html',
+            provider: 'external',
+            caption: 'EdexLive · Four roommates shot a music video in their Mumbai flat and it received a premiere on VH1',
             aspect: 'landscape',
           },
         ],

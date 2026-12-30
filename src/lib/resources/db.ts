@@ -67,16 +67,47 @@ async function sendSubmissionConfirmationEmail(resource: any): Promise<void> {
 // --- Public Access ---
 
 export async function getApprovedResources(filters: ResourceFilters = {}): Promise<HubResource[]> {
+    // In browsers, use the public API endpoint so anonymous/signed-out visitors
+    // never fail with `42501 permission denied for table profiles`.
+    if (typeof window !== 'undefined') {
+        try {
+            const params = new URLSearchParams();
+            if (filters.query?.trim()) params.set('q', filters.query.trim());
+            if (filters.audience) params.set('audience', filters.audience);
+            if (filters.username) params.set('username', filters.username);
+            if (filters.sort) params.set('sort', filters.sort);
+            if (filters.tags?.length) params.set('tags', filters.tags.join(','));
+            const qs = params.toString();
+            const response = await fetch(`/api/resources/public${qs ? `?${qs}` : ''}`);
+            if (response.ok) {
+                const payload = await response.json();
+                if (Array.isArray(payload?.resources)) return payload.resources;
+            }
+        } catch (error) {
+            console.warn('Public resources API unavailable, falling back to Supabase:', error);
+        }
+    }
+
     if (!supabase) return [];
 
     let query = supabase
         .from('hub_resources')
         .select(`
-      *,
-      submitter_profile:submitted_by (username, full_name, avatar_url),
+      id,
+      created_at,
+      updated_at,
+      title,
+      description,
+      url,
+      submitted_by,
+      status,
+      audience,
+      thumbnail_url,
+      credit_text,
+      upvotes_count,
       tags:hub_resource_tags (
         tag_id,
-        tag:hub_tags (name)
+        tag:hub_tags (id, name)
       )
     `)
         .eq('status', 'approved');

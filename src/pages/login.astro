@@ -29,7 +29,7 @@ const description = "Log in or create an account to curate, submit, and bookmark
 
             <div class="submission-clean-card login-editorial-card">
                 <div class="login-header-group">
-                    <span class="status-badge-editorial" id="status-pill">🔐 CURATOR PORTAL</span>
+                    <span class="status-badge-editorial" id="status-pill">Curator Portal</span>
                     <h1 class="submit-title" id="page-title">Curator Login</h1>
                     <p class="submit-subtitle" id="page-subtitle">
                         Log in to continue your curation journey.
@@ -216,82 +216,107 @@ const description = "Log in or create an account to curate, submit, and bookmark
 </BaseLayout>
 
 <style>
+    /* Align Curator Portal login with Creator Studio visual language */
     .login-editorial-container {
-        max-width: 560px;
+        --login-bg: #F7F9FC;
+        --login-surface: #FFFFFF;
+        --login-hover: #EDF1F7;
+        --login-ink: #1F2430;
+        --login-muted: #5F6777;
+        --login-subtle: #6E7687;
+        --login-line: #E3E8F0;
+        --login-accent: #1A56DB;
+        --login-accent-hover: #1547BA;
+        --login-accent-soft: #E8F0FE;
+        --login-accent-ink: #174EA6;
+        --login-font: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        max-width: 500px;
         margin: 0 auto;
-        padding: 0 16px;
+        padding: 16px;
+        font-family: var(--login-font);
     }
 
     .login-editorial-nav {
-        margin-bottom: 20px;
+        margin-bottom: 16px;
     }
 
     .detail-back-btn {
-        min-height: 40px;
-        padding: 8px 16px;
-        border: 1px solid var(--pop-border);
-        border-radius: 12px;
-        background: var(--color-background);
-        color: var(--color-text);
-        font: 750 0.74rem/1 var(--resources-mono);
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
+        min-height: 36px;
+        padding: 0 12px;
+        border: 1px solid var(--login-line);
+        border-radius: 9px;
+        background: var(--login-surface);
+        color: var(--login-ink);
+        font: 500 0.875rem/1.35 var(--login-font);
         text-decoration: none;
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        transition: background 180ms ease, transform 180ms ease;
+        transition: background-color 150ms ease, border-color 150ms ease;
     }
 
     .detail-back-btn:hover {
-        background: var(--color-button);
-        transform: translateY(-2px);
+        background: var(--login-hover);
     }
 
     .login-editorial-card {
-        background: var(--color-background) !important;
-        border: 1px solid var(--pop-border) !important;
-        border-radius: 24px !important;
-        padding: clamp(28px, 5vw, 44px) !important;
-        box-shadow: none !important;
+        background: var(--login-surface) !important;
+        border: 1px solid var(--login-line) !important;
+        border-radius: 12px !important;
+        padding: clamp(24px, 4vw, 36px) !important;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06) !important;
+        color: var(--login-ink);
     }
 
     .login-header-group {
         text-align: left;
-        margin-bottom: 26px;
+        margin-bottom: 24px;
     }
 
-    .google-auth-group { margin-bottom: 26px; }
+    .login-editorial-card .submit-title {
+        color: var(--login-ink) !important;
+        font: 700 1.625rem/1.2 var(--login-font) !important;
+        letter-spacing: -0.024em !important;
+        margin: 0 0 6px !important;
+    }
+
+    .login-editorial-card .submit-subtitle {
+        color: var(--login-muted) !important;
+        font: 400 0.9375rem/1.45 var(--login-font) !important;
+        margin: 0 !important;
+    }
+
+    .google-auth-group { margin-bottom: 20px; }
 
     .google-auth-btn {
         width: 100%;
-        min-height: 56px;
-        padding: 12px 20px;
+        min-height: 44px;
+        padding: 0 16px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        border: 1px solid var(--pop-border);
-        border-radius: 14px;
-        background: #fff;
-        color: var(--color-text);
-        font: 750 1rem/1.2 var(--resources-font);
-        transition: background 180ms ease;
+        gap: 10px;
+        border: 1px solid var(--login-line);
+        border-radius: 9px;
+        background: var(--login-surface);
+        color: var(--login-ink);
+        font: 600 0.875rem/1.35 var(--login-font);
+        transition: background-color 150ms ease;
     }
 
-    .google-auth-btn:hover:not(:disabled) { background: var(--color-button); }
+    .google-auth-btn:hover:not(:disabled) { background: var(--login-hover); }
     .google-auth-btn:disabled { opacity: 0.65; cursor: wait; }
-    .google-auth-btn svg { width: 22px; height: 22px; flex: none; }
+    .google-auth-btn svg { width: 18px; height: 18px; flex: none; }
 
     .auth-method-divider {
         display: flex;
         align-items: center;
-        gap: 14px;
-        margin-top: 20px;
-        color: var(--text-secondary);
-        font: 750 0.7rem/1.2 var(--resources-mono);
-        letter-spacing: 0.08em;
+        gap: 12px;
+        margin-top: 18px;
+        color: var(--login-subtle);
+        font: 500 0.75rem/1.2 var(--login-font);
         text-transform: uppercase;
+        letter-spacing: 0.06em;
     }
 
     .auth-method-divider::before,
@@ -299,28 +324,51 @@ const description = "Log in or create an account to curate, submit, and bookmark
         content: "";
         flex: 1;
         height: 1px;
-        background: var(--pop-line);
+        background: var(--login-line);
     }
 
     .status-badge-editorial {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 5px 14px;
-        border: 1px solid var(--pop-border);
+        padding: 4px 10px;
+        border: 1px solid rgba(26, 86, 219, 0.16);
         border-radius: 999px;
-        background: var(--color-button);
-        color: var(--color-button-text);
-        font: 800 0.72rem/1 var(--resources-mono);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        margin-bottom: 16px;
+        background: var(--login-accent-soft);
+        color: var(--login-accent-ink);
+        font: 600 0.75rem/1.2 var(--login-font);
+        margin-bottom: 12px;
     }
 
     .editorial-auth-form {
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: 16px;
+    }
+
+    .login-editorial-card .hub-label {
+        color: var(--login-ink) !important;
+        font: 600 0.875rem/1.35 var(--login-font) !important;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+        margin-bottom: 6px !important;
+    }
+
+    .login-editorial-card .hub-input {
+        min-height: 40px;
+        padding: 9px 12px !important;
+        border: 1px solid var(--login-line) !important;
+        border-radius: 9px !important;
+        background: var(--login-surface) !important;
+        color: var(--login-ink) !important;
+        font: 400 0.875rem/1.45 var(--login-font) !important;
+    }
+
+    .login-editorial-card .hub-input:focus {
+        outline: 2px solid var(--login-accent) !important;
+        outline-offset: 0 !important;
+        border-color: var(--login-accent) !important;
+        box-shadow: none !important;
     }
 
     .password-field-wrapper {
@@ -330,31 +378,32 @@ const description = "Log in or create an account to curate, submit, and bookmark
     }
 
     .password-field-wrapper .hub-input {
-        padding-right: 48px;
+        padding-right: 44px !important;
     }
 
     .password-toggle-btn {
         position: absolute;
-        right: 10px;
-        border: 1px solid var(--pop-border);
-        background: var(--color-background);
-        color: var(--color-text);
+        right: 6px;
+        border: 0;
+        background: transparent;
+        color: var(--login-muted);
         cursor: pointer;
         padding: 6px;
-        border-radius: 8px;
+        border-radius: 7px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        transition: background 180ms ease, transform 180ms ease;
+        transition: background-color 150ms ease, color 150ms ease;
     }
 
     .password-toggle-btn:hover {
-        background: var(--color-button);
+        background: var(--login-hover);
+        color: var(--login-ink);
     }
 
     .password-toggle-btn svg {
-        width: 18px;
-        height: 18px;
+        width: 17px;
+        height: 17px;
         display: block;
     }
 
@@ -362,30 +411,40 @@ const description = "Log in or create an account to curate, submit, and bookmark
         display: flex;
         justify-content: flex-end;
         margin-top: -6px;
-        margin-bottom: 4px;
     }
 
     .forgot-link-btn {
         background: none;
         border: none;
-        color: var(--color-text);
-        font: 700 0.8rem/1 var(--resources-mono);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        color: var(--login-accent-ink);
+        font: 500 0.8125rem/1.3 var(--login-font);
         cursor: pointer;
-        text-decoration: underline;
-        padding: 4px 0;
-        transition: color 150ms ease;
+        padding: 2px 4px;
+        border-radius: 6px;
+        transition: background-color 150ms ease;
     }
 
     .forgot-link-btn:hover {
-        color: var(--color-primary);
+        background: var(--login-accent-soft);
     }
 
-    /* Submit button — width: 100% override since hub-btn is used globally */
-    .submit-btn-editorial {
+    .login-editorial-card .submit-btn-editorial {
         width: 100%;
-        margin-top: 8px;
+        min-height: 42px !important;
+        margin-top: 4px;
+        padding: 0 16px !important;
+        border: 1px solid var(--login-accent) !important;
+        border-radius: 9px !important;
+        background: var(--login-accent) !important;
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        font: 600 0.875rem/1.35 var(--login-font) !important;
+        transition: background-color 150ms ease !important;
+    }
+
+    .login-editorial-card .submit-btn-editorial:hover:not(:disabled) {
+        background: var(--login-accent-hover) !important;
+        transform: none !important;
     }
 
     .submit-btn-editorial:disabled {
@@ -394,70 +453,67 @@ const description = "Log in or create an account to curate, submit, and bookmark
     }
 
     .auth-message-editorial {
-        margin-top: 20px;
-        padding: 14px 18px;
-        border: 1px solid var(--pop-border);
-        border-radius: 14px;
-        font: 600 0.92rem/1.4 var(--resources-font);
+        margin-top: 16px;
+        padding: 10px 12px;
+        border: 1px solid var(--login-line);
+        border-radius: 9px;
+        font: 500 0.8125rem/1.45 var(--login-font);
     }
 
     .toggle-mode-wrapper {
-        margin-top: 32px;
-        padding-top: 24px;
-        border-top: 1px solid var(--pop-line);
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid var(--login-line);
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 12px;
+        gap: 10px;
         flex-wrap: wrap;
     }
 
     .toggle-text {
-        font: 550 0.92rem/1 var(--resources-font);
-        color: var(--color-text);
-        opacity: 0.85;
+        font: 400 0.875rem/1.3 var(--login-font);
+        color: var(--login-muted);
     }
 
     .toggle-pill-btn {
-        padding: 8px 18px;
-        border: 1px solid var(--pop-border);
-        border-radius: 999px;
-        background: var(--color-secondary);
-        color: var(--color-text);
-        font: 800 0.76rem/1 var(--resources-mono);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        min-height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--login-line);
+        border-radius: 9px;
+        background: var(--login-surface);
+        color: var(--login-ink);
+        font: 600 0.8125rem/1 var(--login-font);
         cursor: pointer;
-        transition: background 180ms ease, transform 180ms ease;
+        transition: background-color 150ms ease;
     }
 
     .toggle-pill-btn:hover {
-        background: var(--color-button);
-        transform: translateY(-1px);
+        background: var(--login-hover);
     }
 
     .field-hint {
-        margin-top: 6px;
+        margin-top: 5px;
         margin-bottom: 0;
-        font: 500 0.8rem/1.3 var(--resources-font);
-        color: color-mix(in srgb, var(--color-text) 70%, transparent);
+        font: 400 0.75rem/1.35 var(--login-font);
+        color: var(--login-subtle);
     }
 
     .field-hint.is-warning {
         color: #b45309;
-        font-weight: 600;
+        font-weight: 500;
     }
 
     .field-hint.is-success {
-        color: #15803d;
-        font-weight: 600;
+        color: #137333;
+        font-weight: 500;
     }
 
     .field-error {
-        margin-top: 6px;
+        margin-top: 5px;
         margin-bottom: 0;
-        font: 700 0.82rem/1.3 var(--resources-font);
-        color: #b91c1c;
+        font: 500 0.75rem/1.35 var(--login-font);
+        color: #B3261E;
     }
 
     @media (max-width: 600px) {

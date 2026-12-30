@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ auth: vi.fn(), head: vi.fn(), upsert: vi.fn(), update: vi.fn() }));
+const mocks = vi.hoisted(() => ({ auth: vi.fn(), head: vi.fn(), upsert: vi.fn(), select: vi.fn(), update: vi.fn(), updateResult: vi.fn(), checkMetadata: vi.fn() }));
 vi.mock('../../src/lib/admin/serverAuth', () => ({ authorizeAdminRequest: mocks.auth, jsonResponse: (body: unknown, status = 200) => Response.json(body, { status }) }));
 vi.mock('../../src/lib/media/r2', async (original) => ({ ...await original<typeof import('../../src/lib/media/r2')>(), getR2Config: () => ({ bucket: 'assets', publicBaseUrl: 'https://assets.example.com' }), headR2Object: mocks.head }));
 import { POST } from '../../src/pages/api/admin/media/metadata';
@@ -8,8 +8,15 @@ beforeEach(() => {
     vi.clearAllMocks();
     mocks.upsert.mockResolvedValue({ error: null });
     mocks.head.mockResolvedValue({ object: { ContentLength: 8, ContentType: 'image/jpeg' } });
-    mocks.update.mockReturnValue({ eq() { return this; }, select() { return this; }, single: async () => ({ data: { object_key: 'photos/a.jpg', original_filename: 'a.jpg', library_filename: 'Final.jpg', alt_text: 'A photo' }, error: null }) });
-    mocks.auth.mockResolvedValue({ ok: true, user: { id: 'admin' }, supabase: { from: () => ({ upsert: mocks.upsert, update: mocks.update }) } });
+    mocks.select.mockReturnValue({ match() { return this; }, single: async () => ({ data: { metadata: { instagramAsset: { url: 'https://example.com/preview' } } }, error: null }) });
+    mocks.updateResult.mockResolvedValue({ data: { object_key: 'photos/a.jpg', original_filename: 'a.jpg', library_filename: 'Final.jpg', alt_text: 'A photo' }, error: null });
+    mocks.update.mockReturnValue({
+        match() { return this; },
+        eq(column, value) { mocks.checkMetadata(column, value); return this; },
+        select() { return this; },
+        maybeSingle: mocks.updateResult,
+    });
+    mocks.auth.mockResolvedValue({ ok: true, user: { id: 'admin' }, supabase: { from: () => ({ upsert: mocks.upsert, select: mocks.select, update: mocks.update }) } });
 });
 describe('file details and rename', () => {
     it('requires an admin before reading storage or changing metadata', async () => {
@@ -38,5 +45,20 @@ describe('file details and rename', () => {
         mocks.head.mockResolvedValue({ object: { ContentLength: 8, ContentType: 'application/pdf' } });
         expect((await POST(context({ objectKey: 'documents/a.pdf', altText: 'A photo' }))).status).toBe(400);
         expect(mocks.update).not.toHaveBeenCalled();
+    });
+    it('saves photo details and returns them without overwriting other asset metadata', async () => {
+        const photoDetails = { imageTitle: 'Morning light', imageMedium: 'Film photograph', captureYear: '2024' };
+        const metadata = { instagramAsset: { url: 'https://example.com/preview' } };
+        mocks.updateResult.mockResolvedValueOnce({ data: { metadata: { ...metadata, photoDetails } }, error: null });
+        const response = await POST(context({ objectKey: 'photos/a.jpg', photoDetails }));
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject(photoDetails);
+        expect(mocks.update).toHaveBeenCalledWith({ metadata: { ...metadata, photoDetails } });
+        expect(mocks.checkMetadata).toHaveBeenCalledWith('metadata', JSON.stringify(metadata));
+    });
+    it('rejects an incomplete capture year before changing the asset', async () => {
+        const response = await POST(context({ objectKey: 'photos/a.jpg', photoDetails: { imageTitle: '', imageMedium: '', captureYear: '202' } }));
+        expect(response.status).toBe(400);
+        expect(mocks.upsert).not.toHaveBeenCalled();
     });
 });

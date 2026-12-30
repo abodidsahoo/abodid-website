@@ -1,7 +1,7 @@
 import { supabase } from '../supabaseClient';
 import { isSupabaseConfigured } from './utils';
 import { researchPresentation } from '../researchPresentation.js';
-import type { Project, PhotographyProject, BlogPost, Film, ResearchPaper, WorkExperience, ServiceItem } from './types';
+import type { Project, PhotographyProject, PhotographyFrame, BlogPost, Film, ResearchPaper, WorkExperience, ServiceItem } from './types';
 import { featuredPhotography as mockPhotography, recentPosts as mockPosts } from '../../utils/mockData';
 import photographyCloudflare from '../../data/photographyCloudflare.generated.json';
 
@@ -18,6 +18,15 @@ const normalizeGalleryImages = (value: unknown): string[] =>
               )
               .filter(Boolean)
         : [];
+
+const photographyOriginalPath = (value?: string) => {
+    try {
+        const path = decodeURIComponent(new URL(value || '').pathname);
+        return path.match(/^\/(?:photos\/originals|storage\/v1\/object\/(?:public\/)?photography)\/(.+)$/)?.[1];
+    } catch {
+        return undefined;
+    }
+};
 
 type CloudflarePhotographyMedia = {
     cover?: { original?: string; small?: string; large?: string };
@@ -215,11 +224,27 @@ export async function getPhotographyBySlug(slug: string): Promise<PhotographyPro
     if (projectError || !project) return null;
 
     const media = getCloudflarePhotographyMedia(project);
+    const storedFrames = new Map<string, PhotographyFrame>();
+    const framesByOriginalPath = new Map<string, PhotographyFrame>();
+    for (const frame of Array.isArray(project.gallery_images) ? project.gallery_images : []) {
+        if (!frame || typeof frame !== 'object' || !frame.url) continue;
+        storedFrames.set(normalizeImageUrl(frame.url), frame);
+        const path = photographyOriginalPath(frame.url);
+        if (path) framesByOriginalPath.set(path, frame);
+    }
+    const aliases = new Map<string, PhotographyFrame>();
+    for (const image of photographyMedia[slug]?.images || []) {
+        const urls = [image.original, image.large, image.small].filter((url): url is string => Boolean(url));
+        const originalPath = photographyOriginalPath(image.original);
+        const frame = urls.map((url) => storedFrames.get(url)).find(Boolean)
+            || (originalPath && framesByOriginalPath.get(originalPath));
+        if (frame) urls.forEach((url) => aliases.set(url, frame));
+    }
 
     return {
         ...project,
         cover_image: media.cover,
-        gallery_images: media.images.map((url, index) => ({ url, sort_order: index })),
+        gallery_images: media.images.map((url, index) => ({ ...(storedFrames.get(url) || aliases.get(url)), url, sort_order: index })),
         image: media.cover,
         images: media.images
     } as PhotographyProject;
@@ -236,6 +261,8 @@ export async function getRecentPosts(limit = 3): Promise<BlogPost[]> {
         .from('blog')
         .select('*')
         .eq('published', true)
+        .eq('archived', false)
+        .lte('published_at', new Date().toISOString())
         .order('published_at', { ascending: false, nullsFirst: false })
         .order('slug')
         .limit(limit);
@@ -280,6 +307,8 @@ export async function getAllPosts(): Promise<BlogPost[]> {
         .from('blog')
         .select('title,slug,published_at,tags,cover_image,category,excerpt,published,sort_order')
         .eq('published', true)
+        .eq('archived', false)
+        .lte('published_at', new Date().toISOString())
         .order('sort_order', { ascending: true })
         .order('published_at', { ascending: false });
 
@@ -309,6 +338,8 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
         .select('*')
         .eq('slug', slug)
         .eq('published', true)
+        .eq('archived', false)
+        .lte('published_at', new Date().toISOString())
         .single();
 
     if (error) {

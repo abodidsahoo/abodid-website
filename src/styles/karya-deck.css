@@ -179,6 +179,75 @@ body.karya-body {
   z-index: 2;
 }
 
+/* My World — Dark matte obsidian split matching slide 2 minimalism */
+.k-world-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  height: 100%;
+  min-block-size: 56svh;
+  padding-block: clamp(1rem, 4vh, 2.5rem);
+}
+
+.k-world-left {
+  display: flex;
+  align-items: center;
+}
+
+.k-world-title {
+  margin: 0;
+  font-family: var(--k-sans);
+  font-size: clamp(3rem, min(7vw, 11vh), 6.2rem);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+  color: #f4f1ea;
+}
+
+.k-world-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+
+.k-world-item {
+  padding-block: clamp(1rem, 2.2vh, 1.45rem);
+  border-block-start: 1px solid rgba(244, 241, 234, 0.16);
+}
+
+.k-world-item:last-child {
+  border-block-end: 1px solid rgba(244, 241, 234, 0.16);
+}
+
+.k-world-item__title {
+  margin: 0 0 0.35rem;
+  font-family: var(--k-sans);
+  font-size: clamp(1.25rem, min(2vw, 3vh), 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #f4f1ea;
+}
+
+.k-world-item__points {
+  margin: 0;
+  font-family: var(--k-sans);
+  font-size: clamp(0.84rem, 1.05vw, 0.96rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: rgba(244, 241, 234, 0.62);
+}
+
+@media (max-width: 900px) {
+  .k-world-split {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    min-block-size: auto;
+  }
+}
+
 /* Bauhaus Big-Numbers Slide */
 .k-metrics-slide {
   display: flex;
@@ -4841,6 +4910,174 @@ body.is-fullscreen.is-deck-mode .k-deck {
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: rgba(22, 21, 19, 0.78);
+}
+
+/* Cinematographer Skillset: portrait left + playable music videos & EdexLive press card right */
+.k-cine-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
+  gap: clamp(0.85rem, 1.5vw, 1.35rem);
+  align-items: stretch;
+  min-block-size: 0;
+}
+
+.k-cine-portrait {
+  margin: 0;
+  min-block-size: 0;
+  display: flex;
+}
+
+.k-cine-portrait .k-media-trigger {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+}
+
+.k-cine-portrait .k-media-trigger img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.k-cine-right {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.7rem, 1.2vw, 1rem);
+  min-block-size: 0;
+}
+
+.k-cine-videos {
+  flex: 1 1 0;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1vw, 0.9rem);
+}
+
+.k-cine-video-card {
+  margin: 0;
+  min-block-size: 0;
+  display: flex;
+}
+
+.k-cine-video-card .k-inline-player,
+.k-cine-video-card .k-player-facade {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.k-cine-press {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(150px, 0.42fr) minmax(0, 0.58fr);
+  gap: 0.95rem;
+  align-items: center;
+  padding: 0.65rem;
+  border-radius: 12px;
+  border: 1px solid rgba(22, 21, 19, 0.14);
+  background: rgba(255, 253, 249, 0.86);
+  color: #161513;
+  text-decoration: none;
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.k-cine-press:hover {
+  transform: translateY(-2px);
+  border-color: rgba(22, 21, 19, 0.34);
+  background: #ffffff;
+}
+
+.k-cine-press__thumb {
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #161513;
+}
+
+.k-cine-press__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.k-cine-press__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-inline-size: 0;
+  padding-inline-end: 0.35rem;
+}
+
+.k-cine-press__pub {
+  font-family: 'Satoshi-Variable', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c84b31;
+}
+
+.k-cine-press__headline {
+  margin: 0;
+  font-family: 'Satoshi-Variable', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(0.84rem, 1.05vw, 0.96rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: #161513;
+}
+
+.k-cine-press__cta {
+  font-family: 'Satoshi-Variable', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(22, 21, 19, 0.68);
+}
+
+body.is-deck-mode .k-cine-split {
+  flex: 1 1 0;
+  min-block-size: 0;
+  max-block-size: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+body.is-deck-mode .k-cine-portrait .k-media-trigger {
+  aspect-ratio: auto;
+}
+
+body.is-deck-mode .k-cine-right {
+  height: 100%;
+  min-block-size: 0;
+}
+
+body.is-deck-mode .k-cine-video-card .k-inline-player,
+body.is-deck-mode .k-cine-video-card .k-player-facade {
+  aspect-ratio: auto;
+}
+
+@media (max-width: 900px) {
+  .k-cine-split {
+    grid-template-columns: 1fr;
+  }
+
+  .k-cine-portrait .k-media-trigger {
+    aspect-ratio: 4 / 3;
+  }
+
+  .k-cine-videos {
+    grid-template-columns: 1fr;
+  }
+
+  .k-cine-press {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Cries of an Unmarried Widow (Work in Progress): uncropped cover + 2×3 stills + inline excerpt reader */

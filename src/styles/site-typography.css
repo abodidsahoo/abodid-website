@@ -3,6 +3,9 @@
   :where(body, body *, body *::before, body *::after, body *::placeholder) {
     font-style: normal !important;
   }
+  figcaption.photo-caption {
+    font-style: italic !important;
+  }
 }
 
 :where(em, i, cite, dfn, var) {

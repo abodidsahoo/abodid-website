@@ -1,7 +1,11 @@
 ---
 export const prerender = false;
+import LabAboutPage from "../../../components/lab/LabAboutPage.astro";
+import { getNextPublishedLabAbout, getPublishedLabAbout } from "../../../lib/lab/studioServices.js";
 import { getPublishedPortfolioProject } from "../../../lib/portfolio/services";
-if (await getPublishedPortfolioProject("moodboard")) {
+const publishedAbout = await getPublishedLabAbout("moodboard");
+const nextAbout = publishedAbout ? await getNextPublishedLabAbout("moodboard") : null;
+if (!publishedAbout && await getPublishedPortfolioProject("moodboard")) {
   return Astro.rewrite("/work/moodboard");
 }
 import BaseLayout from "../../../layouts/BaseLayout.astro";
@@ -37,6 +41,9 @@ const environmentKeys = [
 ];
 ---
 
+{publishedAbout ? (
+  <LabAboutPage project={publishedAbout} nextProject={nextAbout} />
+) : (
 <BaseLayout
   title={title}
   description={description}
@@ -243,6 +250,7 @@ const environmentKeys = [
     </footer>
   </article>
 </BaseLayout>
+)}
 
 <style is:global>
   body.moodboard-pipeline-page {

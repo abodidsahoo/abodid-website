@@ -85,6 +85,40 @@ export default function ResourceFeed({ initialResources, showSearch = true, vari
 
     const [query, setQuery] = useState(initialQuery);
     const [audience, setAudience] = useState(initialAudience);
+    const [viewerRole, setViewerRole] = useState<'admin' | 'curator' | 'user' | null>(null);
+
+    // Detect curator/admin role so public visitors simply browse curated posts.
+    useEffect(() => {
+        if (!supabase) return;
+        let active = true;
+        const resolveRole = async () => {
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                if (!active) return;
+                if (!session?.user || session.user.is_anonymous) {
+                    setViewerRole(null);
+                    return;
+                }
+                const { data: profile } = await supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('id', session.user.id)
+                    .single();
+                if (!active) return;
+                setViewerRole((profile?.role as 'admin' | 'curator' | 'user') || 'user');
+            } catch {
+                if (active) setViewerRole(null);
+            }
+        };
+        void resolveRole();
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+            void resolveRole();
+        });
+        return () => {
+            active = false;
+            subscription.unsubscribe();
+        };
+    }, []);
 
     // Fetch immediately when the static shell has no data. If server/build data
     // is already present, refresh during idle time so it does not compete with
@@ -152,27 +186,10 @@ export default function ResourceFeed({ initialResources, showSearch = true, vari
         'Researcher'
     ];
 
-    const handleSubmitClick = async (event: React.MouseEvent<HTMLAnchorElement>) => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-
-        if (!supabase) {
-            window.location.assign('/resources/submit');
-            return;
-        }
-
-        try {
-            const { data: { session }, error } = await supabase.auth.getSession();
-            if (error) throw error;
-            const destination = session?.user && !session.user.is_anonymous
-                ? '/resources/submit'
-                : '/resources/login?redirect=%2Fresources%2Fsubmit';
-            window.location.assign(destination);
-        } catch (error) {
-            console.error('Could not check curator session before submitting', error);
-            window.location.assign('/resources/submit');
-        }
-    };
+    const canManage = viewerRole === 'admin' || viewerRole === 'curator';
+    const manageHref = viewerRole === 'admin'
+        ? '/admin/dashboard?section=hub_resources&action=new'
+        : '/resources/submit';
 
     return (
         <div className="feed-container" suppressHydrationWarning={true}>
@@ -194,13 +211,15 @@ export default function ResourceFeed({ initialResources, showSearch = true, vari
                                 autoFocus={false}
                             />
                         </div>
-                        <a href="/resources/submit" className="submit-to-hub-btn" onClick={handleSubmitClick}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="12" y1="5" x2="12" y2="19"></line>
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                            </svg>
-                            Submit new resource
-                        </a>
+                        {canManage && (
+                            <a href={manageHref} className="submit-to-hub-btn">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                Add resource
+                            </a>
+                        )}
                     </div>
 
                     {/* Audience Filters */}

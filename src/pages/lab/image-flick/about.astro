@@ -1,7 +1,11 @@
 ---
 export const prerender = false;
+import LabAboutPage from "../../../components/lab/LabAboutPage.astro";
+import { getNextPublishedLabAbout, getPublishedLabAbout } from "../../../lib/lab/studioServices.js";
 import { getPublishedPortfolioProject } from "../../../lib/portfolio/services";
-if (await getPublishedPortfolioProject("image-flick")) {
+const publishedAbout = await getPublishedLabAbout("image-flick");
+const nextAbout = publishedAbout ? await getNextPublishedLabAbout("image-flick") : null;
+if (!publishedAbout && await getPublishedPortfolioProject("image-flick")) {
   return Astro.rewrite("/work/image-flick");
 }
 import LabCaseStudy from "../../../components/lab/LabCaseStudy.astro";
@@ -12,6 +16,9 @@ import {
 import { labUrl } from "../../../lib/labRoutes.js";
 ---
 
+{publishedAbout ? (
+  <LabAboutPage project={publishedAbout} nextProject={nextAbout} />
+) : (
 <LabCaseStudy
   slug="image-flick"
   title="Image Flick"
@@ -43,3 +50,4 @@ import { labUrl } from "../../../lib/labRoutes.js";
   ]}
   relatedLinks={[{ label: "Sequence Room", href: "/lab/sequence-room/about" }]}
 />
+)}

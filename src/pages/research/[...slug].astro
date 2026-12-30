@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PortfolioProjectRenderer from "../../components/portfolio/PortfolioProjectRenderer.jsx";
-import { researchPresentation } from "../../lib/researchPresentation.js";
+import { researchRowToDraft, toPublicResearchProject } from "../../lib/research/studioModel.js";
 import { getProjectBySlug, getResearchProjects } from "../../lib/api";
 import {
   breadcrumbJsonLd,
@@ -47,35 +47,15 @@ const nextResearchProject = currentIndex >= 0
     }
   : null;
 
-const { blocks: displayBlocks, outcomeStatus, outcomeText } = researchPresentation(dbProject.blocks);
-const resolvedOutcomeText = outcomeText || dbProject.outcome || "";
-
 const project = {
+  ...toPublicResearchProject(researchRowToDraft(dbProject)),
   id: dbProject.slug || String(dbProject.id),
   slug: dbProject.slug || String(dbProject.id),
-  title: dbProject.title,
-  category: dbProject.genre || "Research project",
-  oneLineDescription: dbProject.description,
-  context: dbProject.description,
-  role: dbProject.role || "Lead Researcher",
-  outcomeHeading: "Research Outcome",
-  outcomeStatus: outcomeStatus || (outcomeText ? null : dbProject.outcome || null),
-  outcomeText: resolvedOutcomeText,
-  coverUrl: dbProject.cover_image || dbProject.image,
-  coverAlt: dbProject.gallery_images?.[0]?.alt || `${dbProject.title} project cover`,
-  experimentUrl: dbProject.experiment_url,
-  accent: dbProject.accent || "lime",
-  taxonomies: (Array.isArray(dbProject.tags) ? dbProject.tags : []).map((t: string) => ({ groupType: "theme", label: t })),
-  blocks: displayBlocks,
-  backHref: "/research",
-  backLabel: "← All Research",
-  isResearch: true,
-  searchVisible: true,
 };
 
-const title = `${project.title} — Abodid Sahoo`;
-const description = project.oneLineDescription || project.context;
-const image = project.coverUrl;
+const title = project.seoTitle || `${project.title} — Abodid Sahoo`;
+const description = project.metaDescription || project.oneLineDescription || project.context;
+const image = project.socialImageUrl || project.coverUrl;
 const canonicalUrl = `${seoIdentity.siteUrl}/research/${project.slug}`;
 const structuredData = [
   personJsonLd(),
@@ -98,6 +78,7 @@ const structuredData = [
   description={description}
   image={image}
   imageAlt={project.coverAlt}
+  noindex={project.searchVisible === false}
   canonicalUrl={canonicalUrl}
   fullWidth={true}
   hideHeader={true}

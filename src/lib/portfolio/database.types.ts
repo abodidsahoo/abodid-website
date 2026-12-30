@@ -13,6 +13,9 @@ export interface PortfolioMedia {
   caption?: string;
   credit?: string;
   decorative?: boolean;
+  imageTitle?: string;
+  imageMedium?: string;
+  captureYear?: string;
   focalX?: number;
   focalY?: number;
 }

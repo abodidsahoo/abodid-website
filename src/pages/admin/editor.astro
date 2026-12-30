@@ -7,6 +7,10 @@ import BlogStudio from "../../components/admin/BlogStudio.jsx";
 const table = Astro.url.searchParams.get("table");
 const id = Astro.url.searchParams.get("id");
 
+if (table === "blog") {
+  return Astro.redirect(id ? `/admin/blog/${encodeURIComponent(id)}` : "/admin/dashboard?section=blog");
+}
+
 if (table === "page_metadata") {
   return Astro.redirect(
     `/admin/dashboard?section=page_metadata${
@@ -29,13 +33,7 @@ if (table === "photography") {
 
 if (table === "research") {
   return Astro.redirect(
-    `/admin/dashboard?section=research${
-      id === "new"
-        ? "&action=new"
-        : id
-          ? `&project=${encodeURIComponent(id)}`
-          : ""
-    }`,
+    id ? `/admin/research/${encodeURIComponent(id)}` : "/admin/dashboard?section=research",
   );
 }
 

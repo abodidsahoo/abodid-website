@@ -1,4 +1,5 @@
 import { maxUploadBytes, normalizeUploadContentType } from "../media/uploadPolicy";
+import { photoDetails } from "../media/photoCaption";
 import { supabase } from "../supabaseClient";
 import { normalizeCaseStudyConfig, slugify, toSavePayload } from "./schema";
 
@@ -399,7 +400,7 @@ export async function loadAdminProject(projectId) {
   const mediaPromise = mediaIds.size
     ? supabase
       .from("media_assets")
-      .select("id,public_url,object_key,original_filename,mime_type,file_size,width,height,alt_text,caption,credit,processing_status,processing_error,created_at,media_variants(variant_key,target_width,actual_width,actual_height,public_url,file_size,mime_type)")
+      .select("id,public_url,object_key,original_filename,mime_type,file_size,width,height,alt_text,caption,credit,metadata,processing_status,processing_error,created_at,media_variants(variant_key,target_width,actual_width,actual_height,public_url,file_size,mime_type)")
       .in("id", [...mediaIds])
     : Promise.resolve({ data: [], error: null });
   const [historyResult, mediaResult] = await Promise.all([historyPromise, mediaPromise]);
@@ -603,6 +604,7 @@ const mapLibraryAsset = (asset) => ({
   width: asset.width,
   height: asset.height,
   alt: asset.alt_text || "",
+  ...photoDetails(asset.metadata?.photoDetails),
   caption: asset.caption || "",
   credit: asset.credit || "",
   focalX: 50,
@@ -671,6 +673,7 @@ const mapBrowserAsset = (asset) => ({
   height: asset.height,
   alt: asset.altText || "",
   altText: asset.altText || "",
+  ...photoDetails(asset),
   caption: asset.caption || "",
   credit: asset.credit || "",
   focalX: 50,
@@ -766,7 +769,7 @@ export async function searchPortfolioMediaAssets(search = "") {
   await requirePortfolioAdmin();
   const { data, error } = await supabase
     .from("media_assets")
-    .select("id,public_url,object_key,original_filename,mime_type,file_size,width,height,alt_text,caption,credit,processing_status,processing_error,created_at,media_variants(variant_key,target_width,actual_width,actual_height,public_url,file_size,mime_type)")
+    .select("id,public_url,object_key,original_filename,mime_type,file_size,width,height,alt_text,caption,credit,metadata,processing_status,processing_error,created_at,media_variants(variant_key,target_width,actual_width,actual_height,public_url,file_size,mime_type)")
     .like("mime_type", "image/%")
     .order("created_at", { ascending: false })
     .limit(1000);
