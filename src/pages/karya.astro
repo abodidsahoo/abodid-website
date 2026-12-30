@@ -554,6 +554,38 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             );
                           }
 
+                          if (item.magnifier && item.src) {
+                            return (
+                              <figure class="k-media-frame k-media-frame--mag">
+                                <button
+                                  type="button"
+                                  class="k-magnifier"
+                                  data-magnifier="true"
+                                  data-magnifier-src={item.fullSrc || item.src}
+                                  data-lightbox-type="image"
+                                  data-lightbox-src={item.fullSrc || item.src}
+                                  data-lightbox-title={item.caption || item.alt}
+                                  aria-label={`Hover to magnify or click to enlarge: ${item.alt}`}
+                                >
+                                  <img
+                                    src={item.src}
+                                    alt={item.alt}
+                                    loading="eager"
+                                  />
+                                  <span
+                                    class="k-magnifier__lens"
+                                    aria-hidden="true"
+                                  />
+                                  {item.caption && (
+                                    <span class="k-magnifier__hint">
+                                      {item.caption}
+                                    </span>
+                                  )}
+                                </button>
+                              </figure>
+                            );
+                          }
+
                           if (item.src) {
                             return (
                               <figure class="k-media-frame">
@@ -1147,6 +1179,71 @@ function getVideoProvider(item: KaryaMediaItem): string {
             lightboxStage.appendChild(img);
 
             lightbox.showModal();
+          });
+        });
+
+        // Optical hover loupe / magnifier for upfront document sheets (e.g. Hermosa budget sheet)
+        const MAG_ZOOM = 2.6;
+        document.querySelectorAll('[data-magnifier="true"]').forEach((host) => {
+          const img = host.querySelector('img');
+          const lens = host.querySelector('.k-magnifier__lens');
+          const fullSrc = host.getAttribute('data-magnifier-src') || img?.src || '';
+          if (!(img instanceof HTMLImageElement) || !(lens instanceof HTMLElement) || !fullSrc) return;
+
+          const getContainedRect = () => {
+            const box = host.getBoundingClientRect();
+            const natW = img.naturalWidth || box.width;
+            const natH = img.naturalHeight || box.height;
+            const boxRatio = box.width / box.height;
+            const natRatio = natW / natH;
+            let drawW = box.width;
+            let drawH = box.height;
+            let offsetX = 0;
+            let offsetY = 0;
+            if (natRatio > boxRatio) {
+              drawH = box.width / natRatio;
+              offsetY = (box.height - drawH) / 2;
+            } else {
+              drawW = box.height * natRatio;
+              offsetX = (box.width - drawW) / 2;
+            }
+            return { box, drawW, drawH, offsetX, offsetY };
+          };
+
+          const updateLens = (e) => {
+            const { box, drawW, drawH, offsetX, offsetY } = getContainedRect();
+            const localX = e.clientX - box.left;
+            const localY = e.clientY - box.top;
+            const inside =
+              localX >= offsetX &&
+              localX <= offsetX + drawW &&
+              localY >= offsetY &&
+              localY <= offsetY + drawH;
+
+            if (!inside) {
+              host.classList.remove('is-magnifying');
+              return;
+            }
+
+            const relX = localX - offsetX;
+            const relY = localY - offsetY;
+            const lensHalf = lens.offsetWidth / 2 || 110;
+            lens.style.left = `${localX}px`;
+            lens.style.top = `${localY}px`;
+            lens.style.backgroundImage = `url("${fullSrc}")`;
+            lens.style.backgroundSize = `${drawW * MAG_ZOOM}px ${drawH * MAG_ZOOM}px`;
+            lens.style.backgroundPosition = `${lensHalf - relX * MAG_ZOOM}px ${lensHalf - relY * MAG_ZOOM}px`;
+            host.classList.add('is-magnifying');
+          };
+
+          host.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'mouse') updateLens(e);
+          });
+          host.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'mouse') updateLens(e);
+          });
+          host.addEventListener('pointerleave', () => {
+            host.classList.remove('is-magnifying');
           });
         });
 

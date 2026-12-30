@@ -17,6 +17,8 @@ export interface KaryaMediaItem {
   provider?: 'youtube' | 'vimeo' | 'internal' | 'external' | 'mp4';
   missingLabel?: string;
   aspect?: 'landscape' | 'portrait' | 'square' | 'wide';
+  magnifier?: boolean;
+  fullSrc?: string;
 }
 
 export interface KaryaEntry {
@@ -28,7 +30,7 @@ export interface KaryaEntry {
   keywords?: string[];
   link?: { label: string; href: string; external?: boolean };
   media: KaryaMediaItem[];
-  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip';
+  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study';
   surface?: KaryaSurface;
 }
 
@@ -310,10 +312,15 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'hermosa',
         title: 'Hermosa Design Studio',
-        meta: 'Hindi & English · Brand film',
-        role: 'Director · Producer · Casting · Editor',
-        fit: 'Bilingual storytelling and end-to-end production ownership.',
-        layout: 'duo',
+        meta: 'Hindi & English · Brand film · Furnmill · ₹9,68,000 working budget',
+        role: 'Director · Producer · Casting · Budgeting · Editor',
+        fit: 'Bilingual storytelling, crew hiring, and full budget ownership across Mumbai & Jaipur.',
+        layout: 'case-study',
+        link: {
+          label: 'Budget PDF',
+          href: '/karya/hermosa-brand-film-budget.pdf',
+          external: true,
+        },
         media: [
           {
             src: sb('misc/video-thumbnails/hermosa-design-studio-hindi-version.webp'),
@@ -329,6 +336,14 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             href: 'https://vimeo.com/1081726500',
             provider: 'vimeo',
             caption: 'English',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/hermosa-budget-spread.webp',
+            fullSrc: '/karya/hermosa-budget-spread.webp',
+            alt: 'Hermosa Design Studio — Furnmill Brand Film Working Budget Sheet (₹9,68,000 INR)',
+            caption: 'Working Budget Sheet · Hover to magnify',
+            magnifier: true,
             aspect: 'landscape',
           },
         ],

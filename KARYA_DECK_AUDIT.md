@@ -30,7 +30,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 04 Filmmaking | Budweiser Streetwear (Animal) | Supabase `films` | `https://vimeo.com/451507630?fl=pl&fe=vl` + thumbnail |
 | 04 Filmmaking | Bloombai (Pursuit of Portraits × Animal) | Supabase `films` | `https://vimeo.com/411314960` + thumbnail |
 | 04 Filmmaking | Show Me the Way (VH1 India) | Supabase `films` | `https://www.youtube.com/watch?v=fooE0W_mFSY` + thumbnail |
-| 04 Filmmaking | Hermosa Design Studio (English & Hindi) | Supabase `films` | `https://vimeo.com/1081726500`, `https://www.youtube.com/watch?v=EMsZT9PCFms` |
+| 04 Filmmaking | Hermosa Design Studio (English & Hindi) | Supabase `films` + user PDF | `https://vimeo.com/1081726500`, `https://www.youtube.com/watch?v=EMsZT9PCFms`, `/karya/hermosa-budget-spread.webp`, `/karya/hermosa-brand-film-budget.pdf` |
 | 04 Filmmaking | The Jawa Experience — Rajasthan | Supabase `films` | `https://www.youtube.com/watch?v=SYUQyPzpwhA` + thumbnail |
 | 04 Filmmaking | Akelapan | Supabase `films` | `https://www.youtube.com/watch?v=ugOlw3Z4sbk` + thumbnail |
 | 04 Press | Rolling Stone India, Homegrown, Edex Live | Supabase `media_mentions` | Direct verified article URLs |
