@@ -795,12 +795,12 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     kind: 'collection',
     entries: [
       {
-        id: 'nid-rca-inlaks-digital-direction',
-        title: 'NID · Royal College of Art · INLAKS',
+        id: 'nid-rca-digital-direction',
+        title: 'NID · Royal College of Art',
         meta: 'MA Digital Direction · White City, London',
         role: 'MA Digital Direction · Research · Storytelling',
-        fit: 'Connecting NID, INLAKS, and RCA’s MA Digital Direction: inclusive storytelling across film, spatial media, and emerging technology.',
-        keywords: ['NID', 'Royal College of Art', 'INLAKS', 'Digital Direction MA'],
+        fit: 'Connecting NID and RCA’s MA Digital Direction: inclusive storytelling across film, spatial media, and emerging technology.',
+        keywords: ['NID', 'Royal College of Art', 'Digital Direction MA'],
         layout: 'feature-left',
         surface: 'backdrop-1',
         media: [

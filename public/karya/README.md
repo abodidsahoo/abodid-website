@@ -9,7 +9,7 @@ Each slide series lives in its own subfolder so images can be swapped, reordered
 | `dambulla-food/` | Food & Local Culture: Baappa’s Tasty Roti (15 frames) | `food-01.webp`–`food-15.webp` |
 | `irushi-studio/` | Studios & People at Work: Irushi Tennekoon (9 frames) | `studio-01.webp`–`studio-09.webp` |
 | `hands/` | All stories are about hands. (30 frames, square) | `hand-01.webp`–`hand-30.webp` |
-| `digital-direction/` | NID · Royal College of Art · INLAKS | `digital-direction-ma.webp`, `white-city-station.webp`, `rca-crest-screen.webp` |
+| `digital-direction/` | NID · Royal College of Art (MA Digital Direction) | `digital-direction-ma.webp`, `white-city-station.webp`, `rca-crest-screen.webp` |
 | `ghosts/` | Do ghosts feel jealous if you miss the living ones more than them? | `01`–`07` WebPs |
 | `rca/` | Royal College of Art: Process (numbered 01–07) | `rca-01.webp`–`rca-07.webp` |
 | `exhibition-design/` | Documenting People Experiencing Art (6 frames, 3×2) | `ex-01.webp`–`ex-06.webp` |
