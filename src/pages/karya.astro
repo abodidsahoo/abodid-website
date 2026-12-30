@@ -3,6 +3,7 @@ export const prerender = true;
 
 import '../styles/satoshi.css';
 import '../styles/karya-deck.css';
+import { getAllPublicVaultNotes } from '../lib/vault-note-index.js';
 import {
   KARYA_CHAPTERS,
   KARYA_CONTACT,
@@ -10,6 +11,8 @@ import {
   type KaryaMediaItem,
   type KaryaSurface,
 } from '../data/karya/karyaDeck';
+
+const vaultNotes = await getAllPublicVaultNotes().catch(() => []);
 
 interface FlatSlide {
   id: string;
@@ -526,7 +529,92 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.media.length > 0 && (
+                    {slide.entry.layout === 'vault-split' && slide.entry.media[0]?.video && (
+                      <div class="k-vault-split">
+                        <figure class="k-vault-video-wrap">
+                          <video
+                            class="k-vault-video"
+                            src={slide.entry.media[0].video}
+                            autoplay
+                            muted
+                            loop
+                            playsinline
+                            controls
+                            preload="metadata"
+                            aria-label={slide.entry.media[0].alt}
+                          />
+                        </figure>
+
+                        <div
+                          class="k-vault-panel"
+                          aria-label={`Public Obsidian Vault notes (${vaultNotes.length} entries)`}
+                        >
+                          <div class="k-vault-panel__bar">
+                            <span class="k-vault-panel__heading">Notes</span>
+                            <div class="k-vault-panel__meta">
+                              <span class="k-vault-panel__count">
+                                {vaultNotes.length} entries
+                              </span>
+                              <a
+                                class="k-vault-panel__dir"
+                                href="/obsidian-vault/directory"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Directory ↗
+                              </a>
+                            </div>
+                          </div>
+
+                          <div class="k-vault-panel__scroll" tabindex="0">
+                            {vaultNotes.length > 0 ? (
+                              <ol class="k-vault-list" role="list">
+                                {vaultNotes.map((note, idx) => (
+                                  <li>
+                                    <a
+                                      class="k-vault-note"
+                                      href={note.href}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      <span class="k-vault-note__num">
+                                        {pad2(idx + 1)}
+                                      </span>
+                                      <span class="k-vault-note__title">
+                                        {note.title ||
+                                          note.name
+                                            .replace(/\.md$/i, '')
+                                            .replace(/-/g, ' ')}
+                                      </span>
+                                      {note.tags?.[0] && (
+                                        <span class="k-vault-note__tag">
+                                          {note.tags[0]}
+                                        </span>
+                                      )}
+                                      <span
+                                        class="k-vault-note__arrow"
+                                        aria-hidden="true"
+                                      >
+                                        ↗
+                                      </span>
+                                    </a>
+                                  </li>
+                                ))}
+                              </ol>
+                            ) : (
+                              <div class="k-vault-empty">
+                                <p>Live vault notes load on request.</p>
+                                <a class="k-btn" href="/obsidian-vault">
+                                  Open Obsidian Vault
+                                </a>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {slide.entry.layout !== 'vault-split' && slide.entry.media.length > 0 && (
                       <div
                         class={`k-media-grid k-media-grid--${slide.entry.layout || 'single'}`}
                       >
