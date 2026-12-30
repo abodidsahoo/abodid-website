@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7' | 'contact-15';
+  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30';
   surface?: KaryaSurface;
 }
 
@@ -627,12 +627,12 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'all-stories-about-hands',
         title: 'All stories are about hands.',
-        meta: 'Personal Series · 15 Frames · Monochrome Film Grain',
+        meta: 'Personal Series · 30 Frames · Monochrome Film Grain',
         role: 'Photographer · Visual Essayist',
         fit: 'Intimate visual listening: how touch, gesture, labour, and care carry human stories without a face.',
-        layout: 'contact-15',
+        layout: 'contact-30',
         surface: 'backdrop-1',
-        media: Array.from({ length: 15 }, (_, i) => {
+        media: Array.from({ length: 30 }, (_, i) => {
           const num = String(i + 1).padStart(2, '0');
           return {
             src: `/karya/hands/hand-${num}.webp`,
