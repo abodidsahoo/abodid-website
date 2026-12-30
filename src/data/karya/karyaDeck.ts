@@ -25,7 +25,13 @@ export interface KaryaEntry {
   keywords?: string[];
   link?: { label: string; href: string; external?: boolean };
   media: KaryaMediaItem[];
-  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study';
+  pdfGallery?: {
+    folder: string;
+    count: number;
+    cover: string;
+    label: string;
+  };
+  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll';
   surface?: KaryaSurface;
 }
 
@@ -348,6 +354,23 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'landscape',
           },
         ],
+      },
+      {
+        id: 'hermosa-ppm',
+        title: 'Hermosa Design Studio: PPM Deck',
+        meta: 'Furnmill Brand Film · 65 pages · Treatment, Script & Visual Research',
+        role: 'Director · Producer · Writer',
+        fit: 'Full pre-production architecture: brand guidelines, moodboard, scripts, references, and factory recce.',
+        keywords: ['Brand Guidelines', 'Moodboard', 'Scripts', 'References', 'Factory Photos'],
+        layout: 'deck-scroll',
+        surface: 'backdrop-1',
+        media: [],
+        pdfGallery: {
+          folder: '/karya/furnmill-ppm',
+          count: 65,
+          cover: '/karya/furnmill-ppm-cover.webp',
+          label: 'Scroll deck',
+        },
       },
       {
         id: 'jawa-rajasthan',

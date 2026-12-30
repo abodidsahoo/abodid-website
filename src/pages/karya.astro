@@ -460,6 +460,72 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </ul>
                     )}
 
+                    {slide.entry.pdfGallery && (
+                      <div class="k-ppm-grid">
+                        <figure class="k-ppm-cover">
+                          <button
+                            type="button"
+                            class="k-media-trigger"
+                            data-lightbox-type="image"
+                            data-lightbox-src={slide.entry.pdfGallery.cover}
+                            data-lightbox-title={`${slide.entry.title}: Cover`}
+                            aria-label={`Enlarge cover of ${slide.entry.title}`}
+                          >
+                            <img
+                              src={slide.entry.pdfGallery.cover}
+                              alt={`${slide.entry.title}: slide 1 cover`}
+                              loading="eager"
+                            />
+                            <span class="k-media-tag">Slide 01</span>
+                          </button>
+                        </figure>
+
+                        <div
+                          class="k-ppm-viewer"
+                          data-ppm-viewer="true"
+                          data-ppm-total={slide.entry.pdfGallery.count}
+                          aria-label={`${slide.entry.title} scrollable preview (${slide.entry.pdfGallery.count} pages)`}
+                        >
+                          <div class="k-ppm-viewer__bar">
+                            <span>Full Deck Preview</span>
+                            <span class="k-ppm-viewer__count" data-ppm-count>
+                              01 / {pad2(slide.entry.pdfGallery.count)}
+                            </span>
+                          </div>
+                          <div class="k-ppm-viewer__scroll" tabindex="0">
+                            {Array.from(
+                              { length: slide.entry.pdfGallery.count },
+                              (_, i) => {
+                                const pageNum = pad2(i + 1);
+                                const src = `${slide.entry?.pdfGallery?.folder}/page-${pageNum}.webp`;
+                                return (
+                                  <button
+                                    type="button"
+                                    class="k-ppm-page"
+                                    data-ppm-page={i + 1}
+                                    data-lightbox-type="image"
+                                    data-lightbox-src={src}
+                                    data-lightbox-title={`${slide.entry?.title}: Slide ${pageNum} of ${pad2(slide.entry?.pdfGallery?.count || 65)}`}
+                                    aria-label={`Open slide ${pageNum}`}
+                                  >
+                                    <img
+                                      src={src}
+                                      alt={`${slide.entry?.title}, slide ${pageNum}`}
+                                      loading={i < 3 ? 'eager' : 'lazy'}
+                                      decoding="async"
+                                      width="960"
+                                      height="540"
+                                    />
+                                    <span class="k-ppm-page__num">{pageNum}</span>
+                                  </button>
+                                );
+                              },
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {slide.entry.media.length > 0 && (
                       <div
                         class={`k-media-grid k-media-grid--${slide.entry.layout || 'single'}`}
@@ -1246,6 +1312,29 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
             lightbox.showModal();
           });
+        });
+
+        // Live page counter inside inline scrollable PPM deck viewer
+        document.querySelectorAll('[data-ppm-viewer="true"]').forEach((viewer) => {
+          const scroller = viewer.querySelector('.k-ppm-viewer__scroll');
+          const countEl = viewer.querySelector('[data-ppm-count]');
+          const total = Number(viewer.getAttribute('data-ppm-total') || 0);
+          const pages = Array.from(viewer.querySelectorAll('[data-ppm-page]'));
+          if (!scroller || !countEl || !pages.length) return;
+
+          const obs = new IntersectionObserver(
+            (entries) => {
+              const visible = entries
+                .filter((e) => e.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+              if (visible[0]) {
+                const num = Number(visible[0].target.getAttribute('data-ppm-page'));
+                if (num) countEl.textContent = `${pad2(num)} / ${pad2(total)}`;
+              }
+            },
+            { root: scroller, threshold: [0.35, 0.7] },
+          );
+          pages.forEach((p) => obs.observe(p));
         });
 
         // Optical hover loupe / magnifier for upfront document sheets (e.g. Hermosa budget sheet)
