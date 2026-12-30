@@ -722,6 +722,31 @@ body.is-deck-mode .k-ppm-viewer {
   transform: scale(1);
 }
 
+/* 4-photo balanced grid (RCA process, numbered 01-04) */
+.k-media-grid--grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.55rem, 1vw, 0.9rem);
+  align-items: stretch;
+}
+
+.k-media-grid--grid-4 .k-media-trigger {
+  aspect-ratio: 4 / 5;
+  height: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+}
+
+.k-media-grid--grid-4 > .k-media-frame:nth-child(1) img,
+.k-media-grid--grid-4 > .k-media-frame:nth-child(2) img {
+  object-position: center 20%;
+}
+
+@media (max-width: 980px) {
+  .k-media-grid--grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Children workshop 11-photo editorial grid (1 portrait hero + 5 x 2 landscape grid) */
 .k-media-grid--workshop-11 {
   grid-template-columns: minmax(0, 1.35fr) repeat(5, minmax(0, 1fr));
@@ -1403,6 +1428,10 @@ body.is-deck-mode .k-media-grid {
 
 body.is-deck-mode .k-media-grid--case-study {
   grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+body.is-deck-mode .k-media-grid--grid-4 .k-media-trigger {
+  aspect-ratio: auto;
 }
 
 body.is-deck-mode .k-media-grid--workshop-11 {

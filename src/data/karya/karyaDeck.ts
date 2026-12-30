@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30' | 'workshop-11';
+  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4';
   surface?: KaryaSurface;
 }
 
@@ -702,6 +702,41 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         layout: 'single',
         link: { label: 'Browse archive', href: '/odisha1900' },
         media: [],
+      },
+      {
+        id: 'rca-bts',
+        title: 'Royal College of Art: Process',
+        meta: 'London · 01 to 04 (Captions to be assigned)',
+        role: 'Exhibition Delivery · Print · Darkroom',
+        fit: 'Hands-on making, installing, printing, and darkroom practice at RCA.',
+        layout: 'grid-4',
+        surface: 'backdrop-2',
+        media: [
+          {
+            src: '/karya/rca/rca-01.webp',
+            alt: 'RCA photograph 01',
+            caption: '01',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/rca/rca-02.webp',
+            alt: 'RCA photograph 02',
+            caption: '02',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/rca/rca-03.webp',
+            alt: 'RCA photograph 03',
+            caption: '03',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/rca/rca-04.webp',
+            alt: 'RCA photograph 04',
+            caption: '04',
+            aspect: 'landscape',
+          },
+        ],
       },
     ],
   },
