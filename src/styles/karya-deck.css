@@ -1272,6 +1272,56 @@ body.is-deck-mode .k-ppm-viewer {
   transform: scale(1);
 }
 
+/* Autoethnography 5-frame research wall: 2x2 landscape scans left + tall portrait diptych right */
+.k-media-grid--auto-5 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.72fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 0.9vw, 0.85rem);
+  align-items: stretch;
+}
+
+.k-media-grid--auto-5 > .k-media-frame:nth-child(5) {
+  grid-column: 3;
+  grid-row: 1 / -1;
+}
+
+.k-media-grid--auto-5 .k-media-trigger {
+  height: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+}
+
+.k-media-grid--auto-5 > .k-media-frame:nth-child(-n + 4) .k-media-trigger {
+  aspect-ratio: 1600 / 1131;
+}
+
+.k-media-grid--auto-5 > .k-media-frame:nth-child(5) .k-media-trigger {
+  aspect-ratio: 1273 / 1800;
+}
+
+.k-media-grid--auto-5 .k-media-trigger.is-contain {
+  background: #fdfbf7;
+  padding: 0;
+}
+
+@media (max-width: 980px) {
+  .k-media-grid--auto-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .k-media-grid--auto-5 > .k-media-frame:nth-child(5) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .k-media-grid--auto-5 {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Prominent portrait feature left (spanning 2 rows) + 2 stacked landscape frames right */
 .k-media-grid--feature-left {
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
@@ -2679,6 +2729,11 @@ body.is-deck-mode .k-media-grid--grid-9 .k-media-trigger,
 body.is-deck-mode .k-media-grid--landscape-15 .k-media-trigger,
 body.is-deck-mode .k-media-grid--food-15 .k-media-trigger,
 body.is-deck-mode .k-media-grid--grid-3x2 .k-media-trigger,
+body.is-deck-mode .k-media-grid--auto-5 {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+body.is-deck-mode .k-media-grid--auto-5 .k-media-trigger,
 body.is-deck-mode .k-media-grid--feature-left .k-media-trigger,
 body.is-deck-mode .k-media-grid--gallery-5 .k-media-trigger,
 body.is-deck-mode .k-media-grid--duo-mixed .k-media-trigger,

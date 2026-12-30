@@ -48,7 +48,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 06 RCA & Ethics | Do ghosts feel jealous if you miss the living ones more than them? | `src/data/researchPortfolio.ts` + 7 user uploads | `/karya/ghosts/01..07-*.webp` (red wall, 80k grid, projection, floor writing, home viewing, responses, photo strip) |
 | 06 RCA & Ethics | Graduate Project: Phase 01 Process Film | User YouTube link | Direct inline embed `https://youtu.be/YbYmdq30OKM` (real photos over AI-generated images) |
 | 06 RCA & Ethics | Master’s Thesis: *Why did you cry?* (17 handwritten pages) | 17 user PDFs (`1.pdf`–`17.pdf`) | `/karya/thesis-why-did-you-cry/page-01..17.webp` (interactive 3D flipbook + drag + flip sound + zoom lightbox) |
-| 06 RCA & Ethics | Autoethnography as Research Method (Analogue Wall) | User upload | `/karya/autoethnography-analogue-wall.webp` (2000×1333) |
+| 06 RCA & Ethics | Autoethnography as Research Method (Analogue Wall + 4 Handwritten Prints) | 5 user uploads | `/karya/autoethnography-analogue-wall.webp`, `/karya/autoethnography/auto-01..04.webp` |
 | 06 RCA & Ethics | Books, Prints & Analogue (Research Desk) | User upload | `/karya/books-prints-analogue.webp` (2000×1333) |
 | 06 RCA & Ethics | All stories are about hands. (30-frame contact sheet) | 30 user uploads | `/karya/hands/hand-01..30.webp` (square monochrome grain, 10×3 rounded grid) |
 | 06 RCA & Ethics | Personal Projects & Experiments (15 frames) | 15 user uploads | `/karya/personal-experiments/exp-01..15.webp` (responsive 5×3 / 3×5 / 2-col 3:2 grid) |

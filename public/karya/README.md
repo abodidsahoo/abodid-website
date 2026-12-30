@@ -11,6 +11,7 @@ Each slide series lives in its own subfolder so images can be swapped, reordered
 | `hands/` | All stories are about hands. (30 frames, square) | `hand-01.webp`–`hand-30.webp` |
 | `digital-direction/` | NID · Royal College of Art (MA Digital Direction) | `digital-direction-ma.webp`, `white-city-station.webp`, `rca-crest-screen.webp` |
 | `thesis-why-did-you-cry/` | Master’s Thesis: *Why did you cry?* (17 handwritten-reviewed A4 pages) | `page-01.webp`–`page-17.webp` |
+| `autoethnography/` | Handwritten archival family prints (4 scans) | `auto-01.webp`–`auto-04.webp` |
 | `ghosts/` | Do ghosts feel jealous if you miss the living ones more than them? | `01`–`07` WebPs |
 | `rca/` | Royal College of Art: Process (numbered 01–07) | `rca-01.webp`–`rca-07.webp` |
 | `exhibition-design/` | Documenting People Experiencing Art (6 frames, 3×2) | `ex-01.webp`–`ex-06.webp` |

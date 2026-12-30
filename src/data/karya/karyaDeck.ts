@@ -38,7 +38,7 @@ export interface KaryaEntry {
     count: number;
     title: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'auto-5' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -1016,17 +1016,41 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'autoethnography-analogue',
         title: 'Autoethnography as Research Method',
-        meta: 'Analogue Prints · Family Archive · Handwritten Inquiry',
+        meta: 'Analogue Prints · Family Archive · Handwritten Inquiry · 5 Frames',
         role: 'Artist-Researcher · Archivist · Writer',
         fit: 'Analogue photography, memory work, and visual writing combined: directly aligned with Karya’s love for film, zines, and human archives.',
         keywords: ['Analogue Photography', 'Autoethnography', 'Handwritten Notes', 'Family Archives'],
-        layout: 'hero',
+        layout: 'auto-5',
         surface: 'backdrop-2',
         media: [
           {
             src: '/karya/autoethnography-analogue-wall.webp',
             alt: 'Wall of taped analogue family photographs with handwritten Do Ghosts Feel Jealous text layered on an archival print',
             aspect: 'landscape',
+          },
+          {
+            src: '/karya/autoethnography/auto-01.webp',
+            alt: 'Handwritten archival family photograph reading: I think Mummy cried the most after you left.',
+            contain: true,
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/autoethnography/auto-02.webp',
+            alt: 'Handwritten archival family photograph reading: Do ghosts feel jealous if you miss the living ones more than them?',
+            contain: true,
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/autoethnography/auto-03.webp',
+            alt: 'Handwritten archival family photograph reading: The happiest photograph in the world. Keep it to yourself.',
+            contain: true,
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/autoethnography/auto-04.webp',
+            alt: 'Handwritten vertical diptych reading: I fell in love with photography a lil too much after I fell in love with her. Will she ever understand this connection?',
+            contain: true,
+            aspect: 'portrait',
           },
         ],
       },
