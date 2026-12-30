@@ -4219,6 +4219,607 @@ body.is-deck-mode .k-index-panel {
   .k-slide.is-skipped {
     display: none !important;
   }
+
+  .k-ctrl,
+  .k-ctrl-backdrop,
+  .k-ctrl-mobile {
+    display: none !important;
+  }
+
+  body.is-scroll-mode .k-deck,
+  body.is-deck-mode .k-deck {
+    margin-inline-end: 0 !important;
+    inset: 0 !important;
+  }
+}
+
+/* =====================================================================
+   UNIFIED MINIMAL RIGHT-HAND CONTROL PANEL (Scroll & Deck Modes)
+   Single calm rail for one-click Scroll/Deck switch, Prev/Skip/Next,
+   Fullscreen, and grouped logical Index with inline Skip toggles.
+   ===================================================================== */
+:root {
+  --k-ctrl-w: 256px;
+}
+
+@media (min-width: 1400px) {
+  :root {
+    --k-ctrl-w: 272px;
+  }
+}
+
+/* Shift content left cleanly in both Scroll and Deck modes on desktop */
+body.is-scroll-mode .k-deck {
+  margin-inline-end: var(--k-ctrl-w);
+  padding-top: 0;
+}
+
+body.is-scroll-mode .k-slide {
+  scroll-margin-top: 0;
+  padding-inline: clamp(1.75rem, 3.6vw, 3.5rem);
+}
+
+body.is-deck-mode .k-deck,
+:fullscreen body.is-deck-mode .k-deck,
+body.is-fullscreen.is-deck-mode .k-deck {
+  inset: 0 var(--k-ctrl-w) 0 0 !important;
+  padding: clamp(14px, 2.2vh, 26px) clamp(16px, 2.2vw, 34px) !important;
+}
+
+/* Legacy top bar & floating dock are removed; hide defensively if cached */
+.k-rail,
+.k-dock,
+.k-float-nav,
+.k-index-panel {
+  display: none !important;
+}
+
+.k-ctrl-backdrop {
+  display: none;
+}
+
+.k-ctrl {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 90;
+  width: var(--k-ctrl-w);
+  display: flex;
+  flex-direction: column;
+  background: #f8f5ef;
+  color: #161513;
+  border-inline-start: 1px solid rgba(22, 21, 19, 0.12);
+  font-family: 'Satoshi-Variable', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  box-sizing: border-box;
+}
+
+.k-ctrl__top {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.95rem 0.95rem 0.8rem;
+  border-block-end: 1px solid rgba(22, 21, 19, 0.1);
+}
+
+.k-ctrl__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.k-ctrl__brand {
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #161513;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.k-ctrl__brand:hover {
+  opacity: 0.72;
+}
+
+.k-ctrl__counter {
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: rgba(22, 21, 19, 0.68);
+  white-space: nowrap;
+}
+
+.k-ctrl__close {
+  display: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(22, 21, 19, 0.18);
+  border-radius: 999px;
+  background: transparent;
+  color: #161513;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* One-click segmented Scroll / Deck switch */
+.k-ctrl__mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(22, 21, 19, 0.07);
+}
+
+.k-ctrl__mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(22, 21, 19, 0.72);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.42rem 0.5rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.k-ctrl__mode-btn:hover {
+  color: #161513;
+}
+
+.k-ctrl__mode-btn.is-active {
+  background: #161513;
+  color: #f4f1ea;
+  box-shadow: 0 2px 8px rgba(22, 21, 19, 0.16);
+}
+
+/* Prev / Skip / Next row */
+.k-ctrl__nav {
+  display: grid;
+  grid-template-columns: 38px 1fr 38px;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.k-ctrl__nav-btn {
+  height: 36px;
+  width: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid rgba(22, 21, 19, 0.16);
+  background: #ffffff;
+  color: #161513;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.k-ctrl__nav-btn:hover {
+  background: #161513;
+  color: #f4f1ea;
+  border-color: #161513;
+}
+
+.k-ctrl__nav-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.k-ctrl__skip-btn {
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid rgba(22, 21, 19, 0.16);
+  background: #ffffff;
+  color: #161513;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.k-ctrl__skip-btn:hover {
+  border-color: #161513;
+  background: rgba(22, 21, 19, 0.05);
+}
+
+.k-ctrl__skip-btn[aria-pressed='true'] {
+  background: #c84b31;
+  color: #f4f1ea;
+  border-color: #c84b31;
+}
+
+/* Slim utility row */
+.k-ctrl__util {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.k-ctrl__util-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.15rem 0;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(22, 21, 19, 0.68);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.k-ctrl__util-btn:hover {
+  color: #161513;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.k-ctrl__util-btn--reset {
+  color: #c84b31;
+}
+
+.k-ctrl__util-btn[hidden] {
+  display: none;
+}
+
+/* One-row section filter bar */
+.k-ctrl__filters {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.75rem;
+  border-block-end: 1px solid rgba(22, 21, 19, 0.08);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.k-ctrl__filters::-webkit-scrollbar {
+  display: none;
+}
+
+.k-ctrl__filter {
+  flex: 1 0 auto;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: rgba(22, 21, 19, 0.6);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.k-ctrl__filter:hover {
+  color: #161513;
+  background: rgba(22, 21, 19, 0.05);
+}
+
+.k-ctrl__filter.is-active {
+  background: rgba(22, 21, 19, 0.1);
+  color: #161513;
+  font-weight: 700;
+}
+
+/* Grouped scrollable index list */
+.k-ctrl__index {
+  flex: 1 1 0;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0.35rem 0 1rem;
+}
+
+.k-ctrl__group[hidden] {
+  display: none;
+}
+
+.k-ctrl__group-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.95rem 0.32rem;
+  background: #f8f5ef;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(22, 21, 19, 0.52);
+}
+
+.k-ctrl__group-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.k-ctrl__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.45rem 0.35rem;
+}
+
+.k-ctrl__row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 7px;
+  transition: background-color 120ms ease;
+}
+
+.k-ctrl__row[hidden] {
+  display: none;
+}
+
+.k-ctrl__row:hover {
+  background: rgba(22, 21, 19, 0.05);
+}
+
+.k-ctrl__row:has([aria-current='location']) {
+  background: rgba(22, 21, 19, 0.09);
+}
+
+.k-ctrl__row.is-skipped .k-ctrl__jump {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.k-ctrl__jump {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.36rem 0.1rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  text-align: left;
+  font: inherit;
+  color: #161513;
+  cursor: pointer;
+}
+
+.k-ctrl__num {
+  flex: 0 0 auto;
+  font-size: 0.67rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(22, 21, 19, 0.44);
+}
+
+.k-ctrl__label {
+  font-size: 0.77rem;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.k-ctrl__jump[aria-current='location'] .k-ctrl__label {
+  font-weight: 700;
+}
+
+.k-ctrl__jump[aria-current='location'] .k-ctrl__num {
+  color: #161513;
+}
+
+.k-ctrl__row-skip {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid rgba(22, 21, 19, 0.14);
+  background: transparent;
+  color: rgba(22, 21, 19, 0.56);
+  font: inherit;
+  font-size: 0.63rem;
+  font-weight: 600;
+  padding: 0.2rem 0.42rem;
+  border-radius: 5px;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.k-ctrl__row:hover .k-ctrl__row-skip,
+.k-ctrl__row-skip:focus-visible,
+.k-ctrl__row-skip[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.k-ctrl__row-skip:hover {
+  background: rgba(22, 21, 19, 0.08);
+  color: #161513;
+  border-color: rgba(22, 21, 19, 0.32);
+}
+
+.k-ctrl__row-skip[aria-pressed='true'] {
+  background: #c84b31;
+  color: #f4f1ea;
+  border-color: #c84b31;
+}
+
+/* Mobile compact bottom bar (hidden on desktop) */
+.k-ctrl-mobile {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  body.is-scroll-mode .k-deck {
+    margin-inline-end: 0;
+    padding-bottom: 72px;
+  }
+
+  body.is-deck-mode .k-deck,
+  :fullscreen body.is-deck-mode .k-deck,
+  body.is-fullscreen.is-deck-mode .k-deck {
+    inset: 0 0 60px 0 !important;
+    padding: 10px 12px !important;
+  }
+
+  .k-ctrl-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: rgba(22, 21, 19, 0.34);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 200ms ease, visibility 200ms ease;
+  }
+
+  .k-ctrl-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .k-ctrl {
+    inset-block-start: auto;
+    inset-block-end: 0;
+    inset-inline: 0;
+    width: 100%;
+    height: min(76dvh, 620px);
+    border-inline-start: 0;
+    border-block-start: 1px solid rgba(22, 21, 19, 0.14);
+    border-radius: 18px 18px 0 0;
+    z-index: 100;
+    transform: translateY(102%);
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .k-ctrl.is-open {
+    transform: translateY(0);
+  }
+
+  .k-ctrl__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .k-ctrl-mobile {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 85;
+    height: 60px;
+    padding: 0 0.75rem env(safe-area-inset-bottom, 0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: rgba(248, 245, 239, 0.96);
+    border-block-start: 1px solid rgba(22, 21, 19, 0.12);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-family: 'Satoshi-Variable', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .k-ctrl-mobile__mode {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(22, 21, 19, 0.08);
+  }
+
+  .k-ctrl-mobile__mode-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0.34rem 0.62rem;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: rgba(22, 21, 19, 0.72);
+    cursor: pointer;
+  }
+
+  .k-ctrl-mobile__mode-btn.is-active {
+    background: #161513;
+    color: #f4f1ea;
+  }
+
+  .k-ctrl-mobile__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .k-ctrl-mobile__icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(22, 21, 19, 0.14);
+    border-radius: 999px;
+    background: #fff;
+    color: #161513;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .k-ctrl-mobile__icon svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .k-ctrl-mobile__count {
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #161513;
+    padding-inline: 0.2rem;
+  }
+
+  .k-ctrl-mobile__index {
+    appearance: none;
+    border: 1px solid rgba(22, 21, 19, 0.18);
+    background: #fff;
+    color: #161513;
+    border-radius: 999px;
+    padding: 0.36rem 0.72rem;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .k-ctrl-mobile__index.is-active {
+    background: #161513;
+    color: #f4f1ea;
+    border-color: #161513;
+  }
 }
 
 /* Cries of an Unmarried Widow (Work in Progress): uncropped cover + 2×3 stills + inline excerpt reader */

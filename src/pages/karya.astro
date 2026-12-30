@@ -212,6 +212,13 @@ const sectionFirstSlideIdx = KARYA_SECTIONS.map((sec) => ({
 const totalSlides = slides.length;
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
+const groupedIndexSections = KARYA_SECTIONS.map((sec) => ({
+  ...sec,
+  items: slides
+    .map((slide, idx) => ({ slide, idx }))
+    .filter(({ slide }) => slide.sectionId === sec.id),
+}));
+
 function getVideoProvider(item: KaryaMediaItem): string {
   if (item.provider) return item.provider;
   if (!item.href) return 'image';
@@ -242,75 +249,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
   </head>
 
   <body class="karya-body is-scroll-mode">
-    <header class="k-rail" aria-label="Deck controls">
-      <div class="k-rail__inner">
-        <div class="k-rail__brand-group">
-          <a class="k-rail__brand" href="#cover">
-            Abodid Sahoo
-          </a>
-        </div>
-
-        <div class="k-mode-switch" role="group" aria-label="View mode">
-          <button
-            type="button"
-            class="k-btn is-active"
-            data-mode-btn="scroll"
-            aria-pressed="true"
-          >
-            Scroll
-          </button>
-          <button
-            type="button"
-            class="k-btn"
-            data-mode-btn="deck"
-            aria-pressed="false"
-          >
-            Deck
-          </button>
-        </div>
-
-        <div class="k-rail__actions">
-          <span class="k-rail__counter" id="k-counter" aria-live="polite">
-            01 / {pad2(totalSlides)}
-          </span>
-
-          <button
-            type="button"
-            class="k-btn"
-            id="k-fullscreen-btn"
-            aria-pressed="false"
-          >
-            Fullscreen
-          </button>
-
-          <button
-            type="button"
-            class="k-btn"
-            id="k-open-index"
-            aria-expanded="false"
-            aria-controls="k-index-panel"
-          >
-            Index
-          </button>
-
-          <nav class="k-rail-sections" aria-label="Jump to section">
-            {sectionFirstSlideIdx.map((sec, sIdx) => (
-              <button
-                type="button"
-                class={`k-sec-dot${sIdx === 0 ? ' is-active' : ''}`}
-                data-section-jump={sec.id}
-                data-jump-target={sec.firstIndex}
-                title={`${sec.number} · ${sec.title}`}
-                aria-label={`Jump to ${sec.number} ${sec.title}`}
-              >
-                {sec.number}
-              </button>
-            ))}
-          </nav>
-        </div>
-      </div>
-    </header>
-
     <main
       class="k-deck"
       id="k-deck"
@@ -1214,199 +1152,233 @@ function getVideoProvider(item: KaryaMediaItem): string {
       }
     </main>
 
-    <!-- Draggable floating control dock (Deck mode) with progressive disclosure -->
-    <div class="k-dock" id="k-dock" role="region" aria-label="Deck controls">
-      <div
-        class="k-dock__popover"
-        id="k-dock-menu"
-        aria-label="More deck controls"
-        hidden
-      >
-        <div class="k-dock__group">
-          <span class="k-dock__label">Sections</span>
-          <div class="k-dock__sections">
-            {sectionFirstSlideIdx.map((sec, sIdx) => (
-              <button
-                type="button"
-                class={`k-dock__chip${sIdx === 0 ? ' is-active' : ''}`}
-                data-section-jump={sec.id}
-                data-jump-target={sec.firstIndex}
-              >
-                {sec.title}
-              </button>
-            ))}
-          </div>
+    <!-- Unified minimal right-hand control panel (Scroll & Deck modes) -->
+    <div class="k-ctrl-backdrop" id="k-ctrl-backdrop" aria-hidden="true"></div>
+
+    <aside class="k-ctrl" id="k-ctrl" aria-label="Deck controls and index">
+      <div class="k-ctrl__top">
+        <div class="k-ctrl__head">
+          <a class="k-ctrl__brand" href="#cover">Abodid Sahoo</a>
+          <span class="k-ctrl__counter" id="k-counter" aria-live="polite">
+            01 / {pad2(totalSlides)}
+          </span>
+          <button
+            type="button"
+            class="k-ctrl__close"
+            id="k-ctrl-close"
+            aria-label="Close controls"
+          >
+            ×
+          </button>
         </div>
 
-        <div class="k-dock__group">
-          <span class="k-dock__label">View</span>
-          <div class="k-dock__row">
-            <button type="button" class="k-dock__chip" data-mode-mirror="scroll">
-              Scroll
-            </button>
-            <button type="button" class="k-dock__chip is-active" data-mode-mirror="deck">
-              Deck
-            </button>
-          </div>
-        </div>
-
-        <div class="k-dock__group">
-          <span class="k-dock__label">Actions</span>
-          <div class="k-dock__row">
-            <button type="button" class="k-dock__chip" id="k-dock-index">
-              Index
-            </button>
-            <button type="button" class="k-dock__chip" id="k-dock-fullscreen">
-              Fullscreen
-            </button>
-            <button type="button" class="k-dock__chip" id="k-skip-current">
-              Skip slide
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="k-dock__bar">
-        <button
-          type="button"
-          class="k-dock__grip"
-          id="k-dock-grip"
-          aria-label="Drag to move controls"
-          title="Drag to move controls"
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="5.5" cy="4" r="1.2" />
-            <circle cx="10.5" cy="4" r="1.2" />
-            <circle cx="5.5" cy="8" r="1.2" />
-            <circle cx="10.5" cy="8" r="1.2" />
-            <circle cx="5.5" cy="12" r="1.2" />
-            <circle cx="10.5" cy="12" r="1.2" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          class="k-dock__btn"
-          id="k-prev"
-          aria-label="Previous slide"
-          title="Previous slide (←)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
-        </button>
-
-        <span class="k-dock__count" id="k-dock-counter" aria-live="polite">
-          01 / {pad2(totalSlides)}
-        </span>
-
-        <button
-          type="button"
-          class="k-dock__btn"
-          id="k-next"
-          aria-label="Next slide"
-          title="Next slide (→)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 6l6 6-6 6" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          class="k-dock__btn k-dock__btn--more"
-          id="k-dock-more"
-          aria-expanded="false"
-          aria-controls="k-dock-menu"
-          aria-label="More controls"
-          title="Sections & more controls"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="6" cy="12" r="1.6" />
-            <circle cx="12" cy="12" r="1.6" />
-            <circle cx="18" cy="12" r="1.6" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Independent anchored right-side Index panel -->
-    <aside
-      id="k-index-panel"
-      class="k-index-panel"
-      aria-label="Deck index"
-      aria-hidden="true"
-    >
-      <div class="k-index-panel__head">
-        <h2 id="k-index-title" class="k-index-panel__title">Index</h2>
-        <div class="k-rail__group">
-          <button type="button" class="k-btn k-btn--compact" id="k-reset-skips">
-            Reset
+        <div class="k-ctrl__mode" role="group" aria-label="View mode">
+          <button
+            type="button"
+            class="k-ctrl__mode-btn is-active"
+            data-mode-btn="scroll"
+            aria-pressed="true"
+          >
+            Scroll
           </button>
           <button
             type="button"
-            class="k-btn k-btn--compact"
-            id="k-close-index"
-            aria-label="Close index"
+            class="k-ctrl__mode-btn"
+            data-mode-btn="deck"
+            aria-pressed="false"
           >
-            Close
+            Deck
+          </button>
+        </div>
+
+        <div class="k-ctrl__nav" role="group" aria-label="Slide navigation">
+          <button
+            type="button"
+            class="k-ctrl__nav-btn"
+            id="k-prev"
+            aria-label="Previous slide"
+            title="Previous slide (←)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="k-ctrl__skip-btn"
+            id="k-skip-current"
+            title="Skip current slide"
+          >
+            Skip
+          </button>
+
+          <button
+            type="button"
+            class="k-ctrl__nav-btn"
+            id="k-next"
+            aria-label="Next slide"
+            title="Next slide (→)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="k-ctrl__util">
+          <button
+            type="button"
+            class="k-ctrl__util-btn"
+            id="k-fullscreen-btn"
+            aria-pressed="false"
+          >
+            Fullscreen
+          </button>
+          <button
+            type="button"
+            class="k-ctrl__util-btn k-ctrl__util-btn--reset"
+            id="k-reset-skips"
+            hidden
+          >
+            Restore all
           </button>
         </div>
       </div>
 
-      <div class="k-index-filters" role="tablist" aria-label="Filter slides by section">
+      <div class="k-ctrl__filters" role="tablist" aria-label="Filter slides by section">
         <button
           type="button"
-          class="k-index-filter is-active"
+          class="k-ctrl__filter is-active"
           data-section-filter="all"
           role="tab"
           aria-selected="true"
         >
-          All <span>{totalSlides}</span>
+          All
         </button>
-        {sectionFirstSlideIdx.map((sec) => (
-          <button
-            type="button"
-            class="k-index-filter"
-            data-section-filter={sec.id}
-            role="tab"
-            aria-selected="false"
-          >
-            {sec.shortLabel} <span>{sec.count}</span>
-          </button>
-        ))}
+        <button
+          type="button"
+          class="k-ctrl__filter"
+          data-section-filter="prime"
+          role="tab"
+          aria-selected="false"
+        >
+          Core
+        </button>
+        <button
+          type="button"
+          class="k-ctrl__filter"
+          data-section-filter="karya-fit"
+          role="tab"
+          aria-selected="false"
+        >
+          Fit
+        </button>
+        <button
+          type="button"
+          class="k-ctrl__filter"
+          data-section-filter="storytelling"
+          role="tab"
+          aria-selected="false"
+        >
+          Story
+        </button>
+        <button
+          type="button"
+          class="k-ctrl__filter"
+          data-section-filter="field"
+          role="tab"
+          aria-selected="false"
+        >
+          Field
+        </button>
       </div>
 
-      <nav class="k-index-panel__body" aria-label="Deck slides">
-        <ul class="k-index-list" id="k-index-list">
-          {slides.map((slide, idx) => (
-            <li
-              class="k-index-row"
-              data-index-row={idx}
-              data-row-section={slide.sectionId}
-            >
-              <button
-                type="button"
-                class="k-index-jump"
-                data-jump-index={idx}
-                aria-current={idx === 0 ? 'location' : undefined}
-              >
-                <span class="k-index-num">{pad2(idx + 1)}</span>
-                <span class="k-index-label">{slide.label}</span>
-              </button>
-              <button
-                type="button"
-                class="k-btn k-btn--compact"
-                data-toggle-skip={idx}
-                aria-pressed="false"
-              >
-                Skip
-              </button>
-            </li>
-          ))}
-        </ul>
+      <nav class="k-ctrl__index" id="k-index-panel" aria-label="Slide index">
+        {groupedIndexSections.map((sec) => (
+          <div class="k-ctrl__group" data-group-section={sec.id}>
+            <div class="k-ctrl__group-head">
+              <span>{sec.number} · {sec.title}</span>
+              <span class="k-ctrl__group-count">{sec.items.length}</span>
+            </div>
+            <ul class="k-ctrl__list">
+              {sec.items.map(({ slide, idx }) => (
+                <li
+                  class="k-ctrl__row"
+                  data-index-row={idx}
+                  data-row-section={slide.sectionId}
+                >
+                  <button
+                    type="button"
+                    class="k-ctrl__jump"
+                    data-jump-index={idx}
+                    aria-current={idx === 0 ? 'location' : undefined}
+                  >
+                    <span class="k-ctrl__num">{pad2(idx + 1)}</span>
+                    <span class="k-ctrl__label">{slide.label}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="k-ctrl__row-skip"
+                    data-toggle-skip={idx}
+                    aria-pressed="false"
+                    aria-label={`Skip slide ${idx + 1}: ${slide.label}`}
+                  >
+                    Skip
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
     </aside>
+
+    <!-- Compact bottom bar on tablet/mobile (<= 980px) -->
+    <div class="k-ctrl-mobile" role="region" aria-label="Mobile deck controls">
+      <div class="k-ctrl-mobile__mode" role="group" aria-label="View mode">
+        <button
+          type="button"
+          class="k-ctrl-mobile__mode-btn is-active"
+          data-mode-btn="scroll"
+          aria-pressed="true"
+        >
+          Scroll
+        </button>
+        <button
+          type="button"
+          class="k-ctrl-mobile__mode-btn"
+          data-mode-btn="deck"
+          aria-pressed="false"
+        >
+          Deck
+        </button>
+      </div>
+
+      <div class="k-ctrl-mobile__nav">
+        <button type="button" class="k-ctrl-mobile__icon" id="k-m-prev" aria-label="Previous slide">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+        <span class="k-ctrl-mobile__count" id="k-m-counter">01 / {pad2(totalSlides)}</span>
+        <button type="button" class="k-ctrl-mobile__icon" id="k-m-next" aria-label="Next slide">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="k-ctrl-mobile__index"
+        id="k-open-index"
+        aria-expanded="false"
+        aria-controls="k-ctrl"
+      >
+        Index
+      </button>
+    </div>
 
     <!-- Full-viewport adaptive Gallery Lightbox -->
     <dialog
@@ -1473,8 +1445,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
         const deck = document.getElementById('k-deck');
         const slides = Array.from(document.querySelectorAll('.k-slide'));
         const counter = document.getElementById('k-counter');
-        const indexPanel = document.getElementById('k-index-panel');
-        const closeIndexBtn = document.getElementById('k-close-index');
+        const mobileCounter = document.getElementById('k-m-counter');
+        const ctrlPanel = document.getElementById('k-ctrl');
+        const ctrlBackdrop = document.getElementById('k-ctrl-backdrop');
+        const ctrlCloseBtn = document.getElementById('k-ctrl-close');
         const lightbox = document.getElementById('k-lightbox');
         const lightboxStage = document.getElementById('k-lightbox-stage');
         const lightboxTitle = document.getElementById('k-lightbox-title');
@@ -1482,12 +1456,14 @@ function getVideoProvider(item: KaryaMediaItem): string {
         const fullscreenBtn = document.getElementById('k-fullscreen-btn');
         const prevBtn = document.getElementById('k-prev');
         const nextBtn = document.getElementById('k-next');
+        const mPrevBtn = document.getElementById('k-m-prev');
+        const mNextBtn = document.getElementById('k-m-next');
         const skipCurrentBtn = document.getElementById('k-skip-current');
         const resetSkipsBtn = document.getElementById('k-reset-skips');
         const modeBtns = Array.from(document.querySelectorAll('[data-mode-btn]'));
         const jumpBtns = Array.from(document.querySelectorAll('[data-jump-index]'));
-        const sectionDotBtns = Array.from(document.querySelectorAll('[data-section-jump]'));
         const sectionFilterBtns = Array.from(document.querySelectorAll('[data-section-filter]'));
+        const groupSections = Array.from(document.querySelectorAll('[data-group-section]'));
         const indexRows = Array.from(document.querySelectorAll('[data-row-section]'));
         const skipBtns = Array.from(document.querySelectorAll('[data-toggle-skip]'));
         const inlineVideoSlots = Array.from(document.querySelectorAll('[data-inline-video="true"]'));
@@ -1693,9 +1669,18 @@ function getVideoProvider(item: KaryaMediaItem): string {
             const row = btn.closest('[data-index-row]');
             if (row) row.classList.toggle('is-skipped', isSkipped);
           });
+          if (resetSkipsBtn) {
+            const count = skipped.size;
+            resetSkipsBtn.hidden = count === 0;
+            resetSkipsBtn.textContent = count > 0 ? `Restore (${count})` : 'Restore all';
+          }
+          if (skipCurrentBtn) {
+            const currentSkipped = skipped.has(activeIndex);
+            skipCurrentBtn.setAttribute('aria-pressed', String(currentSkipped));
+            skipCurrentBtn.textContent = currentSkipped ? 'Show' : 'Skip';
+          }
         };
 
-        const dockCounter = document.getElementById('k-dock-counter');
         const updateIndicator = (index) => {
           activeIndex = index;
           const visible = visibleIndices();
@@ -1703,16 +1688,16 @@ function getVideoProvider(item: KaryaMediaItem): string {
           const total = Math.max(1, visible.length);
           const text = `${pad2(pos)} / ${pad2(total)}`;
           if (counter) counter.textContent = text;
-          if (dockCounter) dockCounter.textContent = text;
-          const activeSec = slides[index]?.getAttribute('data-section') || '';
-          sectionDotBtns.forEach((btn) => {
-            btn.classList.toggle('is-active', btn.getAttribute('data-section-jump') === activeSec);
-          });
+          if (mobileCounter) mobileCounter.textContent = text;
           slides.forEach((s, i) => s.classList.toggle('is-current', i === index));
           jumpBtns.forEach((btn) => {
             const i = Number(btn.getAttribute('data-jump-index'));
-            if (i === index) btn.setAttribute('aria-current', 'location');
-            else btn.removeAttribute('aria-current');
+            if (i === index) {
+              btn.setAttribute('aria-current', 'location');
+              btn.scrollIntoView({ block: 'nearest' });
+            } else {
+              btn.removeAttribute('aria-current');
+            }
           });
         };
 
@@ -1795,16 +1780,16 @@ function getVideoProvider(item: KaryaMediaItem): string {
           });
         });
 
-        const isIndexOpen = () => Boolean(indexPanel?.classList.contains('is-open'));
+        const isDrawerOpen = () => Boolean(ctrlPanel?.classList.contains('is-open'));
 
-        const setIndexOpen = (open) => {
-          if (!indexPanel) return;
-          indexPanel.classList.toggle('is-open', open);
-          indexPanel.setAttribute('aria-hidden', String(!open));
+        const setDrawerOpen = (open) => {
+          if (!ctrlPanel) return;
+          ctrlPanel.classList.toggle('is-open', open);
+          ctrlBackdrop?.classList.toggle('is-open', open);
           openIndexBtn?.setAttribute('aria-expanded', String(open));
           openIndexBtn?.classList.toggle('is-active', open);
           if (open) {
-            const currentRow = indexPanel.querySelector('[aria-current="location"]');
+            const currentRow = ctrlPanel.querySelector('[aria-current="location"]');
             if (currentRow instanceof HTMLElement) {
               currentRow.scrollIntoView({ block: 'nearest' });
             }
@@ -1813,29 +1798,16 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
         openIndexBtn?.addEventListener('click', (e) => {
           e.stopPropagation();
-          setIndexOpen(!isIndexOpen());
+          setDrawerOpen(!isDrawerOpen());
         });
 
-        closeIndexBtn?.addEventListener('click', () => {
-          setIndexOpen(false);
-          openIndexBtn?.focus();
-        });
-
-        // Close index cleanly when clicking anywhere outside the panel
-        document.addEventListener('pointerdown', (e) => {
-          if (!isIndexOpen()) return;
-          const target = e.target;
-          if (
-            target instanceof Node &&
-            (indexPanel?.contains(target) || openIndexBtn?.contains(target))
-          ) {
-            return;
-          }
-          setIndexOpen(false);
-        });
+        ctrlCloseBtn?.addEventListener('click', () => setDrawerOpen(false));
+        ctrlBackdrop?.addEventListener('click', () => setDrawerOpen(false));
 
         prevBtn?.addEventListener('click', () => step(-1));
         nextBtn?.addEventListener('click', () => step(1));
+        mPrevBtn?.addEventListener('click', () => step(-1));
+        mNextBtn?.addEventListener('click', () => step(1));
 
         skipCurrentBtn?.addEventListener('click', () => {
           const visible = visibleIndices();
@@ -1845,7 +1817,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
           syncSkippedUI();
           const nextVisible = visibleIndices();
           const target = nextVisible.find((i) => i > activeIndex) ?? nextVisible[0];
-          goToSlide(target, true);
+          goToSlide(target, mode === 'deck');
         });
 
         resetSkipsBtn?.addEventListener('click', () => {
@@ -1863,13 +1835,14 @@ function getVideoProvider(item: KaryaMediaItem): string {
               saveSkips();
               syncSkippedUI();
             }
-            setIndexOpen(false);
-            goToSlide(i, true);
+            if (window.innerWidth <= 980) setDrawerOpen(false);
+            goToSlide(i, mode === 'deck');
           });
         });
 
         skipBtns.forEach((btn) => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
             const i = Number(btn.getAttribute('data-toggle-skip'));
             if (skipped.has(i)) {
               skipped.delete(i);
@@ -1880,7 +1853,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
             syncSkippedUI();
             if (skipped.has(activeIndex)) {
               const nextVisible = visibleIndices();
-              if (nextVisible.length) goToSlide(nextVisible[0], false);
+              const target = nextVisible.find((idx) => idx > activeIndex) ?? nextVisible[0];
+              if (target !== undefined) goToSlide(target, false);
             } else {
               updateIndicator(activeIndex);
             }
@@ -2151,16 +2125,15 @@ function getVideoProvider(item: KaryaMediaItem): string {
           ) {
             return;
           }
-          if (e.key === 'Escape' && isIndexOpen()) {
+          if (e.key === 'Escape' && isDrawerOpen()) {
             e.preventDefault();
-            setIndexOpen(false);
-            openIndexBtn?.focus();
+            setDrawerOpen(false);
             return;
           }
           if (lightbox instanceof HTMLDialogElement && lightbox.open) {
             return;
           }
-          if (isIndexOpen() && e.key.toLowerCase() !== 'i') {
+          if (window.innerWidth <= 980 && isDrawerOpen() && e.key.toLowerCase() !== 'i') {
             return;
           }
 
@@ -2173,9 +2146,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
           } else if (e.key === ' ' && mode === 'deck') {
             e.preventDefault();
             step(1);
-          } else if (e.key.toLowerCase() === 'i') {
+          } else if (e.key.toLowerCase() === 'i' && window.innerWidth <= 980) {
             e.preventDefault();
-            setIndexOpen(!isIndexOpen());
+            setDrawerOpen(!isDrawerOpen());
           } else if (e.key.toLowerCase() === 'f') {
             e.preventDefault();
             toggleFullscreen();
@@ -2384,13 +2357,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
           syncBook(true);
         });
 
-        sectionDotBtns.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const targetIdx = Number(btn.getAttribute('data-jump-target') || 0);
-            goToSlide(targetIdx, true);
-          });
-        });
-
         sectionFilterBtns.forEach((btn) => {
           btn.addEventListener('click', () => {
             const filter = btn.getAttribute('data-section-filter') || 'all';
@@ -2399,102 +2365,16 @@ function getVideoProvider(item: KaryaMediaItem): string {
               b.classList.toggle('is-active', active);
               b.setAttribute('aria-selected', String(active));
             });
+            groupSections.forEach((grp) => {
+              const show = filter === 'all' || grp.getAttribute('data-group-section') === filter;
+              grp.hidden = !show;
+            });
             indexRows.forEach((row) => {
               const show = filter === 'all' || row.getAttribute('data-row-section') === filter;
               row.hidden = !show;
             });
           });
         });
-
-        // Floating draggable Deck dock + progressive disclosure menu
-        const dock = document.getElementById('k-dock');
-        const dockGrip = document.getElementById('k-dock-grip');
-        const dockMore = document.getElementById('k-dock-more');
-        const dockMenu = document.getElementById('k-dock-menu');
-        const dockIndexBtn = document.getElementById('k-dock-index');
-        const dockFsBtn = document.getElementById('k-dock-fullscreen');
-        const modeMirrors = Array.from(document.querySelectorAll('[data-mode-mirror]'));
-
-        const setDockMenuOpen = (open) => {
-          if (!dockMenu || !dockMore) return;
-          dockMenu.hidden = !open;
-          dockMore.setAttribute('aria-expanded', String(open));
-          dockMore.classList.toggle('is-active', open);
-        };
-
-        dockMore?.addEventListener('click', (e) => {
-          e.stopPropagation();
-          setDockMenuOpen(Boolean(dockMenu?.hidden));
-        });
-
-        dockIndexBtn?.addEventListener('click', () => {
-          setDockMenuOpen(false);
-          setIndexOpen(true);
-        });
-
-        dockFsBtn?.addEventListener('click', () => {
-          setDockMenuOpen(false);
-          toggleFullscreen();
-        });
-
-        modeMirrors.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const next = btn.getAttribute('data-mode-mirror');
-            if (!next) return;
-            modeMirrors.forEach((m) => m.classList.toggle('is-active', m === btn));
-            setDockMenuOpen(false);
-            setMode(next);
-          });
-        });
-
-        sectionDotBtns.forEach((btn) => {
-          btn.addEventListener('click', () => setDockMenuOpen(false));
-        });
-
-        document.addEventListener('click', (e) => {
-          if (!dockMenu || dockMenu.hidden || !dock) return;
-          if (!dock.contains(e.target)) setDockMenuOpen(false);
-        });
-
-        if (dock && dockGrip) {
-          let dragOffX = 0;
-          let dragOffY = 0;
-          let draggingDock = false;
-
-          dockGrip.addEventListener('pointerdown', (e) => {
-            if (e.button !== 0 && e.pointerType === 'mouse') return;
-            const rect = dock.getBoundingClientRect();
-            draggingDock = true;
-            dragOffX = e.clientX - rect.left;
-            dragOffY = e.clientY - rect.top;
-            dock.classList.add('is-dragging');
-            dock.style.right = 'auto';
-            dock.style.bottom = 'auto';
-            dock.style.left = `${rect.left}px`;
-            dock.style.top = `${rect.top}px`;
-            dockGrip.setPointerCapture?.(e.pointerId);
-          });
-
-          dockGrip.addEventListener('pointermove', (e) => {
-            if (!draggingDock) return;
-            const rect = dock.getBoundingClientRect();
-            const maxX = Math.max(8, window.innerWidth - rect.width - 8);
-            const maxY = Math.max(8, window.innerHeight - rect.height - 8);
-            const x = Math.min(maxX, Math.max(8, e.clientX - dragOffX));
-            const y = Math.min(maxY, Math.max(8, e.clientY - dragOffY));
-            dock.style.left = `${x}px`;
-            dock.style.top = `${y}px`;
-          });
-
-          const stopDockDrag = () => {
-            if (!draggingDock) return;
-            draggingDock = false;
-            dock.classList.remove('is-dragging');
-          };
-
-          dockGrip.addEventListener('pointerup', stopDockDrag);
-          dockGrip.addEventListener('pointercancel', stopDockDrag);
-        }
 
         // Initial hash sync
         syncFullscreen();
