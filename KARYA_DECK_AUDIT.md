@@ -54,8 +54,8 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 07 Exhibitions | Into the Flux (IBA London) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
 | 07 Exhibitions | RCA Gradshow (White City & Digital Direction) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
 | 07 Exhibitions | British Film Institute (BFI) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
-| 07 Exhibitions | Outernet London & Frameless London | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
-| 07 Exhibitions | Breathe Variations (Flat Time House) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 still |
+| 07 Exhibitions | Outernet (London, with RCA) | 3 user uploads + `/photography/outernet-london-2025` | `/karya/outernet/outernet-01..03.webp` |
+| 07 Exhibitions | Frameless London & Flat Time House | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
 | 07 Exhibitions | Chris Do & Adobe Firefly Launch (London) | 2 user uploads | `/karya/london-moments/chris-do.webp`, `adobe-firefly-london.webp` |
 | 08 Systems | Cloud Memories & Algorithmic Recall (180k / 80k archive) | `src/data/researchPortfolio.ts` | Research cover + iCloud cluster + archival prints |
 | 08 Systems | Cambridge Cultural Heritage Data School (2026) | `src/data/researchPortfolio.ts` | Cohort/classroom/co-design stills |
