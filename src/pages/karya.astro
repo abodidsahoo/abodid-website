@@ -310,7 +310,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                   <>
                     <div class="k-cover-grid">
                       <div class="k-slide__head">
-                        <span class="k-slide__num">Karya</span>
                         <h1
                           id={`heading-${slide.id}`}
                           class="k-display"
@@ -346,9 +345,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
                 {slide.kind === 'metrics' && (
                   <div class="k-metrics-slide">
-                    <span class="k-slide__num">
-                      {slide.sectionNumber} · {slide.sectionTitle}
-                    </span>
                     <div class="k-metrics-grid" role="list">
                       {KARYA_KEY_METRICS.map((m) => (
                         <div class={`k-metric-item k-metric-item--${m.tone}`} role="listitem">
@@ -370,7 +366,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                 {slide.kind === 'pillars' && (
                   <>
                     <div class="k-slide__head">
-                      <span class="k-slide__num">{slide.chapterNumber}</span>
                       <h2
                         id={`heading-${slide.id}`}
                         class="k-display"
@@ -383,7 +378,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                     <div class="k-pillars">
                       {(chapter.pillars || []).map((pillar) => (
                         <article class="k-pillar">
-                          <span class="k-slide__num">{pillar.index}</span>
                           <h3 class="k-pillar__title">{pillar.title}</h3>
                           <ul class="k-keyword-row" role="list">
                             {pillar.keywords.map((kw) => (
@@ -399,7 +393,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                 {slide.kind === 'journey' && (
                   <>
                     <div class="k-slide__head">
-                      <span class="k-slide__num">{slide.chapterNumber}</span>
                       <h2
                         id={`heading-${slide.id}`}
                         class="k-display k-display--serif"
@@ -446,15 +439,25 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
                 {slide.kind === 'reel' && chapter.reel && (
                   <>
-                    <div class="k-slide__head">
-                      <span class="k-slide__num">{slide.chapterNumber}</span>
-                      <h2
-                        id={`heading-${slide.id}`}
-                        class="k-display"
-                        tabindex="-1"
-                      >
-                        {chapter.title}
-                      </h2>
+                    <div class="k-entry-head">
+                      <div class="k-slide__head">
+                        <h2
+                          id={`heading-${slide.id}`}
+                          class="k-entry-title"
+                          tabindex="-1"
+                        >
+                          {chapter.title}
+                        </h2>
+                      </div>
+
+                      <div class="k-entry-facts">
+                        <p class="k-meta">
+                          <strong>Role:</strong> Director, DOP, Editor &amp; Colourist
+                        </p>
+                        <p class="k-meta">
+                          <strong>Karya fit:</strong> Visual craft, pacing, and solo end-to-end documentary direction.
+                        </p>
+                      </div>
                     </div>
 
                     <div class="k-reel-shell">
@@ -469,29 +472,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                         preload="metadata"
                       />
                     </div>
-
-                    <div class="k-cover-meta">
-                      <p class="k-meta k-meta--strong">{chapter.reel.label}</p>
-                      <a class="k-link" href={chapter.reel.link}>
-                        All films
-                      </a>
-                    </div>
-
-                    {chapter.press && (
-                      <div class="k-press-row" aria-label="Press mentions">
-                        <span class="k-meta">Press:</span>
-                        {chapter.press.map((p) => (
-                          <a
-                            class="k-link"
-                            href={p.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {p.label}
-                          </a>
-                        ))}
-                      </div>
-                    )}
                   </>
                 )}
 
@@ -499,9 +479,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                   <>
                     <div class="k-entry-head">
                       <div class="k-slide__head">
-                        <span class="k-slide__num">
-                          {slide.sectionNumber} · {slide.sectionTitle}
-                        </span>
                         <h2
                           id={`heading-${slide.id}`}
                           class={`k-entry-title${slide.id === 'all-stories-about-hands' ? ' k-display--serif' : ''}`}
@@ -509,7 +486,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                         >
                           {slide.entry.title}
                         </h2>
-                        <p class="k-meta">{slide.entry.meta}</p>
                       </div>
 
                       <div class="k-entry-facts">
@@ -523,26 +499,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             <strong>Karya fit:</strong> {slide.entry.fit}
                           </p>
                         )}
-                        {slide.entry.link && (
-                          <a
-                            class="k-link"
-                            href={slide.entry.link.href}
-                            target={slide.entry.link.external ? '_blank' : undefined}
-                            rel={slide.entry.link.external ? 'noopener noreferrer' : undefined}
-                          >
-                            {slide.entry.link.label}
-                          </a>
-                        )}
                       </div>
                     </div>
-
-                    {slide.entry.keywords && slide.entry.keywords.length > 0 && (
-                      <ul class="k-keyword-row" role="list">
-                        {slide.entry.keywords.map((kw) => (
-                          <li>{kw}</li>
-                        ))}
-                      </ul>
-                    )}
 
                     {slide.entry.pdfGallery && (
                       <div class="k-ppm-grid">
@@ -1055,7 +1013,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                 {slide.kind === 'capability-wall' && (
                   <>
                     <div class="k-slide__head">
-                      <span class="k-slide__num">{slide.chapterNumber}</span>
                       <h2
                         id={`heading-${slide.id}`}
                         class="k-lead"
@@ -1078,7 +1035,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                 {slide.kind === 'close' && (
                   <>
                     <div class="k-slide__head">
-                      <span class="k-slide__num">{slide.chapterNumber}</span>
                       <h2
                         id={`heading-${slide.id}`}
                         class="k-display k-display--serif"

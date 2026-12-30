@@ -87,80 +87,76 @@ body.karya-body {
 }
 
 /* =====================================================================
-   SWISS MINIMALIST SURFACES (inspired by 10NTH / How India Looks slides)
+   ORIGINAL BAUHAUS × MINIMALISM DESIGN SYSTEM
+   Flat warm cotton paper, matte obsidian dark rooms, quiet geometric balance.
+   Zero graph-paper lines, zero hollow yellow box, zero micro helper clutter.
    ===================================================================== */
 
-/* Crisp architectural graph-paper ivory grid */
+/* Warm Bauhaus cotton chalk */
 [data-surface='grid-ivory'] {
-  color: #111618;
-  background-color: #faf9f3;
-  background-image:
-    linear-gradient(to right, rgba(10, 49, 60, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10, 49, 60, 0.055) 1px, transparent 1px);
-  background-size: 46px 46px;
+  color: #161513;
+  background-color: #f4f1ea;
+  background-image: none;
 }
 
-/* Matte cinema charcoal dark slide (extreme contrast for key stats / close) */
+/* Deep Bauhaus matte obsidian dark room */
 [data-surface='charcoal'] {
-  --k-dark-sea: #eef4ff;
-  --k-deep-blue: #9ec5ff;
-  --k-hairline: 1px solid rgba(238, 244, 255, 0.16);
-  color: #eef4ff;
-  background-color: #141414;
+  --k-dark-sea: #f4f1ea;
+  --k-deep-blue: #d9a76a;
+  --k-hairline: 1px solid rgba(244, 241, 234, 0.14);
+  color: #f4f1ea;
+  background-color: #121212;
   background-image: none;
 }
 
 [data-surface='charcoal'] .k-meta,
 [data-surface='charcoal'] .k-slide__num {
-  color: rgba(212, 185, 224, 0.88);
+  color: rgba(244, 241, 234, 0.68);
   opacity: 1;
 }
 
 [data-surface='charcoal'] .k-link,
 [data-surface='charcoal'] .k-close-item a {
-  color: #eef4ff;
-  border-block-end-color: rgba(238, 244, 255, 0.35);
+  color: #f4f1ea;
+  border-block-end-color: rgba(244, 241, 234, 0.32);
 }
 
 [data-surface='charcoal'] .k-close-item span {
-  color: rgba(212, 185, 224, 0.78);
+  color: rgba(217, 176, 140, 0.8);
 }
 
-/* Bold geometric yellow block over subtle graph grid (10NTH accent slide) */
+/* Quiet Bauhaus statement room: warm cotton paper + single architectural vermilion edge rule */
 [data-surface='vivid-yellow'] {
-  color: #111417;
-  background-color: #faf9f3;
-  background-image:
-    linear-gradient(to right, rgba(10, 49, 60, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10, 49, 60, 0.055) 1px, transparent 1px);
-  background-size: 46px 46px;
+  color: #161513;
+  background-color: #efeae0;
+  background-image: none;
   position: relative;
 }
 
 [data-surface='vivid-yellow']::before {
   content: '';
   position: absolute;
-  inset-block: 11%;
-  inset-inline: 14% 12%;
-  border: clamp(22px, 4.6vw, 68px) solid #f5df2e;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 6px;
+  background: #c84b31;
   pointer-events: none;
-  z-index: 0;
-  opacity: 0.76;
+  z-index: 1;
 }
 
 [data-surface='vivid-yellow'] > .k-slide__inner {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
-/* Swiss Big-Numbers Slide (inspired by 700 | 9 | 56 | 1435 & 230,000,000) */
+/* Bauhaus Big-Numbers Slide */
 .k-metrics-slide {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   height: 100%;
   min-block-size: 56svh;
-  gap: clamp(1.75rem, 5vh, 4rem);
+  gap: clamp(2.5rem, 6vh, 4.5rem);
   padding-block: clamp(1rem, 4vh, 3rem);
 }
 
@@ -174,12 +170,14 @@ body.karya-body {
 .k-metric-item {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.45rem, 1vh, 0.85rem);
+  gap: clamp(0.5rem, 1vh, 0.85rem);
+  padding-block-start: 1rem;
+  border-block-start: 1px solid rgba(244, 241, 234, 0.16);
 }
 
 .k-metric-value {
   font-family: var(--k-sans);
-  font-size: clamp(2.8rem, min(6.2vw, 10vh), 6.2rem);
+  font-size: clamp(2.8rem, min(6.2vw, 10vh), 6rem);
   font-weight: 300;
   letter-spacing: -0.045em;
   line-height: 0.92;
@@ -187,37 +185,41 @@ body.karya-body {
 }
 
 .k-metric-item--muted .k-metric-value {
-  color: rgba(238, 244, 255, 0.42);
+  color: rgba(244, 241, 234, 0.48);
+}
+
+.k-metric-item--bright {
+  border-block-start-color: #d9a76a;
 }
 
 .k-metric-item--bright .k-metric-value {
-  color: #f4f8ff;
+  color: #f4f1ea;
 }
 
 .k-metric-label {
   font-family: var(--k-sans);
-  font-size: clamp(0.84rem, 1.15vw, 1.05rem);
+  font-size: clamp(0.84rem, 1.1vw, 0.98rem);
   font-weight: 400;
-  line-height: 1.32;
+  line-height: 1.35;
   white-space: pre-line;
 }
 
 .k-metric-item--muted .k-metric-label {
-  color: rgba(206, 152, 168, 0.62);
+  color: rgba(244, 241, 234, 0.56);
 }
 
 .k-metric-item--bright .k-metric-label {
-  color: #e69eb3;
+  color: #d9a76a;
 }
 
 .k-metrics-statement {
   margin: 0;
   font-family: var(--k-sans);
-  font-size: clamp(1.5rem, min(3vw, 4.8vh), 2.85rem);
+  font-size: clamp(1.5rem, min(3vw, 4.6vh), 2.75rem);
   font-weight: 300;
   letter-spacing: -0.03em;
   line-height: 1.08;
-  color: rgba(238, 244, 255, 0.92);
+  color: #f4f1ea;
 }
 
 .k-cover-alumnus {
@@ -226,7 +228,7 @@ body.karya-body {
   font-size: clamp(0.9rem, 1.15vw, 1.05rem);
   font-weight: 500;
   letter-spacing: -0.01em;
-  color: rgba(10, 49, 60, 0.72);
+  color: rgba(22, 21, 19, 0.68);
 }
 
 @media (max-width: 900px) {
@@ -236,22 +238,30 @@ body.karya-body {
   }
 }
 
-/* Sharper typographic contrast across all entry slides (zero clutter) */
-.k-slide__num {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.085em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
+/* Pure Bauhaus slide header: ZERO double lines, only clean title + role + Karya fit */
 .k-entry-title {
   letter-spacing: -0.036em;
   font-weight: 700;
 }
 
 .k-entry-head {
-  border-block-end: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-block-end: 0;
+  padding-block-end: clamp(0.25rem, 0.6vh, 0.45rem);
+}
+
+.k-entry-facts {
+  gap: 0.28rem;
+}
+
+.k-entry-facts .k-meta {
+  font-size: clamp(0.84rem, 1vw, 0.94rem);
+  line-height: 1.42;
+  color: color-mix(in srgb, currentColor 76%, transparent);
+}
+
+.k-entry-facts .k-meta strong {
+  color: currentColor;
+  font-weight: 700;
 }
 
 /* Compact 4-section quick-jump indicator strip (01 02 03 04) inside right-hand rail */
@@ -786,8 +796,8 @@ body.is-scroll-mode .k-deck {
   grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.65fr);
   gap: clamp(1.25rem, 3vw, 3rem);
   align-items: end;
-  padding-block-end: 1.25rem;
-  border-block-end: var(--k-hairline);
+  padding-block-end: clamp(0.35rem, 0.8vh, 0.65rem);
+  border-block-end: 0;
 }
 
 .k-entry-title {
