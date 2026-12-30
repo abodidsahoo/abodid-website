@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -853,6 +853,29 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             src: r2('photos/variants/breathe-variations-london-exhibition/1600/breathe-variations-london-exhibition-938A1770_1-cafc6f2611.webp'),
             alt: 'Breathe Variations exhibition documentation at Flat Time House',
             caption: 'Flat Time House',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'chris-do-adobe-firefly',
+        title: 'Chris Do & Adobe Firefly Launch',
+        meta: 'London · Moments in Life',
+        role: 'Attendee · Creative Community',
+        fit: 'Staying close to creative leadership, design dialogue, and emerging AI tools.',
+        layout: 'duo-mixed',
+        surface: 'backdrop-1',
+        media: [
+          {
+            src: '/karya/london-moments/chris-do.webp',
+            alt: 'Abodid Sahoo with Chris Do in London',
+            caption: 'Meeting Chris Do, London',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/london-moments/adobe-firefly-london.webp',
+            alt: 'Live stage demo at the Adobe Firefly launch event in London',
+            caption: 'Adobe Firefly launch event, London',
             aspect: 'landscape',
           },
         ],

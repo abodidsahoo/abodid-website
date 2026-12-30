@@ -541,6 +541,37 @@ body.is-scroll-mode .k-deck {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Weighted portrait (3:4) + landscape (4:3) duo sharing the same row height */
+.k-media-grid--duo-mixed {
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.333fr);
+  align-items: stretch;
+  gap: clamp(0.75rem, 1.3vw, 1.15rem);
+}
+
+.k-media-grid--duo-mixed .k-media-trigger {
+  height: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+}
+
+.k-media-grid--duo-mixed > .k-media-frame:first-child .k-media-trigger {
+  aspect-ratio: 3 / 4;
+}
+
+.k-media-grid--duo-mixed > .k-media-frame:first-child img {
+  object-position: center 14%;
+}
+
+.k-media-grid--duo-mixed > .k-media-frame:last-child .k-media-trigger {
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 980px) {
+  .k-media-grid--duo-mixed {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Inline PPM deck layout: key cover image on left + fast scrollable 65-page preview on right */
 .k-ppm-grid {
   display: grid;
@@ -1459,6 +1490,7 @@ body.is-deck-mode .k-media-grid--grid-7 {
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
+body.is-deck-mode .k-media-grid--duo-mixed .k-media-trigger,
 body.is-deck-mode .k-media-grid--grid-7 .k-media-trigger,
 body.is-deck-mode .k-media-grid--grid-4 .k-media-trigger {
   aspect-ratio: auto;
