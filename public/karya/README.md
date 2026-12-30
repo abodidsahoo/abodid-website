@@ -22,6 +22,8 @@ Each slide series lives in its own subfolder so images can be swapped, reordered
 | `cambridge-cdh/` | Cambridge Cultural Heritage Data School (5 frames) | `cdh-01.webp`–`cdh-05.webp` |
 | `bsa-2026/` | British Sociological Association 2026 Conference (3 frames) | `bsa-01.webp`–`bsa-03.webp` |
 | `workshop-children/` | Community Workshop with Children (11 frames) | `ws-01.webp`–`ws-11.webp` |
+| `funeral-rituals/` | Funeral Documentation in Village (Odisha, 15 frames) | `fn-01.webp`–`fn-15.webp` |
+| `cinematographer/` | Cinematographer Skillset portrait & EdexLive thumbnail | `abodid-gimbal.webp`, `edexlive-vh1-thumb.webp` |
 | `furnmill-ppm/` | Hermosa Design Studio: 65-page PPM Deck | `page-01.webp`–`page-65.webp` |
 
 Top-level assets include `backdrop-1..3.webp`, `autoethnography-analogue-wall.webp`, `books-prints-analogue.webp`, `superprof-profile.webp`, `superprof-reviews.webp`, `hermosa-budget-*.webp`, `hermosa-brand-film-budget.pdf`, and `furnmill-ppm-cover.webp`.

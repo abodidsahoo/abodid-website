@@ -52,9 +52,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 06 RCA & Ethics | All stories are about hands. (30-frame contact sheet) | 30 user uploads | `/karya/hands/hand-01..30.webp` (square monochrome grain, 10×3 rounded grid) |
 | 06 RCA & Ethics | Personal Projects & Experiments (15 frames) | 15 user uploads | `/karya/personal-experiments/exp-01..15.webp` (responsive 5×3 / 3×5 / 2-col 3:2 grid) |
 | 06 RCA & Ethics | Cries of an Unmarried Widow (Work in Progress) | `src/data/researchPortfolio.ts` + Cloudflare R2 + Supabase `blog` (`cries-of-an-unmarried-widow-book-excerpt`) | Uncropped `cries-cover.jpg` (1500×1500 contain), 6 monochrome forest stills (`_N5A1669`, `_N5A1658`, `_N5A1746`, `_N5A1789`, `_N5A1808`, `_N5A1821`), inline scrollable book excerpt |
-| 06 RCA & Ethics | Rejection Re-Activates Unresolved Grief (BSA 2026) | `src/data/researchPortfolio.ts` | `rejection-responses.jpg`, `bsa-invitation.jpg`, wall-writing-02 |
-| 06 RCA & Ethics | Outside Eyes on Odisha (`odisha1900`) | `src/pages/odisha1900.astro` | Link to live archival index |
-| 06 RCA & Ethics | Royal College of Art: Process (01 to 07) | 7 user uploads | `/karya/rca/rca-01..07.webp` (numbered, awaiting captions/placement) |
+| 06 RCA & Ethics | Royal College of Art: Process (01 to 07) | 7 user uploads | `/karya/rca/rca-01..07.webp` (balanced 4+3 grid, awaiting captions) |
 | 07 Exhibitions | Documenting People Experiencing Art | 6 user uploads | `/karya/exhibition-design/ex-01..06.webp` (3×2 grid: safety checks, installations, testing, documentation) |
 | 07 Exhibitions | Digital Meets Physical | 3 user uploads | `/karya/digital-physical/` (dual screens, guided VR, hand-cranked tactile archive) |
 | 07 Exhibitions | Into the Flux (IBA London) | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
@@ -81,7 +79,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 No stock photos or invented copy were added. These slots render clean, labeled editorial placeholders:
 
 1. **ThinkPod** — Removed empty placeholder slide from `/karya` until verified still/details are supplied.
-2. **Grandmother’s Funeral Rituals & Oral Stories (Odisha)** — Uses verified family photo-writing image on the Roots & Routes card; dedicated funeral ritual stills not yet in repo.
+2. **Grandmother’s Funeral Rituals & Oral Stories (Odisha)** — Added dedicated **Funeral Documentation in Village** slide (`public/karya/funeral-rituals/fn-01..15.webp`, 15 stills in responsive 5×3 grid + Lightbox).
 3. **India Travel Stills (Baripada / Nayagarh / Bhadrak / Kota / Jaipur / Mumbai / Northeast / Shillong / Varanasi / Kerala / Wedding Films)** — Mentioned in your personal notes; no dedicated photo sets in the repo yet.
 
 ## Notable Note on Voice-to-Text Clarification

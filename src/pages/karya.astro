@@ -86,17 +86,6 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
       entry: chapter.entries?.[0],
       chapterIndex,
     });
-    // Swiss charcoal big-number summary slide inspired by 700 | 9 | 56 | 1435
-    pushSlide({
-      id: 'by-the-numbers',
-      chapterNumber: '01',
-      chapterTitle: 'One person. Field to archive.',
-      label: 'At a Glance: Numbers',
-      surface: 'charcoal',
-      kind: 'metrics',
-      subtitle: 'Six years moving between rural India, London galleries, and living archives.',
-      chapterIndex,
-    });
     return;
   }
 
@@ -108,6 +97,16 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
       label: chapter.title,
       surface: chapter.surface,
       kind: 'pillars',
+      chapterIndex,
+    });
+    pushSlide({
+      id: 'by-the-numbers',
+      chapterNumber: '01',
+      chapterTitle: 'One person.',
+      label: 'One person: Field to archive',
+      surface: 'charcoal',
+      kind: 'metrics',
+      subtitle: 'Field to archive.',
       chapterIndex,
     });
     return;
@@ -309,22 +308,17 @@ function getVideoProvider(item: KaryaMediaItem): string {
                 )}
 
                 {slide.kind === 'metrics' && (
-                  <div class="k-metrics-slide">
-                    <div class="k-metrics-grid" role="list">
-                      {KARYA_KEY_METRICS.map((m) => (
-                        <div class={`k-metric-item k-metric-item--${m.tone}`} role="listitem">
-                          <span class="k-metric-value">{m.value}</span>
-                          <span class="k-metric-label">{m.label}</span>
-                        </div>
-                      ))}
-                    </div>
+                  <div class="k-statement-slide">
                     <h2
                       id={`heading-${slide.id}`}
-                      class="k-metrics-statement"
+                      class="k-statement-title"
                       tabindex="-1"
                     >
                       {slide.chapterTitle}
                     </h2>
+                    {slide.subtitle && (
+                      <p class="k-statement-sub">{slide.subtitle}</p>
+                    )}
                   </div>
                 )}
 
@@ -759,32 +753,32 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout === 'cries-wip' && slide.entry.media.length > 0 && (
-                      <div class="k-cries-wip">
-                        <figure class="k-cries-cover-col">
-                          <button
-                            type="button"
-                            class="k-media-trigger is-contain k-cries-cover-btn"
-                            data-lightbox-type="image"
-                            data-lightbox-src={slide.entry.media[0].src}
-                            data-lightbox-title={slide.entry.media[0].alt}
-                            data-lightbox-group={`group-${slide.id}`}
-                            aria-label={`Enlarge book cover: ${slide.entry.media[0].alt}`}
-                          >
-                            <img
-                              src={slide.entry.media[0].src}
-                              alt={slide.entry.media[0].alt}
-                              loading="eager"
-                            />
-                          </button>
-                          <figcaption class="k-caption">Book cover · Work in progress</figcaption>
-                        </figure>
+                    {slide.entry.layout === 'cries-cover' && slide.entry.media[0] && (
+                      <figure class="k-cries-cover-hero">
+                        <button
+                          type="button"
+                          class="k-media-trigger k-cries-cover-hero__btn"
+                          data-lightbox-type="image"
+                          data-lightbox-src={slide.entry.media[0].src}
+                          data-lightbox-title={slide.entry.media[0].alt}
+                          aria-label={`Enlarge book cover: ${slide.entry.media[0].alt}`}
+                        >
+                          <img
+                            src={slide.entry.media[0].src}
+                            alt={slide.entry.media[0].alt}
+                            loading="eager"
+                          />
+                        </button>
+                      </figure>
+                    )}
 
+                    {slide.entry.layout === 'cries-spread' && slide.entry.media.length > 0 && (
+                      <div class="k-cries-spread">
                         <div
-                          class="k-cries-gallery"
+                          class="k-cries-spread__gallery"
                           aria-label="Selected photographs from Cries of an Unmarried Widow"
                         >
-                          {slide.entry.media.slice(1).map((item) => (
+                          {slide.entry.media.map((item) => (
                             <figure class="k-media-frame k-cries-still">
                               <button
                                 type="button"
@@ -931,7 +925,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.layout !== 'cries-wip' && slide.entry.layout !== 'cine-split' && slide.entry.media.length > 0 && (
+                    {slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.layout !== 'cries-wip' && slide.entry.layout !== 'cries-cover' && slide.entry.layout !== 'cries-spread' && slide.entry.layout !== 'cine-split' && slide.entry.media.length > 0 && (
                       <div
                         class={`k-media-grid k-media-grid--${slide.entry.layout || 'single'}`}
                       >
@@ -1222,6 +1216,23 @@ function getVideoProvider(item: KaryaMediaItem): string {
         })
       }
     </main>
+
+    <!-- Minimal top-right desktop toggle button to open/close the optional sidebar -->
+    <button
+      type="button"
+      class="k-ctrl-toggle"
+      id="k-ctrl-toggle"
+      aria-expanded="false"
+      aria-controls="k-ctrl"
+      aria-label="Open controls and index"
+      title="Controls & Index (I)"
+    >
+      <span class="k-ctrl-toggle__count" id="k-toggle-counter">01 / {pad2(totalSlides)}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="2.5" />
+        <line x1="15" y1="4" x2="15" y2="20" />
+      </svg>
+    </button>
 
     <!-- Unified minimal right-hand control panel (Scroll & Deck modes) -->
     <div class="k-ctrl-backdrop" id="k-ctrl-backdrop" aria-hidden="true"></div>
@@ -1518,6 +1529,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
         const counter = document.getElementById('k-counter');
         const mobileCounter = document.getElementById('k-m-counter');
         const ctrlPanel = document.getElementById('k-ctrl');
+        const ctrlToggleBtn = document.getElementById('k-ctrl-toggle');
+        const toggleCounter = document.getElementById('k-toggle-counter');
         const ctrlBackdrop = document.getElementById('k-ctrl-backdrop');
         const ctrlCloseBtn = document.getElementById('k-ctrl-close');
         const lightbox = document.getElementById('k-lightbox');
@@ -1759,6 +1772,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
           const total = Math.max(1, visible.length);
           const text = `${pad2(pos)} / ${pad2(total)}`;
           if (counter) counter.textContent = text;
+          if (toggleCounter) toggleCounter.textContent = text;
           if (mobileCounter) mobileCounter.textContent = text;
           slides.forEach((s, i) => s.classList.toggle('is-current', i === index));
           jumpBtns.forEach((btn) => {
@@ -1851,14 +1865,23 @@ function getVideoProvider(item: KaryaMediaItem): string {
           });
         });
 
-        const isDrawerOpen = () => Boolean(ctrlPanel?.classList.contains('is-open'));
+        const isDrawerOpen = () =>
+          window.innerWidth <= 980
+            ? Boolean(ctrlPanel?.classList.contains('is-open'))
+            : body.classList.contains('is-sidebar-open');
 
         const setDrawerOpen = (open) => {
           if (!ctrlPanel) return;
-          ctrlPanel.classList.toggle('is-open', open);
-          ctrlBackdrop?.classList.toggle('is-open', open);
-          openIndexBtn?.setAttribute('aria-expanded', String(open));
-          openIndexBtn?.classList.toggle('is-active', open);
+          if (window.innerWidth <= 980) {
+            ctrlPanel.classList.toggle('is-open', open);
+            ctrlBackdrop?.classList.toggle('is-open', open);
+            openIndexBtn?.setAttribute('aria-expanded', String(open));
+            openIndexBtn?.classList.toggle('is-active', open);
+          } else {
+            body.classList.toggle('is-sidebar-open', open);
+            ctrlPanel.classList.toggle('is-open', open);
+            ctrlToggleBtn?.setAttribute('aria-expanded', String(open));
+          }
           if (open) {
             const currentRow = ctrlPanel.querySelector('[aria-current="location"]');
             if (currentRow instanceof HTMLElement) {
@@ -1869,6 +1892,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
         openIndexBtn?.addEventListener('click', (e) => {
           e.stopPropagation();
+          setDrawerOpen(!isDrawerOpen());
+        });
+
+        ctrlToggleBtn?.addEventListener('click', () => {
           setDrawerOpen(!isDrawerOpen());
         });
 
@@ -2217,7 +2244,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
           } else if (e.key === ' ' && mode === 'deck') {
             e.preventDefault();
             step(1);
-          } else if (e.key.toLowerCase() === 'i' && window.innerWidth <= 980) {
+          } else if (e.key.toLowerCase() === 'i') {
             e.preventDefault();
             setDrawerOpen(!isDrawerOpen());
           } else if (e.key.toLowerCase() === 'f') {

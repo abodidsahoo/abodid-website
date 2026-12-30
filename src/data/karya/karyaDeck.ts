@@ -37,6 +37,7 @@ export const KARYA_KEY_METRICS = [
 const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   // 01 · Major Prime
   cover: 'prime',
+  'right-hand': 'prime',
   'by-the-numbers': 'prime',
   filmmaking: 'prime',
   'nid-rca-digital-direction': 'prime',
@@ -45,9 +46,9 @@ const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   'thesis-why-did-you-cry': 'prime',
   'autoethnography-analogue': 'prime',
   'cries-unmarried-widow': 'prime',
+  'cries-unmarried-widow-excerpt': 'prime',
 
   // 02 · Karya Job Fit
-  'right-hand': 'karya-fit',
   'cambridge-cdh': 'karya-fit',
   'bsa-2026-conference': 'karya-fit',
   'cloud-memories': 'karya-fit',
@@ -72,8 +73,6 @@ const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   'irushi-tennekoon-studio': 'storytelling',
   'chris-do-adobe-firefly': 'storytelling',
   'rca-bts': 'storytelling',
-  'bsa-rejection-grief': 'storytelling',
-  'odisha-1900': 'storytelling',
   'odia-craft-abroad': 'storytelling',
   'fhf-preservation': 'storytelling',
 
@@ -81,6 +80,7 @@ const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
   'roots-and-routes': 'field',
   'bhaguni-kalahandi': 'field',
   'bhaguni-on-set': 'field',
+  'funeral-rituals-odisha': 'field',
   'dambulla-food-culture': 'field',
   'educate-girls': 'field',
   'bfi-london': 'field',
@@ -118,6 +118,7 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'thesis-why-did-you-cry': 'soft-blush',
   'autoethnography-analogue': 'soft-sage',
   'cries-unmarried-widow': 'soft-sage',
+  'cries-unmarried-widow-excerpt': 'soft-sage',
 
   // 02 · Karya Fit (12 slides)
   'right-hand': 'charcoal',
@@ -142,8 +143,6 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'books-prints-analogue': 'soft-chalk',
   'all-stories-about-hands': 'soft-blush',
   'personal-experiments': 'soft-blush',
-  'bsa-rejection-grief': 'soft-sky',
-  'odisha-1900': 'soft-sky',
   'rca-bts': 'soft-sage',
   'chris-do-adobe-firefly': 'soft-sage',
   'cambridge-du-nift': 'soft-sand',
@@ -163,6 +162,7 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'cinematographer-skillset': 'soft-sage',
   'bhaguni-kalahandi': 'soft-sand',
   'bhaguni-on-set': 'soft-sand',
+  'funeral-rituals-odisha': 'soft-blush',
   'educate-girls': 'soft-blush',
   'living-room-tour': 'soft-blush',
   'dambulla-food-culture': 'soft-blush',
@@ -211,7 +211,7 @@ export interface KaryaEntry {
     count: number;
     title: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'cine-split' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'vault-split' | 'flipbook' | 'cries-wip' | 'cries-cover' | 'cries-spread' | 'cine-split' | 'auto-5' | 'feature-left' | 'feature-left-4' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'bhaguni-set-15' | 'bhaguni-set-17' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -297,23 +297,23 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     pillars: [
       {
         index: '01',
-        title: 'Field & Ethics',
-        keywords: ['Solo shoots', 'Rural travel', 'Consent forms', 'Sensitive interviews', 'Edit & grade'],
+        title: 'Photography & Filmmaking',
+        keywords: ['Solo shoots', 'Documentary & brand films', 'Edit & colour grade', 'Analogue & digital'],
       },
       {
         index: '02',
-        title: 'Strategy & Research',
-        keywords: ['Visual ethnography', 'Ethical guidelines', 'Narrative architecture'],
+        title: 'Exhibitions & Print',
+        keywords: ['Spatial installations', 'Safety & tech delivery', 'Photo books & zines', 'Live documentation'],
       },
       {
         index: '03',
-        title: 'Exhibitions & Print',
-        keywords: ['Physical installs', 'Photo books & zines', 'Spatial media'],
+        title: 'Research & Ethics',
+        keywords: ['Visual ethnography', 'Informed consent', 'Sensitive interviews', 'Archival systems'],
       },
       {
         index: '04',
-        title: 'Workshops & Ops',
-        keywords: ['Community teaching', 'Mentoring & hiring', 'Field logistics', 'Archive systems'],
+        title: 'Workshops & Teaching',
+        keywords: ['Community workshops', 'Working with children', '1:1 mentoring', 'Facilitation'],
       },
     ],
   },
@@ -374,7 +374,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
   {
     id: 'filmmaking',
     number: '04',
-    title: 'Core Filmmaking',
+    title: 'Showreel',
     surface: 'backdrop-1',
     kind: 'films',
     reel: {
@@ -854,6 +854,91 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         ],
       },
       {
+        id: 'funeral-rituals-odisha',
+        title: 'Funeral Documentation in Village',
+        meta: 'Odisha · Family & Community Rituals · 15 Frames',
+        role: 'Photographer · Filmmaker · Interviewer · Researcher',
+        fit: 'Photography, film, conversations, interviews, and oral research gathered with trust inside village rituals.',
+        layout: 'food-15',
+        media: [
+          {
+            src: '/karya/funeral-rituals/fn-01.webp',
+            alt: 'Elder family member seated cross-legged in white dhoti beside a leaf-plate meal during evening rituals',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-02.webp',
+            alt: 'Weathered hand adorned with red and glass bangles resting in marigold petals beside a framed Odia memorial portrait',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-03.webp',
+            alt: 'Woman bending gently indoors to sort bright ritual saris in warm doorway light',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-04.webp',
+            alt: 'Man standing ankle-deep on a stone in the village pond holding a saffron cloth during purification rites',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-05.webp',
+            alt: 'Hand arranging ritual rice offerings with kusha grass blades across a green banana leaf',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-06.webp',
+            alt: 'Group of village schoolchildren in white and green uniforms smiling and giving thumbs up together',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-07.webp',
+            alt: 'Portrait of a family member performing morning lakeside offerings with flowers and incense',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-08.webp',
+            alt: 'Close-up of a turmeric-dusted sand altar with marigold and pink ixora blossoms beside an earthen pot',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-09.webp',
+            alt: 'Family and villagers raising the white Odia memorial banner for dasaha and dwadashaha outside the courtyard at night',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-10.webp',
+            alt: 'White cotton dhoti billowing up into sunlight at the edge of the village pond after bathing rituals',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-11.webp',
+            alt: 'Lit clay oil lamp glowing softly inside concentric sand rings drawn on the floor',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-12.webp',
+            alt: 'Elders and women gathered inside a blue-walled room during prayers with folded hands',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-13.webp',
+            alt: 'Community members seated along the village lane for the daytime memorial feast under the white pandal',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-14.webp',
+            alt: 'Man in white dhoti offering cooked rice on a leaf plate beneath a wide tree at the riverbank',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/funeral-rituals/fn-15.webp',
+            alt: 'Woven bamboo basket weighted by a dark stone with burning incense sticks on sunlit earth',
+            aspect: 'portrait',
+          },
+        ],
+      },
+      {
         id: 'educate-girls',
         title: 'Educate Girls',
         meta: 'Rajasthan · NGO Documentary · Sovni & Monica',
@@ -1106,8 +1191,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             src: '/karya/digital-direction/digital-direction-ma.webp',
             alt: 'Digital Direction MA wall manifesto at the Royal College of Art: NOW. GATHER. CHANGE.',
             caption: 'Digital Direction MA, RCA White City',
-            aspect: 'portrait',
-            contain: true,
+            aspect: 'landscape',
           },
           {
             src: '/karya/digital-direction/nid-campus.webp',
@@ -1382,15 +1466,25 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         meta: 'Photo Book in Progress · Memoir · South Asian Grief',
         role: 'Author · Photographer · Book Maker',
         fit: 'Analogue sensibility and long-form book/zine making from lived research.',
-        layout: 'cries-wip',
+        layout: 'cries-cover',
         link: { label: 'Read full prelude', href: '/blog/cries-of-an-unmarried-widow-book-excerpt' },
         media: [
           {
             src: '/images/research-portfolio/cries-cover.jpg',
             alt: 'Cries of an Unmarried Widow book cover beside lavender flowers and a cup of coffee',
-            aspect: 'square',
-            contain: true,
+            aspect: 'landscape',
           },
+        ],
+      },
+      {
+        id: 'cries-unmarried-widow-excerpt',
+        title: 'Cries of an Unmarried Widow: Series & Excerpt',
+        meta: 'Work in Progress · Conceptual Photographs & Reading Excerpt',
+        role: 'Author · Photographer · Book Maker',
+        fit: 'Intimate image-text memoir exploring grief, longing, and unrecognised loss.',
+        layout: 'cries-spread',
+        link: { label: 'Read full prelude', href: '/blog/cries-of-an-unmarried-widow-book-excerpt' },
+        media: [
           {
             src: r2('photos/variants/cries-of-an-unmarried-widow/1600/_N5A1669-dd03e060a3.webp'),
             alt: 'Woman resting her cheek sideways against tree bark in dappled woodland light',
@@ -1422,42 +1516,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'landscape',
           },
         ],
-      },
-      {
-        id: 'bsa-rejection-grief',
-        title: 'Rejection Re-Activates Unresolved Grief',
-        meta: '2026 · BSA Annual Conference Roundtable · Manchester',
-        role: 'Researcher · Autoethnographer',
-        fit: 'Anonymisation, withdrawal rights, and participatory response ethics.',
-        layout: 'trio',
-        link: { label: 'Open paper page', href: '/research/rejection-reactivates-unresolved-grief' },
-        media: [
-          {
-            src: '/images/research-portfolio/rejection-responses.jpg',
-            alt: 'Participatory written responses displayed beside outdoor installation',
-            aspect: 'landscape',
-          },
-          {
-            src: r2('photos/variants/my-life/1600/abodid-rca-project-wall-writing-02-494e1e4295.webp'),
-            alt: 'Handwritten image-text gallery wall',
-            aspect: 'landscape',
-          },
-          {
-            src: '/images/research-portfolio/bsa-invitation.jpg',
-            alt: 'British Sociological Association 2026 acceptance letter',
-            aspect: 'landscape',
-          },
-        ],
-      },
-      {
-        id: 'odisha-1900',
-        title: 'Outside Eyes on Odisha',
-        meta: 'Archival Research Index · Representation & Gaze',
-        role: 'Curator · Researcher',
-        fit: 'Questioning how communities are photographed and archived over time.',
-        layout: 'single',
-        link: { label: 'Browse archive', href: '/odisha1900' },
-        media: [],
       },
       {
         id: 'rca-bts',
@@ -1600,7 +1658,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         meta: 'International Body of Art · 10,000+ visitors · 48 hours',
         role: 'Space Design · Lighting · H&S · Documentation',
         fit: 'Turning raw spaces into dignified public exhibitions under pressure.',
-        layout: 'duo',
+        layout: 'grid-3x2',
         link: { label: 'Open exhibition', href: '/work/into-the-flux' },
         media: [
           {
@@ -1611,6 +1669,26 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london25-c63d120285.webp'),
             alt: 'Exhibition space lighting and installation at Into the Flux',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london3-b6f687d4a1.webp'),
+            alt: 'Exhibition documentation frame from Into the Flux, London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london32-9358ff9710.webp'),
+            alt: 'Exhibition installation view from Into the Flux, London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london64-b2eb638e38.webp'),
+            alt: 'Gallery atmosphere and crowd at Into the Flux, London',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/exhibition-photos/1600/into-the-flux-iba-london88-28d7f7c01f.webp'),
+            alt: 'Wide documentation view of Into the Flux, IBA London',
             aspect: 'landscape',
           },
         ],
@@ -1830,14 +1908,9 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         meta: '180,000+ archive · 80,000 printed · BSA 2026 Poster',
         role: 'Researcher · Visual Autoethnographer',
         fit: 'Stewardship, metadata, and consent across massive field archives.',
-        layout: 'trio',
+        layout: 'duo',
         link: { label: 'Open study', href: '/research/cloud-memories-algorithmic-recall' },
         media: [
-          {
-            src: r2('documents/thumbnails/research-1769636977430-msh94w5fk.jpg'),
-            alt: 'Visual study of digital archives and algorithmic recall',
-            aspect: 'landscape',
-          },
           {
             src: r2('photos/variants/my-life/1600/abodid-rca-project-icloud-image-cluster-05153ef77c.webp'),
             alt: 'Cluster of images from Abodid personal iCloud archive',

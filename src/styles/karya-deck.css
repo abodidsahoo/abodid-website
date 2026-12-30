@@ -248,6 +248,37 @@ body.karya-body {
   }
 }
 
+/* Slide 02 — Pure darkroom statement: "One person." / "Field to archive." */
+.k-statement-slide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  min-block-size: 56svh;
+  gap: clamp(0.65rem, 1.8vh, 1.35rem);
+  padding-block: clamp(1rem, 4vh, 3rem);
+}
+
+.k-statement-title {
+  margin: 0;
+  font-family: var(--k-sans);
+  font-size: clamp(3.4rem, min(8.6vw, 14vh), 7.8rem);
+  font-weight: 300;
+  letter-spacing: -0.048em;
+  line-height: 0.94;
+  color: #f4f1ea;
+}
+
+.k-statement-sub {
+  margin: 0;
+  font-family: var(--k-sans);
+  font-size: clamp(1.35rem, min(2.8vw, 4.4vh), 2.5rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: rgba(244, 241, 234, 0.58);
+}
+
 /* Bauhaus Big-Numbers Slide */
 .k-metrics-slide {
   display: flex;
@@ -2902,8 +2933,8 @@ body.is-deck-mode .k-direct-embed {
 }
 
 .k-cap-word--serif {
-  font-family: var(--k-serif);
-  font-weight: 400;
+  font-family: var(--k-sans);
+  font-weight: 500;
   font-style: normal;
 }
 
@@ -5861,4 +5892,356 @@ body.is-deck-mode .k-slide {
 .k-ppm-page__num,
 .k-magnifier__hint {
   display: none !important;
+}
+
+/* Stack Role & Karya fit prominently right below the main title (not tucked in right corner) */
+.k-entry-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(0.45rem, 1vh, 0.72rem);
+  padding-block-end: clamp(0.5rem, 1.1vh, 0.85rem);
+  border-block-end: 0;
+}
+
+.k-entry-facts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22rem;
+  max-inline-size: 72ch;
+}
+
+.k-entry-facts .k-meta {
+  font-size: clamp(0.9rem, 1.05vw, 1rem);
+  line-height: 1.42;
+  color: rgba(244, 241, 234, 0.76);
+}
+
+.k-entry-facts .k-meta strong {
+  color: #f4f1ea;
+  font-weight: 700;
+}
+
+/* Keep faces and rituals well-framed in mixed portrait/landscape grids */
+#funeral-rituals-odisha .k-media-trigger img {
+  object-position: center 22%;
+}
+
+/* Cohesive balanced 2×2 grid for NID · Royal College of Art (identical style on all 4 frames) */
+#nid-rca-digital-direction .k-media-grid--feature-left-4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.65rem, 1.1vw, 0.95rem);
+}
+
+#nid-rca-digital-direction .k-media-grid--feature-left-4 > .k-media-frame {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  margin: 0;
+  min-block-size: 0;
+}
+
+#nid-rca-digital-direction .k-media-grid--feature-left-4 > .k-media-frame .k-media-trigger,
+#nid-rca-digital-direction .k-media-grid--feature-left-4 > .k-media-frame:nth-child(1) .k-media-trigger {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 234, 0.12);
+  background: #111111;
+}
+
+#nid-rca-digital-direction .k-media-grid--feature-left-4 > .k-media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+#nid-rca-digital-direction .k-media-grid--feature-left-4 > .k-media-frame:nth-child(1) img {
+  object-position: center 44%;
+}
+
+#nid-rca-digital-direction .k-media-grid--feature-left-4 > .k-media-frame:nth-child(2) img {
+  object-position: center 22%;
+}
+
+body.is-deck-mode #nid-rca-digital-direction .k-media-grid--feature-left-4 {
+  flex: 1 1 0;
+  min-block-size: 0;
+  max-block-size: 100%;
+}
+
+body.is-deck-mode #nid-rca-digital-direction .k-media-grid--feature-left-4 > .k-media-frame .k-media-trigger {
+  aspect-ratio: auto;
+}
+
+@media (max-width: 640px) {
+  #nid-rca-digital-direction .k-media-grid--feature-left-4 {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+}
+
+/* Cohesive balanced 4 + 3 full-width grid for Royal College of Art: Process (7 photos, identical style) */
+#rca-bts .k-media-grid--grid-7 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1vw, 0.85rem);
+}
+
+#rca-bts .k-media-grid--grid-7 > .k-media-frame {
+  margin: 0;
+  min-block-size: 0;
+}
+
+#rca-bts .k-media-grid--grid-7 > .k-media-frame:nth-child(-n + 4) {
+  grid-column: span 3;
+}
+
+#rca-bts .k-media-grid--grid-7 > .k-media-frame:nth-child(n + 5) {
+  grid-column: span 4;
+}
+
+#rca-bts .k-media-grid--grid-7 > .k-media-frame .k-media-trigger {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 234, 0.12);
+  background: #111111;
+}
+
+#rca-bts .k-media-grid--grid-7 > .k-media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+body.is-deck-mode #rca-bts .k-media-grid--grid-7 {
+  flex: 1 1 0;
+  min-block-size: 0;
+  max-block-size: 100%;
+}
+
+body.is-deck-mode #rca-bts .k-media-grid--grid-7 > .k-media-frame .k-media-trigger {
+  aspect-ratio: auto;
+}
+
+@media (max-width: 780px) {
+  #rca-bts .k-media-grid--grid-7 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  #rca-bts .k-media-grid--grid-7 > .k-media-frame:nth-child(-n + 4),
+  #rca-bts .k-media-grid--grid-7 > .k-media-frame:nth-child(n + 5) {
+    grid-column: span 1;
+  }
+}
+
+/* =====================================================================
+   OPTIONAL COLLAPSIBLE DESKTOP SIDEBAR
+   Default collapsed -> full-width calm darkroom canvas.
+   Opening the sidebar contracts the stage smoothly so zero content hides.
+   ===================================================================== */
+.k-ctrl-toggle {
+  position: fixed;
+  inset-block-start: 18px;
+  inset-inline-end: 20px;
+  z-index: 88;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 36px;
+  padding: 0 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  background: rgba(14, 14, 14, 0.84);
+  color: #f4f1ea;
+  font-family: 'Satoshi-Variable', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity 200ms ease, transform 200ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.k-ctrl-toggle:hover {
+  background: rgba(28, 28, 28, 0.96);
+  border-color: rgba(244, 241, 234, 0.34);
+}
+
+.k-ctrl-toggle svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 981px) {
+  /* Sidebar starts collapsed off-canvas on desktop */
+  .k-ctrl {
+    transform: translateX(100%);
+    transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .k-ctrl__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  body.is-sidebar-open .k-ctrl {
+    transform: translateX(0);
+  }
+
+  body.is-sidebar-open .k-ctrl-toggle {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(8px);
+  }
+
+  /* Smooth expand/contract of the slide stage in Scroll mode */
+  body.is-scroll-mode .k-deck {
+    margin-inline-end: 0;
+    transition: margin-inline-end 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  body.is-scroll-mode.is-sidebar-open .k-deck {
+    margin-inline-end: var(--k-ctrl-w);
+  }
+
+  /* Smooth expand/contract of the slide stage in Deck mode & Fullscreen */
+  body.is-deck-mode .k-deck,
+  :fullscreen body.is-deck-mode .k-deck,
+  body.is-fullscreen.is-deck-mode .k-deck {
+    inset: 0 0 0 0 !important;
+    transition: inset-inline-end 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  body.is-deck-mode.is-sidebar-open .k-deck,
+  :fullscreen body.is-deck-mode.is-sidebar-open .k-deck,
+  body.is-fullscreen.is-deck-mode.is-sidebar-open .k-deck {
+    inset: 0 var(--k-ctrl-w) 0 0 !important;
+  }
+}
+
+@media (max-width: 980px) {
+  .k-ctrl-toggle {
+    display: none !important;
+  }
+}
+
+@media print {
+  .k-ctrl-toggle {
+    display: none !important;
+  }
+}
+
+/* Cries of an Unmarried Widow — Two dedicated slides:
+   (1) Full-bleed book cover hero, (2) 2×3 monochrome series + wide excerpt reader */
+.k-cries-cover-hero {
+  margin: 0;
+  width: 100%;
+  min-block-size: 0;
+  flex: 1 1 0;
+  display: flex;
+}
+
+.k-cries-cover-hero__btn {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 10;
+  max-block-size: 68svh;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 234, 0.12);
+  padding: 0;
+  background: #141414;
+}
+
+.k-cries-cover-hero__btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  display: block;
+}
+
+body.is-deck-mode .k-cries-cover-hero__btn {
+  aspect-ratio: auto;
+  max-block-size: 100%;
+}
+
+.k-cries-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(0.9rem, 1.6vw, 1.5rem);
+  align-items: stretch;
+  min-block-size: 0;
+}
+
+.k-cries-spread__gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 0.85vw, 0.72rem);
+  min-block-size: 0;
+}
+
+.k-cries-spread__gallery .k-cries-still .k-media-trigger {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 234, 0.1);
+}
+
+.k-cries-spread .k-cries-reader {
+  max-block-size: 66svh;
+}
+
+body.is-deck-mode .k-cries-spread {
+  flex: 1 1 0;
+  min-block-size: 0;
+  max-block-size: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+body.is-deck-mode .k-cries-spread__gallery,
+body.is-deck-mode .k-cries-spread .k-cries-reader {
+  height: 100%;
+  max-block-size: 100%;
+  min-block-size: 0;
+}
+
+body.is-deck-mode .k-cries-spread__gallery .k-cries-still .k-media-trigger {
+  aspect-ratio: auto;
+}
+
+@media (max-width: 960px) {
+  .k-cries-spread {
+    grid-template-columns: 1fr;
+  }
+
+  .k-cries-spread .k-cries-reader {
+    max-block-size: 46svh;
+  }
+
+  body.is-deck-mode .k-cries-spread {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
