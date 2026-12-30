@@ -65,7 +65,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 07 Exhibitions | Frameless London & Flat Time House | `photographyCloudflare.generated.json` | 1600px verified Cloudflare R2 stills |
 | 07 Exhibitions | Chris Do & Adobe Firefly Launch (London) | 2 user uploads | `/karya/london-moments/chris-do.webp`, `adobe-firefly-london.webp` |
 | 08 Systems | Cloud Memories & Algorithmic Recall (180k / 80k archive) | `src/data/researchPortfolio.ts` | Research cover + iCloud cluster + archival prints |
-| 08 Systems | Cambridge Cultural Heritage Data School (2026) | `src/data/researchPortfolio.ts` | Cohort/classroom/co-design stills |
+| 08 Systems | Cambridge Cultural Heritage Data School (2026) | 5 user uploads + `src/data/researchPortfolio.ts` | `/karya/cambridge-cdh/cdh-01..05.webp` (2+3 mosaic: oral heritage, vanishing dialect, song-to-drawing archive) |
 | 08 Systems | Obsidian Living Vault | `src/data/labExperiments.ts` | `obsidian-timelapse.mp4` + `/obsidian-vault` |
 | 08 Systems | Sequence Room · Punctum · Moodboard · Art in Every Corner | `src/data/labExperiments.ts` | Live links + video/image previews |
 | 09 Teaching | Cambridge Digital Humanities (4 Mar 2027 guest module) | `src/pages/academic-portfolio.astro` | Programme URL |

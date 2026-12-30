@@ -19,6 +19,7 @@ Each slide series lives in its own subfolder so images can be swapped, reordered
 | `bfi-london/` | British Film Institute screenings (15 frames) + cartoon slide | `bfi-01.webp`–`bfi-15.webp`, `bfi-dayrate-cartoon.webp` |
 | `outernet/` | Outernet (London, with RCA) | `outernet-01.webp`–`outernet-03.webp` |
 | `london-moments/` | Chris Do & Adobe Firefly Launch | `chris-do.webp`, `adobe-firefly-london.webp` |
+| `cambridge-cdh/` | Cambridge Cultural Heritage Data School (5 frames) | `cdh-01.webp`–`cdh-05.webp` |
 | `bsa-2026/` | British Sociological Association 2026 Conference (3 frames) | `bsa-01.webp`–`bsa-03.webp` |
 | `workshop-children/` | Community Workshop with Children (11 frames) | `ws-01.webp`–`ws-11.webp` |
 | `furnmill-ppm/` | Hermosa Design Studio: 65-page PPM Deck | `page-01.webp`–`page-65.webp` |
