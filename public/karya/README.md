@@ -5,6 +5,7 @@ Each slide series lives in its own subfolder so images can be swapped, reordered
 | Subfolder | Slide / Section | Files |
 |---|---|---|
 | `personal-experiments/` | Personal Projects & Experiments (15 frames, 3:2) | `exp-01.webp`–`exp-15.webp` |
+| `bhaguni-kalahandi/` | Bhaguni: Kalahandi District, Odisha (15 frames) | `bh-01.webp`–`bh-15.webp` |
 | `dambulla-food/` | Food & Local Culture: Baappa’s Tasty Roti (15 frames) | `food-01.webp`–`food-15.webp` |
 | `irushi-studio/` | Studios & People at Work: Irushi Tennekoon (9 frames) | `studio-01.webp`–`studio-09.webp` |
 | `hands/` | All stories are about hands. (30 frames, square) | `hand-01.webp`–`hand-30.webp` |

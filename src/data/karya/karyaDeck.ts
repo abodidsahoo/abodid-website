@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -432,6 +432,93 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     surface: 'backdrop-2',
     kind: 'collection',
     entries: [
+      {
+        id: 'bhaguni-kalahandi',
+        title: 'Bhaguni: Kalahandi District',
+        meta: 'Odisha · Docufiction Film · Unit Still Photographer · 15 Frames',
+        role: 'Unit Still Photographer · Rural Field Documentation',
+        fit: 'Documenting local communities in Kalahandi without disturbing their spaces while the film unit worked around them.',
+        keywords: ['Kalahandi', 'Odisha', 'Docufiction', 'Unit Stills', 'Respectful Distance'],
+        layout: 'bhaguni-15',
+        surface: 'backdrop-1',
+        media: [
+          {
+            src: '/karya/bhaguni-kalahandi/bh-01.webp',
+            alt: 'Aerial view over lush green agricultural plains and villages of rural Odisha',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-02.webp',
+            alt: 'View inside a small regional aircraft cockpit en route to Kalahandi',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-03.webp',
+            alt: 'Aerial view of winding roads, rivers, and forested hills in Odisha',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-04.webp',
+            alt: 'Aerial frame of a village clustered beside a large pond and emerald paddy fields',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-05.webp',
+            alt: 'Clear rocky stream flowing between cultivated terraces and dense greenery',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-06.webp',
+            alt: 'Animal skull tied with twigs against a palm tree trunk in a rural hamlet',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-07.webp',
+            alt: 'Two barefoot children walking along a bund beside green paddy fields carrying steel vessels',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-08.webp',
+            alt: 'Portrait of a village resident smiling softly in dappled sunlight wearing a blue and red jersey',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-09.webp',
+            alt: 'Odia stone plaque marking a rural panchayat road in Thuamul Rampur, Kalahandi district',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-10.webp',
+            alt: 'Quiet portrait of a boy sitting with his red backpack before a carved green wooden doorway',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-11.webp',
+            alt: 'Green village handpump overgrown with foliage beside a mud house',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-12.webp',
+            alt: 'Glass bangles and blue butterfly-pea flower arranged inside folded green leaves on stone',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-13.webp',
+            alt: 'Rural homestead nestled between terraced paddy fields and misty forested hills',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-14.webp',
+            alt: 'Brick and mud village home with tiled roof backed by banana trees',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-15.webp',
+            alt: 'Bangle-clad hand gently holding a black goat’s hoof against a vivid red sari',
+            aspect: 'landscape',
+          },
+        ],
+      },
       {
         id: 'educate-girls',
         title: 'Educate Girls',
