@@ -1,7 +1,104 @@
 export type KaryaSurface =
   | 'backdrop-1'
   | 'backdrop-2'
-  | 'backdrop-3';
+  | 'backdrop-3'
+  | 'grid-ivory'
+  | 'charcoal'
+  | 'vivid-yellow';
+
+export type KaryaSectionId = 'prime' | 'karya-fit' | 'storytelling' | 'field';
+
+export interface KaryaSection {
+  id: KaryaSectionId;
+  number: string;
+  title: string;
+  shortLabel: string;
+}
+
+export const KARYA_SECTIONS: KaryaSection[] = [
+  { id: 'prime', number: '01', title: 'Major Prime', shortLabel: 'Prime' },
+  { id: 'karya-fit', number: '02', title: 'Karya Job Fit', shortLabel: 'Karya Fit' },
+  { id: 'storytelling', number: '03', title: 'Storytelling Team', shortLabel: 'Story' },
+  { id: 'field', number: '04', title: 'Field Photo & Video', shortLabel: 'Field' },
+];
+
+export const KARYA_KEY_METRICS = [
+  { value: '6+', label: 'years across\nIndia & UK', tone: 'muted' },
+  { value: '180k+', label: 'photographs\narchived', tone: 'muted' },
+  { value: '346', label: 'connected notes\nin Obsidian', tone: 'muted' },
+  { value: '£820', label: 'one-day BFI\ncommission', tone: 'bright' },
+] as const;
+
+const SLIDE_SECTION_MAP: Record<string, KaryaSectionId> = {
+  // 01 · Major Prime
+  cover: 'prime',
+  'by-the-numbers': 'prime',
+  filmmaking: 'prime',
+  'nid-rca-digital-direction': 'prime',
+  'do-ghosts-feel-jealous': 'prime',
+  'ghosts-process-film': 'prime',
+  'thesis-why-did-you-cry': 'prime',
+  'autoethnography-analogue': 'prime',
+  'cries-unmarried-widow': 'prime',
+
+  // 02 · Karya Job Fit
+  'right-hand': 'karya-fit',
+  'cambridge-cdh': 'karya-fit',
+  'bsa-2026-conference': 'karya-fit',
+  'cloud-memories': 'karya-fit',
+  'obsidian-vault': 'karya-fit',
+  'interactive-lab': 'karya-fit',
+  'people-experiencing-art': 'karya-fit',
+  'digital-meets-physical': 'karya-fit',
+  'into-the-flux': 'karya-fit',
+  'rca-gradshow': 'karya-fit',
+  'outernet-london': 'karya-fit',
+  'outernet-frameless': 'karya-fit',
+
+  // 03 · Storytelling Team
+  hermosa: 'storytelling',
+  'hermosa-ppm': 'storytelling',
+  'children-community-workshop': 'storytelling',
+  'cambridge-du-nift': 'storytelling',
+  superprof: 'storytelling',
+  'children-thinkpod': 'storytelling',
+  'books-prints-analogue': 'storytelling',
+  'all-stories-about-hands': 'storytelling',
+  'personal-experiments': 'storytelling',
+  'irushi-tennekoon-studio': 'storytelling',
+  'chris-do-adobe-firefly': 'storytelling',
+  'rca-bts': 'storytelling',
+  'bsa-rejection-grief': 'storytelling',
+  'odisha-1900': 'storytelling',
+  'atlas-people-pictures': 'storytelling',
+  'odia-craft-abroad': 'storytelling',
+  'fhf-preservation': 'storytelling',
+
+  // 04 · Field Photo & Video
+  'roots-and-routes': 'field',
+  'bhaguni-kalahandi': 'field',
+  'bhaguni-on-set': 'field',
+  'dambulla-food-culture': 'field',
+  'educate-girls': 'field',
+  'bfi-london': 'field',
+  'bfi-dayrate-dream': 'field',
+  'odisha-tourism': 'field',
+  'guatemala-tourism': 'field',
+  'budweiser-wk': 'field',
+  'budweiser-streetwear': 'field',
+  bloombai: 'field',
+  'show-me-the-way': 'field',
+  'living-room-tour': 'field',
+  'jawa-rajasthan': 'field',
+  akelapan: 'field',
+  'what-i-bring': 'field',
+  close: 'field',
+};
+
+export function getSectionForSlide(slideId: string): KaryaSection {
+  const id = SLIDE_SECTION_MAP[slideId] || 'storytelling';
+  return KARYA_SECTIONS.find((s) => s.id === id) || KARYA_SECTIONS[0];
+}
 
 export interface KaryaMediaItem {
   src?: string;
@@ -96,7 +193,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'cover',
     number: '01',
     title: 'Abodid Sahoo',
-    surface: 'backdrop-1',
+    surface: 'grid-ivory',
     kind: 'cover',
     subtitle: 'Filmmaker. Visual Researcher. Creative Partner.',
     entries: [
@@ -119,7 +216,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'right-hand',
     number: '02',
     title: 'Right hand to the Storytelling Lead',
-    surface: 'backdrop-2',
+    surface: 'vivid-yellow',
     kind: 'pillars',
     pillars: [
       {
@@ -1885,7 +1982,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'what-i-bring',
     number: '10',
     title: 'What I can pull off',
-    surface: 'backdrop-3',
+    surface: 'vivid-yellow',
     kind: 'capability-wall',
     capabilities: [
       { word: 'Camera', weight: 'bold' },
@@ -1906,7 +2003,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     id: 'close',
     number: '11',
     title: 'Ready to build with Karya.',
-    surface: 'backdrop-2',
+    surface: 'charcoal',
     kind: 'close',
     subtitle: 'Listen. Travel. Document. Archive. Build.',
   },

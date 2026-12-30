@@ -86,6 +86,282 @@ body.karya-body {
   background-image: url('/karya/backdrop-3.webp');
 }
 
+/* =====================================================================
+   SWISS MINIMALIST SURFACES (inspired by 10NTH / How India Looks slides)
+   ===================================================================== */
+
+/* Crisp architectural graph-paper ivory grid */
+[data-surface='grid-ivory'] {
+  color: #111618;
+  background-color: #faf9f3;
+  background-image:
+    linear-gradient(to right, rgba(10, 49, 60, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 49, 60, 0.055) 1px, transparent 1px);
+  background-size: 46px 46px;
+}
+
+/* Matte cinema charcoal dark slide (extreme contrast for key stats / close) */
+[data-surface='charcoal'] {
+  --k-dark-sea: #eef4ff;
+  --k-deep-blue: #9ec5ff;
+  --k-hairline: 1px solid rgba(238, 244, 255, 0.16);
+  color: #eef4ff;
+  background-color: #141414;
+  background-image: none;
+}
+
+[data-surface='charcoal'] .k-meta,
+[data-surface='charcoal'] .k-slide__num {
+  color: rgba(212, 185, 224, 0.88);
+  opacity: 1;
+}
+
+[data-surface='charcoal'] .k-link,
+[data-surface='charcoal'] .k-close-item a {
+  color: #eef4ff;
+  border-block-end-color: rgba(238, 244, 255, 0.35);
+}
+
+[data-surface='charcoal'] .k-close-item span {
+  color: rgba(212, 185, 224, 0.78);
+}
+
+/* Bold geometric yellow block over subtle graph grid (10NTH accent slide) */
+[data-surface='vivid-yellow'] {
+  color: #111417;
+  background-color: #faf9f3;
+  background-image:
+    linear-gradient(to right, rgba(10, 49, 60, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 49, 60, 0.055) 1px, transparent 1px);
+  background-size: 46px 46px;
+  position: relative;
+}
+
+[data-surface='vivid-yellow']::before {
+  content: '';
+  position: absolute;
+  inset-block: 11%;
+  inset-inline: 14% 12%;
+  border: clamp(22px, 4.6vw, 68px) solid #f5df2e;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.76;
+}
+
+[data-surface='vivid-yellow'] > .k-slide__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Swiss Big-Numbers Slide (inspired by 700 | 9 | 56 | 1435 & 230,000,000) */
+.k-metrics-slide {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  min-block-size: 56svh;
+  gap: clamp(1.75rem, 5vh, 4rem);
+  padding-block: clamp(1rem, 4vh, 3rem);
+}
+
+.k-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3.2vw, 3rem);
+  align-items: end;
+}
+
+.k-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.45rem, 1vh, 0.85rem);
+}
+
+.k-metric-value {
+  font-family: var(--k-sans);
+  font-size: clamp(2.8rem, min(6.2vw, 10vh), 6.2rem);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  font-variant-numeric: tabular-nums;
+}
+
+.k-metric-item--muted .k-metric-value {
+  color: rgba(238, 244, 255, 0.42);
+}
+
+.k-metric-item--bright .k-metric-value {
+  color: #f4f8ff;
+}
+
+.k-metric-label {
+  font-family: var(--k-sans);
+  font-size: clamp(0.84rem, 1.15vw, 1.05rem);
+  font-weight: 400;
+  line-height: 1.32;
+  white-space: pre-line;
+}
+
+.k-metric-item--muted .k-metric-label {
+  color: rgba(206, 152, 168, 0.62);
+}
+
+.k-metric-item--bright .k-metric-label {
+  color: #e69eb3;
+}
+
+.k-metrics-statement {
+  margin: 0;
+  font-family: var(--k-sans);
+  font-size: clamp(1.5rem, min(3vw, 4.8vh), 2.85rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: rgba(238, 244, 255, 0.92);
+}
+
+@media (max-width: 900px) {
+  .k-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.25rem;
+  }
+}
+
+/* Sharper typographic contrast across all entry slides (zero clutter) */
+.k-slide__num {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.k-entry-title {
+  letter-spacing: -0.036em;
+  font-weight: 700;
+}
+
+.k-entry-head {
+  border-block-end: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+
+/* Compact 4-section quick-jump indicator strip (01 02 03 04) inside right-hand rail */
+.k-rail-sections {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  margin-block-start: 0.35rem;
+  padding-block-start: 0.55rem;
+  border-block-start: 1px solid rgba(10, 49, 60, 0.12);
+}
+
+body.is-deck-mode .k-rail-sections {
+  display: grid;
+}
+
+.k-sec-dot {
+  appearance: none;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(10, 49, 60, 0.18);
+  background: transparent;
+  color: var(--k-dark-sea);
+  font-family: var(--k-sans);
+  font-size: 0.64rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.k-sec-dot:hover,
+.k-sec-dot.is-active {
+  background: var(--k-dark-sea);
+  color: var(--k-cream);
+  border-color: var(--k-dark-sea);
+}
+
+body.is-fullscreen.is-deck-mode .k-rail-sections {
+  border-block-start-color: rgba(252, 248, 244, 0.16);
+}
+
+body.is-fullscreen.is-deck-mode .k-sec-dot {
+  color: var(--k-cream);
+  border-color: rgba(252, 248, 244, 0.24);
+}
+
+body.is-fullscreen.is-deck-mode .k-sec-dot:hover,
+body.is-fullscreen.is-deck-mode .k-sec-dot.is-active {
+  background: var(--k-cream);
+  color: #0d2329;
+  border-color: var(--k-cream);
+}
+
+/* 4-section filter tabs inside Index drawer */
+.k-index-filters {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.65rem 1rem;
+  background: #faf7f0;
+  border-block-end: 1px solid rgba(10, 49, 60, 0.12);
+}
+
+.k-index-filter {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid rgba(10, 49, 60, 0.2);
+  background: transparent;
+  color: var(--k-dark-sea);
+  font-family: var(--k-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.k-index-filter span {
+  opacity: 0.58;
+  font-variant-numeric: tabular-nums;
+}
+
+.k-index-filter:hover,
+.k-index-filter.is-active {
+  background: var(--k-dark-sea);
+  color: var(--k-cream);
+  border-color: var(--k-dark-sea);
+}
+
+.k-index-filter.is-active span {
+  opacity: 0.8;
+}
+
+.k-index-row[hidden] {
+  display: none;
+}
+
+body.is-deck-mode .k-metrics-slide {
+  flex: 1 1 0;
+  min-block-size: 0;
+  max-block-size: 100%;
+  padding-block: clamp(0.5rem, 2vh, 1.5rem);
+}
+
+@media (max-width: 760px) {
+  body.is-deck-mode .k-rail-sections {
+    display: none;
+  }
+}
+
 /* Single header bar following abodid.com journal-header grid + tactile UI language */
 .k-rail {
   --k-frame-max: 1380px;
