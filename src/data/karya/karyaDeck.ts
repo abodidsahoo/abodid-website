@@ -608,6 +608,23 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         ],
       },
       {
+        id: 'books-prints-analogue',
+        title: 'Books, Prints & Analogue',
+        meta: 'Reading · Photo Printing · Physical Zines & Research Desks',
+        role: 'Reader · Maker · Archivist',
+        fit: 'A lived love for books, prints, and analogue formats: bringing tactile editorial craft to Karya’s photo books, zines, and exhibitions.',
+        keywords: ['Books', 'Prints', 'Analogue', 'Photo Therapy', 'Sensory Ethnography'],
+        layout: 'hero',
+        surface: 'backdrop-3',
+        media: [
+          {
+            src: '/karya/books-prints-analogue.webp',
+            alt: 'Working desk lined with photography and ethnography books, pinned prints, handwritten notes, photo printer, and projector',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
         id: 'cries-unmarried-widow',
         title: 'Cries of an Unmarried Widow',
         meta: 'Photo Book in Progress · Memoir · South Asian Grief',

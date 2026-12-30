@@ -42,6 +42,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 05 Community | Film Heritage Foundation (FHF) | Supabase `blog` | `/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop` + cover |
 | 06 RCA & Ethics | Do ghosts feel jealous if you miss the living ones more than them? | `src/data/researchPortfolio.ts` + 7 user uploads | `/karya/ghosts/01..07-*.webp` (red wall, 80k grid, projection, floor writing, home viewing, responses, photo strip) |
 | 06 RCA & Ethics | Autoethnography as Research Method (Analogue Wall) | User upload | `/karya/autoethnography-analogue-wall.webp` (2000×1333) |
+| 06 RCA & Ethics | Books, Prints & Analogue (Research Desk) | User upload | `/karya/books-prints-analogue.webp` (2000×1333) |
 | 06 RCA & Ethics | Cries of an Unmarried Widow (Book in Progress) | `src/data/researchPortfolio.ts` + Cloudflare R2 | `cries-cover.jpg`, `_N5A1669`, `_N5A1635` |
 | 06 RCA & Ethics | Rejection Re-Activates Unresolved Grief (BSA 2026) | `src/data/researchPortfolio.ts` | `rejection-responses.jpg`, `bsa-invitation.jpg`, wall-writing-02 |
 | 06 RCA & Ethics | Outside Eyes on Odisha (`odisha1900`) | `src/pages/odisha1900.astro` | Link to live archival index |
