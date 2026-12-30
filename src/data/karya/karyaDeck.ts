@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -765,6 +765,43 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     surface: 'backdrop-3',
     kind: 'collection',
     entries: [
+      {
+        id: 'people-experiencing-art',
+        title: 'Documenting People Experiencing Art',
+        meta: 'Exhibition Design Team · Safety Checks · Installations · Documentation',
+        role: 'Exhibition Design · Safety Checks · Installations · Documentation',
+        fit: 'Setting up spaces, talking with visitors around art, and documenting people experiencing work firsthand.',
+        keywords: ['Installations', 'Safety Checks', 'Conversations', 'Documentation'],
+        layout: 'gallery-5',
+        surface: 'backdrop-3',
+        media: [
+          {
+            src: '/karya/exhibition-design/ex-03.webp',
+            alt: 'Visitor seated in blue projection light beneath prayer flags watching a documentary film at the exhibition',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/exhibition-design/ex-05.webp',
+            alt: 'Two visitors smiling and laughing while experiencing an interactive controller installation',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/exhibition-design/ex-01.webp',
+            alt: 'Two visitors sitting on a rug with headphones watching dual-screen video work mounted on concrete blocks',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/exhibition-design/ex-02.webp',
+            alt: 'Visitor wearing a VR headset with onlookers smiling in the gallery space',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/exhibition-design/ex-04.webp',
+            alt: 'Visitor holding a smartphone to experience an augmented reality artwork in the exhibition',
+            aspect: 'landscape',
+          },
+        ],
+      },
       {
         id: 'into-the-flux',
         title: 'Into the Flux',

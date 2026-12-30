@@ -753,6 +753,46 @@ body.is-deck-mode .k-ppm-viewer {
   transform: scale(1);
 }
 
+/* 5-photo landscape exhibition mosaic: 2 larger hero frames top + 3 balanced frames bottom */
+.k-media-grid--gallery-5 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.5rem, 0.9vw, 0.85rem);
+  align-items: stretch;
+}
+
+.k-media-grid--gallery-5 > .k-media-frame:nth-child(1),
+.k-media-grid--gallery-5 > .k-media-frame:nth-child(2) {
+  grid-column: span 3;
+}
+
+.k-media-grid--gallery-5 > .k-media-frame:nth-child(3),
+.k-media-grid--gallery-5 > .k-media-frame:nth-child(4),
+.k-media-grid--gallery-5 > .k-media-frame:nth-child(5) {
+  grid-column: span 2;
+}
+
+.k-media-grid--gallery-5 .k-media-trigger {
+  aspect-ratio: 3 / 2;
+  height: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+}
+
+.k-media-grid--gallery-5 > .k-media-frame:nth-child(2) img,
+.k-media-grid--gallery-5 > .k-media-frame:nth-child(4) img {
+  object-position: center 22%;
+}
+
+@media (max-width: 980px) {
+  .k-media-grid--gallery-5 {
+    grid-template-columns: 1fr;
+  }
+
+  .k-media-grid--gallery-5 > .k-media-frame {
+    grid-column: auto !important;
+  }
+}
+
 /* 7-photo numbered RCA process grid (4 top + 3 bottom) */
 .k-media-grid--grid-7 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1490,6 +1530,11 @@ body.is-deck-mode .k-media-grid--grid-7 {
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
+body.is-deck-mode .k-media-grid--gallery-5 {
+  grid-template-rows: minmax(0, 1.18fr) minmax(0, 0.85fr);
+}
+
+body.is-deck-mode .k-media-grid--gallery-5 .k-media-trigger,
 body.is-deck-mode .k-media-grid--duo-mixed .k-media-trigger,
 body.is-deck-mode .k-media-grid--grid-7 .k-media-trigger,
 body.is-deck-mode .k-media-grid--grid-4 .k-media-trigger {
