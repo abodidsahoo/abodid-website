@@ -1008,6 +1008,63 @@ body.is-deck-mode .k-ppm-viewer {
   }
 }
 
+/* Responsive 19-photo rural documentary grid: 5+5+5+4 full-width rectangle desktop, 3-col tablet, 2-col phone */
+.k-media-grid--bhaguni-19 {
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  gap: clamp(0.36rem, 0.65vw, 0.6rem);
+  align-items: stretch;
+}
+
+.k-media-grid--bhaguni-19 > .k-media-frame {
+  grid-column: span 4;
+}
+
+.k-media-grid--bhaguni-19 > .k-media-frame:nth-child(n + 16) {
+  grid-column: span 5;
+}
+
+.k-media-grid--bhaguni-19 .k-media-trigger {
+  aspect-ratio: 4 / 3;
+  height: 100%;
+  border-radius: 9px;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+}
+
+.k-media-grid--bhaguni-19 > .k-media-frame:nth-child(8) img,
+.k-media-grid--bhaguni-19 > .k-media-frame:nth-child(10) img,
+.k-media-grid--bhaguni-19 > .k-media-frame:nth-child(19) img {
+  object-position: center 24%;
+}
+
+@media (max-width: 1024px) {
+  .k-media-grid--bhaguni-19 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 0.55rem;
+  }
+
+  .k-media-grid--bhaguni-19 > .k-media-frame,
+  .k-media-grid--bhaguni-19 > .k-media-frame:nth-child(n + 16) {
+    grid-column: auto;
+  }
+
+  .k-media-grid--bhaguni-19 > .k-media-frame:nth-child(19) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .k-media-grid--bhaguni-19 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .k-media-grid--bhaguni-19 > .k-media-frame:nth-child(19) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Responsive 15-photo rural documentary grid: Bhaguni, Kalahandi District */
 .k-media-grid--bhaguni-15 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1797,6 +1854,11 @@ body.is-deck-mode .k-media-grid--bhaguni-15 {
   grid-template-rows: repeat(3, minmax(0, 1fr));
 }
 
+body.is-deck-mode .k-media-grid--bhaguni-19 {
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+
+body.is-deck-mode .k-media-grid--bhaguni-19 .k-media-trigger,
 body.is-deck-mode .k-media-grid--bhaguni-15 .k-media-trigger,
 body.is-deck-mode .k-media-grid--grid-9 .k-media-trigger,
 body.is-deck-mode .k-media-grid--landscape-15 .k-media-trigger,

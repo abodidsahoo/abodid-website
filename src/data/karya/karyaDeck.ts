@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'bhaguni-15' | 'bhaguni-19' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -435,11 +435,11 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'bhaguni-kalahandi',
         title: 'Bhaguni: Kalahandi District',
-        meta: 'Odisha · Docufiction Film · Unit Still Photographer · 15 Frames',
+        meta: 'Odisha · Docufiction Film · Unit Still Photographer · 19 Frames',
         role: 'Unit Still Photographer · Rural Field Documentation',
         fit: 'Documenting local communities in Kalahandi without disturbing their spaces while the film unit worked around them.',
         keywords: ['Kalahandi', 'Odisha', 'Docufiction', 'Unit Stills', 'Respectful Distance'],
-        layout: 'bhaguni-15',
+        layout: 'bhaguni-19',
         surface: 'backdrop-1',
         media: [
           {
@@ -515,6 +515,26 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: '/karya/bhaguni-kalahandi/bh-15.webp',
             alt: 'Bangle-clad hand gently holding a black goat’s hoof against a vivid red sari',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-16.webp',
+            alt: 'Yellow and red Ghadi Detergent wall clock mounted on a bright blue village wall',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-17.webp',
+            alt: 'Red mud village house with terracotta tiled roof and grain drying in a bamboo winnowing basket',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-18.webp',
+            alt: 'Carved ancient stone temple surrounded by wild greenery with cows resting inside the shaded pavilion',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bhaguni-kalahandi/bh-19.webp',
+            alt: 'View from behind an auto-rickshaw driver crossing a rural bridge framed by yellow and green roof patterns',
             aspect: 'landscape',
           },
         ],
