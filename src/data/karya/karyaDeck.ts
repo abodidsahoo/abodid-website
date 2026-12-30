@@ -14,6 +14,7 @@ export interface KaryaMediaItem {
   aspect?: 'landscape' | 'portrait' | 'square' | 'wide';
   magnifier?: boolean;
   fullSrc?: string;
+  contain?: boolean;
 }
 
 export interface KaryaEntry {
@@ -871,15 +872,22 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'superprof',
         title: 'Superprof Mentoring',
-        meta: '5.0 rating · 4 reviews · 10 students · Premiere, Colour, Story',
+        meta: '5.0 rating · 5 reviews · 10 students · Premiere, Colour, Story',
         role: 'Tutor · Editing Mentor',
         fit: 'Patient, clear coaching for beginners and emerging storytellers.',
-        layout: 'single',
+        layout: 'duo',
         link: { label: 'Superprof profile', href: KARYA_CONTACT.superprofUrl, external: true },
         media: [
           {
-            missingLabel: '[MISSING ASSET: Superprof session still, Abodid to supply]',
-            alt: 'Superprof mentoring placeholder',
+            src: '/karya/superprof-profile.webp',
+            alt: 'Superprof tutor profile showing 5.0 rating, 5 reviews, 10 students taught, Recommended badge, and 1h response time',
+            contain: true,
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/superprof-reviews.webp',
+            alt: 'Student reviews on Superprof from Michael, Vivek, Yashaswinee, Andy, and Ali',
+            contain: true,
             aspect: 'landscape',
           },
         ],

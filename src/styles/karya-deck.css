@@ -816,6 +816,16 @@ body.is-deck-mode .k-ppm-viewer {
   transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.k-media-trigger.is-contain {
+  background: #ffffff;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+  border-radius: 8px;
+}
+
+.k-media-trigger.is-contain img {
+  object-fit: contain;
+}
+
 .k-media-trigger:hover img {
   transform: scale(1.025);
 }

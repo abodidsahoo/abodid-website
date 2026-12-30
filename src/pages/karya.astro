@@ -663,7 +663,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                               <figure class="k-media-frame">
                                 <button
                                   type="button"
-                                  class="k-media-trigger"
+                                  class={`k-media-trigger${item.contain ? ' is-contain' : ''}`}
                                   data-lightbox-type="image"
                                   data-lightbox-src={item.src}
                                   data-lightbox-title={item.caption || item.alt}

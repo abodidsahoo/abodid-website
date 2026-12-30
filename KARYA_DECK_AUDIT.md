@@ -58,7 +58,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 09 Teaching | NIFT Bhubaneswar (Fashion Communication) | `src/pages/academic-portfolio.astro` | `/nift-workshop-responses` |
 | 09 Teaching | Utkal University (*Gajapati Narratives*) | `src/pages/academic-portfolio.astro` | Event report link |
 | 09 Teaching | BSA 2026 Session Chairing | `src/pages/academic-portfolio.astro` | Conference photo |
-| 09 Teaching | Superprof (5.0 · 4 reviews · 10 students · £27/hr) | `src/pages/superprof-video-editing-classes.astro` | Live Superprof profile URL |
+| 09 Teaching | Superprof (5.0 · 5 reviews · 10 students · Recommended) | `src/pages/superprof-video-editing-classes.astro` + user screenshots | `/karya/superprof-profile.webp`, `/karya/superprof-reviews.webp`, live profile URL |
 | 11 Close | CV, Email, Phones | `src/lib/cv.ts`, `src/lib/seoData.js` | `Abodid-Sahoo-2026-CV.pdf`, `abodid@network.rca.ac.uk`, `hello@abodid.com`, `+91 94390 94370`, `+44 7522 258768` |
 
 ## Missing Assets Slots (Drop Into `public/karya/` & Update `src/data/karya/karyaDeck.ts`)
@@ -69,7 +69,6 @@ No stock photos or invented copy were added. These slots render clean, labeled e
 2. **Workshops with Children** — No child-workshop stills or write-up found in repository.
 3. **Grandmother’s Funeral Rituals & Oral Stories (Odisha)** — Referenced in `src/pages/atlasofpeopleandpictures.astro`, but no dedicated funeral ritual stills exist in the repo yet.
 4. **India Travel Stills (Baripada / Nayagarh / Bhadrak / Kota / Jaipur / Mumbai / Northeast / Shillong / Varanasi / Kerala / Wedding Films)** — Mentioned in your personal notes; no dedicated photo sets in the repo yet.
-5. **Superprof Teaching Still** — Verified text facts & profile URL exist; add a teaching screenshot or session still if desired.
 
 ## Notable Note on Voice-to-Text Clarification
 
