@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30';
+  layout?: 'hero' | 'duo' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'gallery-6' | 'gallery-7' | 'contact-15' | 'contact-30' | 'workshop-11';
   surface?: KaryaSurface;
 }
 
@@ -966,18 +966,80 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         ],
       },
       {
-        id: 'children-thinkpod',
-        title: 'Children’s Workshops & ThinkPod',
-        meta: 'Community Pedagogy · Dialogue',
-        role: 'Facilitator',
-        fit: 'Co-creating visual narratives across ages and backgrounds.',
-        layout: 'duo',
+        id: 'children-community-workshop',
+        title: 'Community Workshop with Children',
+        meta: 'London · Cross-Cultural Participatory Workshop · 11 Photographs',
+        role: 'Facilitator · Activity Designer · Documenter',
+        fit: 'Facilitating, documenting, and designing tactile storytelling activities with children from multiple countries.',
+        keywords: ['Facilitation', 'Documentation', 'Activity Design', 'Children', 'Multi-cultural'],
+        layout: 'workshop-11',
+        surface: 'backdrop-2',
         media: [
           {
-            missingLabel: '[MISSING ASSET: Workshops with Children, Abodid to supply still/details]',
-            alt: 'Workshops with children placeholder',
+            src: '/karya/workshop-children/ws-01.webp',
+            alt: 'Abodid Sahoo facilitating children seated with colourful paper strips during the community workshop',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/workshop-children/ws-02.webp',
+            alt: 'Abodid crouching on the floor preparing clay activity materials',
             aspect: 'landscape',
           },
+          {
+            src: '/karya/workshop-children/ws-03.webp',
+            alt: 'Child sculpting miniature clay figures on green and blue paper',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/workshop-children/ws-04.webp',
+            alt: 'Wide view of children and facilitators gathered around a giant white floor canvas',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/workshop-children/ws-05.webp',
+            alt: 'Group circle activity led by Abodid and co-facilitators on the floor canvas',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/workshop-children/ws-06.webp',
+            alt: 'Two children collaborating closely while drawing with purple markers',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/workshop-children/ws-07.webp',
+            alt: 'Abodid engaging children in conversation around their collective floor mural',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/workshop-children/ws-08.webp',
+            alt: 'Cardboard tray holding finished clay and paper garden artworks created by the children',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/workshop-children/ws-09.webp',
+            alt: 'Facilitator holding four cups of sensory materials including rose petals, mint, and lavender',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/workshop-children/ws-10.webp',
+            alt: 'Overhead angle of children and adults drawing together across the floor mural',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/workshop-children/ws-11.webp',
+            alt: 'Close-up detail of the collaborative expressive drawings created during the workshop',
+            aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'children-thinkpod',
+        title: 'ThinkPod',
+        meta: 'Dialogue · Conversational Storytelling',
+        role: 'Facilitator',
+        fit: 'Co-creating visual narratives through dialogue and collaborative sessions.',
+        layout: 'single',
+        media: [
           {
             missingLabel: '[MISSING ASSET: ThinkPod, Abodid to supply still/details]',
             alt: 'ThinkPod placeholder',

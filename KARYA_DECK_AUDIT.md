@@ -61,6 +61,7 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 | 09 Teaching | NIFT Bhubaneswar (Fashion Communication) | `src/pages/academic-portfolio.astro` | `/nift-workshop-responses` |
 | 09 Teaching | Utkal University (*Gajapati Narratives*) | `src/pages/academic-portfolio.astro` | Event report link |
 | 09 Teaching | BSA 2026 Session Chairing | `src/pages/academic-portfolio.astro` | Conference photo |
+| 09 Teaching | Community Workshop with Children (11 photos) | 11 user uploads | `/karya/workshop-children/ws-01..11.webp` (lightbox + thumbnail strip) |
 | 09 Teaching | Superprof (5.0 · 5 reviews · 10 students · Recommended) | `src/pages/superprof-video-editing-classes.astro` + user screenshots | `/karya/superprof-profile.webp`, `/karya/superprof-reviews.webp`, live profile URL |
 | 11 Close | CV, Email, Phones | `src/lib/cv.ts`, `src/lib/seoData.js` | `Abodid-Sahoo-2026-CV.pdf`, `abodid@network.rca.ac.uk`, `hello@abodid.com`, `+91 94390 94370`, `+44 7522 258768` |
 
@@ -69,9 +70,8 @@ Generated before building `/karya` (`src/pages/karya.astro`). Every project, URL
 No stock photos or invented copy were added. These slots render clean, labeled editorial placeholders:
 
 1. **ThinkPod** — No mention or asset found in repository.
-2. **Workshops with Children** — No child-workshop stills or write-up found in repository.
-3. **Grandmother’s Funeral Rituals & Oral Stories (Odisha)** — Referenced in `src/pages/atlasofpeopleandpictures.astro`, but no dedicated funeral ritual stills exist in the repo yet.
-4. **India Travel Stills (Baripada / Nayagarh / Bhadrak / Kota / Jaipur / Mumbai / Northeast / Shillong / Varanasi / Kerala / Wedding Films)** — Mentioned in your personal notes; no dedicated photo sets in the repo yet.
+2. **Grandmother’s Funeral Rituals & Oral Stories (Odisha)** — Referenced in `src/pages/atlasofpeopleandpictures.astro`, but no dedicated funeral ritual stills exist in the repo yet.
+3. **India Travel Stills (Baripada / Nayagarh / Bhadrak / Kota / Jaipur / Mumbai / Northeast / Shillong / Varanasi / Kerala / Wedding Films)** — Mentioned in your personal notes; no dedicated photo sets in the repo yet.
 
 ## Notable Note on Voice-to-Text Clarification
 

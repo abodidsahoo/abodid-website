@@ -665,6 +665,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                   type="button"
                                   class={`k-media-trigger${item.contain ? ' is-contain' : ''}`}
                                   data-lightbox-type="image"
+                                  data-lightbox-group={slide.id}
                                   data-lightbox-src={item.src}
                                   data-lightbox-title={item.caption || item.alt}
                                   aria-label={`Enlarge image: ${item.alt}`}
@@ -674,6 +675,13 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                     alt={item.alt}
                                     loading="lazy"
                                   />
+                                  <span class="k-zoom-badge" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                      <circle cx="11" cy="11" r="6.5" />
+                                      <path d="M16 16l4.2 4.2" />
+                                      <path d="M11 8.5v5M8.5 11h5" />
+                                    </svg>
+                                  </span>
                                   {item.caption && (
                                     <span class="k-media-tag">{item.caption}</span>
                                   )}
@@ -864,7 +872,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
       </nav>
     </aside>
 
-    <!-- Native modal dialog for Image / Video Lightbox -->
+    <!-- Native modal dialog for Gallery Lightbox with thumbnail strip below -->
     <dialog
       id="k-lightbox"
       class="k-lightbox"
@@ -872,9 +880,39 @@ function getVideoProvider(item: KaryaMediaItem): string {
       aria-labelledby="k-lightbox-title"
     >
       <div class="k-lightbox__body">
-        <div id="k-lightbox-stage"></div>
+        <div class="k-lightbox__stage-wrap">
+          <button
+            type="button"
+            class="k-lightbox__nav k-lightbox__nav--prev"
+            id="k-lb-prev"
+            aria-label="Previous image"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+          </button>
+          <div id="k-lightbox-stage" class="k-lightbox__stage"></div>
+          <button
+            type="button"
+            class="k-lightbox__nav k-lightbox__nav--next"
+            id="k-lb-next"
+            aria-label="Next image"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="k-lightbox__strip" id="k-lb-strip" hidden aria-label="Gallery thumbnails"></div>
+
         <div class="k-lightbox__bar">
-          <h2 id="k-lightbox-title" class="k-dialog__title">Preview</h2>
+          <div class="k-lightbox__meta">
+            <h2 id="k-lightbox-title" class="k-dialog__title">Preview</h2>
+            <span id="k-lb-count" class="k-lightbox__count" hidden></span>
+          </div>
           <form method="dialog">
             <button type="submit" class="k-btn" style="color:#fcf8f4;border-color:rgba(252,248,244,0.4);" autofocus>
               Close
@@ -1294,24 +1332,99 @@ function getVideoProvider(item: KaryaMediaItem): string {
           });
         });
 
-        // Still image lightbox
+        // Gallery Lightbox with thumbnail strip & arrow navigation (inspired by /photography)
+        const lbPrevBtn = document.getElementById('k-lb-prev');
+        const lbNextBtn = document.getElementById('k-lb-next');
+        const lbStrip = document.getElementById('k-lb-strip');
+        const lbCount = document.getElementById('k-lb-count');
+        let lbItems = [];
+        let lbIndex = 0;
+
+        const renderLightboxSlide = (idx) => {
+          if (!lightboxStage || !lbItems.length) return;
+          lbIndex = (idx + lbItems.length) % lbItems.length;
+          const item = lbItems[lbIndex];
+
+          lightboxStage.innerHTML = '';
+          const img = document.createElement('img');
+          img.className = 'k-lightbox__media';
+          img.src = item.src;
+          img.alt = item.title;
+          lightboxStage.appendChild(img);
+
+          if (lightboxTitle) lightboxTitle.textContent = item.title;
+          const multi = lbItems.length > 1;
+          if (lbPrevBtn) lbPrevBtn.hidden = !multi;
+          if (lbNextBtn) lbNextBtn.hidden = !multi;
+          if (lbCount) {
+            lbCount.hidden = !multi;
+            lbCount.textContent = `${pad2(lbIndex + 1)} / ${pad2(lbItems.length)}`;
+          }
+          if (lbStrip) {
+            lbStrip.hidden = !multi;
+            lbStrip.querySelectorAll('.k-lightbox__thumb').forEach((btn, i) => {
+              const active = i === lbIndex;
+              btn.classList.toggle('is-active', active);
+              btn.setAttribute('aria-current', active ? 'true' : 'false');
+              if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            });
+          }
+        };
+
+        const openLightboxGroup = (trigger) => {
+          if (!(lightbox instanceof HTMLDialogElement) || !lightboxStage) return;
+          const groupName = trigger.getAttribute('data-lightbox-group');
+          const groupNodes = groupName
+            ? Array.from(document.querySelectorAll(`[data-lightbox-group="${groupName}"]`))
+            : [trigger];
+
+          lbItems = groupNodes.map((el) => ({
+            src: el.getAttribute('data-lightbox-src') || '',
+            title: el.getAttribute('data-lightbox-title') || 'Preview',
+          }));
+          const startIdx = Math.max(0, groupNodes.indexOf(trigger));
+
+          if (lbStrip) {
+            lbStrip.innerHTML = '';
+            if (lbItems.length > 1) {
+              lbItems.forEach((it, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'k-lightbox__thumb';
+                btn.setAttribute('aria-label', `View image ${i + 1}`);
+                const thumb = document.createElement('img');
+                thumb.src = it.src;
+                thumb.alt = it.title;
+                thumb.loading = 'lazy';
+                btn.appendChild(thumb);
+                btn.addEventListener('click', () => renderLightboxSlide(i));
+                lbStrip.appendChild(btn);
+              });
+            }
+          }
+
+          renderLightboxSlide(startIdx);
+          lightbox.showModal();
+        };
+
+        lbPrevBtn?.addEventListener('click', () => renderLightboxSlide(lbIndex - 1));
+        lbNextBtn?.addEventListener('click', () => renderLightboxSlide(lbIndex + 1));
+
         document.querySelectorAll('[data-lightbox-src]').forEach((trigger) => {
-          trigger.addEventListener('click', () => {
-            if (!(lightbox instanceof HTMLDialogElement) || !lightboxStage) return;
-            const src = trigger.getAttribute('data-lightbox-src') || '';
-            const title = trigger.getAttribute('data-lightbox-title') || 'Preview';
+          trigger.addEventListener('click', () => openLightboxGroup(trigger));
+        });
 
-            lightboxStage.innerHTML = '';
-            if (lightboxTitle) lightboxTitle.textContent = title;
-
-            const img = document.createElement('img');
-            img.className = 'k-lightbox__media';
-            img.src = src;
-            img.alt = title;
-            lightboxStage.appendChild(img);
-
-            lightbox.showModal();
-          });
+        lightbox?.addEventListener('keydown', (e) => {
+          if (lbItems.length <= 1) return;
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            e.stopPropagation();
+            renderLightboxSlide(lbIndex - 1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            renderLightboxSlide(lbIndex + 1);
+          }
         });
 
         // Live page counter inside inline scrollable PPM deck viewer
@@ -1404,6 +1517,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
         lightbox?.addEventListener('close', () => {
           if (lightboxStage) lightboxStage.innerHTML = '';
+          if (lbStrip) lbStrip.innerHTML = '';
+          lbItems = [];
         });
 
         // Safari fallback for <dialog closedby="any"> light dismiss
