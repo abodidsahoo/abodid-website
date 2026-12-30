@@ -32,7 +32,7 @@ export interface KaryaEntry {
     cover: string;
     label: string;
   };
-  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'food-15' | 'landscape-15' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
+  layout?: 'hero' | 'duo' | 'duo-mixed' | 'trio' | 'single' | 'strip' | 'case-study' | 'deck-scroll' | 'feature-left' | 'gallery-5' | 'gallery-6' | 'gallery-7' | 'grid-3x2' | 'grid-9' | 'food-15' | 'landscape-15' | 'contact-15' | 'contact-30' | 'workshop-11' | 'grid-4' | 'grid-7';
   surface?: KaryaSurface;
 }
 
@@ -617,6 +617,64 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Roadside signboard reading Welcome to Baappa’s Tasty Roti in Dambulla, Sri Lanka',
             caption: 'Baappa’s Tasty Roti, Dambulla',
             aspect: 'landscape',
+          },
+        ],
+      },
+      {
+        id: 'irushi-tennekoon-studio',
+        title: 'Studios & People at Work: Irushi Tennekoon',
+        meta: 'Animation Studio · Chevening Scholar · 9 Photographs',
+        role: 'Photographer · Field Documenter',
+        fit: 'Documenting art spaces, design studios, and people at work: inside award-winning animator and Chevening Scholar Irushi Tennekoon’s animation studio.',
+        keywords: ['Art Spaces', 'Design Studios', 'People at Work', 'Animation', 'Chevening Scholar'],
+        layout: 'grid-9',
+        surface: 'backdrop-2',
+        media: [
+          {
+            src: '/karya/irushi-studio/studio-09.webp',
+            alt: 'Irushi Tennekoon and Abodid Sahoo smiling together in front of her studio bookshelves',
+            caption: 'Irushi Tennekoon & Abodid',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/irushi-studio/studio-07.webp',
+            alt: 'Wide view of Irushi Tennekoon’s animation studio shelves filled with books, puppets, and objects',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/irushi-studio/studio-03.webp',
+            alt: 'Framed Royal College of Art Master of Arts degree resting inside the studio',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/irushi-studio/studio-01.webp',
+            alt: 'Colourful woven textiles and framed portrait artwork hung on the studio wall',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/irushi-studio/studio-02.webp',
+            alt: 'Lived-in studio coffee and water station framed by folk art, calendar, and cushions',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/irushi-studio/studio-04.webp',
+            alt: 'Corkboard pinned with children’s drawings, animation storyboard frames, and schedule notes',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/irushi-studio/studio-05.webp',
+            alt: 'Handmade character puppet perched on a shelf of art and animation books beside family photos',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/irushi-studio/studio-06.webp',
+            alt: 'Close view of animation reference books, oil pastels, framed photographs, and puppet on the studio shelf',
+            aspect: 'portrait',
+          },
+          {
+            src: '/karya/irushi-studio/studio-08.webp',
+            alt: 'Framed Buddha sketch, wooden beads, brass bell, and British Antarctic Survey badge on a studio side table',
+            aspect: 'portrait',
           },
         ],
       },
