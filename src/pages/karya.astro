@@ -5,6 +5,9 @@ import "../styles/satoshi.css";
 import "../styles/karya-deck.css";
 import "../styles/karya-navigation.css";
 import "../styles/karya-portfolio.css";
+import KaryaBookExcerpt from "../components/karya/KaryaBookExcerpt.astro";
+import KaryaPageReader from "../components/karya/KaryaPageReader.astro";
+import WorkshopVoices from "../components/karya/WorkshopVoices.astro";
 import KaryaPhotoGallery from "../components/karya/KaryaPhotoGallery.astro";
 import { getAllPublicVaultNotes } from "../lib/vault-note-index.js";
 import { getPostBySlug } from "../lib/api";
@@ -118,47 +121,146 @@ const criesSnippetParagraphs: string[][] = (() => {
       .filter(Boolean),
   );
 })();
+const criesExcerptText = (() => {
+  const fromBlog = criesRawContent
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(" ");
+  if (fromBlog) return fromBlog;
+  return [criesResearchFallback?.intro, criesResearchFallback?.deeper]
+    .filter((p): p is string => Boolean(p))
+    .join(" ");
+})();
 const criesExcerptHref = "/blog/cries-of-an-unmarried-widow-book-excerpt";
 const criesExcerptFromBlog = criesRawContent.trim().length > 0;
 
-// Build-time verbatim long-form reading for Film Heritage Foundation reflection
-const fhfPost = await getPostBySlug(
-  "my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop",
-).catch(() => null);
-const fhfRawContent =
-  typeof fhfPost?.content === "string" ? fhfPost.content : "";
-const fhfReaderBlocks: { isHeading: boolean; lines: string[] }[] = (() => {
-  if (!fhfRawContent.trim()) {
-    return fhfPost?.excerpt
-      ? [{ isHeading: false, lines: [String(fhfPost.excerpt).trim()] }]
-      : [];
-  }
-  return fhfRawContent
-    .split(/\n\s*\n/)
-    .map((block) => block.trim())
-    .filter(
-      (block) => block && !/^!\[.*\]\(.*\)$/.test(block) && block !== "---",
-    )
-    .map((block) => {
-      const isHeading = /^#{1,4}\s+/.test(block);
-      const cleaned = block
-        .replace(/^#{1,4}\s+/, "")
-        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-        .replace(/\*\*([^*]+)\*\*/g, "$1")
-        .replace(/\*([^*]+)\*/g, "$1")
-        .replace(/^\s*[-*]\s+/gm, "· ")
-        .trim();
-      const lines = cleaned
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-      return { isHeading, lines };
-    })
-    .filter((b) => b.lines.length > 0);
-})();
-const fhfHref =
-  "/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop";
+const longFormWritingLinks = [
+  {
+    eyebrow: "Film Preservation · Nonfiction",
+    title: "My Journey inside the Film Heritage Foundation (FHF)",
+    summary:
+      "A reflective week in Kalabhoomi with archivists from BFI London, the MET Museum, and Criterion.",
+    href: "/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop",
+    cover:
+      "https://jwipqbjxpmgyevfzpjjx.supabase.co/storage/v1/object/public/blog/covers/1768387489315_yhwphx6kr.webp",
+    alt: "Film Heritage Foundation preservation workshop in Bhubaneswar",
+  },
+  {
+    eyebrow: "UK Trip Memoir · Nonfiction",
+    title: "How a LinkedIn Conversation Eventually Took Me to Cambridge",
+    summary:
+      "Four years after a LinkedIn conversation, meeting Professor Eleanor Dare and joining Cambridge’s Cultural Heritage Data School.",
+    href: "/blog/how-a-linkedin-conversation-eventually-took-me-to-cambridge",
+    cover:
+      "https://assets.abodid.com/photos/variants/uk-2026/800/248_UK-Trip-2026-87cf6f4996.webp",
+    alt: "Cambridge UK research trip memoir photograph",
+    objectPosition: "center 18%",
+  },
+  {
+    eyebrow: "Book Excerpt · Memoir & Fiction",
+    title: "Cries of an Unmarried Widow",
+    summary:
+      "An intimate reading excerpt from my upcoming memoir tracing love, rejection, grief, and healing.",
+    href: "/blog/cries-of-an-unmarried-widow-book-excerpt",
+    cover: "/images/research-portfolio/cries-cover.jpg",
+    alt: "Cries of an Unmarried Widow book cover beside lavender flowers and coffee",
+  },
+];
+
+const formatRoleComma = (role?: string): string =>
+  String(role || "")
+    .split(/\s*(?:·|,|\s+&\s+)\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(", ");
+
+const cleanNoteTitle = (note?: string): string => {
+  if (!note) return "";
+  return note
+    .replace(/^(?:Client|Book|Methodology|Project):\s*/i, "")
+    .trim();
+};
+
+// Grid slides whose bottom-right in-grid callout slot showcases "My role" directly;
+// their previous callout details move cleanly below the grid on the left-hand side.
+const gridCalloutRoleSlideIds = new Set([
+  "into-the-flux",
+  "bhaguni-kalahandi",
+  "bhaguni-on-set",
+  "cries-unmarried-widow-excerpt",
+  "people-experiencing-art",
+  "dambulla-food-culture",
+  "irushi-tennekoon-studio",
+  "funeral-rituals-odisha",
+]);
+
+const movedCalloutDetails: Record<
+  string,
+  { main: string; sub?: string; note?: string }
+> = {
+  "into-the-flux": {
+    main: "10,000+ Visitors",
+    note: "London",
+  },
+  "outernet-london": {
+    main: "Outernet London",
+  },
+  "bfi-london": {
+    main: "British Film Institute",
+  },
+  "bhaguni-kalahandi": {
+    main: "Baghuni: Feature Film",
+    sub: "Selected for 57th IFFI Goa 2026",
+    note: "Expected release 2027.",
+  },
+  "bhaguni-on-set": {
+    main: "Baghuni: Feature Film",
+    sub: "Selected for 57th IFFI Goa 2026",
+    note: "Expected release 2027.",
+  },
+  "cries-unmarried-widow-excerpt": {
+    main: "Cries of an Unmarried Widow",
+    note: "In collaboration with Emma Poyer",
+  },
+  "people-experiencing-art": {
+    main: "London Based Exhibitions",
+    note: "2023–2025",
+  },
+  "dambulla-food-culture": {
+    main: "Baappa’s Tasty Roti",
+    note: "Dambulla, Sri Lanka",
+  },
+  "irushi-tennekoon-studio": {
+    main: "Irushi Tennekoon",
+    sub: "Animation Studio",
+    note: "Colombo, Sri Lanka",
+  },
+  "funeral-rituals-odisha": {
+    main: "Producer: Ganesh Prasad",
+    sub: "Ex-Google",
+    note: "(Editing in progress, expected release date 2028.)",
+  },
+  "cambridge-du-nift": {
+    main: "NIFT Bhubaneswar · British Sociological Association",
+    note: "Guest lectures & conference dialogue · 2026",
+  },
+  "bsa-2026-conference": {
+    main: "British Sociological Association (BSA)",
+    sub: "75th Annual Conference · University of Manchester",
+    note: "2026",
+  },
+  "cambridge-cdh": {
+    main: "University of Cambridge",
+    sub: "Cultural Heritage Data School",
+    note: "2026",
+  },
+  "nid-rca-digital-direction": {
+    main: "Royal College of Art & National Institute of Design",
+    note: "London · Ahmedabad",
+  },
+};
 
 interface FlatSlide {
   id: string;
@@ -171,12 +273,15 @@ interface FlatSlide {
   surface: KaryaSurface;
   kind:
     | "cover"
+    | "world-hands"
+    | "shape-stories"
     | "metrics"
     | "pillars"
     | "journey"
     | "reel"
     | "entry"
     | "capability-wall"
+    | "alignments"
     | "testimonials"
     | "statement"
     | "close";
@@ -218,12 +323,21 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
 
   if (chapter.kind === "pillars") {
     pushSlide({
-      id: chapter.id,
+      id: "my-world-hands",
       chapterNumber: chapter.number,
-      chapterTitle: chapter.title,
-      label: chapter.title,
-      surface: chapter.surface,
-      kind: "pillars",
+      chapterTitle: "My World",
+      label: "my world is all about hands and the stories they carry.",
+      surface: "charcoal",
+      kind: "world-hands",
+      chapterIndex,
+    });
+    pushSlide({
+      id: "shape-those-stories",
+      chapterNumber: chapter.number,
+      chapterTitle: "And I shape those stories into,",
+      label: "And I shape those stories into",
+      surface: "soft-chalk",
+      kind: "shape-stories",
       chapterIndex,
     });
     pushSlide({
@@ -325,7 +439,21 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
     return;
   }
 
+  if (chapter.kind === "alignments") {
+    pushSlide({
+      id: chapter.id,
+      chapterNumber: chapter.number,
+      chapterTitle: chapter.title,
+      label: chapter.title,
+      surface: chapter.surface,
+      kind: "alignments",
+      chapterIndex,
+    });
+    return;
+  }
+
   if (chapter.kind === "testimonials") {
+    if (chapter.id === "teaching-notes") return;
     pushSlide({
       id: chapter.id,
       chapterNumber: chapter.number,
@@ -465,23 +593,194 @@ function getVideoProvider(item: KaryaMediaItem): string {
                     )}
                   </div>
 
-                  <div class="k-cover-meta">
-                    <p class="k-meta k-meta--strong">
-                      Working between India &amp; UK
-                    </p>
-                  </div>
+                  <div class="k-cover-meta" aria-hidden="true"></div>
                 </>
+              )}
+
+              {slide.kind === "world-hands" && (
+                <div class="k-world-hands-sticky">
+                  <div class="k-world-hands-stage" data-world-hands-grid>
+                    <div class="k-world-hands-grid">
+                      {Array.from({ length: 28 }, (_, i) => {
+                        const frameNum = i + 1;
+                        const num = String(frameNum).padStart(2, "0");
+                        return (
+                          <figure
+                            class={`k-world-hands-tile ${frameNum > 20 ? "k-world-hands-tile--desktop-only" : ""}`}
+                            data-wh-tile={i}
+                          >
+                            <img
+                              src={`/karya/hands/hand-${num}.webp`}
+                              alt={`Hands story frame ${num}`}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </figure>
+                        );
+                      })}
+                    </div>
+
+                    <h2
+                      id={`heading-${slide.id}`}
+                      class="k-world-hands-line"
+                      tabindex="-1"
+                    >
+                      {"my world is all about hands and the stories they carry."
+                        .split(" ")
+                        .map((word, wordIdx, allWords) => (
+                          <>
+                            <span
+                              class="k-world-hands-word"
+                              data-wh-word={wordIdx}
+                            >
+                              {word}
+                            </span>
+                            {wordIdx < allWords.length - 1 ? " " : ""}
+                          </>
+                        ))}
+                    </h2>
+                  </div>
+                </div>
+              )}
+
+              {slide.kind === "shape-stories" && (
+                <div class="k-shape-split">
+                  <div class="k-shape-left">
+                    <h2
+                      id={`heading-${slide.id}`}
+                      class="k-shape-title"
+                      tabindex="-1"
+                    >
+                      <span class="k-shape-title__line">
+                        <span class="k-shape-word" data-shape-word="0">And</span>{" "}
+                        <span class="k-shape-word" data-shape-word="1">I</span>{" "}
+                        <span class="k-shape-word" data-shape-word="2">shape</span>
+                      </span>
+                      <span class="k-shape-title__line">
+                        <span class="k-shape-word" data-shape-word="3">those</span>{" "}
+                        <span class="k-shape-word" data-shape-word="4">stories</span>{" "}
+                        <span class="k-shape-word" data-shape-word="5">into,</span>
+                      </span>
+                    </h2>
+                  </div>
+
+                  <ul class="k-shape-list" role="list">
+                    {[
+                      "Photographs, Films, and Exhibitions.",
+                      "Prints, Magazines and Books.",
+                      "Workshops, Talks and Conferences.",
+                      "Conversations and Communities.",
+                    ].map((line, lineIdx) => (
+                      <li class="k-shape-item" data-shape-item={lineIdx}>
+                        {line
+                          .split(/\s+/)
+                          .map((word, wordIdx, allWords) => (
+                            <>
+                              <span
+                                class="k-shape-item-word"
+                                data-shape-line={lineIdx}
+                                data-shape-line-word={wordIdx}
+                              >
+                                {word}
+                              </span>
+                              {wordIdx < allWords.length - 1 ? " " : ""}
+                            </>
+                          ))}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {slide.kind === "alignments" && (
+                <div class="k-shape-split">
+                  <div class="k-shape-left">
+                    <h2
+                      id={`heading-${slide.id}`}
+                      class="k-shape-title"
+                      tabindex="-1"
+                    >
+                      {slide.chapterTitle
+                        .split(/\s+/)
+                        .map((word, wordIdx, allWords) => (
+                          <>
+                            <span
+                              class="k-shape-word"
+                              data-shape-word={wordIdx}
+                            >
+                              {word}
+                            </span>
+                            {wordIdx < allWords.length - 1 ? " " : ""}
+                          </>
+                        ))}
+                    </h2>
+                  </div>
+
+                  <ul class="k-shape-list" role="list">
+                    {(chapter.alignments || []).map((line, lineIdx) => (
+                      <li class="k-shape-item" data-shape-item={lineIdx}>
+                        {line
+                          .split(/\s+/)
+                          .map((word, wordIdx, allWords) => (
+                            <>
+                              <span
+                                class="k-shape-item-word"
+                                data-shape-line={lineIdx}
+                                data-shape-line-word={wordIdx}
+                              >
+                                {word}
+                              </span>
+                              {wordIdx < allWords.length - 1 ? " " : ""}
+                            </>
+                          ))}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
               {slide.kind === "metrics" && (
                 <div class="k-statement-slide">
-                  <h2
-                    id={`heading-${slide.id}`}
-                    class="k-statement-title"
-                    tabindex="-1"
-                  >
-                    {slide.chapterTitle}
-                  </h2>
+                  <div class="k-statement-head">
+                    {slide.id === "by-the-numbers" && (
+                      <div class="k-statement-kicker-row">
+                        <p class="k-statement-kicker">
+                          {"and sometimes it’s just me"
+                            .split(/\s+/)
+                            .map((word, wordIdx, allWords) => (
+                              <>
+                                <span
+                                  class="k-statement-kicker-word"
+                                  data-statement-kicker-word={wordIdx}
+                                >
+                                  {word}
+                                </span>
+                                {wordIdx < allWords.length - 1 ? " " : ""}
+                              </>
+                            ))}
+                        </p>
+                      </div>
+                    )}
+                    <h2
+                      id={`heading-${slide.id}`}
+                      class="k-statement-title"
+                      tabindex="-1"
+                    >
+                      {slide.chapterTitle
+                        .split(/\s+/)
+                        .map((word, wordIdx, allWords) => (
+                          <>
+                            <span
+                              class="k-statement-title-word"
+                              data-statement-title-word={wordIdx}
+                            >
+                              {word}
+                            </span>
+                            {wordIdx < allWords.length - 1 ? " " : ""}
+                          </>
+                        ))}
+                    </h2>
+                  </div>
                   {slide.subtitle && (
                     <p class="k-statement-sub">
                       {slide.subtitle
@@ -615,17 +914,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
                         {chapter.title}
                       </h2>
                     </div>
-
-                    <div class="k-entry-facts">
-                      <p class="k-meta">
-                        <strong>My role:</strong> Director, DOP, Editor &amp;
-                        Colourist
-                      </p>
-                      <p class="k-meta k-fit">
-                        <strong>Why fits Karya:</strong> End-to-end visual
-                        storytelling.
-                      </p>
-                    </div>
                   </div>
 
                   <div class="k-reel-shell">
@@ -640,74 +928,35 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       preload="metadata"
                     />
                   </div>
+
+                  <footer class="k-slide-credit-unified" aria-label="Role credit">
+                    <span class="k-unified-role">
+                      Director, DOP, Editor, Colourist
+                    </span>
+                  </footer>
                 </>
               )}
 
               {slide.kind === "entry" && slide.entry && (
                 <>
-                  <div class="k-entry-head">
-                    <div class="k-slide__head">
-                      <h2
-                        id={`heading-${slide.id}`}
-                        class="k-entry-title"
-                        tabindex="-1"
-                      >
-                        {slide.entry.title}
-                      </h2>
+                  {slide.entry.layout !== "photo-reader" && (
+                    <div class="k-entry-head">
+                      <div class="k-slide__head">
+                        <h2
+                          id={`heading-${slide.id}`}
+                          class="k-entry-title"
+                          tabindex="-1"
+                        >
+                          {slide.entry.title}
+                        </h2>
+                        {slide.id === "ethnographic-filmmaking-workshop" && <p class="k-workshop-institution">Sociology Department, University of Delhi</p>}
+                      </div>
                     </div>
-
-                    <div class="k-entry-facts">
-                      {slide.entry.role && (
-                        <p class="k-meta">
-                          <strong>{slide.entry.roleLabel || "My role"}:</strong>{" "}
-                          {slide.entry.role}
-                        </p>
-                      )}
-                      {slide.entry.note && (
-                        <p class="k-meta">
-                          {slide.entry.note.startsWith("Client: ") ? (
-                            <Fragment>
-                              <strong>Client:</strong>{" "}
-                              {slide.entry.note.slice("Client: ".length)}
-                            </Fragment>
-                          ) : slide.entry.note.startsWith("Book: ") ? (
-                            <Fragment>
-                              <strong>Book:</strong>{" "}
-                              {slide.entry.note.slice("Book: ".length)}
-                            </Fragment>
-                          ) : slide.entry.note.startsWith("Methodology: ") ? (
-                            <Fragment>
-                              <strong>Methodology:</strong>{" "}
-                              {slide.entry.note.slice("Methodology: ".length)}
-                            </Fragment>
-                          ) : slide.entry.note.startsWith("Project: ") ? (
-                            <Fragment>
-                              <strong>Project:</strong>{" "}
-                              {slide.entry.note.slice("Project: ".length)}
-                            </Fragment>
-                          ) : (
-                            slide.entry.note
-                          )}
-                        </p>
-                      )}
-                      {slide.id === "cloud-memories" && (
-                        <p class="k-meta">
-                          <strong>Presented at:</strong> University of
-                          Manchester, British Sociological Association 75th
-                          Annual Conference
-                        </p>
-                      )}
-                      {slide.entry.fit && (
-                        <p class="k-meta k-fit">
-                          <strong>Why fits Karya:</strong> {slide.entry.fit}
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                  )}
 
                   {slide.entry.pdfGallery && (
                     <div
-                      class={`k-ppm-grid${slide.entry.media?.[0]?.src ? " k-ppm-grid--split" : ""}`}
+                      class={`k-ppm-grid${slide.entry.media?.[0]?.src ? " k-ppm-grid--split" : ""}${slide.id === "ethnographic-filmmaking-workshop" ? " k-workshop-grid" : ""}`}
                     >
                       <div
                         class="k-ppm-viewer"
@@ -751,6 +1000,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
                           )}
                         </div>
                       </div>
+
+                      {slide.id === "ethnographic-filmmaking-workshop" && <WorkshopVoices testimonials={teachingTestimonials} />}
 
                       {slide.entry.media?.[0]?.src && (
                         <div
@@ -888,244 +1139,24 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                  {slide.entry.flipbook && (
-                    <div class="k-flipbook-layout">
-                      <div
-                        class="k-flipbook-wrap k-flipbook-backdrop"
-                        data-flipbook="true"
-                        data-flipbook-count={slide.entry.flipbook.count}
-                        data-flipbook-group={`flip-${slide.id}`}
-                        data-flipbook-folder={slide.entry.flipbook.folder}
-                        data-flipbook-title={slide.entry.flipbook.title}
-                      >
-                        <div class="k-flipbook-stage">
-                          <div
-                            class="k-flipbook"
-                            data-flip-index="0"
-                            role="region"
-                            aria-label={`${slide.entry.flipbook.title}, interactive 3D book (${slide.entry.flipbook.count} pages)`}
-                          >
-                            {Array.from(
-                              {
-                                length: Math.ceil(
-                                  slide.entry.flipbook.count / 2,
-                                ),
-                              },
-                              (_, leafIdx) => {
-                                const fb = slide.entry?.flipbook;
-                                if (!fb) return null;
-                                const frontNum = leafIdx * 2 + 1;
-                                const backNum = leafIdx * 2 + 2;
-                                const hasBack = fb.count >= backNum;
-                                const frontSrc = `${fb.folder}/page-${pad2(frontNum)}.webp`;
-                                const backSrc = hasBack
-                                  ? `${fb.folder}/page-${pad2(backNum)}.webp`
-                                  : "";
-                                const initialZ =
-                                  Math.ceil(fb.count / 2) - leafIdx;
-                                return (
-                                  <div
-                                    class="k-flip-leaf"
-                                    data-leaf={leafIdx}
-                                    style={`z-index: ${initialZ};`}
-                                  >
-                                    <div class="k-flip-face k-flip-face--front">
-                                      <img
-                                        src={frontSrc}
-                                        alt={`${fb.title}, page ${frontNum}`}
-                                        loading={leafIdx < 2 ? "eager" : "lazy"}
-                                        decoding="async"
-                                        draggable="false"
-                                      />
-                                      <span class="k-flip-num">
-                                        {pad2(frontNum)}
-                                      </span>
-                                      <div
-                                        class="k-flip-shade"
-                                        aria-hidden="true"
-                                      />
-                                    </div>
-                                    <div class="k-flip-face k-flip-face--back">
-                                      {hasBack ? (
-                                        <Fragment>
-                                          <img
-                                            src={backSrc}
-                                            alt={`${fb.title}, page ${backNum}`}
-                                            loading={
-                                              leafIdx < 2 ? "eager" : "lazy"
-                                            }
-                                            decoding="async"
-                                            draggable="false"
-                                          />
-                                          <span class="k-flip-num k-flip-num--left">
-                                            {pad2(backNum)}
-                                          </span>
-                                        </Fragment>
-                                      ) : (
-                                        <div
-                                          class="k-flip-blank"
-                                          aria-hidden="true"
-                                        />
-                                      )}
-                                      <div
-                                        class="k-flip-shade"
-                                        aria-hidden="true"
-                                      />
-                                    </div>
-                                  </div>
-                                );
-                              },
-                            )}
-                            <div class="k-flip-spine" aria-hidden="true" />
-                          </div>
-                        </div>
-
-                        <div
-                          class="k-flip-bar"
-                          role="group"
-                          aria-label="Book controls"
-                        >
-                          <button
-                            type="button"
-                            class="k-flip-btn"
-                            data-flip-prev
-                            aria-label="Previous spread"
-                            disabled
-                          >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <path d="M15 6l-6 6 6 6" />
-                            </svg>
-                          </button>
-
-                          <span
-                            class="k-flip-status"
-                            data-flip-status
-                            aria-live="polite"
-                          >
-                            01 / {pad2(slide.entry.flipbook.count)}
-                          </span>
-
-                          <button
-                            type="button"
-                            class="k-flip-btn"
-                            data-flip-next
-                            aria-label="Next spread"
-                          >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <path d="M9 6l6 6-6 6" />
-                            </svg>
-                          </button>
-                        </div>
-
-                        <div hidden aria-hidden="true">
-                          {Array.from(
-                            { length: slide.entry.flipbook.count },
-                            (_, i) => {
-                              const p = pad2(i + 1);
-                              return (
-                                <button
-                                  type="button"
-                                  data-lightbox-type="image"
-                                  data-lightbox-group={`flip-${slide.id}`}
-                                  data-lightbox-src={`${slide.entry!.flipbook!.folder}/page-${p}.webp`}
-                                  data-lightbox-title={`${slide.entry!.flipbook!.title}: Page ${p} of ${pad2(slide.entry!.flipbook!.count)}`}
-                                  tabindex="-1"
-                                />
-                              );
-                            },
-                          )}
-                        </div>
-                        <span class="k-flip-hint">
-                          Click or drag pages to flip
-                        </span>
-                      </div>
-
-                      <aside class="k-flipbook-copy">
-                        <h3 class="k-flipbook-copy__title">
-                          {slide.entry.flipbook.title}
-                        </h3>
-                        <p class="k-flipbook-copy__body">
-                          Developed during my Independent Research Project at
-                          the Royal College of Art in London,{" "}
-                          <em>Why did you cry?</em> investigates grief, memory,
-                          and the ethics of personal storytelling. Combining
-                          autoethnography, archival family photographs, and
-                          conversations with friends, strangers, psychologists,
-                          and psychotherapists, the 17-page paper reflects
-                          candidly on consent, privacy, and the therapeutic
-                          power of turning lived experience into art.
-                        </p>
-                      </aside>
-                    </div>
+                  {slide.entry.flipbook && slide.entry.layout !== "cries-cover" && (
+                    <KaryaPageReader book id={slide.id} title={slide.entry.flipbook.title}
+                      pages={Array.from({ length: slide.entry.flipbook.count }, (_, i) => ({ src: `${slide.entry!.flipbook!.folder}/page-${pad2(i + 1)}.webp` }))} />
                   )}
 
                   {slide.entry.layout === "cries-cover" &&
                     slide.entry.media[0] && (
                       <div class="k-cries-cover-layout">
                         <figure class="k-cries-cover-hero">
-                          <button
-                            type="button"
-                            class="k-media-trigger k-cries-cover-hero__btn"
-                            data-lightbox-type="image"
-                            data-lightbox-src={slide.entry.media[0].src}
-                            data-lightbox-title={slide.entry.media[0].alt}
-                            aria-label={`Enlarge book cover: ${slide.entry.media[0].alt}`}
-                          >
-                            <img
-                              src={slide.entry.media[0].src}
-                              alt={slide.entry.media[0].alt}
-                              loading="eager"
-                              width="1500"
-                              height="1500"
-                            />
+                          <button type="button" class="k-media-trigger k-cries-cover-hero__btn"
+                            data-lightbox-type="image" data-lightbox-src={slide.entry.media[0].src}
+                            data-lightbox-title={slide.entry.media[0].alt} aria-label="Enlarge book cover">
+                            <img src={slide.entry.media[0].src} alt={slide.entry.media[0].alt} loading="lazy" />
                           </button>
                         </figure>
-                        <aside
-                          class="k-cries-reader"
-                          aria-label="Reading excerpt from Cries of an Unmarried Widow"
-                        >
-                          <div class="k-cries-reader__bar">
-                            <span class="k-cries-reader__heading">
-                              {criesExcerptFromBlog
-                                ? "Cries of an Unmarried Widow · Excerpt"
-                                : "Cries of an Unmarried Widow · Notes"}
-                            </span>
-                            <a
-                              class="k-cries-reader__link"
-                              href={slide.entry.link?.href || criesExcerptHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Full prelude ↗
-                            </a>
-                          </div>
-
-                          <div class="k-cries-reader__scroll" tabindex="0">
-                            <div class="k-cries-reader__prose">
-                              {criesSnippetParagraphs.map((lines) => (
-                                <p>
-                                  {lines.map((line, lineIdx) => (
-                                    <Fragment>
-                                      {line}
-                                      {lineIdx < lines.length - 1 && <br />}
-                                    </Fragment>
-                                  ))}
-                                </p>
-                              ))}
-                              <p class="k-cries-reader__end">
-                                <a
-                                  href={
-                                    slide.entry.link?.href || criesExcerptHref
-                                  }
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  Continue reading the full prelude ↗
-                                </a>
-                              </p>
-                            </div>
-                          </div>
-                        </aside>
+                        <KaryaBookExcerpt title="Cries of an Unmarried Widow"
+                          snippet={criesExcerptText.split(/\s+/).slice(0, 36).join(" ") + "…"}
+                          paragraphs={criesRawContent.trim() ? criesRawContent.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean) : criesSnippetParagraphs.map(lines => lines.join(" "))} />
                       </div>
                     )}
 
@@ -1200,83 +1231,68 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                  {slide.entry.layout === "photo-reader" &&
-                    slide.entry.media[0] && (
-                      <div class="k-photo-reader">
-                        <figure class="k-photo-reader__media">
-                          <button
-                            type="button"
-                            class="k-media-trigger"
-                            data-lightbox-type="image"
-                            data-lightbox-src={slide.entry.media[0].src}
-                            data-lightbox-title={slide.entry.media[0].alt}
-                            aria-label={`Enlarge: ${slide.entry.media[0].alt}`}
-                          >
-                            <img
-                              src={slide.entry.media[0].src}
-                              alt={slide.entry.media[0].alt}
-                              loading="lazy"
-                            />
-                          </button>
-                          {slide.entry.media[0].caption && (
-                            <figcaption class="k-caption">
-                              {slide.entry.media[0].caption}
-                            </figcaption>
-                          )}
-                        </figure>
-
-                        <aside
-                          class="k-cries-reader"
-                          aria-label={`${slide.entry.title} long-form reflection`}
+                  {slide.entry.layout === "photo-reader" && (
+                    <div class="k-writing-split">
+                      <div class="k-writing-split__left">
+                        <h2
+                          id={`heading-${slide.id}`}
+                          class="k-writing-split__title"
+                          tabindex="-1"
                         >
-                          <div class="k-cries-reader__bar">
-                            <span class="k-cries-reader__heading">
-                              {fhfPost?.title || slide.entry.title}
-                            </span>
-                            <a
-                              class="k-cries-reader__link"
-                              href={slide.entry.link?.href || fhfHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Full post ↗
-                            </a>
-                          </div>
-
-                          <div class="k-cries-reader__scroll" tabindex="0">
-                            <div class="k-cries-reader__prose">
-                              {fhfReaderBlocks.map((block) =>
-                                block.isHeading ? (
-                                  <h3 class="k-reader-subhead">
-                                    {block.lines.join(" ")}
-                                  </h3>
-                                ) : (
-                                  <p>
-                                    {block.lines.map((line, lineIdx) => (
-                                      <Fragment>
-                                        {line}
-                                        {lineIdx < block.lines.length - 1 && (
-                                          <br />
-                                        )}
-                                      </Fragment>
-                                    ))}
-                                  </p>
-                                ),
-                              )}
-                              <p class="k-cries-reader__end">
-                                <a
-                                  href={slide.entry.link?.href || fhfHref}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  Read the full essay on abodid.com ↗
-                                </a>
-                              </p>
-                            </div>
-                          </div>
-                        </aside>
+                          {slide.entry.title}
+                        </h2>
+                        <p class="k-writing-split__sub">
+                          Selected essays, memoirs, and book excerpts published
+                          on abodid.com.
+                        </p>
                       </div>
-                    )}
+
+                      <nav
+                        class="k-writing-links"
+                        aria-label="Selected long-form essays and excerpts"
+                      >
+                        {longFormWritingLinks.map((item) => (
+                          <a
+                            class="k-writing-link"
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <div class="k-writing-link__thumb">
+                              <img
+                                src={item.cover}
+                                alt={item.alt}
+                                style={
+                                  item.objectPosition
+                                    ? `object-position: ${item.objectPosition};`
+                                    : undefined
+                                }
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            </div>
+                            <div class="k-writing-link__body">
+                              <span class="k-writing-link__eyebrow">
+                                {item.eyebrow}
+                              </span>
+                              <span class="k-writing-link__title">
+                                {item.title}
+                              </span>
+                              <span class="k-writing-link__summary">
+                                {item.summary}
+                              </span>
+                            </div>
+                            <span
+                              class="k-writing-link__arrow"
+                              aria-hidden="true"
+                            >
+                              ↗
+                            </span>
+                          </a>
+                        ))}
+                      </nav>
+                    </div>
+                  )}
 
                   {slide.entry.layout === "bfi-invoice-split" &&
                     slide.entry.media.length >= 1 && (
@@ -1304,7 +1320,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             I really don’t believe in previous CTC, but believe
                             in how much the new role can offer and how much
                             social and financial benefits I am expecting{" "}
-                            <span class="k-bfi-note__underline">to give my best</span>.
+                            <span class="k-bfi-note__underline">
+                              to give my best
+                            </span>
+                            .
                           </p>
                           <div class="k-bfi-note__dream">
                             <p class="k-bfi-note__copy">
@@ -1317,7 +1336,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
                               I just need a proactive manager.
                             </p>
                             <p class="k-bfi-note__someday">Someday!</p>
-                            <p class="k-bfi-note__fingers" aria-label="Fingers crossed">
+                            <p
+                              class="k-bfi-note__fingers"
+                              aria-label="Fingers crossed"
+                            >
                               🤞!
                             </p>
                           </div>
@@ -1704,110 +1726,85 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
                           return null;
                         })}
-                        {slide.id === "into-the-flux" && (
-                          <div class="k-bfi-callout">
-                            <span>10,000+ Visitors</span>
-                            <span class="k-callout-note">London</span>
-                          </div>
-                        )}
-                        {slide.id === "outernet-london" && (
-                          <div class="k-bfi-callout k-bfi-callout--credit">
-                            <span class="k-callout-main">Outernet London</span>
-                            <span class="k-callout-note">
-                              The £820 Photoshoot
-                            </span>
-                          </div>
-                        )}
-                        {slide.id === "bfi-london" && (
-                          <div class="k-bfi-callout k-bfi-callout--credit">
-                            <span class="k-callout-main">
-                              British Film Institute
-                            </span>
-                            <span class="k-callout-note">
-                              Another £820 Photoshoot
-                            </span>
-                          </div>
-                        )}
-                        {(slide.id === "bhaguni-kalahandi" ||
-                          slide.id === "bhaguni-on-set") && (
-                          <div class="k-bfi-callout k-bfi-callout--credit">
-                            <span class="k-callout-main">
-                              Baghuni: Feature Film
-                            </span>
-                            <span class="k-callout-sub">
-                              Selected for 57th IFFI Goa 2026
-                            </span>
-                            <span class="k-callout-note">
-                              Expected release 2027.
-                            </span>
-                          </div>
-                        )}
-                        {slide.id === "cries-unmarried-widow-excerpt" && (
-                          <div class="k-bfi-callout k-bfi-callout--credit">
-                            <span class="k-callout-main">
-                              Cries of an Unmarried Widow
-                            </span>
-                            <span class="k-callout-note">
-                              In collaboration with Emma Poyer
-                            </span>
-                          </div>
-                        )}
-                        {slide.id === "do-ghosts-feel-jealous" && (
-                          <div class="k-bfi-callout k-bfi-callout--credit k-ghosts-responses-callout">
-                            <span class="k-callout-main">
-                              Responses Across Languages
-                            </span>
-                            <span class="k-callout-sub">
-                              Multilingual handwritten visitor notes · RCA Graduate Show
-                            </span>
-                            <span class="k-callout-note">
-                              I absolutely love the interpretation of stories by people from different cultures!
-                            </span>
-                          </div>
-                        )}
-                        {slide.id === "people-experiencing-art" && (
-                          <div class="k-bfi-callout k-bfi-callout--credit">
-                            <span class="k-callout-main">
-                              London Based Exhibitions
-                            </span>
-                            <span class="k-callout-note">2023–2025</span>
-                          </div>
-                        )}
-                        {slide.id === "dambulla-food-culture" && (
-                          <div class="k-bfi-callout">
-                            <span>Baappa’s Tasty Roti</span>
-                            <span class="k-callout-note">
-                              Dambulla, Sri Lanka
-                            </span>
-                          </div>
-                        )}
-                        {slide.id === "all-stories-about-hands" && (
-                          <div class="k-hands-callout">
-                            <span>All stories are about hands.</span>
-                          </div>
-                        )}
-                        {slide.id === "irushi-tennekoon-studio" && (
-                          <div class="k-bfi-callout k-bfi-callout--single">
-                            <span class="k-callout-main">Irushi Tennekoon</span>
-                            <span class="k-callout-note">Animation Studio</span>
-                            <span class="k-callout-note">
-                              Colombo, Sri Lanka
-                            </span>
-                          </div>
-                        )}
-                        {slide.id === "funeral-rituals-odisha" && (
-                          <div class="k-bfi-callout k-bfi-callout--credit">
-                            <span class="k-callout-note">
-                              (Editing in progress, expected release date 2028.)
-                            </span>
-                            <span class="k-callout-main">
-                              Producer: Ganesh Prasad
-                            </span>
-                            <span class="k-callout-sub">Ex-Google</span>
-                          </div>
-                        )}
+                        {gridCalloutRoleSlideIds.has(slide.id) &&
+                          (() => {
+                            const detail = movedCalloutDetails[slide.id];
+                            const projTitle =
+                              detail?.main || cleanNoteTitle(slide.entry.note);
+                            const projMeta = [detail?.sub, detail?.note]
+                              .filter(Boolean)
+                              .join(" · ");
+                            const roleText = formatRoleComma(slide.entry.role);
+                            return (
+                              <div
+                                class="k-bfi-callout k-bfi-callout--unified"
+                              >
+                                {projTitle && (
+                                  <span class="k-unified-title">
+                                    {projTitle}
+                                  </span>
+                                )}
+                                {projMeta && (
+                                  <span class="k-unified-meta">
+                                    {projMeta}
+                                  </span>
+                                )}
+                                {projTitle && roleText && (
+                                  <span
+                                    class="k-unified-rule"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {roleText && (
+                                  <span class="k-unified-role">
+                                    {roleText}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })()}
                       </div>
                     )}
+
+                  {(() => {
+                    if (slide.id === "nid-rca-digital-direction") return (
+                      <footer class="k-slide-credit-unified" aria-label="Education">
+                        <span class="k-unified-title">Royal College of Art, London (2023)</span>
+                        <span class="k-unified-title">National Institute of Design, Ahmedabad (2021, Discontinued)</span>
+                        <span class="k-unified-title">National Institute of Technology, Rourkela (2017)</span>
+                      </footer>
+                    );
+                    if (gridCalloutRoleSlideIds.has(slide.id)) return null;
+                    const detail = movedCalloutDetails[slide.id];
+                    const projTitle =
+                      detail?.main || cleanNoteTitle(slide.entry.note);
+                    const projMeta =
+                      [detail?.sub, detail?.note].filter(Boolean).join(" · ") ||
+                      (slide.id === "cloud-memories"
+                        ? "Union Theatre, London"
+                        : "");
+                    const roleText = formatRoleComma(slide.entry.role);
+                    if (!projTitle && !projMeta && !roleText) return null;
+                    return (
+                      <footer
+                        class="k-slide-credit-unified"
+                        aria-label="Project and role"
+                      >
+                        {projTitle && (
+                          <span class="k-unified-title">{projTitle}</span>
+                        )}
+                        {projMeta && (
+                          <span class="k-unified-meta">{projMeta}</span>
+                        )}
+                        {projTitle && roleText && (
+                          <span class="k-unified-rule" aria-hidden="true" />
+                        )}
+                        {roleText && (
+                          <span class="k-unified-role">{roleText}</span>
+                        )}
+                      </footer>
+                    );
+                  })()}
                 </>
               )}
 
@@ -3133,8 +3130,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
           ) {
             return;
           }
-          // Leave the native dialog's Escape handling and button activation intact.
-          if (lightbox instanceof HTMLDialogElement && lightbox.open) return;
+          // Leave native dialog Escape handling intact.
+          if (document.querySelector("dialog[open]")) return;
           if (
             target instanceof HTMLElement &&
             [" ", "Enter"].includes(e.key) &&
@@ -3185,219 +3182,6 @@ function getVideoProvider(item: KaryaMediaItem): string {
           }
         });
 
-        // Interactive 3D Thesis Flipbook (drag / click / flip sound / zoom into Lightbox)
-        let audioCtx = null;
-        const playFlipSound = (enabled) => {
-          if (!enabled) return;
-          try {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return;
-            if (!audioCtx) audioCtx = new Ctx();
-            if (audioCtx.state === "suspended") audioCtx.resume();
-            const dur = 0.24;
-            const bufLen = Math.floor(audioCtx.sampleRate * dur);
-            const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-            const ch = buf.getChannelData(0);
-            let last = 0;
-            for (let i = 0; i < bufLen; i++) {
-              const white = Math.random() * 2 - 1;
-              last = (last + 0.08 * white) / 1.08;
-              const env = Math.sin((i / bufLen) * Math.PI);
-              ch[i] = (white * 0.45 + last * 1.4) * env * env;
-            }
-            const src = audioCtx.createBufferSource();
-            src.buffer = buf;
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = "bandpass";
-            filter.frequency.setValueAtTime(1150, audioCtx.currentTime);
-            filter.frequency.exponentialRampToValueAtTime(
-              2400,
-              audioCtx.currentTime + dur * 0.45,
-            );
-            filter.frequency.exponentialRampToValueAtTime(
-              750,
-              audioCtx.currentTime + dur,
-            );
-            filter.Q.value = 0.9;
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(
-              0.18,
-              audioCtx.currentTime + 0.03,
-            );
-            gain.gain.exponentialRampToValueAtTime(
-              0.001,
-              audioCtx.currentTime + dur,
-            );
-            src.connect(filter).connect(gain).connect(audioCtx.destination);
-            src.start();
-          } catch (_) {
-            // Audio optional
-          }
-        };
-
-        document.querySelectorAll('[data-flipbook="true"]').forEach((wrap) => {
-          const book = wrap.querySelector(".k-flipbook");
-          const leaves = Array.from(wrap.querySelectorAll(".k-flip-leaf"));
-          const prevB = wrap.querySelector("[data-flip-prev]");
-          const nextB = wrap.querySelector("[data-flip-next]");
-          const status = wrap.querySelector("[data-flip-status]");
-          const zoomB = wrap.querySelector("[data-flip-zoom]");
-          const soundB = wrap.querySelector("[data-flip-sound]");
-          const totalPages = Number(
-            wrap.getAttribute("data-flipbook-count") || 0,
-          );
-          const groupName = wrap.getAttribute("data-flipbook-group") || "";
-          const maxFlip = Math.max(0, Math.floor((totalPages - 1) / 2));
-          if (!book || !leaves.length) return;
-
-          let flipped = 0;
-          let soundOn = true;
-
-          const syncBook = (silent = false) => {
-            if (!silent) playFlipSound(soundOn);
-            book.setAttribute("data-flip-index", String(flipped));
-            book.classList.toggle("is-closed-front", flipped === 0);
-
-            leaves.forEach((leaf, i) => {
-              const isFlipped = i < flipped;
-              leaf.classList.toggle("is-flipped", isFlipped);
-              leaf.style.transform = "";
-              // Maintain realistic stacking order on both sides of the spine
-              leaf.style.zIndex = String(isFlipped ? i + 1 : leaves.length - i);
-            });
-
-            if (prevB) prevB.disabled = flipped <= 0;
-            if (nextB) nextB.disabled = flipped >= maxFlip;
-
-            if (status) {
-              if (flipped === 0) {
-                status.textContent = `01 / ${pad2(totalPages)}`;
-              } else {
-                const leftP = flipped * 2;
-                const rightP = leftP + 1;
-                status.textContent =
-                  rightP <= totalPages
-                    ? `${pad2(leftP)}–${pad2(rightP)} / ${pad2(totalPages)}`
-                    : `${pad2(leftP)} / ${pad2(totalPages)}`;
-              }
-            }
-          };
-
-          const turn = (delta) => {
-            const next = Math.max(0, Math.min(maxFlip, flipped + delta));
-            if (next === flipped) return;
-            flipped = next;
-            syncBook(false);
-          };
-
-          prevB?.addEventListener("click", () => turn(-1));
-          nextB?.addEventListener("click", () => turn(1));
-
-          soundB?.addEventListener("click", () => {
-            soundOn = !soundOn;
-            soundB.setAttribute("aria-pressed", String(soundOn));
-            soundB.textContent = soundOn ? "Sound" : "Muted";
-            if (soundOn) playFlipSound(true);
-          });
-
-          zoomB?.addEventListener("click", () => {
-            const targetPageIdx =
-              flipped === 0 ? 0 : Math.min(totalPages - 1, flipped * 2 - 1);
-            const triggers = wrap.querySelectorAll(
-              `[data-lightbox-group="${groupName}"]`,
-            );
-            const target = triggers[targetPageIdx];
-            if (target instanceof HTMLElement) openLightboxGroup(target);
-          });
-
-          // Smooth pointer drag & click-to-flip directly on the 3D book
-          let dragStartX = 0;
-          let dragDelta = 0;
-          let dragDir = 0;
-          let dragLeaf = null;
-          let dragging = false;
-
-          book.addEventListener("pointerdown", (e) => {
-            if (e.button !== 0 && e.pointerType === "mouse") return;
-            const rect = book.getBoundingClientRect();
-            const relX = (e.clientX - rect.left) / rect.width;
-            dragStartX = e.clientX;
-            dragDelta = 0;
-            dragging = true;
-            if (flipped === 0) {
-              dragDir = 1;
-              dragLeaf = leaves[0];
-            } else if (relX >= 0.5 && flipped < maxFlip) {
-              dragDir = 1;
-              dragLeaf = leaves[flipped];
-            } else if (relX < 0.5 && flipped > 0) {
-              dragDir = -1;
-              dragLeaf = leaves[flipped - 1];
-            } else {
-              dragDir = 0;
-              dragLeaf = null;
-            }
-            if (dragLeaf) {
-              dragLeaf.classList.add("is-dragging");
-              if (dragDir === 1)
-                dragLeaf.style.zIndex = String(leaves.length + 5);
-              else dragLeaf.style.zIndex = String(leaves.length + 5);
-            }
-            book.setPointerCapture?.(e.pointerId);
-          });
-
-          book.addEventListener("pointermove", (e) => {
-            if (!dragging || !dragLeaf) return;
-            const rect = book.getBoundingClientRect();
-            dragDelta = e.clientX - dragStartX;
-            const span = Math.max(140, rect.width * 0.45);
-            let prog = 0;
-            if (dragDir === 1) {
-              prog = Math.max(0, Math.min(1, -dragDelta / span));
-              dragLeaf.style.transform = `rotateY(${-prog * 180}deg)`;
-            } else if (dragDir === -1) {
-              prog = Math.max(0, Math.min(1, dragDelta / span));
-              dragLeaf.style.transform = `rotateY(${-180 + prog * 180}deg)`;
-            }
-          });
-
-          const endDrag = (e) => {
-            if (!dragging) return;
-            dragging = false;
-            const rect = book.getBoundingClientRect();
-            const threshold = Math.max(36, rect.width * 0.12);
-            const moved = Math.abs(dragDelta);
-
-            if (dragLeaf) {
-              dragLeaf.classList.remove("is-dragging");
-              dragLeaf.style.transform = "";
-            }
-
-            if (moved < 8) {
-              // Crisp click on right half turns forward; left half turns back
-              const relX = (e.clientX - rect.left) / rect.width;
-              if (flipped === 0 || relX >= 0.5) turn(1);
-              else turn(-1);
-            } else if (dragDir === 1 && dragDelta < -threshold) {
-              turn(1);
-            } else if (dragDir === -1 && dragDelta > threshold) {
-              turn(-1);
-            } else {
-              syncBook(true);
-            }
-
-            dragLeaf = null;
-            dragDir = 0;
-            dragDelta = 0;
-          };
-
-          book.addEventListener("pointerup", endDrag);
-          book.addEventListener("pointercancel", endDrag);
-
-          syncBook(true);
-        });
-
         sectionFilter?.addEventListener("change", () => {
           const filter = sectionFilter.value;
           groupSections.forEach((group) => {
@@ -3444,7 +3228,49 @@ function getVideoProvider(item: KaryaMediaItem): string {
           document.querySelectorAll(".k-slide[data-kind='metrics']"),
         ).map((el) => ({
           el,
+          kickerWords: Array.from(
+            el.querySelectorAll(".k-statement-kicker-word"),
+          ),
+          titleWords: Array.from(
+            el.querySelectorAll(".k-statement-title-word"),
+          ),
           words: Array.from(el.querySelectorAll(".k-statement-word")),
+        }));
+        const worldHandsSlideEl = document.getElementById("my-world-hands");
+        const worldHandsStageEl = worldHandsSlideEl?.querySelector(
+          "[data-world-hands-grid]",
+        );
+        const worldHandsTiles = worldHandsSlideEl
+          ? Array.from(
+              worldHandsSlideEl.querySelectorAll("[data-wh-tile]"),
+            ).map((el, idx) => ({
+              el,
+              idx: Number(el.getAttribute("data-wh-tile")) ?? idx,
+            }))
+          : [];
+        const worldHandsWords = worldHandsSlideEl
+          ? Array.from(
+              worldHandsSlideEl.querySelectorAll("[data-wh-word]"),
+            ).map((el, idx) => ({
+              el,
+              idx: Number(el.getAttribute("data-wh-word")) ?? idx,
+            }))
+          : [];
+        const splitRevealSections = Array.from(
+          document.querySelectorAll(
+            "#shape-those-stories, #why-fits-karya",
+          ),
+        ).map((slideEl) => ({
+          el: slideEl,
+          words: Array.from(slideEl.querySelectorAll(".k-shape-word")),
+          items: Array.from(slideEl.querySelectorAll(".k-shape-item")),
+          itemWords: Array.from(
+            slideEl.querySelectorAll(".k-shape-item-word"),
+          ).map((el) => ({
+            el,
+            line: Number(el.getAttribute("data-shape-line")) || 0,
+            word: Number(el.getAttribute("data-shape-line-word")) || 0,
+          })),
         }));
         const worldSlideEl = document.getElementById("right-hand");
         const worldWords = worldSlideEl
@@ -3497,35 +3323,377 @@ function getVideoProvider(item: KaryaMediaItem): string {
             }
           }
 
-          statementSections.forEach(({ el, words }) => {
-            if (!words.length) return;
-            if (resetMotion) {
-              words.forEach((word) => {
-                word.style.removeProperty("--k-word-opacity");
-                word.style.removeProperty("--k-word-y");
-              });
-            } else {
+          statementSections.forEach(
+            ({ el, kickerWords, titleWords, words }) => {
+              if (!kickerWords.length && !titleWords.length && !words.length)
+                return;
+              if (resetMotion) {
+                kickerWords.forEach((word) => {
+                  word.style.removeProperty("--k-kicker-opacity");
+                  word.style.removeProperty("--k-kicker-y");
+                });
+                titleWords.forEach((word) => {
+                  word.style.removeProperty("--k-title-opacity");
+                  word.style.removeProperty("--k-title-y");
+                });
+                words.forEach((word) => {
+                  word.style.removeProperty("--k-word-opacity");
+                  word.style.removeProperty("--k-word-y");
+                });
+                return;
+              }
+
               const vh = Math.max(window.innerHeight, 1);
               const rect = el.getBoundingClientRect();
               const center = rect.top + rect.height / 2;
-              // 0 when slide center enters bottom edge, 1 when it reaches middle of viewport
-              const raw = Math.min(Math.max((vh - center) / (vh * 0.5), 0), 1);
-              const wordSpan = 0.42;
-              const step =
-                words.length > 1 ? (1 - wordSpan) / (words.length - 1) : 0;
-              words.forEach((word, i) => {
-                const start = i * step;
+              const raw = Math.min(
+                Math.max((vh * 1.02 - center) / (vh * 0.5), 0),
+                1,
+              );
+              const smoothstep = (t) => t * t * (3 - 2 * t);
+              const revealSequence = (
+                list,
+                phaseStart,
+                phaseEnd,
+                wordSpanRatio,
+                liftPx,
+                opacityVar,
+                yVar,
+              ) => {
+                if (!list.length) return;
+                const phaseRange = Math.max(phaseEnd - phaseStart, 0.001);
+                const span = phaseRange * wordSpanRatio;
+                const step =
+                  list.length > 1
+                    ? (phaseRange - span) / (list.length - 1)
+                    : 0;
+                list.forEach((word, i) => {
+                  const start = phaseStart + i * step;
+                  const local = Math.min(Math.max((raw - start) / span, 0), 1);
+                  const eased = smoothstep(local);
+                  word.style.setProperty(opacityVar, eased.toFixed(3));
+                  word.style.setProperty(
+                    yVar,
+                    `${((1 - eased) * liftPx).toFixed(1)}px`,
+                  );
+                });
+              };
+
+              if (kickerWords.length) {
+                revealSequence(
+                  kickerWords,
+                  0.0,
+                  0.36,
+                  0.52,
+                  10,
+                  "--k-kicker-opacity",
+                  "--k-kicker-y",
+                );
+                revealSequence(
+                  titleWords,
+                  0.26,
+                  0.62,
+                  0.62,
+                  18,
+                  "--k-title-opacity",
+                  "--k-title-y",
+                );
+                revealSequence(
+                  words,
+                  0.54,
+                  1.0,
+                  0.45,
+                  12,
+                  "--k-word-opacity",
+                  "--k-word-y",
+                );
+              } else {
+                revealSequence(
+                  titleWords,
+                  0.0,
+                  0.44,
+                  0.62,
+                  18,
+                  "--k-title-opacity",
+                  "--k-title-y",
+                );
+                revealSequence(
+                  words,
+                  0.34,
+                  1.0,
+                  0.45,
+                  12,
+                  "--k-word-opacity",
+                  "--k-word-y",
+                );
+              }
+            },
+          );
+
+          if (
+            worldHandsSlideEl &&
+            (worldHandsTiles.length || worldHandsWords.length)
+          ) {
+            const isMobileHands =
+              window.matchMedia("(max-width: 760px)").matches;
+            const vh = Math.max(window.innerHeight, 1);
+            if (resetMotion) {
+              worldHandsStageEl?.style.removeProperty("--wh-grid-y");
+              worldHandsTiles.forEach(({ el }) => {
+                el.style.removeProperty("--wh-opacity");
+                el.style.removeProperty("--wh-y");
+              });
+              worldHandsWords.forEach(({ el }) => {
+                el.style.removeProperty("--wh-opacity");
+                el.style.removeProperty("--wh-y");
+              });
+            } else if (isMobileHands) {
+              // Tactile thumb-scroll reveal: rows bloom cleanly as they enter view,
+              // then the closing line reveals word by word beneath the last row.
+              worldHandsStageEl?.style.removeProperty("--wh-grid-y");
+              worldHandsTiles.forEach(({ el }) => {
+                const box = el.getBoundingClientRect();
+                if (box.width === 0 && box.height === 0) return;
+                const colOffset =
+                  Math.min(
+                    Math.max(box.left / Math.max(window.innerWidth, 1), 0),
+                    1,
+                  ) * 0.1;
+                const enterY = vh * 0.94 - colOffset * vh;
+                const settleY = vh * 0.64 - colOffset * vh;
+                const local = Math.min(
+                  Math.max(
+                    (enterY - box.top) / Math.max(enterY - settleY, 1),
+                    0,
+                  ),
+                  1,
+                );
+                const eased = local * local * (3 - 2 * local);
+                el.style.setProperty("--wh-opacity", eased.toFixed(3));
+                el.style.setProperty(
+                  "--wh-y",
+                  `${((1 - eased) * 14).toFixed(1)}px`,
+                );
+              });
+
+              const lineEl = worldHandsSlideEl.querySelector(
+                ".k-world-hands-line",
+              );
+              if (lineEl) {
+                const lineRect = lineEl.getBoundingClientRect();
+                const startY = vh * 0.95;
+                const endY = vh * 0.56;
+                const lineProg = Math.min(
+                  Math.max(
+                    (startY - lineRect.top) / Math.max(startY - endY, 1),
+                    0,
+                  ),
+                  1,
+                );
+                const wordSpan = 0.28;
+                const wordStep =
+                  worldHandsWords.length > 1
+                    ? (1 - wordSpan) / (worldHandsWords.length - 1)
+                    : 0;
+                worldHandsWords.forEach(({ el, idx }) => {
+                  const local = Math.min(
+                    Math.max((lineProg - idx * wordStep) / wordSpan, 0),
+                    1,
+                  );
+                  const eased = local * local * (3 - 2 * local);
+                  el.style.setProperty("--wh-opacity", eased.toFixed(3));
+                  el.style.setProperty(
+                    "--wh-y",
+                    `${((1 - eased) * 10).toFixed(1)}px`,
+                  );
+                });
+              }
+            } else {
+              const rect = worldHandsSlideEl.getBoundingClientRect();
+              const travel = Math.max(rect.height - vh, 1);
+              // Start fading smoothly as #my-world-hands enters the bottom 85% of viewport
+              const startOffset = vh * 0.85;
+              const totalSpan = travel + startOffset;
+              const raw = Math.min(
+                Math.max((startOffset - rect.top) / Math.max(totalSpan, 1), 0),
+                1,
+              );
+
+              // Act 1 (0.00 -> 0.50): 4 full rows of 7 fill cleanly row by row, tile by tile
+              const tilesStart = 0.0;
+              const tilesEnd = 0.5;
+              const tileSpan = 0.095;
+              const maxTile = Math.max(worldHandsTiles.length - 1, 1);
+              worldHandsTiles.forEach(({ el, idx }) => {
+                const start =
+                  tilesStart +
+                  (idx / maxTile) * (tilesEnd - tilesStart - tileSpan);
+                const local = Math.min(
+                  Math.max((raw - start) / tileSpan, 0),
+                  1,
+                );
+                const eased = local * local * (3 - 2 * local);
+                el.style.setProperty("--wh-opacity", eased.toFixed(3));
+                el.style.setProperty(
+                  "--wh-y",
+                  `${((1 - eased) * 14).toFixed(1)}px`,
+                );
+              });
+
+              // Act 2 (0.44 -> 0.78): closing line reveals cleanly word by word
+              const wordsStart = 0.44;
+              const wordsEnd = 0.78;
+              const wordSpan = 0.075;
+              const maxWord = Math.max(worldHandsWords.length - 1, 1);
+              worldHandsWords.forEach(({ el, idx }) => {
+                const start =
+                  wordsStart +
+                  (idx / maxWord) * (wordsEnd - wordsStart - wordSpan);
                 const local = Math.min(
                   Math.max((raw - start) / wordSpan, 0),
                   1,
                 );
-                const eased = local * (2 - local);
-                const offsetY = (1 - eased) * 10;
-                word.style.setProperty("--k-word-opacity", eased.toFixed(3));
-                word.style.setProperty("--k-word-y", `${offsetY.toFixed(1)}px`);
+                const eased = local * local * (3 - 2 * local);
+                el.style.setProperty("--wh-opacity", eased.toFixed(3));
+                el.style.setProperty(
+                  "--wh-y",
+                  `${((1 - eased) * 10).toFixed(1)}px`,
+                );
               });
+
+              // Act 3 (0.78 -> 1.00): hold full grid + sentence at 1:1 scale with subtle vertical drift
+              const holdRaw = Math.min(
+                Math.max((raw - wordsEnd) / (1 - wordsEnd), 0),
+                1,
+              );
+              const holdEased = holdRaw * holdRaw * (3 - 2 * holdRaw);
+              const driftY = -holdEased * 18;
+              worldHandsStageEl?.style.setProperty(
+                "--wh-grid-y",
+                `${driftY.toFixed(2)}px`,
+              );
             }
-          });
+          }
+
+          splitRevealSections.forEach(
+            ({ el: splitEl, words: sWords, items: sItems, itemWords: sItemWords }) => {
+              if (resetMotion) {
+                sWords.forEach((word) => {
+                  word.style.removeProperty("--k-shape-word-y");
+                  word.style.removeProperty("--k-shape-word-opacity");
+                });
+                sItems.forEach((item) => {
+                  item.style.removeProperty("--k-shape-opacity");
+                  item.style.removeProperty("--k-shape-y");
+                });
+                sItemWords.forEach(({ el }) => {
+                  el.style.removeProperty("--k-shape-iw-opacity");
+                  el.style.removeProperty("--k-shape-iw-y");
+                });
+              } else {
+                const vh = Math.max(window.innerHeight, 1);
+                const rect = splitEl.getBoundingClientRect();
+                const center = rect.top + rect.height / 2;
+                const raw = Math.min(
+                  Math.max((vh * 1.04 - center) / (vh * 0.56), 0),
+                  1,
+                );
+
+                // Phase 1 (0.00 -> 0.34): left heading reveals smoothly first
+                const titleSpan = 0.16;
+                const titleStep =
+                  sWords.length > 1
+                    ? (0.34 - titleSpan) / (sWords.length - 1)
+                    : 0;
+                sWords.forEach((word, i) => {
+                  const start = i * titleStep;
+                  const tLocal = Math.min(
+                    Math.max((raw - start) / titleSpan, 0),
+                    1,
+                  );
+                  const tEased = tLocal * tLocal * (3 - 2 * tLocal);
+                  word.style.setProperty(
+                    "--k-shape-word-y",
+                    `${((1 - tEased) * 16).toFixed(1)}px`,
+                  );
+                  word.style.setProperty(
+                    "--k-shape-word-opacity",
+                    tEased.toFixed(3),
+                  );
+                });
+
+                // Phase 2 (0.42 -> 1.00): right-side lines reveal word by word left-to-right
+                const lineGroups = new Map();
+                sItemWords.forEach((entry) => {
+                  if (!lineGroups.has(entry.line))
+                    lineGroups.set(entry.line, []);
+                  lineGroups.get(entry.line).push(entry);
+                });
+
+                const wordUnits = 1.0;
+                const linePauseUnits = 1.6;
+                const wordFadeUnits = 2.0;
+                const scheduled = [];
+                let cursor = 0;
+
+                sItems.forEach((item, lineIdx) => {
+                  const words = lineGroups.get(lineIdx) || [];
+                  const lineStartUnit = cursor;
+                  words.forEach((entry) => {
+                    scheduled.push({ ...entry, startUnit: cursor });
+                    cursor += wordUnits;
+                  });
+                  scheduled.push({
+                    item,
+                    startUnit: lineStartUnit,
+                    isItem: true,
+                  });
+                  if (lineIdx < sItems.length - 1) {
+                    cursor += linePauseUnits;
+                  }
+                });
+
+                const totalUnits = Math.max(
+                  cursor - wordUnits + wordFadeUnits,
+                  1,
+                );
+                const phaseStart = 0.42;
+                const phaseSpan = 1 - phaseStart;
+
+                scheduled.forEach((entry) => {
+                  if (entry.isItem) {
+                    const start =
+                      phaseStart + (entry.startUnit / totalUnits) * phaseSpan;
+                    const span = (1.8 / totalUnits) * phaseSpan;
+                    const local = Math.min(
+                      Math.max((raw - start) / span, 0),
+                      1,
+                    );
+                    const eased = local * local * (3 - 2 * local);
+                    entry.item.style.setProperty(
+                      "--k-shape-opacity",
+                      (0.25 + eased * 0.75).toFixed(3),
+                    );
+                    entry.item.style.setProperty("--k-shape-y", "0px");
+                    return;
+                  }
+                  const start =
+                    phaseStart + (entry.startUnit / totalUnits) * phaseSpan;
+                  const span = (wordFadeUnits / totalUnits) * phaseSpan;
+                  const local = Math.min(Math.max((raw - start) / span, 0), 1);
+                  const eased = local * local * (3 - 2 * local);
+                  entry.el.style.setProperty(
+                    "--k-shape-iw-opacity",
+                    eased.toFixed(3),
+                  );
+                  entry.el.style.setProperty(
+                    "--k-shape-iw-y",
+                    `${((1 - eased) * 8).toFixed(1)}px`,
+                  );
+                });
+              }
+            },
+          );
 
           if (worldSlideEl) {
             if (resetMotion) {
@@ -3701,7 +3869,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
           const panel =
             grid ||
             slide.querySelector(
-              ".k-ppm-grid, .k-vault-split, .k-flipbook-layout, .k-cries-cover-layout, .k-cine-split, .k-photo-reader, .k-bfi-split, .k-reel-shell, .k-journey-grid, .k-t-rail",
+              ".page-reader, .k-ppm-grid, .k-vault-split, .k-flipbook-layout, .k-cries-cover-layout, .k-cine-split, .k-photo-reader, .k-writing-split, .k-bfi-split, .k-reel-shell, .k-journey-grid, .k-t-rail",
             );
           if (!panel) return;
 
@@ -3829,7 +3997,11 @@ function getVideoProvider(item: KaryaMediaItem): string {
             if (!isMobileScroll()) return;
             const next =
               typeof forceState === "boolean" ? forceState : !entry.expanded;
-            if (!next && entry.expanded && slide.getBoundingClientRect().top < -4) {
+            if (
+              !next &&
+              entry.expanded &&
+              slide.getBoundingClientRect().top < -4
+            ) {
               entry.expanded = false;
               entry.visibleCount = Math.min(MOBILE_BATCH, total);
               renderEntry();

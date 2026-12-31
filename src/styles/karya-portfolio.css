@@ -284,3 +284,49 @@ body.is-deck-mode .k-media-grid--duo:has([data-inline-video]) .k-player-slot {
     display: none;
   }
 }
+
+/* Cambridge has its own composition: one large cohort photo, two portraits,
+   then five smaller fieldwork frames. Keep the shared gallery on narrow screens. */
+@media (min-width: 801px) {
+  #cambridge-cdh .k-photo-gallery__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  #cambridge-cdh [data-photo-index='1'] { grid-column: 1 / 4; grid-row: 1 / 3; }
+  #cambridge-cdh [data-photo-index='7'] { grid-column: 4; grid-row: 1 / 3; }
+  #cambridge-cdh [data-photo-index='5'] { grid-column: 5; grid-row: 1 / 3; }
+  #cambridge-cdh [data-photo-index='0'] { grid-column: 1; grid-row: 3; }
+  #cambridge-cdh [data-photo-index='2'] { grid-column: 2; grid-row: 3; }
+  #cambridge-cdh [data-photo-index='3'] { grid-column: 3; grid-row: 3; }
+  #cambridge-cdh [data-photo-index='4'] { grid-column: 4; grid-row: 3; }
+  #cambridge-cdh [data-photo-index='6'] { grid-column: 5; grid-row: 3; }
+  #cambridge-cdh .k-photo-gallery__tile .k-photo-gallery__image img { object-fit: cover; object-position: center; }
+}
+
+/* Conference: lead presentation image with four supporting frames. */
+@media (min-width: 801px) {
+  #bsa-2026-conference .k-photo-gallery__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  #bsa-2026-conference [data-photo-index='0'] { grid-column: 1 / 3; grid-row: 1 / 3; }
+  #bsa-2026-conference [data-photo-index='1'] { grid-column: 3; grid-row: 1; }
+  #bsa-2026-conference [data-photo-index='2'] { grid-column: 4; grid-row: 1; }
+  #bsa-2026-conference [data-photo-index='3'] { grid-column: 3; grid-row: 2; }
+  #bsa-2026-conference [data-photo-index='4'] { grid-column: 4; grid-row: 2; }
+  #bsa-2026-conference .k-photo-gallery__image img { object-position: center; }
+}
+
+@media (min-width: 801px) {
+  #cambridge-du-nift .k-photo-gallery__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  #cambridge-du-nift [data-photo-index='1'] { grid-column: 1 / 3; grid-row: 1 / 3; }
+  #cambridge-du-nift [data-photo-index='0'] { grid-column: 3 / 5; grid-row: 1; }
+  #cambridge-du-nift [data-photo-index='2'] { grid-column: 3; grid-row: 2; }
+  #cambridge-du-nift [data-photo-index='3'] { grid-column: 4; grid-row: 2; }
+}

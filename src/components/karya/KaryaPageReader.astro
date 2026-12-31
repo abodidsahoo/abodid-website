@@ -1,0 +1,91 @@
+---
+interface Page { src?: string; text?: string }
+interface Props { id: string; title: string; pages: Page[]; book?: boolean }
+const { id, title, pages, book = false } = Astro.props;
+---
+<section class:list={["page-reader", { "page-reader--book": book }]} data-book={book ? "true" : undefined} data-page-reader aria-label={`${title} page reader`}>
+  <header><strong>{title}</strong><span data-reader-count aria-live="polite">1 / {pages.length}</span></header>
+  <div class="page-reader__pages">
+    {pages.map((page, i) => <button type="button" class="page-reader__page" data-reader-page hidden={book ? i > 1 : i !== 0} aria-label={`Enlarge ${title}, page ${i + 1}`} aria-haspopup="dialog">
+      {page.src ? <img src={page.src} alt={`${title}, page ${i + 1}`} loading={i < (book ? 2 : 1) ? 'eager' : 'lazy'} /> : <span class="page-reader__text">{page.text}</span>}
+    </button>)}
+  </div>
+  <nav aria-label={`${title} page navigation`}><button type="button" data-reader-prev disabled>← Previous</button><span>Click page to enlarge ↗</span><button type="button" data-reader-next>Next →</button></nav>
+  <dialog class="page-reader__dialog" aria-labelledby={`${id}-reader-title`}>
+    <header><h1 id={`${id}-reader-title`}>{title}</h1><form method="dialog"><button autofocus>Close ×</button></form></header>
+    <nav aria-label="Enlarged page navigation"><button type="button" data-reader-prev disabled>← Previous</button><span data-reader-count aria-live="polite">1 / {pages.length}</span><button type="button" data-reader-next>Next →</button></nav>
+    <div class="page-reader__enlarged" data-reader-scroll>
+      {pages.map((page, i) => <div data-reader-full hidden={i !== 0}>
+        {page.src ? <img src={page.src} alt={`${title}, page ${i + 1}, enlarged`} loading="lazy" /> : <p>{page.text}</p>}
+      </div>)}
+    </div>
+  </dialog>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-page-reader]').forEach(root => {
+    const pages = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-reader-page]'));
+    const full = Array.from(root.querySelectorAll<HTMLElement>('[data-reader-full]'));
+    const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
+    const isBook = root.dataset.book === "true";
+    let current = 0;
+    const show = (index: number) => {
+      current = Math.max(0, Math.min(pages.length - 1, index));
+      const start = isBook ? Math.floor(current / 2) * 2 : current;
+      pages.forEach((page, i) => page.hidden = isBook ? i < start || i > start + 1 : i !== current);
+      full.forEach((page, i) => page.hidden = i !== current);
+      root.querySelectorAll('[data-reader-count]').forEach(count => count.textContent = isBook && !count.closest("dialog") ? `${start + 1}–${Math.min(start + 2, pages.length)} / ${pages.length}` : `${current + 1} / ${pages.length}`);
+      root.querySelectorAll<HTMLButtonElement>('[data-reader-prev]').forEach(button => button.disabled = isBook && !button.closest("dialog") ? start === 0 : current === 0);
+      root.querySelectorAll<HTMLButtonElement>('[data-reader-next]').forEach(button => button.disabled = isBook && !button.closest("dialog") ? start + 2 >= pages.length : current === pages.length - 1);
+      root.querySelector('[data-reader-scroll]')!.scrollTop = 0;
+    };
+    pages.forEach((page, i) => page.addEventListener('click', () => { show(i); dialog.showModal(); }));
+    const turn = (delta: number) => show(isBook && !dialog.open ? Math.floor(current / 2) * 2 + delta * 2 : current + delta);
+    root.querySelectorAll('[data-reader-prev]').forEach(button => button.addEventListener('click', () => turn(-1)));
+    root.querySelectorAll('[data-reader-next]').forEach(button => button.addEventListener('click', () => turn(1)));
+    root.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault(); event.stopPropagation();
+      turn(event.key === 'ArrowRight' ? 1 : -1);
+    });
+    show(0);
+  });
+</script>
+<style>
+/* Intentional Karya editorial typography uses the deck's existing lead/meta roles. */
+.page-reader { min-width: 0; width: 100%; font-family: var(--k-sans); }
+header, nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+header { margin-bottom: 1rem; font-size: var(--k-size-meta); }
+nav { margin-top: 1rem; font-size: var(--k-size-meta); flex-wrap: wrap; }
+button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; padding: .65rem 1rem; border-radius: 6px; cursor: pointer; }
+button:disabled { opacity: .3; cursor: default; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.page-reader__page { display: flex; align-items: center; justify-content: center; min-height: 57svh; width: 100%; padding: 0; border: 0; cursor: zoom-in; background: var(--k-cream); color: var(--k-reader-ink); }
+[hidden] { display: none !important; }
+.page-reader__page img { display: block; width: 100%; height: 57svh; object-fit: contain; }
+.page-reader__text { box-sizing: border-box; max-width: 68ch; display: block; padding: clamp(1.25rem, 3vw, 2.5rem); text-align: left; font-size: var(--k-size-lead); line-height: 1.55; }
+.page-reader__dialog { box-sizing: border-box; width: min(1200px, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); padding: 1.5rem; border: 1px solid var(--k-stroke); border-radius: 8px; background: var(--k-cream); color: var(--k-reader-ink); }
+.page-reader__dialog[open] { display: flex; flex-direction: column; }
+.page-reader__dialog:modal { overscroll-behavior: contain; }
+.page-reader__dialog::backdrop { background: color-mix(in srgb, var(--k-reader-ink) 75%, transparent); overflow: hidden; overscroll-behavior: contain; }
+h1 { font-size: var(--k-size-lead); margin: 0; }
+.page-reader__dialog nav { margin: 0 0 1rem; }
+.page-reader__enlarged { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.page-reader__enlarged img { display: block; width: 100%; height: auto; }
+.page-reader__enlarged p { max-width: 42ch; margin: 1.5rem auto; font-size: var(--k-size-lead); line-height: 1.6; white-space: pre-line; }
+@media (max-width:640px) { nav > span:not([data-reader-count]) { flex-basis: 100%; order: 3; } }
+
+/* Flat book spreads keep scans undistorted; enlarged pages always fit the viewport. */
+.page-reader--book .page-reader__pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; max-inline-size: min(100%, calc(57svh * 1.414)); margin-inline: auto; }
+.page-reader--book .page-reader__page { min-inline-size: 0; }
+.page-reader--book .page-reader__dialog { block-size: calc(100svh - 2rem); }
+.page-reader--book .page-reader__dialog header,
+.page-reader--book .page-reader__dialog nav { flex-shrink: 0; }
+.page-reader--book .page-reader__enlarged { flex: 1; overflow: clip; }
+.page-reader--book [data-reader-full] { block-size: 100%; }
+.page-reader--book .page-reader__enlarged img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+@media (max-width: 640px) {
+  .page-reader--book .page-reader__page,
+  .page-reader--book .page-reader__page img { min-block-size: 0; block-size: 40svh; }
+  .page-reader--book .page-reader__dialog { padding: .75rem; }
+}
+</style>

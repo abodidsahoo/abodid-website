@@ -17,7 +17,7 @@ export const KARYA_SECTIONS = [
   {
     id: 'overview', number: '01', title: 'Overview', shortLabel: 'Overview',
     description: 'A practice spanning image-making, research, spaces, and learning.',
-    slideIds: ['cover', 'right-hand', 'by-the-numbers'],
+    slideIds: ['cover', 'my-world-hands', 'shape-those-stories', 'by-the-numbers'],
   },
   {
     id: 'still-photography', number: '02', title: 'Documentary & Cultural Photography', shortLabel: 'Photography',
@@ -28,7 +28,6 @@ export const KARYA_SECTIONS = [
       'bhaguni-kalahandi',
       'bhaguni-on-set',
       'irushi-tennekoon-studio',
-      'all-stories-about-hands',
       'personal-experiments',
     ],
   },
@@ -69,9 +68,7 @@ export const KARYA_SECTIONS = [
     description: 'Education, grief inquiry, photobooks, thesis writing, and cultural heritage preservation.',
     slideIds: [
       'nid-rca-digital-direction',
-      'nid-ahmedabad',
       'do-ghosts-feel-jealous',
-      'ghosts-process-film',
       'thesis-why-did-you-cry',
       'autoethnography-analogue',
       'cries-unmarried-widow',
@@ -90,7 +87,6 @@ export const KARYA_SECTIONS = [
       'bsa-2026-conference',
       'cambridge-du-nift',
       'ethnographic-filmmaking-workshop',
-      'teaching-notes',
       'superprof',
       'children-community-workshop',
     ],
@@ -98,7 +94,7 @@ export const KARYA_SECTIONS = [
   {
     id: 'working-together', number: '09', title: 'Working with Karya', shortLabel: 'Working Together',
     description: 'The capabilities, motivation, and next conversation.',
-    slideIds: ['what-i-bring', 'in-their-words', 'by-the-numbers-reprise', 'close', 'for-love'],
+    slideIds: ['what-i-bring', 'why-fits-karya', 'in-their-words', 'by-the-numbers-reprise', 'close', 'for-love'],
   },
 ] as const;
 
@@ -137,12 +133,12 @@ export function getOrderForSlide(slideId: string): number {
 const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   // Research and project surface continuity
   cover: 'soft-chalk',
+  'my-world-hands': 'charcoal',
+  'shape-those-stories': 'soft-chalk',
   'by-the-numbers': 'charcoal',
   filmmaking: 'charcoal',
   'nid-rca-digital-direction': 'soft-sand',
-  'nid-ahmedabad': 'soft-sand',
   'do-ghosts-feel-jealous': 'soft-blush',
-  'ghosts-process-film': 'soft-blush',
   'thesis-why-did-you-cry': 'soft-blush',
   'autoethnography-analogue': 'soft-sage',
   'cries-unmarried-widow': 'soft-sage',
@@ -165,7 +161,6 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'fhf-preservation': 'soft-sand',
   'irushi-tennekoon-studio': 'soft-chalk',
   'books-prints-analogue': 'soft-chalk',
-  'all-stories-about-hands': 'soft-blush',
   'personal-experiments': 'soft-blush',
   'rca-bts': 'soft-sage',
   'chris-do-adobe-firefly': 'soft-sage',
@@ -190,6 +185,7 @@ const SLIDE_SURFACE_MAP: Record<string, KaryaSurface> = {
   'bfi-london': 'soft-sky',
   'bfi-dayrate-dream': 'soft-sky',
   'what-i-bring': 'vivid-yellow',
+  'why-fits-karya': 'soft-chalk',
   'in-their-words': 'charcoal',
   'by-the-numbers-reprise': 'charcoal',
   'for-love': 'soft-chalk',
@@ -267,7 +263,7 @@ export interface KaryaChapter {
   number: string;
   title: string;
   surface: KaryaSurface;
-  kind: 'cover' | 'pillars' | 'metrics' | 'journey' | 'films' | 'collection' | 'capability-wall' | 'testimonials' | 'statement' | 'close';
+  kind: 'cover' | 'pillars' | 'metrics' | 'journey' | 'films' | 'collection' | 'capability-wall' | 'alignments' | 'testimonials' | 'statement' | 'close';
   subtitle?: string;
   pillars?: KaryaPillar[];
   stops?: KaryaJourneyStop[];
@@ -275,6 +271,7 @@ export interface KaryaChapter {
   press?: { label: string; href: string }[];
   reel?: { src: string; label: string; link: string };
   capabilities?: { word: string; weight: 'bold' | 'thin' | 'serif' }[];
+  alignments?: string[];
 }
 
 const r2 = (path: string) => `https://assets.abodid.com/${path}`;
@@ -306,7 +303,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'cover-identity',
         title: 'Prepared for Karya',
-        meta: 'Working between India & UK',
+        meta: '',
         keywords: ['Storytelling Team', 'Field + Strategy', 'Scroll or Deck'],
         media: [
           {
@@ -363,7 +360,8 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         id: 'odisha-tourism',
         title: 'Travel & Tourism Films',
         meta: 'Odisha Tourism · Guatemala Tourism',
-        role: 'Director, Producer, Editor & Colourist (Odisha) · Editor, Colourist & Sound (Guatemala)',
+        note: 'Odisha Tourism, Guatemala Tourism',
+        role: 'Director, Producer, Editor, Colourist, Sound',
         fit: 'Narrative travel films showcasing culture.',
         layout: 'duo',
         surface: 'soft-sand',
@@ -371,7 +369,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: sb('misc/video-thumbnails/odisha-tourism.webp'),
             alt: 'Odisha Tourism film thumbnail',
-            caption: 'Odisha Tourism · Director, Producer, Editor & Colourist',
+            caption: 'Odisha Tourism',
             href: 'https://vimeo.com/265220711',
             provider: 'vimeo',
             aspect: 'landscape',
@@ -379,7 +377,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: sb('misc/video-thumbnails/guatemala-tourism.webp'),
             alt: 'Guatemala Tourism film thumbnail',
-            caption: 'Guatemala Tourism · Editor, Colourist & Sound Designer',
+            caption: 'Guatemala Tourism',
             href: 'https://www.youtube.com/watch?v=M2qFEgO-qoc',
             provider: 'youtube',
             aspect: 'landscape',
@@ -391,6 +389,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         aliases: ['bloombai', 'budweiser-streetwear'],
         title: 'Fashion Films',
         meta: 'Budweiser Streetwear · Bloombai · Animal × Pursuit of Portraits',
+        note: 'Budweiser Streetwear, Bloombai (Animal × Pursuit of Portraits)',
         role: 'Director, Cinematographer, Editor, Colourist & Sound',
         fit: 'Pulling off films with extremely lean crews (1–3 members).',
         layout: 'duo',
@@ -399,7 +398,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: sb('misc/video-thumbnails/budweiser-streetwear.webp'),
             alt: 'Budweiser Streetwear campaign film thumbnail',
-            caption: 'Budweiser Streetwear · Animal · Cinematographer, Editor, Colourist & Sound',
+            caption: 'Budweiser Streetwear',
             href: 'https://vimeo.com/451507630?fl=pl&fe=vl',
             provider: 'vimeo',
             aspect: 'landscape',
@@ -407,7 +406,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: sb('misc/video-thumbnails/bloombai.webp'),
             alt: 'Bloombai fashion film thumbnail',
-            caption: 'Bloombai · Animal × Pursuit of Portraits · Director, Cinematographer, Editor & Colourist',
+            caption: 'Bloombai',
             href: 'https://vimeo.com/411314960',
             provider: 'vimeo',
             aspect: 'landscape',
@@ -419,6 +418,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         aliases: ['akelapan'],
         title: 'Music Videos',
         meta: 'Akelapan · Show Me the Way · Mumbai & remote locations',
+        note: 'Akelapan, Show Me the Way',
         role: 'Direction · Cinematography · Post-production',
         fit: 'Music-led visual storytelling.',
         layout: 'duo',
@@ -858,12 +858,12 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'fhf-preservation',
-        title: 'Long Form Nonfiction Writing',
-        meta: 'Film Heritage Foundation · Bhubaneswar · BFI · MET · Criterion',
-        role: 'AV Facilitation Expert',
-        fit: 'Analogue film preservation.',
+        title: 'Long-form Writing',
+        meta: 'Essays, Memoirs & Book Excerpts · abodid.com',
+        role: 'Writer · Essayist · AV Facilitation Expert',
+        fit: 'Long-form essays and lived memoirs.',
         layout: 'photo-reader',
-        link: { label: 'Read reflection', href: '/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop' },
+        link: { label: 'Read all essays', href: '/blog' },
         media: [
           {
             src: sb('blog/covers/1768387489315_yhwphx6kr.webp'),
@@ -953,7 +953,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'irushi-tennekoon-studio',
         title: 'Studio Documentation',
-        meta: 'Irushi Tennekoon · Animation Studio · Chevening Scholar · 9 Photographs',
+        meta: 'Irushi Tennekoon · Animation Studio · Chevening Scholar · 8 Photographs',
         role: 'Photographer · Field Documenter',
         fit: 'Creative lives up close.',
         keywords: ['Art Spaces', 'Design Studios', 'People at Work', 'Animation', 'Chevening Scholar'],
@@ -1000,11 +1000,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Close view of animation reference books, oil pastels, framed photographs, and puppet on the studio shelf',
             aspect: 'portrait',
           },
-          {
-            src: '/karya/irushi-studio/studio-08.webp',
-            alt: 'Framed Buddha sketch, wooden beads, brass bell, and British Antarctic Survey badge on a studio side table',
-            aspect: 'portrait',
-          },
         ],
       },
     ],
@@ -1018,52 +1013,43 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     entries: [
       {
         id: 'nid-rca-digital-direction',
-        title: 'Royal College of Art',
-        meta: 'MA Digital Direction · White City, London',
+        aliases: ['nid-ahmedabad'],
+        title: 'Education',
+        meta: 'Royal College of Art, London (2023) · National Institute of Design, Ahmedabad (2021, Discontinued) · National Institute of Technology, Rourkela (2017)',
         roleLabel: 'Education',
-        role: 'MA Digital Direction, 2023',
-        fit: "RCA's focus on research & storytelling.",
-        keywords: ['Royal College of Art', 'Digital Direction MA', 'White City'],
-        layout: 'duo-mixed',
+        role: 'MA Digital Direction (2023) · M.Des (2021, Discontinued)',
+        note: 'Royal College of Art · National Institute of Design · National Institute of Technology',
+        fit: 'Foundations in design, film, storytelling, and research.',
+        keywords: ['Royal College of Art', 'Digital Direction MA', 'National Institute of Design', 'White City', 'Ahmedabad'],
+        layout: 'feature-left-4',
         surface: 'backdrop-1',
         media: [
           {
-            src: '/karya/digital-direction/digital-direction-ma.webp',
-            alt: 'Digital Direction MA wall manifesto at the Royal College of Art: NOW. GATHER. CHANGE.',
-            caption: 'Digital Direction MA, RCA White City',
+            src: '/karya/digital-direction/rca-london-portrait.webp',
+            alt: 'Abodid Sahoo seated on the steps outside the Royal College of Art in London in 2023',
+            aspect: 'portrait',
+          },          {
+            src: '/karya/digital-direction/nit-rourkela.webp',
+            alt: 'Abodid Sahoo wearing a red jacket outside the National Institute of Technology, Rourkela entrance',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/digital-direction/rca-dyson-building.webp',
+            alt: 'Royal College of Art Dyson Building in London at blue hour with a plane flying overhead',
             aspect: 'portrait',
           },
           {
-            src: '/karya/digital-direction/white-city-station.webp',
-            alt: 'White City London Underground station outside the Royal College of Art campus',
-            caption: 'White City Station, London',
-            aspect: 'landscape',
-          },
-        ],
-      },
-      {
-        id: 'nid-ahmedabad',
-        title: 'National Institute of Design',
-        meta: 'India · Design, Film & Visual Storytelling',
-        roleLabel: 'Education',
-        role: 'M.Des (2021), Discontinued',
-        fit: 'Foundations in design, film, and craft.',
-        keywords: ['NID', 'National Institute of Design', 'Design Education'],
-        layout: 'hero',
-        surface: 'backdrop-1',
-        media: [
-          {
             src: '/karya/digital-direction/nid-campus.webp',
             alt: 'Abodid Sahoo smiling in front of the red-brick National Institute of Design (NID) sign wall holding books',
-            caption: 'National Institute of Design',
             aspect: 'landscape',
           },
         ],
       },
       {
         id: 'do-ghosts-feel-jealous',
-        title: 'Sensitive Interview Ethics',
-        meta: 'RCA MA Digital Direction · Apple Scholarship (£28,000) · Multilingual Visitor Notes',
+        aliases: ['ghosts-process-film'],
+        title: 'RCA Graduate Show',
+        meta: 'RCA MA Digital Direction · Apple Scholarship (£28,000) · Process Film',
         role: 'Artist-Researcher · Interviewer · Photographer · Writer',
         note: 'Project: Do ghosts feel jealous if you miss the living ones more than them?',
         fit: 'Sensitive, ethical interviews.',
@@ -1074,11 +1060,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: '/karya/ghosts/05-abodid-wall.webp',
             alt: 'Abodid Sahoo standing before the painted red graduate show wall: Do ghosts feel jealous if you miss the living ones more than them?',
-            aspect: 'landscape',
-          },
-          {
-            src: '/karya/ghosts/01-icloud-grid.webp',
-            alt: 'Hand holding the printed 80,000+ iCloud archive grid up to window light',
             aspect: 'landscape',
           },
           {
@@ -1102,19 +1083,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             contain: true,
             aspect: 'landscape',
           },
-        ],
-      },
-      {
-        id: 'ghosts-process-film',
-        title: 'Graduate Project: Process Film',
-        meta: 'RCA MA Digital Direction · Process Film · YouTube',
-        role: 'Artist-Researcher · Filmmaker · Interviewer',
-        fit: 'Turning field inquiry into film.',
-        keywords: ['Process Film', 'Real Photos > AI', 'Observation', 'Conversations'],
-        layout: 'hero',
-        surface: 'backdrop-3',
-        link: { label: 'Watch on YouTube', href: 'https://youtu.be/YbYmdq30OKM', external: true },
-        media: [
           {
             href: 'https://www.youtube.com/embed/YbYmdq30OKM?rel=0&modestbranding=1&playsinline=1',
             alt: 'Graduate project Phase 01 process film: choosing real photographs over AI-generated images',
@@ -1198,23 +1166,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'landscape',
           },
         ],
-      },
-      {
-        id: 'all-stories-about-hands',
-        title: 'Experiments',
-        meta: 'All stories are about hands. · 26 Frames · Monochrome Film Grain',
-        role: 'Photographer · Visual Essayist',
-        fit: 'Human stories through gesture.',
-        layout: 'contact-30',
-        surface: 'backdrop-1',
-        media: Array.from({ length: 26 }, (_, i) => {
-          const num = String(i + 1).padStart(2, '0');
-          return {
-            src: `/karya/hands/hand-${num}.webp`,
-            alt: `All stories are about hands, frame ${num}`,
-            aspect: 'square' as const,
-          };
-        }),
       },
       {
         id: 'personal-experiments',
@@ -1438,8 +1389,8 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'portrait',
           },
           {
-            src: '/karya/rca/rca-07.webp',
-            alt: 'RCA photograph 07',
+            src: '/karya/rca/rca-05.webp',
+            alt: 'Generative AI meets Voice talk session inside a Royal College of Art studio space',
             caption: '06',
             aspect: 'portrait',
           },
@@ -1611,7 +1562,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'bfi-london',
         title: 'Film Screening Documentation',
-        meta: 'Commissioned · £820 One-Day Shoot · BFI Southbank · 13 Frames',
+        meta: 'Commissioned · £820 One-Day Shoot · BFI Southbank · 15 Frames',
         role: 'Commissioned Photographer · Visual Storyteller',
         fit: 'Commissioned event storytelling.',
         keywords: ['BFI Southbank', 'Commissioned', '£820 Day Rate', 'Branding + Human Touch'],
@@ -1684,6 +1635,16 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Three friends hugging and laughing warmly in front of BFI cinema posters',
             aspect: 'landscape',
           },
+          {
+            src: '/karya/bfi-london/bfi-14.webp',
+            alt: 'Illuminated BFI Southbank Riverfront exterior beneath Waterloo Bridge at dusk',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/bfi-london/bfi-15.webp',
+            alt: 'Guests gathering on the sunlit walkway outside BFI Southbank with the BFI IMAX in the background',
+            aspect: 'landscape',
+          },
         ],
       },
       {
@@ -1704,7 +1665,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'outernet-london',
         title: 'Media Space Documentation',
-        meta: 'London · Royal College of Art · 2023–2025 · 13 Frames',
+        meta: 'London · Royal College of Art · 2023–2025 · 15 Frames',
         role: 'Photographer · Documentation',
         fit: 'Immersive-space photography.',
         keywords: ['Outernet London', 'RCA', 'Immersive Space', 'Documentation'],
@@ -1763,8 +1724,8 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             aspect: 'landscape',
           },
           {
-            src: r2('photos/variants/outernet-london-2024/1600/8N7A0522-24dad3c094.webp'),
-            alt: 'Outernet London 2024 documentation view',
+            src: r2('photos/variants/outernet-london-2025/1600/Outernet-RCA-Abodid-Sahoo-GAL_2653-97aec3278e.webp'),
+            alt: 'Wide architectural view of visitors gathered beneath towering wraparound LED screens at Outernet London',
             aspect: 'landscape',
           },
           {
@@ -1775,6 +1736,16 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: r2('photos/variants/outernet-london-rca-2023/1600/369A1353-e9650e786b.webp'),
             alt: 'Outernet London RCA 2023 immersive exhibition view',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-2024/1600/8N7A0357-5fc59af50c.webp'),
+            alt: 'Wide view of Outernet London digital screens reflecting the surrounding street',
+            aspect: 'landscape',
+          },
+          {
+            src: r2('photos/variants/outernet-london-rca-2023/1600/369A1846-8c2cca8d5d.webp'),
+            alt: 'Monochrome silhouettes of visitors standing before cloud projections at Outernet London',
             aspect: 'landscape',
           },
         ],
@@ -1806,14 +1777,19 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     entries: [
       {
         id: 'cloud-memories',
-        title: 'Photographic Research',
-        meta: '180,000+ archive · 80,000 printed · BSA 2026 Poster · University of Manchester',
-        role: 'Researcher · Visual Autoethnographer',
-        note: 'Project: Cloud Memories & Algorithmic Recall',
+        title: 'Exhibition in London',
+        meta: '180,000+ archive · 80,000 printed · Union Theatre, London · 8 Frames',
+        role: 'Artist, Researcher & Designer',
+        note: 'Project: I Thought I Would Forget You That Night',
         fit: 'Ethical photo archiving.',
-        layout: 'duo',
+        layout: 'photo-gallery',
         link: { label: 'Open study', href: '/research/cloud-memories-algorithmic-recall' },
         media: [
+          {
+            src: '/karya/cloud-memories/cm-02.webp',
+            alt: 'Exhibition poster outside Union Theatre in London for I thought I will forget you that night, a microphotographic exhibition by Abodid Sahoo, 27 September 2025',
+            aspect: 'portrait',
+          },
           {
             src: r2('photos/variants/my-life/1600/abodid-rca-project-icloud-image-cluster-05153ef77c.webp'),
             alt: 'Cluster of images from Abodid personal iCloud archive',
@@ -1824,16 +1800,42 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
             alt: 'Materialised archival prints from 80,000+ photographs',
             aspect: 'landscape',
           },
+          {
+            src: '/karya/cloud-memories/cm-03.webp',
+            alt: 'Printed exhibition handout for I thought I will forget you that night describing how over 60,000 photographs and screenshots were compressed into a one-meter square grid',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/cloud-memories/cm-04.webp',
+            alt: 'Close-up of the curved glossy printed iCloud archive roll showing dense horizontal rows of personal photographs and screenshots',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/cloud-memories/cm-05.webp',
+            alt: 'Abodid Sahoo holding the rolled exhibition poster beside the printed iCloud archive sheet on the courtyard table at Union Theatre, London',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/cloud-memories/cm-06.webp',
+            alt: 'Visitors smiling and greeting each other in front of the exhibition poster mounted on the brick wall outside Union Theatre, London',
+            aspect: 'landscape',
+          },
+          {
+            src: '/karya/cloud-memories/cm-07.webp',
+            alt: 'Abodid Sahoo smiling inside Union Theatre beside the See You Soon window sign during the exhibition',
+            aspect: 'landscape',
+          },
         ],
       },
       {
         id: 'cambridge-cdh',
-        title: 'Cambridge Cultural Heritage Data School',
-        meta: 'University of Cambridge · 2026 · Full Bursary · 8 Frames',
-        role: 'Bursary Participant · Oral Heritage Researcher',
+        title: 'Global Cohort',
+        meta: 'University of Cambridge · Cultural Heritage Data School · 2026 · Full Bursary · 8 Frames',
+        role: 'Bursary Recipient, Oral Heritage Researcher',
+        note: 'University of Cambridge · Cultural Heritage Data School',
         fit: 'Oral heritage through drawing.',
         keywords: ['Intangible Heritage', 'Oral History', 'Vanishing Dialect', 'Songs to Drawings'],
-        layout: 'grid-7',
+        layout: 'photo-gallery',
         surface: 'backdrop-1',
         link: { label: 'Read UK 2026 memoir', href: '/uk2026' },
         media: [
@@ -1899,9 +1901,10 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'interactive-lab',
-        title: 'AI-Assisted Coding Prototypes',
+        title: 'Storytelling Applications',
         meta: 'Web Tools Built In-House · Sequence Room · Moodboard',
-        role: 'Concept · UX · Full-stack (Astro, Supabase, R2)',
+        note: 'Moodboard and Sequencer',
+        role: 'AI-Assisted Coding · Concept · UX · Full-stack (Astro, Supabase, R2)',
         fit: 'Using AI to build storytelling tools and put existing archives to work.',
         layout: 'duo',
         link: { label: 'Explore Lab', href: '/lab' },
@@ -1937,41 +1940,36 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         title: 'Conference Presentations',
         meta: 'British Sociological Association (BSA) 2026 · University of Manchester · 75th Annual Conference',
         roleLabel: 'Conference',
-        role: 'British Sociological Association (BSA) 2026 · Presenter & Session Chair',
+        role: 'Presenter & Session Chair',
         fit: 'Research talks and chairing.',
         keywords: ['BSA 2026', 'Presenter', 'Session Chair', 'Cloud Memories', 'Manchester'],
-        layout: 'gallery-5',
+        layout: 'photo-gallery',
         surface: 'backdrop-2',
         link: { label: 'Academic portfolio', href: '/academic-portfolio' },
         media: [
           {
             src: '/karya/bsa-2026/bsa-01.webp',
             alt: 'Abodid Sahoo presenting his Cloud Memories and Algorithmic Recall poster to delegates at BSA 2026',
-            caption: 'Presenting research poster',
             aspect: 'landscape',
           },
           {
             src: '/karya/bsa-2026/bsa-05.webp',
             alt: 'Abodid Sahoo and Yashaswinee Sahoo standing beside the BSA 75 Years of Sociology banner at the 2026 annual conference',
-            caption: 'BSA 75 Years of Sociology',
             aspect: 'landscape',
           },
           {
             src: '/karya/bsa-2026/bsa-02.webp',
             alt: 'Delegates gathered inside the main Gothic hall during the BSA 2026 75th Annual Conference social in Manchester',
-            caption: '75th Annual Conference',
             aspect: 'landscape',
           },
           {
             src: '/karya/bsa-2026/bsa-03.webp',
             alt: 'Abodid Sahoo chairing a session and speaking with delegates at the University of Manchester during BSA 2026',
-            caption: 'Chairing a session',
             aspect: 'landscape',
           },
           {
             src: '/karya/bsa-2026/bsa-04.webp',
             alt: 'Abodid Sahoo standing on a wooden campus bridge with notes and tablet during the conference',
-            caption: 'Conference moments',
             aspect: 'landscape',
           },
         ],
@@ -1983,25 +1981,28 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
         role: 'Visiting Lecturer · Workshop Lead · Moderator',
         fit: 'Participatory storytelling workshops.',
         keywords: ['CDH 2027 module', 'DU 50+ students', 'NIFT Bhubaneswar', 'Utkal University panel'],
-        layout: 'trio',
+        layout: 'photo-gallery',
         link: { label: 'Academic portfolio', href: '/academic-portfolio' },
         media: [
           {
+            src: '/karya/workshops-teaching/nift-retail-window.webp',
+            contain: true,
+            alt: 'Title slide from NIFT lecture: The Retail Window — Material, Memory, Prop Design, Regional Craft, Budgeting',
+            aspect: 'landscape',
+          },
+          {
             src: '/karya/workshops-teaching/nift-02.webp',
             alt: 'Abodid Sahoo teaching design students at NIFT Bhubaneswar on 3 November 2026 in front of a projected portfolio screen',
-            caption: 'NIFT Bhubaneswar · 3 November 2026',
             aspect: 'landscape',
           },
           {
             src: '/karya/workshops-teaching/nift-01.webp',
             alt: 'Abodid Sahoo speaking to students during a design workshop at NIFT Bhubaneswar',
-            caption: 'Guest lecture, NIFT Bhubaneswar',
             aspect: 'landscape',
           },
           {
             src: r2('photos/variants/my-life/1600/abodid-bsa-2026-conference-01-a67a42ea76.webp'),
             alt: 'Abodid Sahoo speaking to delegates at BSA Annual Conference 2026',
-            caption: 'BSA 2026 Session Chair · 200+ delegates',
             aspect: 'landscape',
           },
         ],
@@ -2009,9 +2010,9 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'ethnographic-filmmaking-workshop',
         title: 'Filmmaking Workshops',
-        meta: 'Delhi University · Sociology Students · 57 pages',
+        meta: 'Sociology Department, University of Delhi · 57 pages',
         role: 'Workshop Lead · Guest Lecturer · Curriculum Designer',
-        note: 'Conducted at Delhi University for sociology students.',
+        note: 'Ethnographic filmmaking · 57-slide workshop deck',
         fit: 'Visual ethnography and hands-on field filmmaking.',
         keywords: ['Delhi University', 'Sociology', 'Ethnographic Filmmaking', '57-Slide Deck'],
         layout: 'deck-scroll',
@@ -2153,6 +2154,20 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       { word: 'Team Building', weight: 'bold' },
       { word: 'Conversations', weight: 'thin' },
       { word: 'Inspiring People', weight: 'serif' },
+    ],
+  },
+  {
+    id: 'why-fits-karya',
+    number: '11',
+    title: 'How would I be able to contribute to Karya?',
+    surface: 'soft-chalk',
+    kind: 'alignments',
+    alignments: [
+      'Trust-led field observation and ethical interviews.',
+      'End-to-end documentary and brand films with lean crews.',
+      'Exhibition design, print, and physical photobooks.',
+      'Ethical archives and AI-assisted storytelling tools.',
+      'Participatory workshops, teaching, and mentoring.',
     ],
   },
   {

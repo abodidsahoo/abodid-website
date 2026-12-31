@@ -1,0 +1,69 @@
+---
+interface Voice { name: string; company: string; role: string; highlightQuote: string; content: string }
+const { testimonials } = Astro.props as { testimonials: Voice[] };
+---
+<section class="workshop-voices" aria-label="Workshop participant testimonials" data-workshop-voices>
+  <header><h3>Participant voices</h3><span data-voice-count aria-live="polite">01 / {String(testimonials.length).padStart(2, '0')}</span></header>
+  <div class="workshop-voices__quotes">
+    {testimonials.map((voice, i) => <article data-voice hidden={i !== 0}>
+      <blockquote>“{voice.highlightQuote}”</blockquote>
+      <footer><strong>{voice.name}</strong><span>{voice.company === 'Delhi University' ? 'Sociology Department, University of Delhi' : voice.company}</span><span>{voice.role}</span></footer>
+      <button type="button" data-voice-open={i} aria-haspopup="dialog">Read full testimonial <span aria-hidden="true">↗</span></button>
+    </article>)}
+  </div>
+  <nav aria-label="Workshop testimonial navigation">
+    <button type="button" data-voice-prev aria-label="Previous workshop testimonial" disabled>←</button>
+    <button type="button" data-voice-next aria-label="Next workshop testimonial">Next testimonial <span aria-hidden="true">→</span></button>
+  </nav>
+  {testimonials.map((voice, i) => <dialog class="workshop-voice-dialog" data-voice-dialog={i} aria-labelledby={`voice-title-${i}`}>
+    <form method="dialog"><button autofocus>Close <span aria-hidden="true">×</span></button></form>
+    <h1 id={`voice-title-${i}`}>{voice.name}’s testimonial</h1>
+    <p>{voice.company === 'Delhi University' ? 'Sociology Department, University of Delhi' : voice.company} · {voice.role}</p>
+    <blockquote>{voice.content.split(/\n\s*\n/).map(p => <p>{p}</p>)}</blockquote>
+  </dialog>)}
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-workshop-voices]').forEach(root => {
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-voice]'));
+    const prev = root.querySelector<HTMLButtonElement>('[data-voice-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-voice-next]')!;
+    let current = 0;
+    const show = (index: number) => {
+      current = Math.max(0, Math.min(cards.length - 1, index));
+      cards.forEach((card, i) => card.hidden = i !== current);
+      root.querySelector('[data-voice-count]')!.textContent = `${String(current + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
+      prev.disabled = current === 0;
+      next.disabled = current === cards.length - 1;
+    };
+    prev.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    root.querySelectorAll<HTMLButtonElement>('[data-voice-open]').forEach(button => {
+      button.addEventListener('click', () => root.querySelector<HTMLDialogElement>(`[data-voice-dialog="${button.dataset.voiceOpen}"]`)!.showModal());
+    });
+  });
+</script>
+<style>
+/* Karya is an art-directed deck: reuse its existing lead/meta typography and palette. */
+.workshop-voices { min-width: 0; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem; border: 1px solid currentColor; border-radius: 8px; font-family: var(--k-sans); }
+header, nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+h3, header span, button, footer { font-size: var(--k-size-meta); line-height: 1.5; }
+h3 { margin: 0; font-weight: 600; }
+.workshop-voices__quotes { flex: 1; }
+article[hidden] { display: none; }
+article { display: flex; flex-direction: column; gap: 1.5rem; }
+blockquote { margin: 0; font-size: var(--k-size-lead); line-height: 1.45; letter-spacing: -.02em; }
+footer { display: flex; flex-direction: column; gap: .25rem; }
+button { cursor: pointer; color: inherit; background: transparent; border: 1px solid currentColor; padding: .65rem .85rem; border-radius: 6px; font-family: inherit; }
+article > button { align-self: start; border: 0; padding-inline: 0; text-decoration: underline; text-underline-offset: .25em; }
+button:disabled { opacity: .3; cursor: default; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+nav { margin-top: auto; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); padding-top: 1rem; }
+nav button:last-child { flex: 1; display: flex; justify-content: space-between; }
+.workshop-voice-dialog { box-sizing: border-box; width: min(760px, calc(100vw - 2rem)); max-height: calc(100svh - 3rem); padding: clamp(1.5rem, 4vw, 3rem); border: 1px solid var(--k-stroke); border-radius: 12px; background: var(--k-cream); color: var(--k-ink); font-family: var(--k-sans); }
+.workshop-voice-dialog:modal { overscroll-behavior: contain; }
+.workshop-voice-dialog::backdrop { background: color-mix(in srgb, var(--k-ink) 65%, transparent); overflow: hidden; overscroll-behavior: contain; }
+form { display: flex; justify-content: end; margin-bottom: 1.5rem; }
+h1 { font-size: var(--k-size-lead); line-height: 1.3; }
+.workshop-voice-dialog > p { font-size: var(--k-size-meta); line-height: 1.5; }
+.workshop-voice-dialog blockquote p { margin-block: 1.5rem; }
+</style>
