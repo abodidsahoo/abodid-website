@@ -1308,8 +1308,16 @@ body.is-deck-mode .k-vault-video {
     grid-template-columns: 1fr;
   }
 
-  .k-vault-panel {
-    max-block-size: 46svh;
+  .k-vault-panel,
+  .k-slide[data-polarity='dark'] .k-vault-panel,
+  .k-slide[data-polarity='light'] .k-vault-panel {
+    block-size: min(56svh, 28rem);
+    min-block-size: 20rem;
+    max-block-size: 56svh;
+  }
+
+  .k-vault-panel__scroll {
+    -webkit-overflow-scrolling: touch;
   }
 
   .k-vault-note__tag {
@@ -2196,6 +2204,59 @@ body.is-deck-mode .k-ppm-viewer {
 .k-media-grid--gallery-5 > .k-media-frame:nth-child(2) img,
 .k-media-grid--gallery-5 > .k-media-frame:nth-child(4) img {
   object-position: center 22%;
+}
+
+#bsa-2026-conference .k-media-grid--gallery-5 img {
+  object-position: center 18%;
+}
+
+/* Balanced 4 × 2 full-width grid for Cambridge Cultural Heritage Data School (8 photos) */
+#cambridge-cdh .k-media-grid--grid-7 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.55rem, 0.95vw, 0.8rem);
+}
+
+#cambridge-cdh .k-media-grid--grid-7 > .k-media-frame {
+  margin: 0;
+  min-block-size: 0;
+  grid-column: span 1;
+}
+
+#cambridge-cdh .k-media-grid--grid-7 > .k-media-frame .k-media-trigger {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(10, 49, 60, 0.14);
+}
+
+#cambridge-cdh .k-media-grid--grid-7 > .k-media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+#cambridge-cdh .k-media-grid--grid-7 > .k-media-frame:nth-child(6) img {
+  object-position: center 55%;
+}
+
+#cambridge-cdh .k-media-grid--grid-7 > .k-media-frame:nth-child(8) img {
+  object-position: center 30%;
+}
+
+@media (max-width: 780px) {
+  #cambridge-cdh .k-media-grid--grid-7 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  #cambridge-cdh .k-media-grid--grid-7 > .k-media-frame {
+    grid-column: span 1;
+  }
 }
 
 @media (max-width: 980px) {
@@ -3619,7 +3680,7 @@ body.is-deck-mode #superprof .k-media-grid--duo {
 }
 
 /* Bold 2-slot typographic callout filling the bottom-right corner of the 5×3 grids */
-:is(#bfi-london, #outernet-london, #into-the-flux, #dambulla-food-culture, #funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set) .k-bfi-callout {
+:is(#bfi-london, #outernet-london, #into-the-flux, #dambulla-food-culture, #funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #cries-unmarried-widow-excerpt, #people-experiencing-art) .k-bfi-callout {
   grid-column: span 2;
   display: flex;
   flex-direction: column;
@@ -3636,11 +3697,11 @@ body.is-deck-mode #superprof .k-media-grid--duo {
   text-wrap: balance;
 }
 
-:is(#funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london) .k-bfi-callout--credit {
+:is(#funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london, #cries-unmarried-widow-excerpt, #people-experiencing-art) .k-bfi-callout--credit {
   gap: 0.28rem;
 }
 
-:is(#funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london) .k-callout-main {
+:is(#funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london, #cries-unmarried-widow-excerpt, #people-experiencing-art) .k-callout-main {
   font-size: clamp(1.3rem, 2.25vw, 2rem);
   font-weight: 800;
   line-height: 1.08;
@@ -3655,7 +3716,7 @@ body.is-deck-mode #superprof .k-media-grid--duo {
   opacity: 0.86;
 }
 
-:is(#funeral-rituals-odisha, #dambulla-food-culture, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london) .k-callout-note {
+:is(#funeral-rituals-odisha, #dambulla-food-culture, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london, #cries-unmarried-widow-excerpt, #people-experiencing-art, #into-the-flux) .k-callout-note {
   margin-top: 0.35rem;
   font-size: clamp(0.78rem, 1vw, 0.9rem);
   font-weight: 400;
@@ -3665,9 +3726,150 @@ body.is-deck-mode #superprof .k-media-grid--duo {
 }
 
 @media (max-width: 640px) {
-  :is(#bfi-london, #outernet-london, #into-the-flux, #dambulla-food-culture, #funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set) .k-bfi-callout {
+  :is(#bfi-london, #outernet-london, #into-the-flux, #dambulla-food-culture, #funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #cries-unmarried-widow-excerpt, #people-experiencing-art) .k-bfi-callout {
     grid-column: 1 / -1;
     padding-inline: 0;
+  }
+}
+
+/* Tablet 3-column grids: trim 1–2 trailing photos so callouts sit cleanly in the
+   bottom-right slot of a complete rectangle with zero orphan rows or blank space. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  :is(#bfi-london, #outernet-london, #into-the-flux, #dambulla-food-culture, #funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #cries-unmarried-widow-excerpt, #people-experiencing-art) .k-media-grid > figure.k-media-frame:nth-of-type(n + 12) {
+    display: none;
+  }
+
+  #irushi-tennekoon-studio .k-media-grid > figure.k-media-frame:nth-of-type(n + 9) {
+    display: none;
+  }
+
+  :is(#bfi-london, #outernet-london, #into-the-flux, #dambulla-food-culture, #funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #cries-unmarried-widow-excerpt, #people-experiencing-art) .k-bfi-callout {
+    grid-column: span 1;
+    padding: 0.65rem 0.4rem 0.65rem 0.65rem;
+    font-size: clamp(1.25rem, 2.35vw, 1.85rem);
+    line-height: 1.05;
+  }
+
+  :is(#funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london, #cries-unmarried-widow-excerpt, #people-experiencing-art) .k-callout-main {
+    font-size: clamp(1.05rem, 1.9vw, 1.45rem);
+    line-height: 1.1;
+  }
+
+  :is(#funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london) .k-callout-sub {
+    font-size: clamp(0.84rem, 1.35vw, 1.05rem);
+    line-height: 1.2;
+  }
+
+  :is(#funeral-rituals-odisha, #dambulla-food-culture, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london, #cries-unmarried-widow-excerpt, #people-experiencing-art, #into-the-flux) .k-callout-note {
+    margin-top: 0.25rem;
+    font-size: clamp(0.74rem, 1.1vw, 0.84rem);
+    line-height: 1.3;
+  }
+}
+
+/* Sensitive Interview Ethics (merged): 5-across photo strip + wide legible
+   Responses Across Languages collage paired with its editorial callout. */
+#do-ghosts-feel-jealous .k-media-grid--gallery-5 {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  gap: clamp(0.6rem, 1vw, 0.95rem);
+  align-items: stretch;
+}
+
+#do-ghosts-feel-jealous .k-media-grid--gallery-5 > .k-media-frame:nth-child(-n + 5) {
+  grid-column: span 2;
+  order: 1;
+}
+
+#do-ghosts-feel-jealous .k-media-grid--gallery-5 > .k-media-frame:nth-child(6) {
+  grid-column: span 6;
+  order: 2;
+}
+
+#do-ghosts-feel-jealous .k-media-grid--gallery-5 > .k-media-frame:nth-child(6) .k-media-trigger {
+  aspect-ratio: 1800 / 1246;
+  background: transparent;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#do-ghosts-feel-jealous .k-media-grid--gallery-5 > .k-media-frame:nth-child(6) img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#do-ghosts-feel-jealous .k-ghosts-responses-callout {
+  grid-column: span 4;
+  order: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: clamp(0.75rem, 2vw, 1.75rem);
+  font-family: var(--k-sans);
+  color: inherit;
+  text-wrap: pretty;
+}
+
+#do-ghosts-feel-jealous .k-ghosts-responses-callout .k-callout-main {
+  font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+#do-ghosts-feel-jealous .k-ghosts-responses-callout .k-callout-sub {
+  font-size: clamp(0.92rem, 1.3vw, 1.1rem);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  opacity: 0.8;
+}
+
+#do-ghosts-feel-jealous .k-ghosts-responses-callout .k-callout-note {
+  margin-top: 0.35rem;
+  font-size: clamp(0.84rem, 1.1vw, 0.96rem);
+  font-weight: 400;
+  line-height: 1.42;
+  opacity: 0.64;
+  max-inline-size: 34ch;
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  #do-ghosts-feel-jealous .k-media-grid--gallery-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  #do-ghosts-feel-jealous .k-media-grid--gallery-5 > .k-media-frame:nth-child(-n + 5) {
+    grid-column: span 1 !important;
+    order: 1;
+  }
+
+  #do-ghosts-feel-jealous .k-ghosts-responses-callout {
+    grid-column: span 1 !important;
+    order: 2;
+    padding: 0.65rem 0.4rem 0.65rem 0.65rem;
+  }
+
+  #do-ghosts-feel-jealous .k-ghosts-responses-callout .k-callout-main {
+    font-size: clamp(1.05rem, 1.9vw, 1.35rem);
+  }
+
+  #do-ghosts-feel-jealous .k-ghosts-responses-callout .k-callout-sub {
+    font-size: clamp(0.78rem, 1.2vw, 0.9rem);
+  }
+
+  #do-ghosts-feel-jealous .k-ghosts-responses-callout .k-callout-note {
+    font-size: clamp(0.74rem, 1.05vw, 0.82rem);
+  }
+
+  #do-ghosts-feel-jealous .k-media-grid--gallery-5 > .k-media-frame:nth-child(6) {
+    grid-column: 1 / -1 !important;
+    order: 3;
   }
 }
 
@@ -7054,10 +7256,10 @@ body.is-deck-mode #nid-rca-digital-direction .k-media-grid--feature-left-4 > .k-
   }
 }
 
-/* Cohesive balanced 4 + 3 full-width grid for Royal College of Art: Process (7 photos, identical style) */
+/* Cohesive balanced 3×2 full-width grid for Royal College of Art: Process (6 photos, identical style) */
 #rca-bts .k-media-grid--grid-7 {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: clamp(0.6rem, 1vw, 0.85rem);
 }
@@ -7065,14 +7267,7 @@ body.is-deck-mode #nid-rca-digital-direction .k-media-grid--feature-left-4 > .k-
 #rca-bts .k-media-grid--grid-7 > .k-media-frame {
   margin: 0;
   min-block-size: 0;
-}
-
-#rca-bts .k-media-grid--grid-7 > .k-media-frame:nth-child(-n + 4) {
-  grid-column: span 3;
-}
-
-#rca-bts .k-media-grid--grid-7 > .k-media-frame:nth-child(n + 5) {
-  grid-column: span 4;
+  grid-column: span 1;
 }
 
 #rca-bts .k-media-grid--grid-7 > .k-media-frame .k-media-trigger {
@@ -8413,15 +8608,97 @@ body.is-deck-mode #all-stories-about-hands .k-media-grid--contact-30 {
   max-inline-size: 46ch;
 }
 
+#bfi-dayrate-dream .k-bfi-note__underline {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+}
+
 #bfi-dayrate-dream .k-bfi-note__math {
   font-size: clamp(1.5rem, 2.75vw, 2.35rem);
   line-height: 1.08;
 }
 
+#bfi-dayrate-dream .k-bfi-note__manager {
+  margin: 0.15rem 0 0;
+  font-family: var(--k-sans);
+  font-size: clamp(1.25rem, 2.15vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: inherit;
+}
+
 #bfi-dayrate-dream .k-bfi-note__someday {
   font-size: clamp(1.05rem, 1.5vw, 1.3rem);
   margin-top: 0.1rem;
-  opacity: 0.76;
+  opacity: 0.78;
+}
+
+#bfi-dayrate-dream .k-bfi-note__fingers {
+  margin: -0.2rem 0 0;
+  font-family: var(--k-sans);
+  font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+  line-height: 1.1;
+}
+
+/* Redesigned People I look up to. (Chris Do) photo-note slide */
+#chris-do-adobe-firefly .k-bfi-split--note {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+}
+
+#chris-do-adobe-firefly .k-bfi-invoice {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+#chris-do-adobe-firefly .k-role-model__caption {
+  margin: 0;
+  font-size: clamp(0.84rem, 1.05vw, 0.95rem);
+  opacity: 0.68;
+}
+
+#chris-do-adobe-firefly .k-bfi-note {
+  max-inline-size: min(100%, 38rem);
+  gap: clamp(1rem, 1.8vw, 1.35rem);
+}
+
+#chris-do-adobe-firefly .k-role-model__story {
+  margin: 0;
+  font-family: var(--k-sans);
+  font-size: clamp(1.12rem, 1.75vw, 1.45rem);
+  font-weight: 400;
+  line-height: 1.46;
+  letter-spacing: -0.014em;
+  color: inherit;
+  opacity: 0.9;
+  text-wrap: pretty;
+}
+
+#chris-do-adobe-firefly .k-role-model__bond {
+  margin: 0;
+  font-family: var(--k-sans);
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: inherit;
+  opacity: 0.62;
+  text-wrap: pretty;
+}
+
+@media (max-width: 780px) {
+  #chris-do-adobe-firefly .k-bfi-split--note {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  #chris-do-adobe-firefly .k-bfi-note {
+    max-inline-size: none;
+  }
 }
 
 #bfi-dayrate-dream .k-bfi-note__aside {
@@ -8590,5 +8867,296 @@ body.is-deck-mode .k-bfi-cartoon__btn {
     max-width: 340px;
     width: 100%;
     margin-inline: auto;
+  }
+}
+
+/* =====================================================================
+   MOBILE SINGLE-COLUMN GRIDS & PROGRESSIVE DISCLOSURE (<= 640px)
+   One photo/video per row everywhere, zero horizontal overflow, and
+   tappable project headings that reveal 6 items at a time with
+   Show more + Collapse controls. Desktop (> 640px) is untouched.
+   ===================================================================== */
+.k-m-toggle,
+.k-m-actions {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  /* Force every photo/video grid to a strict single column on phones */
+  body:is(.is-scroll-mode, .is-deck-mode) .k-media-grid,
+  body:is(.is-scroll-mode, .is-deck-mode) .k-cries-spread__gallery,
+  body:is(.is-scroll-mode, .is-deck-mode) .k-ppm-grid,
+  body:is(.is-scroll-mode, .is-deck-mode) .k-ppm-grid.k-ppm-grid--split,
+  body:is(.is-scroll-mode, .is-deck-mode) #children-community-workshop .k-media-grid--workshop-11,
+  body:is(.is-scroll-mode, .is-deck-mode) #all-stories-about-hands .k-media-grid--contact-30,
+  body:is(.is-scroll-mode, .is-deck-mode) #rca-bts .k-media-grid--grid-7,
+  body:is(.is-scroll-mode, .is-deck-mode) #nid-rca-digital-direction .k-media-grid--feature-left-4,
+  body:is(.is-scroll-mode, .is-deck-mode) #irushi-tennekoon-studio .k-media-grid--food-15 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto !important;
+    gap: 0.9rem !important;
+    align-content: start !important;
+    padding-inline: 0 !important;
+  }
+
+  /* Reset all desktop/tablet multi-column spans and bento positions */
+  body:is(.is-scroll-mode, .is-deck-mode) .k-media-grid > .k-media-frame,
+  body:is(.is-scroll-mode, .is-deck-mode) .k-cries-spread__gallery > .k-media-frame,
+  body:is(.is-scroll-mode, .is-deck-mode) #children-community-workshop .k-media-grid--workshop-11 > .k-media-frame,
+  body:is(.is-scroll-mode, .is-deck-mode) #children-community-workshop .k-media-grid--workshop-11 > .k-media-frame:first-child,
+  body:is(.is-scroll-mode, .is-deck-mode) #all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame,
+  body:is(.is-scroll-mode, .is-deck-mode) #all-stories-about-hands .k-media-grid--contact-30 > .k-media-frame:nth-child(25),
+  body:is(.is-scroll-mode, .is-deck-mode) #rca-bts .k-media-grid--grid-7 > .k-media-frame:nth-child(n) {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
+  }
+
+  /* Eliminate horizontal overflow on mobile media triggers (e.g. #nid-rca-digital-direction) */
+  body:is(.is-scroll-mode, .is-deck-mode) .k-media-grid > .k-media-frame .k-media-trigger,
+  body:is(.is-scroll-mode, .is-deck-mode) .k-cries-spread__gallery > .k-media-frame .k-media-trigger,
+  body:is(.is-scroll-mode, .is-deck-mode) .k-media-grid > .k-media-frame .k-player-slot,
+  body:is(.is-scroll-mode, .is-deck-mode) .k-media-grid > .k-media-frame img,
+  body:is(.is-scroll-mode, .is-deck-mode) .k-media-grid > .k-media-frame video {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  body:is(.is-scroll-mode, .is-deck-mode) .k-media-grid--duo-mixed .k-media-trigger {
+    block-size: auto;
+  }
+
+  /* Keep hero/workshop portraits well-proportioned when full width on mobile */
+  body:is(.is-scroll-mode, .is-deck-mode) #children-community-workshop .k-media-grid--workshop-11 > .k-media-frame:first-child .k-media-trigger {
+    aspect-ratio: 3 / 4;
+  }
+
+  /* Full-width stacked callouts below single-column photos */
+  body:is(.is-scroll-mode, .is-deck-mode) .k-media-grid > :is(.k-bfi-callout, .k-bfi-callout--single, .k-hands-callout) {
+    grid-column: 1 / -1 !important;
+    padding: 0.75rem 0 0.25rem !important;
+    inline-size: 100%;
+  }
+
+  /* --- Progressive Disclosure Accordion (only in scroll mode) --- */
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-collapsible='true'] {
+    min-block-size: 0 !important;
+    padding-block: 1.15rem !important;
+    border-block-end: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    scroll-margin-top: 0;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-collapsible='true'] .k-slide__inner {
+    gap: 0 !important;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-collapsible='true'] .k-entry-head {
+    gap: 0.65rem;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-collapsible='true'] :is(.k-slide__head, .k-t-head) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    inline-size: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-collapsible='true'] :is(.k-entry-title, .k-display) {
+    margin: 0;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    font-size: clamp(1.2rem, 5.2vw, 1.5rem);
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-m-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0.25rem 0 0.25rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-m-toggle:focus-visible,
+  body.is-mobile-accordion.is-scroll-mode .k-m-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Thick, sharp bold + symbol (subtle softened corners) that morphs into − */
+  body.is-mobile-accordion.is-scroll-mode .k-m-plus {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    inline-size: 24px;
+    block-size: 24px;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-m-plus::before,
+  body.is-mobile-accordion.is-scroll-mode .k-m-plus::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 50%;
+    inline-size: 100%;
+    block-size: 4.5px;
+    border-radius: 1.5px;
+    background-color: currentColor;
+    transform-origin: center;
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-m-plus::before {
+    transform: translateY(-50%);
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-m-plus::after {
+    transform: translateY(-50%) rotate(90deg);
+  }
+
+  /* Collapsed state: clean tappable title + sharp bold + only */
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-state='collapsed'] :is(
+    .k-entry-facts,
+    .k-lead,
+    .k-media-grid,
+    .k-cries-spread,
+    .k-ppm-grid,
+    .k-vault-split,
+    .k-flipbook-layout,
+    .k-cries-cover-layout,
+    .k-cine-split,
+    .k-photo-reader,
+    .k-bfi-split,
+    .k-reel-shell,
+    .k-journey-grid,
+    .k-t-rail,
+    .k-t-controls,
+    .k-m-actions
+  ) {
+    display: none !important;
+  }
+
+  /* Expanded state: sticky slim title bar so user can collapse while scrolling */
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-state='expanded'] {
+    padding-block: 0 2rem !important;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-state='expanded'] :is(.k-entry-head, .k-t-section) {
+    display: contents;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-state='expanded'] :is(.k-slide__head, .k-t-head) {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    inline-size: auto;
+    margin-inline: calc(clamp(1.75rem, 4vw, 3.75rem) * -1);
+    padding: 0.9rem clamp(1.75rem, 4vw, 3.75rem);
+    border-block-end: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    background-color: #fafaf8;
+    backdrop-filter: blur(10px);
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-polarity='dark'][data-m-state='expanded'] :is(.k-slide__head, .k-t-head) {
+    background-color: rgba(10, 10, 10, 0.94);
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-polarity='light'][data-m-state='expanded'] :is(.k-slide__head, .k-t-head) {
+    background-color: rgba(250, 250, 248, 0.94);
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-state='expanded'] .k-t-controls {
+    display: none !important;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-state='expanded'] .k-m-plus::after {
+    transform: translateY(-50%) rotate(0deg) scaleX(0.35);
+    opacity: 0;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-slide[data-m-state='expanded'] .k-entry-facts {
+    margin-top: 0.95rem;
+    margin-bottom: 1.15rem;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-media-frame.is-m-hidden {
+    display: none !important;
+  }
+
+  /* Bottom action bar: Show more + Collapse */
+  body.is-mobile-accordion.is-scroll-mode .k-m-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-m-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-block-size: 44px;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    font-family: var(--k-sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-m-btn--more {
+    flex: 1 1 auto;
+    border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-m-btn--collapse {
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    background: transparent;
+    opacity: 0.86;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-m-btn--collapse:only-child {
+    flex: 1 1 auto;
+  }
+
+  body.is-mobile-accordion.is-scroll-mode .k-m-btn[hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.is-mobile-accordion.is-scroll-mode .k-m-plus::before,
+    body.is-mobile-accordion.is-scroll-mode .k-m-plus::after,
+    body.is-mobile-accordion.is-scroll-mode .k-m-btn {
+      transition: none;
+    }
   }
 }

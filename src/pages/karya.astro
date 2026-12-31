@@ -1,15 +1,15 @@
 ---
 export const prerender = true;
 
-import '../styles/satoshi.css';
-import '../styles/karya-deck.css';
-import '../styles/karya-navigation.css';
-import '../styles/karya-portfolio.css';
-import KaryaPhotoGallery from '../components/karya/KaryaPhotoGallery.astro';
-import { getAllPublicVaultNotes } from '../lib/vault-note-index.js';
-import { getPostBySlug } from '../lib/api';
-import { researchProjectBySlug } from '../data/researchPortfolio';
-import { getHomeStorytellingContent } from '../lib/homeStorytellingContent';
+import "../styles/satoshi.css";
+import "../styles/karya-deck.css";
+import "../styles/karya-navigation.css";
+import "../styles/karya-portfolio.css";
+import KaryaPhotoGallery from "../components/karya/KaryaPhotoGallery.astro";
+import { getAllPublicVaultNotes } from "../lib/vault-note-index.js";
+import { getPostBySlug } from "../lib/api";
+import { researchProjectBySlug } from "../data/researchPortfolio";
+import { getHomeStorytellingContent } from "../lib/homeStorytellingContent";
 import {
   KARYA_CHAPTERS,
   KARYA_CONTACT,
@@ -22,73 +22,81 @@ import {
   type KaryaMediaItem,
   type KaryaSectionId,
   type KaryaSurface,
-} from '../data/karya/karyaDeck';
+} from "../data/karya/karyaDeck";
 
 const vaultNotes = await getAllPublicVaultNotes().catch(() => []);
 
 // Landing-page testimonials reused verbatim for /karya
-const homeStorytelling = await getHomeStorytellingContent().catch(() => ({ testimonials: [] }));
-const testimonialPriority = ['saunak', 'pranjal', 'alonzo', 'michael', 'mitch'];
+const homeStorytelling = await getHomeStorytellingContent().catch(() => ({
+  testimonials: [],
+}));
+const testimonialPriority = ["saunak", "pranjal", "alonzo", "michael", "mitch"];
 const featuredTestimonials = testimonialPriority
   .map((token) =>
     (homeStorytelling.testimonials || []).find((testimonial: any) =>
-      String(testimonial?.name || '').toLowerCase().includes(token),
+      String(testimonial?.name || "")
+        .toLowerCase()
+        .includes(token),
     ),
   )
   .filter(Boolean);
 
 const teachingTestimonials = [
   {
-    name: 'Aadya',
-    company: 'Delhi University',
-    role: 'Ethnographic Filmmaking Workshop',
+    name: "Aadya",
+    company: "Delhi University",
+    role: "Ethnographic Filmmaking Workshop",
     highlightQuote:
-      'This was the best workshop I have attended in all 4 years of my undergrad! It was a 10/10 experience.',
+      "This was the best workshop I have attended in all 4 years of my undergrad! It was a 10/10 experience.",
     content:
-      'I have a keen interest in travelling to new places and shooting what I observe there. Hence this was the best workshop I have attended in all 4 years of my undergrad! The best part for me was understanding the filmmaking techniques and also lighting as I often struggle with that. It was a 10/10 experience.',
+      "I have a keen interest in travelling to new places and shooting what I observe there. Hence this was the best workshop I have attended in all 4 years of my undergrad! The best part for me was understanding the filmmaking techniques and also lighting as I often struggle with that. It was a 10/10 experience.",
   },
   {
-    name: 'Gayatri',
-    company: 'NIFT Bhubaneswar',
-    role: 'Guest Lecture · Space & Materiality',
+    name: "Gayatri",
+    company: "NIFT Bhubaneswar",
+    role: "Guest Lecture · Space & Materiality",
     highlightQuote:
       "One of the best expert lectures I've attended. The energy of the class was very engaging throughout.",
     content:
       "Really informative. Loved the work that was presented, the interaction using the photo album was nice. The energy of the class was very engaging throughout. One of the best expert lectures I've attended. Even all of the points covered will surely help us in our jury. The way every student’s doubts and suggestions were taken into consideration made the session more interactive.",
   },
   {
-    name: 'Angkita Kashyap',
-    company: 'Delhi University',
-    role: 'Ethnographic Filmmaking Workshop',
+    name: "Angkita Kashyap",
+    company: "Delhi University",
+    role: "Ethnographic Filmmaking Workshop",
     highlightQuote:
-      'We all learn theory but practicality is what I feel makes all the learning worth it.',
+      "We all learn theory but practicality is what I feel makes all the learning worth it.",
     content:
-      'The workshop was structured and we were able to understand the nuances of the filmmaking aspects. It truly was an engaging workshop. All my doubts related to filmmaking got cleared.\n\nThe way you delivered all the slides and speech was in simple language and thus really helpful for us. It really created a curiosity inside me to learn more about filmmaking in the future. We all learn theory but practicality is what I feel makes all the learning worth it.',
+      "The workshop was structured and we were able to understand the nuances of the filmmaking aspects. It truly was an engaging workshop. All my doubts related to filmmaking got cleared.\n\nThe way you delivered all the slides and speech was in simple language and thus really helpful for us. It really created a curiosity inside me to learn more about filmmaking in the future. We all learn theory but practicality is what I feel makes all the learning worth it.",
   },
   {
-    name: 'Suhani Gupta',
-    company: 'NIFT Bhubaneswar',
-    role: 'Guest Lecture · Space & Materiality',
+    name: "Suhani Gupta",
+    company: "NIFT Bhubaneswar",
+    role: "Guest Lecture · Space & Materiality",
     highlightQuote:
-      'I was really inspired by your presentation, your work and your storytelling — the session was fun and interactive.',
+      "I was really inspired by your presentation, your work and your storytelling — the session was fun and interactive.",
     content:
-      'I was really inspired by your presentation, your work and your storytelling — the session was fun and interactive. I really wish to have one more session focusing on exhibition design. I’m really glad we got to meet you and wish to connect more and learn more from you in the near future.',
+      "I was really inspired by your presentation, your work and your storytelling — the session was fun and interactive. I really wish to have one more session focusing on exhibition design. I’m really glad we got to meet you and wish to connect more and learn more from you in the near future.",
   },
   {
-    name: 'Tamanna Gurjar',
-    company: 'Delhi University',
-    role: 'Ethnographic Filmmaking Workshop',
+    name: "Tamanna Gurjar",
+    company: "Delhi University",
+    role: "Ethnographic Filmmaking Workshop",
     highlightQuote:
-      'Walking out of this session feeling like a different filmmaker. Huge thanks to Sir.',
+      "Walking out of this session feeling like a different filmmaker. Huge thanks to Sir.",
     content:
-      'Walking out of this session feeling like a different filmmaker. Huge thanks to Sir.',
+      "Walking out of this session feeling like a different filmmaker. Huge thanks to Sir.",
   },
 ];
 
 // Build-time verbatim reading snippet for "Cries of an Unmarried Widow" (Work in Progress)
-const criesPost = await getPostBySlug('cries-of-an-unmarried-widow-book-excerpt').catch(() => null);
-const criesResearchFallback = researchProjectBySlug['cries-of-an-unmarried-widow'];
-const criesRawContent = typeof criesPost?.content === 'string' ? criesPost.content : '';
+const criesPost = await getPostBySlug(
+  "cries-of-an-unmarried-widow-book-excerpt",
+).catch(() => null);
+const criesResearchFallback =
+  researchProjectBySlug["cries-of-an-unmarried-widow"];
+const criesRawContent =
+  typeof criesPost?.content === "string" ? criesPost.content : "";
 const criesSnippetParagraphs: string[][] = (() => {
   const fromBlog = criesRawContent
     .split(/\n\s*\n/)
@@ -103,16 +111,22 @@ const criesSnippetParagraphs: string[][] = (() => {
           criesResearchFallback?.deeper,
           criesResearchFallback?.outcome,
         ].filter((p): p is string => Boolean(p));
-  return chosen.map((p) => p.split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
+  return chosen.map((p) =>
+    p
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean),
+  );
 })();
-const criesExcerptHref = '/blog/cries-of-an-unmarried-widow-book-excerpt';
+const criesExcerptHref = "/blog/cries-of-an-unmarried-widow-book-excerpt";
 const criesExcerptFromBlog = criesRawContent.trim().length > 0;
 
 // Build-time verbatim long-form reading for Film Heritage Foundation reflection
 const fhfPost = await getPostBySlug(
-  'my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop',
+  "my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop",
 ).catch(() => null);
-const fhfRawContent = typeof fhfPost?.content === 'string' ? fhfPost.content : '';
+const fhfRawContent =
+  typeof fhfPost?.content === "string" ? fhfPost.content : "";
 const fhfReaderBlocks: { isHeading: boolean; lines: string[] }[] = (() => {
   if (!fhfRawContent.trim()) {
     return fhfPost?.excerpt
@@ -122,24 +136,29 @@ const fhfReaderBlocks: { isHeading: boolean; lines: string[] }[] = (() => {
   return fhfRawContent
     .split(/\n\s*\n/)
     .map((block) => block.trim())
-    .filter((block) => block && !/^!\[.*\]\(.*\)$/.test(block) && block !== '---')
+    .filter(
+      (block) => block && !/^!\[.*\]\(.*\)$/.test(block) && block !== "---",
+    )
     .map((block) => {
       const isHeading = /^#{1,4}\s+/.test(block);
       const cleaned = block
-        .replace(/^#{1,4}\s+/, '')
-        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-        .replace(/\*\*([^*]+)\*\*/g, '$1')
-        .replace(/\*([^*]+)\*/g, '$1')
-        .replace(/^\s*[-*]\s+/gm, '· ')
+        .replace(/^#{1,4}\s+/, "")
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/\*([^*]+)\*/g, "$1")
+        .replace(/^\s*[-*]\s+/gm, "· ")
         .trim();
-      const lines = cleaned.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const lines = cleaned
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
       return { isHeading, lines };
     })
     .filter((b) => b.lines.length > 0);
 })();
 const fhfHref =
-  '/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop';
+  "/blog/my-journey-inside-the-film-heritage-foundation-fhf-film-preservation-workshop";
 
 interface FlatSlide {
   id: string;
@@ -150,7 +169,17 @@ interface FlatSlide {
   sectionTitle: string;
   label: string;
   surface: KaryaSurface;
-  kind: 'cover' | 'metrics' | 'pillars' | 'journey' | 'reel' | 'entry' | 'capability-wall' | 'testimonials' | 'statement' | 'close';
+  kind:
+    | "cover"
+    | "metrics"
+    | "pillars"
+    | "journey"
+    | "reel"
+    | "entry"
+    | "capability-wall"
+    | "testimonials"
+    | "statement"
+    | "close";
   subtitle?: string;
   entry?: KaryaEntry;
   chapterIndex: number;
@@ -158,7 +187,9 @@ interface FlatSlide {
 
 const slides: FlatSlide[] = [];
 
-const pushSlide = (raw: Omit<FlatSlide, 'sectionId' | 'sectionNumber' | 'sectionTitle'>) => {
+const pushSlide = (
+  raw: Omit<FlatSlide, "sectionId" | "sectionNumber" | "sectionTitle">,
+) => {
   const sec = getSectionForSlide(raw.id);
   slides.push({
     ...raw,
@@ -170,14 +201,14 @@ const pushSlide = (raw: Omit<FlatSlide, 'sectionId' | 'sectionNumber' | 'section
 };
 
 KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
-  if (chapter.kind === 'cover') {
+  if (chapter.kind === "cover") {
     pushSlide({
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
-      label: 'Cover: Abodid Sahoo',
+      label: "Cover: Abodid Sahoo",
       surface: chapter.surface,
-      kind: 'cover',
+      kind: "cover",
       subtitle: chapter.subtitle,
       entry: chapter.entries?.[0],
       chapterIndex,
@@ -185,51 +216,51 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
     return;
   }
 
-  if (chapter.kind === 'pillars') {
+  if (chapter.kind === "pillars") {
     pushSlide({
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
       label: chapter.title,
       surface: chapter.surface,
-      kind: 'pillars',
+      kind: "pillars",
       chapterIndex,
     });
     pushSlide({
-      id: 'by-the-numbers',
-      chapterNumber: '01',
-      chapterTitle: 'One person.',
-      label: 'One person: From the field to final archives',
-      surface: 'charcoal',
-      kind: 'metrics',
-      subtitle: 'From the field to final archives.',
+      id: "by-the-numbers",
+      chapterNumber: "01",
+      chapterTitle: "One person.",
+      label: "One person: From the field to final archives",
+      surface: "charcoal",
+      kind: "metrics",
+      subtitle: "From the field to final archives.",
       chapterIndex,
     });
     return;
   }
 
-  if (chapter.kind === 'journey') {
+  if (chapter.kind === "journey") {
     pushSlide({
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
       label: chapter.title,
       surface: chapter.surface,
-      kind: 'journey',
+      kind: "journey",
       subtitle: chapter.subtitle,
       chapterIndex,
     });
     return;
   }
 
-  if (chapter.kind === 'films') {
+  if (chapter.kind === "films") {
     pushSlide({
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
       label: `${chapter.title}: Showreel`,
-      surface: 'charcoal',
-      kind: 'reel',
+      surface: "charcoal",
+      kind: "reel",
       chapterIndex,
     });
     (chapter.entries || []).forEach((entry) => {
@@ -238,8 +269,8 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
         chapterNumber: chapter.number,
         chapterTitle: chapter.title,
         label: entry.title,
-        surface: entry.surface || 'grid-ivory',
-        kind: 'entry',
+        surface: entry.surface || "grid-ivory",
+        kind: "entry",
         entry,
         chapterIndex,
       });
@@ -247,17 +278,17 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
     return;
   }
 
-  if (chapter.kind === 'collection') {
+  if (chapter.kind === "collection") {
     (chapter.entries || []).forEach((entry, idx) => {
       const altSurface: KaryaSurface =
-        entry.surface || (idx % 2 === 0 ? 'grid-ivory' : chapter.surface);
+        entry.surface || (idx % 2 === 0 ? "grid-ivory" : chapter.surface);
       pushSlide({
         id: entry.id,
         chapterNumber: chapter.number,
         chapterTitle: chapter.title,
         label: entry.title,
         surface: altSurface,
-        kind: 'entry',
+        kind: "entry",
         entry,
         chapterIndex,
       });
@@ -265,67 +296,69 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
     return;
   }
 
-  if (chapter.kind === 'capability-wall') {
+  if (chapter.kind === "capability-wall") {
     pushSlide({
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
       label: chapter.title,
       surface: chapter.surface,
-      kind: 'capability-wall',
+      kind: "capability-wall",
       chapterIndex,
     });
     return;
   }
 
-  if (chapter.kind === 'metrics') {
+  if (chapter.kind === "metrics") {
     pushSlide({
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
-      label: chapter.subtitle ? `${chapter.title} ${chapter.subtitle}` : chapter.title,
+      label: chapter.subtitle
+        ? `${chapter.title} ${chapter.subtitle}`
+        : chapter.title,
       surface: chapter.surface,
-      kind: 'metrics',
+      kind: "metrics",
       subtitle: chapter.subtitle,
       chapterIndex,
     });
     return;
   }
 
-  if (chapter.kind === 'testimonials') {
+  if (chapter.kind === "testimonials") {
     pushSlide({
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
       label: chapter.title,
       surface: chapter.surface,
-      kind: 'testimonials',
+      kind: "testimonials",
       chapterIndex,
     });
     return;
   }
 
-  if (chapter.kind === 'statement') {
+  if (chapter.kind === "statement") {
     pushSlide({
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
       label: chapter.title,
       surface: chapter.surface,
-      kind: 'statement',
+      kind: "statement",
       chapterIndex,
     });
     return;
   }
 
-  if (chapter.kind === 'close') {
+  if (chapter.kind === "close") {
     pushSlide({
       id: chapter.id,
       chapterNumber: chapter.number,
       chapterTitle: chapter.title,
-      label: 'Contact',
+      label: "Contact",
       surface: chapter.surface,
-      kind: 'close',
+      kind: "close",
       subtitle: chapter.subtitle,
       chapterIndex,
     });
@@ -336,7 +369,7 @@ KARYA_CHAPTERS.forEach((chapter, chapterIndex) => {
 slides.sort((a, b) => getOrderForSlide(a.id) - getOrderForSlide(b.id));
 
 const totalSlides = slides.length;
-const pad2 = (n: number) => String(n).padStart(2, '0');
+const pad2 = (n: number) => String(n).padStart(2, "0");
 
 const groupedIndexSections = KARYA_SECTIONS.map((sec) => ({
   ...sec,
@@ -347,10 +380,10 @@ const groupedIndexSections = KARYA_SECTIONS.map((sec) => ({
 
 function getVideoProvider(item: KaryaMediaItem): string {
   if (item.provider) return item.provider;
-  if (!item.href) return 'image';
-  if (/youtube\.com|youtu\.be/i.test(item.href)) return 'youtube';
-  if (/vimeo\.com/i.test(item.href)) return 'vimeo';
-  return 'link';
+  if (!item.href) return "image";
+  if (/youtube\.com|youtu\.be/i.test(item.href)) return "youtube";
+  if (/vimeo\.com/i.test(item.href)) return "vimeo";
+  return "link";
 }
 ---
 
@@ -381,323 +414,391 @@ function getVideoProvider(item: KaryaMediaItem): string {
       tabindex="0"
       aria-label="Karya portfolio presentation deck"
     >
-      {
-        slides.map((slide, idx) => {
-          const chapter = KARYA_CHAPTERS[slide.chapterIndex];
+      {slides.map((slide, idx) => {
+        const chapter = KARYA_CHAPTERS[slide.chapterIndex];
 
-          return (
-            <section
-              id={slide.id}
-              class={`k-slide ${idx === 0 ? 'is-current' : ''}`}
-              data-surface={slide.surface}
-              data-polarity={idx % 2 === 0 ? 'light' : 'dark'}
-              data-section={slide.sectionId}
-              data-kind={slide.kind}
-              data-layout={slide.entry?.layout}
-              data-slide-aliases={slide.entry?.aliases?.join(" ")}
-              data-slide-index={idx}
-              data-slide-label={slide.label}
-              data-chapter-num={slide.sectionNumber}
-              aria-labelledby={`heading-${slide.id}`}
-            >
-              <div class="k-slide__inner">
-                {slide.entry?.aliases?.map(alias => <span id={alias} class="k-slide-alias" />)}
-                {slide.kind === 'cover' && (
-                  <>
-                    <div class="k-cover-grid">
-                      <div class="k-slide__head">
-                        <h1
-                          id={`heading-${slide.id}`}
-                          class="k-display"
-                          tabindex="-1"
-                        >
-                          {slide.chapterTitle}
-                        </h1>
-                        <p class="k-lead k-lead--serif">{slide.subtitle}</p>
-                        <p class="k-cover-alumnus">Alumnus, Royal College of Art, London</p>
-                      </div>
-
-                      {slide.entry?.media[0]?.src && (
-                        <figure class="k-cover-portrait">
-                          <img
-                            src={slide.entry.media[0].src}
-                            alt={slide.entry.media[0].alt}
-                            loading="eager"
-                            fetchpriority="high"
-                          />
-                        </figure>
-                      )}
+        return (
+          <section
+            id={slide.id}
+            class={`k-slide ${idx === 0 ? "is-current" : ""}`}
+            data-surface={slide.surface}
+            data-polarity={idx % 2 === 0 ? "light" : "dark"}
+            data-section={slide.sectionId}
+            data-kind={slide.kind}
+            data-layout={slide.entry?.layout}
+            data-slide-aliases={slide.entry?.aliases?.join(" ")}
+            data-slide-index={idx}
+            data-slide-label={slide.label}
+            data-chapter-num={slide.sectionNumber}
+            aria-labelledby={`heading-${slide.id}`}
+          >
+            <div class="k-slide__inner">
+              {slide.entry?.aliases?.map((alias) => (
+                <span id={alias} class="k-slide-alias" />
+              ))}
+              {slide.kind === "cover" && (
+                <>
+                  <div class="k-cover-grid">
+                    <div class="k-slide__head">
+                      <h1
+                        id={`heading-${slide.id}`}
+                        class="k-display"
+                        tabindex="-1"
+                      >
+                        {slide.chapterTitle}
+                      </h1>
+                      <p class="k-lead k-lead--serif">{slide.subtitle}</p>
+                      <p class="k-cover-alumnus">
+                        Alumnus, Royal College of Art, London
+                      </p>
                     </div>
 
-                    <div class="k-cover-meta">
-                      <p class="k-meta k-meta--strong">Working between India &amp; UK</p>
-                    </div>
-                  </>
-                )}
+                    {slide.entry?.media[0]?.src && (
+                      <figure class="k-cover-portrait">
+                        <img
+                          src={slide.entry.media[0].src}
+                          alt={slide.entry.media[0].alt}
+                          loading="eager"
+                          fetchpriority="high"
+                        />
+                      </figure>
+                    )}
+                  </div>
 
-                {slide.kind === 'metrics' && (
-                  <div class="k-statement-slide">
+                  <div class="k-cover-meta">
+                    <p class="k-meta k-meta--strong">
+                      Working between India &amp; UK
+                    </p>
+                  </div>
+                </>
+              )}
+
+              {slide.kind === "metrics" && (
+                <div class="k-statement-slide">
+                  <h2
+                    id={`heading-${slide.id}`}
+                    class="k-statement-title"
+                    tabindex="-1"
+                  >
+                    {slide.chapterTitle}
+                  </h2>
+                  {slide.subtitle && (
+                    <p class="k-statement-sub">
+                      {slide.subtitle
+                        .split(/\s+/)
+                        .map((word, wordIdx, allWords) => (
+                          <>
+                            <span
+                              class="k-statement-word"
+                              data-statement-word={wordIdx}
+                            >
+                              {word}
+                            </span>
+                            {wordIdx < allWords.length - 1 ? " " : ""}
+                          </>
+                        ))}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {slide.kind === "pillars" && (
+                <div class="k-world-split">
+                  <div class="k-world-left">
                     <h2
                       id={`heading-${slide.id}`}
-                      class="k-statement-title"
+                      class="k-world-title"
+                      tabindex="-1"
+                    >
+                      {slide.chapterTitle
+                        .split(/\s+/)
+                        .map((word, wordIdx, allWords) => (
+                          <>
+                            <span
+                              class="k-world-word"
+                              data-world-word={wordIdx}
+                            >
+                              {word}
+                            </span>
+                            {wordIdx < allWords.length - 1 ? " " : ""}
+                          </>
+                        ))}
+                    </h2>
+                  </div>
+
+                  <div class="k-world-list" role="list">
+                    {(chapter.pillars || []).map((pillar) => (
+                      <article class="k-world-item" role="listitem">
+                        <h3 class="k-world-item__title">{pillar.title}</h3>
+                        <p class="k-world-item__points">
+                          {pillar.keywords.join(" · ")}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {slide.kind === "journey" && (
+                <>
+                  <div class="k-slide__head">
+                    <h2
+                      id={`heading-${slide.id}`}
+                      class="k-display k-display--serif"
                       tabindex="-1"
                     >
                       {slide.chapterTitle}
                     </h2>
-                    {slide.subtitle && (
-                      <p class="k-statement-sub">
-                        {slide.subtitle.split(/\s+/).map((word, wordIdx, allWords) => (
-                          <>
-                            <span class="k-statement-word" data-statement-word={wordIdx}>
-                              {word}
-                            </span>
-                            {wordIdx < allWords.length - 1 ? ' ' : ''}
-                          </>
-                        ))}
-                      </p>
-                    )}
+                    {slide.subtitle && <p class="k-lead">{slide.subtitle}</p>}
                   </div>
-                )}
 
-                {slide.kind === 'pillars' && (
-                  <div class="k-world-split">
-                    <div class="k-world-left">
-                      <h2
-                        id={`heading-${slide.id}`}
-                        class="k-world-title"
-                        tabindex="-1"
-                      >
-                        {slide.chapterTitle.split(/\s+/).map((word, wordIdx, allWords) => (
-                          <>
-                            <span class="k-world-word" data-world-word={wordIdx}>
-                              {word}
+                  <div class="k-journey-grid">
+                    {(chapter.stops || []).map((stop) => (
+                      <article class="k-stop">
+                        {stop.image ? (
+                          <div class="k-stop__media-wrap">
+                            <a
+                              class="k-stop__media"
+                              href={stop.href || stop.image}
+                              target={
+                                stop.href?.startsWith("http")
+                                  ? "_blank"
+                                  : undefined
+                              }
+                              rel={
+                                stop.href?.startsWith("http")
+                                  ? "noopener noreferrer"
+                                  : undefined
+                              }
+                            >
+                              <img
+                                src={stop.image}
+                                alt={stop.imageAlt || stop.place}
+                                loading="lazy"
+                              />
+                            </a>
+                            {stop.linkLabel && (
+                              <p class="k-caption">{stop.linkLabel}</p>
+                            )}
+                          </div>
+                        ) : (
+                          <div
+                            class="k-stop__media k-stop__media--typo"
+                            aria-hidden="true"
+                          >
+                            <span class="k-stop__media-title">
+                              {stop.place}
                             </span>
-                            {wordIdx < allWords.length - 1 ? ' ' : ''}
-                          </>
-                        ))}
-                      </h2>
-                    </div>
-
-                    <div class="k-world-list" role="list">
-                      {(chapter.pillars || []).map((pillar) => (
-                        <article class="k-world-item" role="listitem">
-                          <h3 class="k-world-item__title">{pillar.title}</h3>
-                          <p class="k-world-item__points">
-                            {pillar.keywords.join(' · ')}
-                          </p>
-                        </article>
-                      ))}
-                    </div>
+                          </div>
+                        )}
+                        <h3 class="k-stop__place">{stop.place}</h3>
+                        <ul class="k-keyword-row" role="list">
+                          {stop.keywords.map((kw) => (
+                            <li>{kw}</li>
+                          ))}
+                        </ul>
+                      </article>
+                    ))}
                   </div>
-                )}
+                </>
+              )}
 
-                {slide.kind === 'journey' && (
-                  <>
+              {slide.kind === "reel" && chapter.reel && (
+                <>
+                  <div class="k-entry-head">
                     <div class="k-slide__head">
                       <h2
                         id={`heading-${slide.id}`}
-                        class="k-display k-display--serif"
+                        class="k-entry-title"
                         tabindex="-1"
                       >
-                        {slide.chapterTitle}
+                        {chapter.title}
                       </h2>
-                      {slide.subtitle && <p class="k-lead">{slide.subtitle}</p>}
                     </div>
 
-                    <div class="k-journey-grid">
-                      {(chapter.stops || []).map((stop) => (
-                        <article class="k-stop">
-                          {stop.image ? (
-                            <div class="k-stop__media-wrap">
-                              <a
-                                class="k-stop__media"
-                                href={stop.href || stop.image}
-                                target={stop.href?.startsWith('http') ? '_blank' : undefined}
-                                rel={stop.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
-                              >
-                                <img
-                                  src={stop.image}
-                                  alt={stop.imageAlt || stop.place}
-                                  loading="lazy"
-                                />
-                              </a>
-                              {stop.linkLabel && (
-                                <p class="k-caption">{stop.linkLabel}</p>
-                              )}
-                            </div>
-                          ) : (
-                            <div class="k-stop__media k-stop__media--typo" aria-hidden="true">
-                              <span class="k-stop__media-title">{stop.place}</span>
-                            </div>
-                          )}
-                          <h3 class="k-stop__place">{stop.place}</h3>
-                          <ul class="k-keyword-row" role="list">
-                            {stop.keywords.map((kw) => (
-                              <li>{kw}</li>
-                            ))}
-                          </ul>
-                        </article>
-                      ))}
+                    <div class="k-entry-facts">
+                      <p class="k-meta">
+                        <strong>My role:</strong> Director, DOP, Editor &amp;
+                        Colourist
+                      </p>
+                      <p class="k-meta k-fit">
+                        <strong>Why fits Karya:</strong> End-to-end visual
+                        storytelling.
+                      </p>
                     </div>
-                  </>
-                )}
+                  </div>
 
-                {slide.kind === 'reel' && chapter.reel && (
-                  <>
-                    <div class="k-entry-head">
-                      <div class="k-slide__head">
-                        <h2
-                          id={`heading-${slide.id}`}
-                          class="k-entry-title"
-                          tabindex="-1"
-                        >
-                          {chapter.title}
-                        </h2>
-                      </div>
+                  <div class="k-reel-shell">
+                    <video
+                      id="k-showreel"
+                      class="k-inline-mp4"
+                      src={chapter.reel.src}
+                      controls
+                      muted
+                      loop
+                      playsinline
+                      preload="metadata"
+                    />
+                  </div>
+                </>
+              )}
 
-                      <div class="k-entry-facts">
+              {slide.kind === "entry" && slide.entry && (
+                <>
+                  <div class="k-entry-head">
+                    <div class="k-slide__head">
+                      <h2
+                        id={`heading-${slide.id}`}
+                        class="k-entry-title"
+                        tabindex="-1"
+                      >
+                        {slide.entry.title}
+                      </h2>
+                    </div>
+
+                    <div class="k-entry-facts">
+                      {slide.entry.role && (
                         <p class="k-meta">
-                          <strong>My role:</strong> Director, DOP, Editor &amp; Colourist
+                          <strong>{slide.entry.roleLabel || "My role"}:</strong>{" "}
+                          {slide.entry.role}
                         </p>
+                      )}
+                      {slide.entry.note && (
+                        <p class="k-meta">
+                          {slide.entry.note.startsWith("Client: ") ? (
+                            <Fragment>
+                              <strong>Client:</strong>{" "}
+                              {slide.entry.note.slice("Client: ".length)}
+                            </Fragment>
+                          ) : slide.entry.note.startsWith("Book: ") ? (
+                            <Fragment>
+                              <strong>Book:</strong>{" "}
+                              {slide.entry.note.slice("Book: ".length)}
+                            </Fragment>
+                          ) : slide.entry.note.startsWith("Methodology: ") ? (
+                            <Fragment>
+                              <strong>Methodology:</strong>{" "}
+                              {slide.entry.note.slice("Methodology: ".length)}
+                            </Fragment>
+                          ) : slide.entry.note.startsWith("Project: ") ? (
+                            <Fragment>
+                              <strong>Project:</strong>{" "}
+                              {slide.entry.note.slice("Project: ".length)}
+                            </Fragment>
+                          ) : (
+                            slide.entry.note
+                          )}
+                        </p>
+                      )}
+                      {slide.id === "cloud-memories" && (
+                        <p class="k-meta">
+                          <strong>Presented at:</strong> University of
+                          Manchester, British Sociological Association 75th
+                          Annual Conference
+                        </p>
+                      )}
+                      {slide.entry.fit && (
                         <p class="k-meta k-fit">
-                          <strong>Why fits Karya:</strong> End-to-end visual storytelling.
+                          <strong>Why fits Karya:</strong> {slide.entry.fit}
                         </p>
-                      </div>
+                      )}
                     </div>
+                  </div>
 
-                    <div class="k-reel-shell">
-                      <video
-                        id="k-showreel"
-                        class="k-inline-mp4"
-                        src={chapter.reel.src}
-                        controls
-                        muted
-                        loop
-                        playsinline
-                        preload="metadata"
-                      />
-                    </div>
-                  </>
-                )}
-
-                {slide.kind === 'entry' && slide.entry && (
-                  <>
-                    <div class="k-entry-head">
-                      <div class="k-slide__head">
-                        <h2
-                          id={`heading-${slide.id}`}
-                          class="k-entry-title"
-                          tabindex="-1"
-                        >
-                          {slide.entry.title}
-                        </h2>
+                  {slide.entry.pdfGallery && (
+                    <div
+                      class={`k-ppm-grid${slide.entry.media?.[0]?.src ? " k-ppm-grid--split" : ""}`}
+                    >
+                      <div
+                        class="k-ppm-viewer"
+                        data-ppm-viewer="true"
+                        data-ppm-total={slide.entry.pdfGallery.count}
+                        aria-label={`${slide.entry.title} scrollable preview (${slide.entry.pdfGallery.count} pages)`}
+                      >
+                        <div class="k-ppm-viewer__bar">
+                          <span>Full Deck Preview</span>
+                          <span class="k-ppm-viewer__count" data-ppm-count>
+                            01 / {pad2(slide.entry.pdfGallery.count)}
+                          </span>
+                        </div>
+                        <div class="k-ppm-viewer__scroll" tabindex="0">
+                          {Array.from(
+                            { length: slide.entry.pdfGallery.count },
+                            (_, i) => {
+                              const pageNum = pad2(i + 1);
+                              const src = `${slide.entry?.pdfGallery?.folder}/page-${pageNum}.webp`;
+                              return (
+                                <button
+                                  type="button"
+                                  class="k-ppm-page"
+                                  data-ppm-page={i + 1}
+                                  data-lightbox-type="image"
+                                  data-lightbox-src={src}
+                                  data-lightbox-title={`${slide.entry?.title}: Slide ${pageNum} of ${pad2(slide.entry?.pdfGallery?.count || 65)}`}
+                                  aria-label={`Open slide ${pageNum}`}
+                                >
+                                  <img
+                                    src={src}
+                                    alt={`${slide.entry?.title}, slide ${pageNum}`}
+                                    loading={i < 3 ? "eager" : "lazy"}
+                                    decoding="async"
+                                    width="960"
+                                    height="540"
+                                  />
+                                </button>
+                              );
+                            },
+                          )}
+                        </div>
                       </div>
 
-                      <div class="k-entry-facts">
-                        {slide.entry.role && (
-                          <p class="k-meta">
-                            <strong>{slide.entry.roleLabel || 'My role'}:</strong> {slide.entry.role}
-                          </p>
-                        )}
-                        {slide.entry.note && (
-                          <p class="k-meta">
-                            {slide.entry.note.startsWith('Client: ') ? (
-                              <Fragment>
-                                <strong>Client:</strong> {slide.entry.note.slice('Client: '.length)}
-                              </Fragment>
-                            ) : (
-                              slide.entry.note
-                            )}
-                          </p>
-                        )}
-                        {slide.entry.fit && (
-                          <p class="k-meta k-fit">
-                            <strong>Why fits Karya:</strong> {slide.entry.fit}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {slide.entry.pdfGallery && (
-                      <div class={`k-ppm-grid${slide.entry.media?.[0]?.src ? ' k-ppm-grid--split' : ''}`}>
+                      {slide.entry.media?.[0]?.src && (
                         <div
-                          class="k-ppm-viewer"
-                          data-ppm-viewer="true"
-                          data-ppm-total={slide.entry.pdfGallery.count}
-                          aria-label={`${slide.entry.title} scrollable preview (${slide.entry.pdfGallery.count} pages)`}
+                          class="k-ppm-viewer k-budget-viewer"
+                          aria-label="Working Budget Sheet scrollable PDF preview"
                         >
                           <div class="k-ppm-viewer__bar">
-                            <span>Full Deck Preview</span>
-                            <span class="k-ppm-viewer__count" data-ppm-count>
-                              01 / {pad2(slide.entry.pdfGallery.count)}
+                            <span>Working Budget Sheet</span>
+                            <span class="k-ppm-viewer__count">
+                              ₹9,68,000 INR
                             </span>
                           </div>
-                          <div class="k-ppm-viewer__scroll" tabindex="0">
-                            {Array.from(
-                              { length: slide.entry.pdfGallery.count },
-                              (_, i) => {
-                                const pageNum = pad2(i + 1);
-                                const src = `${slide.entry?.pdfGallery?.folder}/page-${pageNum}.webp`;
-                                return (
-                                  <button
-                                    type="button"
-                                    class="k-ppm-page"
-                                    data-ppm-page={i + 1}
-                                    data-lightbox-type="image"
-                                    data-lightbox-src={src}
-                                    data-lightbox-title={`${slide.entry?.title}: Slide ${pageNum} of ${pad2(slide.entry?.pdfGallery?.count || 65)}`}
-                                    aria-label={`Open slide ${pageNum}`}
-                                  >
-                                    <img
-                                      src={src}
-                                      alt={`${slide.entry?.title}, slide ${pageNum}`}
-                                      loading={i < 3 ? 'eager' : 'lazy'}
-                                      decoding="async"
-                                      width="960"
-                                      height="540"
-                                    />
-                                  </button>
-                                );
-                              },
-                            )}
+                          <div
+                            class="k-ppm-viewer__scroll k-budget-viewer__scroll"
+                            tabindex="0"
+                          >
+                            <button
+                              type="button"
+                              class="k-budget-sheet"
+                              data-lightbox-type="image"
+                              data-lightbox-group={slide.id}
+                              data-lightbox-src={
+                                slide.entry.media[0].fullSrc ||
+                                slide.entry.media[0].src
+                              }
+                              data-lightbox-title={
+                                slide.entry.media[0].caption ||
+                                "Working Budget Sheet (₹9,68,000 INR)"
+                              }
+                              aria-label="Enlarge full Working Budget Sheet"
+                            >
+                              {slide.entry.media.map((sheet) => (
+                                <img
+                                  src={sheet.src}
+                                  alt={sheet.alt}
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              ))}
+                            </button>
                           </div>
                         </div>
+                      )}
+                    </div>
+                  )}
 
-                        {slide.entry.media?.[0]?.src && (
-                          <div
-                            class="k-ppm-viewer k-budget-viewer"
-                            aria-label="Working Budget Sheet scrollable PDF preview"
-                          >
-                            <div class="k-ppm-viewer__bar">
-                              <span>Working Budget Sheet</span>
-                              <span class="k-ppm-viewer__count">₹9,68,000 INR</span>
-                            </div>
-                            <div class="k-ppm-viewer__scroll k-budget-viewer__scroll" tabindex="0">
-                              <button
-                                type="button"
-                                class="k-budget-sheet"
-                                data-lightbox-type="image"
-                                data-lightbox-group={slide.id}
-                                data-lightbox-src={slide.entry.media[0].fullSrc || slide.entry.media[0].src}
-                                data-lightbox-title={slide.entry.media[0].caption || 'Working Budget Sheet (₹9,68,000 INR)'}
-                                aria-label="Enlarge full Working Budget Sheet"
-                              >
-                                {slide.entry.media.map((sheet) => (
-                                  <img
-                                    src={sheet.src}
-                                    alt={sheet.alt}
-                                    loading="lazy"
-                                    decoding="async"
-                                  />
-                                ))}
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {slide.entry.layout === 'vault-split' && slide.entry.media[0]?.video && (
+                  {slide.entry.layout === "vault-split" &&
+                    slide.entry.media[0]?.video && (
                       <div class="k-vault-split">
                         <figure class="k-vault-video-wrap">
                           <video
@@ -736,14 +837,17 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                       >
-                                        <span class="k-vault-note__index" aria-hidden="true">
-                                          {String(idx + 1).padStart(2, '0')}
+                                        <span
+                                          class="k-vault-note__index"
+                                          aria-hidden="true"
+                                        >
+                                          {String(idx + 1).padStart(2, "0")}
                                         </span>
                                         <span class="k-vault-note__title">
                                           {note.title ||
                                             note.name
-                                              .replace(/\.md$/i, '')
-                                              .replace(/-/g, ' ')}
+                                              .replace(/\.md$/i, "")
+                                              .replace(/-/g, " ")}
                                         </span>
                                         <span
                                           class="k-vault-note__arrow"
@@ -773,7 +877,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
                               target="_blank"
                               rel="noopener noreferrer"
                             >
-                              <span>Browse complete directory of all {vaultNotes.length} notes</span>
+                              <span>
+                                Browse complete directory of all{" "}
+                                {vaultNotes.length} notes
+                              </span>
                               <span aria-hidden="true">→</span>
                             </a>
                           </div>
@@ -781,8 +888,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.flipbook && (
-                      <div class="k-flipbook-layout">
+                  {slide.entry.flipbook && (
+                    <div class="k-flipbook-layout">
                       <div
                         class="k-flipbook-wrap k-flipbook-backdrop"
                         data-flipbook="true"
@@ -799,7 +906,11 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             aria-label={`${slide.entry.flipbook.title}, interactive 3D book (${slide.entry.flipbook.count} pages)`}
                           >
                             {Array.from(
-                              { length: Math.ceil(slide.entry.flipbook.count / 2) },
+                              {
+                                length: Math.ceil(
+                                  slide.entry.flipbook.count / 2,
+                                ),
+                              },
                               (_, leafIdx) => {
                                 const fb = slide.entry?.flipbook;
                                 if (!fb) return null;
@@ -809,8 +920,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                 const frontSrc = `${fb.folder}/page-${pad2(frontNum)}.webp`;
                                 const backSrc = hasBack
                                   ? `${fb.folder}/page-${pad2(backNum)}.webp`
-                                  : '';
-                                const initialZ = Math.ceil(fb.count / 2) - leafIdx;
+                                  : "";
+                                const initialZ =
+                                  Math.ceil(fb.count / 2) - leafIdx;
                                 return (
                                   <div
                                     class="k-flip-leaf"
@@ -821,12 +933,17 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                       <img
                                         src={frontSrc}
                                         alt={`${fb.title}, page ${frontNum}`}
-                                        loading={leafIdx < 2 ? 'eager' : 'lazy'}
+                                        loading={leafIdx < 2 ? "eager" : "lazy"}
                                         decoding="async"
                                         draggable="false"
                                       />
-                                      <span class="k-flip-num">{pad2(frontNum)}</span>
-                                      <div class="k-flip-shade" aria-hidden="true" />
+                                      <span class="k-flip-num">
+                                        {pad2(frontNum)}
+                                      </span>
+                                      <div
+                                        class="k-flip-shade"
+                                        aria-hidden="true"
+                                      />
                                     </div>
                                     <div class="k-flip-face k-flip-face--back">
                                       {hasBack ? (
@@ -834,16 +951,26 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                           <img
                                             src={backSrc}
                                             alt={`${fb.title}, page ${backNum}`}
-                                            loading={leafIdx < 2 ? 'eager' : 'lazy'}
+                                            loading={
+                                              leafIdx < 2 ? "eager" : "lazy"
+                                            }
                                             decoding="async"
                                             draggable="false"
                                           />
-                                          <span class="k-flip-num k-flip-num--left">{pad2(backNum)}</span>
+                                          <span class="k-flip-num k-flip-num--left">
+                                            {pad2(backNum)}
+                                          </span>
                                         </Fragment>
                                       ) : (
-                                        <div class="k-flip-blank" aria-hidden="true" />
+                                        <div
+                                          class="k-flip-blank"
+                                          aria-hidden="true"
+                                        />
                                       )}
-                                      <div class="k-flip-shade" aria-hidden="true" />
+                                      <div
+                                        class="k-flip-shade"
+                                        aria-hidden="true"
+                                      />
                                     </div>
                                   </div>
                                 );
@@ -853,7 +980,11 @@ function getVideoProvider(item: KaryaMediaItem): string {
                           </div>
                         </div>
 
-                        <div class="k-flip-bar" role="group" aria-label="Book controls">
+                        <div
+                          class="k-flip-bar"
+                          role="group"
+                          aria-label="Book controls"
+                        >
                           <button
                             type="button"
                             class="k-flip-btn"
@@ -866,7 +997,11 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             </svg>
                           </button>
 
-                          <span class="k-flip-status" data-flip-status aria-live="polite">
+                          <span
+                            class="k-flip-status"
+                            data-flip-status
+                            aria-live="polite"
+                          >
                             01 / {pad2(slide.entry.flipbook.count)}
                           </span>
 
@@ -900,19 +1035,32 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             },
                           )}
                         </div>
-                        <span class="k-flip-hint">Click or drag pages to flip</span>
+                        <span class="k-flip-hint">
+                          Click or drag pages to flip
+                        </span>
                       </div>
 
                       <aside class="k-flipbook-copy">
-                        <h3 class="k-flipbook-copy__title">{slide.entry.flipbook.title}</h3>
+                        <h3 class="k-flipbook-copy__title">
+                          {slide.entry.flipbook.title}
+                        </h3>
                         <p class="k-flipbook-copy__body">
-                          Developed during my Independent Research Project at the Royal College of Art in London, <em>Why did you cry?</em> investigates grief, memory, and the ethics of personal storytelling. Combining autoethnography, archival family photographs, and conversations with friends, strangers, psychologists, and psychotherapists, the 17-page paper reflects candidly on consent, privacy, and the therapeutic power of turning lived experience into art.
+                          Developed during my Independent Research Project at
+                          the Royal College of Art in London,{" "}
+                          <em>Why did you cry?</em> investigates grief, memory,
+                          and the ethics of personal storytelling. Combining
+                          autoethnography, archival family photographs, and
+                          conversations with friends, strangers, psychologists,
+                          and psychotherapists, the 17-page paper reflects
+                          candidly on consent, privacy, and the therapeutic
+                          power of turning lived experience into art.
                         </p>
                       </aside>
-                      </div>
-                    )}
+                    </div>
+                  )}
 
-                    {slide.entry.layout === 'cries-cover' && slide.entry.media[0] && (
+                  {slide.entry.layout === "cries-cover" &&
+                    slide.entry.media[0] && (
                       <div class="k-cries-cover-layout">
                         <figure class="k-cries-cover-hero">
                           <button
@@ -938,7 +1086,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
                         >
                           <div class="k-cries-reader__bar">
                             <span class="k-cries-reader__heading">
-                              {criesExcerptFromBlog ? 'Book Excerpt · WIP' : 'Project Notes · WIP'}
+                              {criesExcerptFromBlog
+                                ? "Cries of an Unmarried Widow · Excerpt"
+                                : "Cries of an Unmarried Widow · Notes"}
                             </span>
                             <a
                               class="k-cries-reader__link"
@@ -964,7 +1114,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
                               ))}
                               <p class="k-cries-reader__end">
                                 <a
-                                  href={slide.entry.link?.href || criesExcerptHref}
+                                  href={
+                                    slide.entry.link?.href || criesExcerptHref
+                                  }
                                   target="_blank"
                                   rel="noopener noreferrer"
                                 >
@@ -977,7 +1129,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout === 'cries-spread' && slide.entry.media.length > 0 && (
+                  {slide.entry.layout === "cries-spread" &&
+                    slide.entry.media.length > 0 && (
                       <div class="k-cries-spread">
                         <div
                           class="k-cries-spread__gallery"
@@ -1006,7 +1159,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout === 'cine-split' && slide.entry.media.length >= 4 && (
+                  {slide.entry.layout === "cine-split" &&
+                    slide.entry.media.length >= 4 && (
                       <div class="k-cine-split">
                         <figure class="k-cine-portrait">
                           <button
@@ -1028,7 +1182,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
                         <div class="k-cine-right k-cine-recognition">
                           <p class="k-cine-featured">
-                            Featured in{' '}
+                            Featured in{" "}
                             {slide.entry.media.slice(1).map((item, i, list) => (
                               <>
                                 <a
@@ -1038,7 +1192,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                 >
                                   {item.caption || item.alt}
                                 </a>
-                                {i < list.length - 1 ? ', ' : '.'}
+                                {i < list.length - 1 ? ", " : "."}
                               </>
                             ))}
                           </p>
@@ -1046,7 +1200,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout === 'photo-reader' && slide.entry.media[0] && (
+                  {slide.entry.layout === "photo-reader" &&
+                    slide.entry.media[0] && (
                       <div class="k-photo-reader">
                         <figure class="k-photo-reader__media">
                           <button
@@ -1092,13 +1247,17 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             <div class="k-cries-reader__prose">
                               {fhfReaderBlocks.map((block) =>
                                 block.isHeading ? (
-                                  <h3 class="k-reader-subhead">{block.lines.join(' ')}</h3>
+                                  <h3 class="k-reader-subhead">
+                                    {block.lines.join(" ")}
+                                  </h3>
                                 ) : (
                                   <p>
                                     {block.lines.map((line, lineIdx) => (
                                       <Fragment>
                                         {line}
-                                        {lineIdx < block.lines.length - 1 && <br />}
+                                        {lineIdx < block.lines.length - 1 && (
+                                          <br />
+                                        )}
                                       </Fragment>
                                     ))}
                                   </p>
@@ -1119,7 +1278,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
                       </div>
                     )}
 
-                    {slide.entry.layout === 'bfi-invoice-split' && slide.entry.media.length >= 1 && (
+                  {slide.entry.layout === "bfi-invoice-split" &&
+                    slide.entry.media.length >= 1 && (
                       <div class="k-bfi-split k-bfi-split--note">
                         <figure class="k-bfi-invoice">
                           <button
@@ -1141,21 +1301,32 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
                         <div class="k-bfi-note">
                           <p class="k-bfi-note__answer">
-                            I really don’t believe in previous CTC, but believe in how much the new role can offer and how much I am expecting to give my best.
+                            I really don’t believe in previous CTC, but believe
+                            in how much the new role can offer and how much
+                            social and financial benefits I am expecting{" "}
+                            <span class="k-bfi-note__underline">to give my best</span>.
                           </p>
                           <div class="k-bfi-note__dream">
                             <p class="k-bfi-note__copy">
-                              If for a single-day photoshoot someone could pay me £820 as a solo photographer, can I do it for all 30 days in a month to earn:
+                              If for a single-day photoshoot someone could pay
+                              me £820 as a solo photographer, I would love to do
+                              it for 30 days in a month to earn:
                             </p>
                             <p class="k-bfi-note__math">30 × £820 = £24,600</p>
-                            <p class="k-bfi-note__someday">Someday!!!</p>
-                            <p class="k-bfi-note__aside">(Maybe I just need a right manager!!!)</p>
+                            <p class="k-bfi-note__manager">
+                              I just need a proactive manager.
+                            </p>
+                            <p class="k-bfi-note__someday">Someday!</p>
+                            <p class="k-bfi-note__fingers" aria-label="Fingers crossed">
+                              🤞!
+                            </p>
                           </div>
                         </div>
                       </div>
                     )}
 
-                    {slide.entry.layout === 'photo-note' && slide.entry.media[0]?.src && (
+                  {slide.entry.layout === "photo-note" &&
+                    slide.entry.media[0]?.src && (
                       <div class="k-bfi-split k-bfi-split--note">
                         <figure class="k-bfi-invoice">
                           <button
@@ -1173,26 +1344,64 @@ function getVideoProvider(item: KaryaMediaItem): string {
                               decoding="async"
                             />
                           </button>
+                          {slide.id === "chris-do-adobe-firefly" && (
+                            <figcaption class="k-caption k-role-model__caption">
+                              {slide.entry.media[0].caption} · London
+                            </figcaption>
+                          )}
                         </figure>
 
-                        <div class="k-bfi-note">
-                          <p class="k-bfi-note__copy">
-                            {slide.entry.media[0].caption}
-                          </p>
-                          {slide.entry.media[0].details && (
-                            <p class="k-bfi-note__aside">{slide.entry.media[0].details}</p>
-                          )}
-                        </div>
+                        {slide.id === "chris-do-adobe-firefly" ? (
+                          <div class="k-bfi-note">
+                            <p class="k-role-model__story">
+                              Over a decade ago, I would learn a lot from his
+                              YouTube videos, including presenting my work,
+                              negotiating, and budgeting for clients. I met him
+                              for the first time a few years ago in London. It
+                              made my day!
+                            </p>
+                            <p class="k-role-model__bond">
+                              We pretty much have an Eklavya-Dronacharya
+                              relationship.
+                            </p>
+                          </div>
+                        ) : (
+                          <div class="k-bfi-note">
+                            <p class="k-bfi-note__copy">
+                              {slide.entry.media[0].caption}
+                            </p>
+                            {slide.entry.media[0].details && (
+                              <p class="k-bfi-note__aside">
+                                {slide.entry.media[0].details}
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
 
-                    {slide.entry.layout === 'photo-gallery' && (
-                      <KaryaPhotoGallery id={slide.id} title={slide.entry.title} media={slide.entry.media} />
-                    )}
+                  {slide.entry.layout === "photo-gallery" && (
+                    <KaryaPhotoGallery
+                      id={slide.id}
+                      title={slide.entry.title}
+                      media={slide.entry.media}
+                    />
+                  )}
 
-                    {!slide.entry.pdfGallery && slide.entry.layout !== 'photo-gallery' && slide.entry.layout !== 'vault-split' && slide.entry.layout !== 'flipbook' && slide.entry.layout !== 'cries-wip' && slide.entry.layout !== 'cries-cover' && slide.entry.layout !== 'cries-spread' && slide.entry.layout !== 'cine-split' && slide.entry.layout !== 'photo-reader' && slide.entry.layout !== 'bfi-invoice-split' && slide.entry.layout !== 'photo-note' && slide.entry.media.length > 0 && (
+                  {!slide.entry.pdfGallery &&
+                    slide.entry.layout !== "photo-gallery" &&
+                    slide.entry.layout !== "vault-split" &&
+                    slide.entry.layout !== "flipbook" &&
+                    slide.entry.layout !== "cries-wip" &&
+                    slide.entry.layout !== "cries-cover" &&
+                    slide.entry.layout !== "cries-spread" &&
+                    slide.entry.layout !== "cine-split" &&
+                    slide.entry.layout !== "photo-reader" &&
+                    slide.entry.layout !== "bfi-invoice-split" &&
+                    slide.entry.layout !== "photo-note" &&
+                    slide.entry.media.length > 0 && (
                       <div
-                        class={`k-media-grid k-media-grid--${slide.entry.layout || 'single'}`}
+                        class={`k-media-grid k-media-grid--${slide.entry.layout || "single"}`}
                       >
                         {slide.entry.media.map((item) => {
                           const provider = getVideoProvider(item);
@@ -1204,7 +1413,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                             );
                           }
 
-                          if (item.video && provider === 'mp4') {
+                          if (item.video && provider === "mp4") {
                             if (item.href) {
                               return (
                                 <figure class="k-media-frame">
@@ -1225,7 +1434,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                     />
                                   </a>
                                   {item.caption && (
-                                    <figcaption class="k-caption">{item.caption}</figcaption>
+                                    <figcaption class="k-caption">
+                                      {item.caption}
+                                    </figcaption>
                                   )}
                                 </figure>
                               );
@@ -1247,26 +1458,65 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                   />
                                 </div>
                                 {item.caption && (
-                                  <figcaption class="k-meta">{item.caption}</figcaption>
+                                  <figcaption class="k-meta">
+                                    {item.caption}
+                                  </figcaption>
                                 )}
                               </figure>
                             );
                           }
 
                           if (item.previewHref && item.href) {
-                            const isMoodboard = item.previewHref.includes('moodboard-preview');
+                            const isMoodboard =
+                              item.previewHref.includes("moodboard-preview");
                             return (
                               <figure class="k-media-frame">
                                 <div class="k-media-trigger k-live-preview">
-                                  <iframe src={item.previewHref} title={item.alt} loading="lazy" />
+                                  <iframe
+                                    src={item.previewHref}
+                                    title={item.alt}
+                                    loading="lazy"
+                                  />
                                 </div>
-                                <figcaption class={`k-caption${isMoodboard ? ' k-caption--with-nudge' : ''}`}>
-                                  <a href={item.href} aria-label={`Open full ${item.caption || item.alt}`}>{item.caption || item.alt}</a>
+                                <figcaption
+                                  class={`k-caption${isMoodboard ? " k-caption--with-nudge" : ""}`}
+                                >
+                                  <a
+                                    href={item.href}
+                                    aria-label={`Open full ${item.caption || item.alt}`}
+                                  >
+                                    {item.caption || item.alt}
+                                  </a>
                                   {isMoodboard && (
-                                    <span class="k-scroll-nudge" aria-hidden="true">
-                                      <svg viewBox="0 0 18 26" width="13" height="19" fill="none">
-                                        <rect x="1.25" y="1.25" width="15.5" height="23.5" rx="7.75" stroke="currentColor" stroke-width="1.5" />
-                                        <line class="k-scroll-nudge__wheel" x1="9" y1="6.5" x2="9" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                                    <span
+                                      class="k-scroll-nudge"
+                                      aria-hidden="true"
+                                    >
+                                      <svg
+                                        viewBox="0 0 18 26"
+                                        width="13"
+                                        height="19"
+                                        fill="none"
+                                      >
+                                        <rect
+                                          x="1.25"
+                                          y="1.25"
+                                          width="15.5"
+                                          height="23.5"
+                                          rx="7.75"
+                                          stroke="currentColor"
+                                          stroke-width="1.5"
+                                        />
+                                        <line
+                                          class="k-scroll-nudge__wheel"
+                                          x1="9"
+                                          y1="6.5"
+                                          x2="9"
+                                          y2="11"
+                                          stroke="currentColor"
+                                          stroke-width="1.6"
+                                          stroke-linecap="round"
+                                        />
                                       </svg>
                                       <span>Scroll inside to explore</span>
                                     </span>
@@ -1277,7 +1527,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
                           }
 
                           if (item.embedDirect && item.href) {
-                            const isGlobe = item.href.includes('artist-globe-preview');
+                            const isGlobe = item.href.includes(
+                              "artist-globe-preview",
+                            );
                             return (
                               <figure class="k-media-frame k-media-frame--direct-embed">
                                 <div class="k-direct-embed">
@@ -1292,8 +1544,15 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                 </div>
                                 {isGlobe && (
                                   <figcaption class="k-caption k-caption--with-nudge">
-                                    <span>Click and drag around to rotate the globe.</span>
-                                    <a href={slide.entry?.link?.href || '/lab/art-in-every-corner'}>
+                                    <span>
+                                      Click and drag around to rotate the globe.
+                                    </span>
+                                    <a
+                                      href={
+                                        slide.entry?.link?.href ||
+                                        "/lab/art-in-every-corner"
+                                      }
+                                    >
                                       Open full atlas
                                     </a>
                                   </figcaption>
@@ -1303,46 +1562,55 @@ function getVideoProvider(item: KaryaMediaItem): string {
                           }
 
                           if (
-                            (provider === 'youtube' || provider === 'vimeo') &&
+                            (provider === "youtube" || provider === "vimeo") &&
                             item.href &&
                             item.src
                           ) {
                             return (
                               <figure class="k-media-frame">
                                 <div class="k-film-viewport">
-                                <div
-                                  class="k-player-slot"
-                                  data-inline-video="true"
-                                  data-video-src={item.href}
-                                  data-video-provider={provider}
-                                  data-video-title={`${slide.entry?.title}${item.caption ? `: ${item.caption}` : ''}`}
-                                  data-video-poster={item.src}
-                                  data-video-alt={item.alt}
-                                  data-video-caption={item.caption || ''}
-                                >
-                                  <button
-                                    type="button"
-                                    class="k-player-facade"
-                                    aria-label={`Play ${slide.entry?.title}${item.caption ? ` (${item.caption})` : ''}`}
+                                  <div
+                                    class="k-player-slot"
+                                    data-inline-video="true"
+                                    data-video-src={item.href}
+                                    data-video-provider={provider}
+                                    data-video-title={`${slide.entry?.title}${item.caption ? `: ${item.caption}` : ""}`}
+                                    data-video-poster={item.src}
+                                    data-video-alt={item.alt}
+                                    data-video-caption={item.caption || ""}
                                   >
-                                    <img
-                                      src={item.src}
-                                      alt={item.alt}
-                                      loading="lazy"
-                                    />
-                                    <span class="k-play-btn" aria-hidden="true">
-                                      <svg viewBox="0 0 24 24">
-                                        <path d="M8 5v14l11-7z" />
-                                      </svg>
-                                    </span>
-                                  </button>
-                                </div>
+                                    <button
+                                      type="button"
+                                      class="k-player-facade"
+                                      aria-label={`Play ${slide.entry?.title}${item.caption ? ` (${item.caption})` : ""}`}
+                                    >
+                                      <img
+                                        src={item.src}
+                                        alt={item.alt}
+                                        loading="lazy"
+                                      />
+                                      <span
+                                        class="k-play-btn"
+                                        aria-hidden="true"
+                                      >
+                                        <svg viewBox="0 0 24 24">
+                                          <path d="M8 5v14l11-7z" />
+                                        </svg>
+                                      </span>
+                                    </button>
+                                  </div>
                                 </div>
                                 {item.caption && (
                                   <figcaption class="k-caption k-film-caption">
                                     <span>{item.caption}</span>
-                                    {item.credit && <span class="k-film-caption__credit">{item.credit}</span>}
-                                    {item.details && <span>{item.details}</span>}
+                                    {item.credit && (
+                                      <span class="k-film-caption__credit">
+                                        {item.credit}
+                                      </span>
+                                    )}
+                                    {item.details && (
+                                      <span>{item.details}</span>
+                                    )}
                                   </figcaption>
                                 )}
                               </figure>
@@ -1360,7 +1628,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                   />
                                 </a>
                                 {item.caption && (
-                                  <figcaption class="k-caption">{item.caption}</figcaption>
+                                  <figcaption class="k-caption">
+                                    {item.caption}
+                                  </figcaption>
                                 )}
                               </figure>
                             );
@@ -1390,7 +1660,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                   />
                                 </button>
                                 {item.caption && (
-                                  <figcaption class="k-caption">{item.caption}</figcaption>
+                                  <figcaption class="k-caption">
+                                    {item.caption}
+                                  </figcaption>
                                 )}
                               </figure>
                             );
@@ -1401,7 +1673,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                               <figure class="k-media-frame">
                                 <button
                                   type="button"
-                                  class={`k-media-trigger${item.contain ? ' is-contain' : ''}`}
+                                  class={`k-media-trigger${item.contain ? " is-contain" : ""}`}
                                   data-lightbox-type="image"
                                   data-lightbox-group={slide.id}
                                   data-lightbox-src={item.src}
@@ -1422,7 +1694,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
                                   </span>
                                 </button>
                                 {item.caption && (
-                                  <figcaption class="k-caption">{item.caption}</figcaption>
+                                  <figcaption class="k-caption">
+                                    {item.caption}
+                                  </figcaption>
                                 )}
                               </figure>
                             );
@@ -1430,257 +1704,345 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
                           return null;
                         })}
-                        {slide.id === 'into-the-flux' && (
+                        {slide.id === "into-the-flux" && (
                           <div class="k-bfi-callout">
                             <span>10,000+ Visitors</span>
+                            <span class="k-callout-note">London</span>
                           </div>
                         )}
-                        {slide.id === 'outernet-london' && (
+                        {slide.id === "outernet-london" && (
                           <div class="k-bfi-callout k-bfi-callout--credit">
                             <span class="k-callout-main">Outernet London</span>
-                            <span class="k-callout-note">The £820 Photoshoot</span>
+                            <span class="k-callout-note">
+                              The £820 Photoshoot
+                            </span>
                           </div>
                         )}
-                        {slide.id === 'bfi-london' && (
+                        {slide.id === "bfi-london" && (
                           <div class="k-bfi-callout k-bfi-callout--credit">
-                            <span class="k-callout-main">British Film Institute</span>
-                            <span class="k-callout-note">Another £820 Photoshoot</span>
+                            <span class="k-callout-main">
+                              British Film Institute
+                            </span>
+                            <span class="k-callout-note">
+                              Another £820 Photoshoot
+                            </span>
                           </div>
                         )}
-                        {(slide.id === 'bhaguni-kalahandi' || slide.id === 'bhaguni-on-set') && (
+                        {(slide.id === "bhaguni-kalahandi" ||
+                          slide.id === "bhaguni-on-set") && (
                           <div class="k-bfi-callout k-bfi-callout--credit">
-                            <span class="k-callout-main">Baghuni: Feature Film</span>
-                            <span class="k-callout-sub">Selected for 57th IFFI Goa 2026</span>
-                            <span class="k-callout-note">Expected release 2027.</span>
+                            <span class="k-callout-main">
+                              Baghuni: Feature Film
+                            </span>
+                            <span class="k-callout-sub">
+                              Selected for 57th IFFI Goa 2026
+                            </span>
+                            <span class="k-callout-note">
+                              Expected release 2027.
+                            </span>
                           </div>
                         )}
-                        {slide.id === 'dambulla-food-culture' && (
+                        {slide.id === "cries-unmarried-widow-excerpt" && (
+                          <div class="k-bfi-callout k-bfi-callout--credit">
+                            <span class="k-callout-main">
+                              Cries of an Unmarried Widow
+                            </span>
+                            <span class="k-callout-note">
+                              In collaboration with Emma Poyer
+                            </span>
+                          </div>
+                        )}
+                        {slide.id === "do-ghosts-feel-jealous" && (
+                          <div class="k-bfi-callout k-bfi-callout--credit k-ghosts-responses-callout">
+                            <span class="k-callout-main">
+                              Responses Across Languages
+                            </span>
+                            <span class="k-callout-sub">
+                              Multilingual handwritten visitor notes · RCA Graduate Show
+                            </span>
+                            <span class="k-callout-note">
+                              I absolutely love the interpretation of stories by people from different cultures!
+                            </span>
+                          </div>
+                        )}
+                        {slide.id === "people-experiencing-art" && (
+                          <div class="k-bfi-callout k-bfi-callout--credit">
+                            <span class="k-callout-main">
+                              London Based Exhibitions
+                            </span>
+                            <span class="k-callout-note">2023–2025</span>
+                          </div>
+                        )}
+                        {slide.id === "dambulla-food-culture" && (
                           <div class="k-bfi-callout">
                             <span>Baappa’s Tasty Roti</span>
-                            <span class="k-callout-note">Dambulla, Sri Lanka</span>
+                            <span class="k-callout-note">
+                              Dambulla, Sri Lanka
+                            </span>
                           </div>
                         )}
-                        {slide.id === 'all-stories-about-hands' && (
+                        {slide.id === "all-stories-about-hands" && (
                           <div class="k-hands-callout">
                             <span>All stories are about hands.</span>
                           </div>
                         )}
-                        {slide.id === 'irushi-tennekoon-studio' && (
+                        {slide.id === "irushi-tennekoon-studio" && (
                           <div class="k-bfi-callout k-bfi-callout--single">
                             <span class="k-callout-main">Irushi Tennekoon</span>
                             <span class="k-callout-note">Animation Studio</span>
-                            <span class="k-callout-note">Colombo, Sri Lanka</span>
+                            <span class="k-callout-note">
+                              Colombo, Sri Lanka
+                            </span>
                           </div>
                         )}
-                        {slide.id === 'funeral-rituals-odisha' && (
+                        {slide.id === "funeral-rituals-odisha" && (
                           <div class="k-bfi-callout k-bfi-callout--credit">
-                            <span class="k-callout-note">(Editing in progress, expected release date 2028.)</span>
-                            <span class="k-callout-main">Producer: Ganesh Prasad</span>
+                            <span class="k-callout-note">
+                              (Editing in progress, expected release date 2028.)
+                            </span>
+                            <span class="k-callout-main">
+                              Producer: Ganesh Prasad
+                            </span>
                             <span class="k-callout-sub">Ex-Google</span>
                           </div>
                         )}
                       </div>
                     )}
-                  </>
-                )}
+                </>
+              )}
 
-                {slide.kind === 'capability-wall' && (
-                  <>
-                    <div class="k-slide__head k-cap-head">
-                      <h2
-                        id={`heading-${slide.id}`}
-                        class="k-cap-title"
-                        tabindex="-1"
-                      >
-                        {slide.chapterTitle}
-                      </h2>
-                    </div>
-
-                    <div class="k-cap-wall" aria-label="Core capabilities">
-                      {Array.from(
-                        { length: Math.ceil((chapter.capabilities || []).length / 3) },
-                        (_, rowIdx) => (chapter.capabilities || []).slice(rowIdx * 3, rowIdx * 3 + 3),
-                      ).map((row) => (
-                        <div class="k-cap-row">
-                          {row.map((cap, capIdx) => (
-                            <Fragment>
-                              {capIdx > 0 && (
-                                <span class="k-cap-dot" aria-hidden="true" />
-                              )}
-                              <span class={`k-cap-word k-cap-word--${cap.weight}`}>
-                                {cap.word}
-                              </span>
-                            </Fragment>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {slide.kind === 'testimonials' && (() => {
-                  const list =
-                    slide.id === 'teaching-notes'
-                      ? teachingTestimonials
-                      : featuredTestimonials;
-                  if (!list.length) return null;
-                  return (
-                  <div class="k-t-section" data-k-testimonials>
-                    <div class="k-t-head">
-                      <h2
-                        id={`heading-${slide.id}`}
-                        class="k-entry-title"
-                        tabindex="-1"
-                      >
-                        {slide.chapterTitle}
-                      </h2>
-                      <div class="k-t-controls" aria-label="Testimonial controls">
-                        <span class="k-t-counter" data-kt-count>
-                          01 / {pad2(list.length)}
-                        </span>
-                        <button
-                          type="button"
-                          class="k-t-arrow"
-                          data-kt-prev
-                          aria-label="Previous testimonial"
-                          disabled
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M15 6l-6 6 6 6" />
-                          </svg>
-                        </button>
-                        <button
-                          type="button"
-                          class="k-t-arrow"
-                          data-kt-next
-                          aria-label="Next testimonial"
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M9 6l6 6-6 6" />
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div
-                      class="k-t-rail"
-                      data-kt-rail
-                      role="region"
-                      aria-label="Testimonials"
-                      tabindex="0"
-                    >
-                      {list.map((testimonial: any, tIdx: number) => (
-                        <article class="k-t-card" data-kt-card data-kt-index={tIdx}>
-                          <blockquote class="k-t-quote">
-                            <p>“{testimonial.highlightQuote}”</p>
-                          </blockquote>
-
-                          {testimonial.content && (
-                            <details class="k-t-details">
-                              <summary class="k-t-summary">
-                                <span class="k-t-more">Read full note</span>
-                                <span class="k-t-less">Show highlight</span>
-                              </summary>
-                              <div class="k-t-full">
-                                {String(testimonial.content)
-                                  .trim()
-                                  .split(/\n\s*\n/)
-                                  .filter(Boolean)
-                                  .map((para: string) => (
-                                    <p>{para}</p>
-                                  ))}
-                              </div>
-                            </details>
-                          )}
-
-                          <footer class="k-t-author">
-                            <strong class="k-t-name">{testimonial.name}</strong>
-                            <span class="k-t-role">
-                              {[testimonial.company, testimonial.role]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </span>
-                          </footer>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
-                  );
-                })()}
-
-                {slide.kind === 'statement' && (
-                  <div class="k-love-slide">
+              {slide.kind === "capability-wall" && (
+                <>
+                  <div class="k-slide__head k-cap-head">
                     <h2
                       id={`heading-${slide.id}`}
-                      class="k-love-quote"
+                      class="k-cap-title"
                       tabindex="-1"
                     >
                       {slide.chapterTitle}
                     </h2>
                   </div>
-                )}
 
-                {slide.kind === 'close' && (
-                  <>
-                    <div class="k-slide__head">
-                      <h2
-                        id={`heading-${slide.id}`}
-                        class="k-display k-display--serif"
-                        tabindex="-1"
+                  <div class="k-cap-wall" aria-label="Core capabilities">
+                    {Array.from(
+                      {
+                        length: Math.ceil(
+                          (chapter.capabilities || []).length / 3,
+                        ),
+                      },
+                      (_, rowIdx) =>
+                        (chapter.capabilities || []).slice(
+                          rowIdx * 3,
+                          rowIdx * 3 + 3,
+                        ),
+                    ).map((row) => (
+                      <div class="k-cap-row">
+                        {row.map((cap, capIdx) => (
+                          <Fragment>
+                            {capIdx > 0 && (
+                              <span class="k-cap-dot" aria-hidden="true" />
+                            )}
+                            <span
+                              class={`k-cap-word k-cap-word--${cap.weight}`}
+                            >
+                              {cap.word}
+                            </span>
+                          </Fragment>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {slide.kind === "testimonials" &&
+                (() => {
+                  const list =
+                    slide.id === "teaching-notes"
+                      ? teachingTestimonials
+                      : featuredTestimonials;
+                  if (!list.length) return null;
+                  return (
+                    <div class="k-t-section" data-k-testimonials>
+                      <div class="k-t-head">
+                        <h2
+                          id={`heading-${slide.id}`}
+                          class="k-entry-title"
+                          tabindex="-1"
+                        >
+                          {slide.chapterTitle}
+                        </h2>
+                        <div
+                          class="k-t-controls"
+                          aria-label="Testimonial controls"
+                        >
+                          <span class="k-t-counter" data-kt-count>
+                            01 / {pad2(list.length)}
+                          </span>
+                          <button
+                            type="button"
+                            class="k-t-arrow"
+                            data-kt-prev
+                            aria-label="Previous testimonial"
+                            disabled
+                          >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M15 6l-6 6 6 6" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            class="k-t-arrow"
+                            data-kt-next
+                            aria-label="Next testimonial"
+                          >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M9 6l6 6-6 6" />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div
+                        class="k-t-rail"
+                        data-kt-rail
+                        role="region"
+                        aria-label="Testimonials"
+                        tabindex="0"
                       >
-                        {slide.chapterTitle}
-                      </h2>
-                      <p class="k-lead">{slide.subtitle}</p>
-                    </div>
+                        {list.map((testimonial: any, tIdx: number) => (
+                          <article
+                            class="k-t-card"
+                            data-kt-card
+                            data-kt-index={tIdx}
+                          >
+                            <blockquote class="k-t-quote">
+                              <p>“{testimonial.highlightQuote}”</p>
+                            </blockquote>
 
-                    <div class="k-close-links">
-                      <div class="k-close-item">
-                        <span>Portfolio</span>
-                        <a href={KARYA_CONTACT.website} target="_blank" rel="noopener noreferrer">
-                          abodid.com
-                        </a>
-                      </div>
-                      <div class="k-close-item">
-                        <span>Showreel</span>
-                        <a href={KARYA_CONTACT.showreel} target="_blank" rel="noopener noreferrer">
-                          Watch 2025 reel
-                        </a>
-                      </div>
-                      <div class="k-close-item">
-                        <span>Curriculum Vitae</span>
-                        <a href={KARYA_CONTACT.cvUrl} target="_blank" rel="noopener noreferrer">
-                          Download 2026 CV
-                        </a>
-                      </div>
-                      <div class="k-close-item">
-                        <span>Email (RCA)</span>
-                        <a href={`mailto:${KARYA_CONTACT.emailRca}`}>
-                          {KARYA_CONTACT.emailRca}
-                        </a>
-                      </div>
-                      <div class="k-close-item">
-                        <span>Email</span>
-                        <a href={`mailto:${KARYA_CONTACT.emailMain}`}>
-                          {KARYA_CONTACT.emailMain}
-                        </a>
-                      </div>
-                      <div class="k-close-item">
-                        <span>Phone (India · UK)</span>
-                        <a href={`tel:${KARYA_CONTACT.phoneIndia.replace(/\s+/g, '')}`}>
-                          {KARYA_CONTACT.phoneIndia}
-                        </a>
-                        <a href={`tel:${KARYA_CONTACT.phoneUk.replace(/\s+/g, '')}`}>
-                          {KARYA_CONTACT.phoneUk}
-                        </a>
+                            {testimonial.content && (
+                              <details class="k-t-details">
+                                <summary class="k-t-summary">
+                                  <span class="k-t-more">Read full note</span>
+                                  <span class="k-t-less">Show highlight</span>
+                                </summary>
+                                <div class="k-t-full">
+                                  {String(testimonial.content)
+                                    .trim()
+                                    .split(/\n\s*\n/)
+                                    .filter(Boolean)
+                                    .map((para: string) => (
+                                      <p>{para}</p>
+                                    ))}
+                                </div>
+                              </details>
+                            )}
+
+                            <footer class="k-t-author">
+                              <strong class="k-t-name">
+                                {testimonial.name}
+                              </strong>
+                              <span class="k-t-role">
+                                {[testimonial.company, testimonial.role]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </span>
+                            </footer>
+                          </article>
+                        ))}
                       </div>
                     </div>
-                  </>
-                )}
-              </div>
-            </section>
-          );
-        })
-      }
+                  );
+                })()}
+
+              {slide.kind === "statement" && (
+                <div class="k-love-slide">
+                  <h2
+                    id={`heading-${slide.id}`}
+                    class="k-love-quote"
+                    tabindex="-1"
+                  >
+                    {slide.chapterTitle}
+                  </h2>
+                </div>
+              )}
+
+              {slide.kind === "close" && (
+                <>
+                  <div class="k-slide__head">
+                    <h2
+                      id={`heading-${slide.id}`}
+                      class="k-display k-display--serif"
+                      tabindex="-1"
+                    >
+                      {slide.chapterTitle}
+                    </h2>
+                    <p class="k-lead">{slide.subtitle}</p>
+                  </div>
+
+                  <div class="k-close-links">
+                    <div class="k-close-item">
+                      <span>Portfolio</span>
+                      <a
+                        href={KARYA_CONTACT.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        abodid.com
+                      </a>
+                    </div>
+                    <div class="k-close-item">
+                      <span>Showreel</span>
+                      <a
+                        href={KARYA_CONTACT.showreel}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Watch 2025 reel
+                      </a>
+                    </div>
+                    <div class="k-close-item">
+                      <span>Curriculum Vitae</span>
+                      <a
+                        href={KARYA_CONTACT.cvUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Download 2026 CV
+                      </a>
+                    </div>
+                    <div class="k-close-item">
+                      <span>Email (RCA)</span>
+                      <a href={`mailto:${KARYA_CONTACT.emailRca}`}>
+                        {KARYA_CONTACT.emailRca}
+                      </a>
+                    </div>
+                    <div class="k-close-item">
+                      <span>Email</span>
+                      <a href={`mailto:${KARYA_CONTACT.emailMain}`}>
+                        {KARYA_CONTACT.emailMain}
+                      </a>
+                    </div>
+                    <div class="k-close-item">
+                      <span>Phone (India · UK)</span>
+                      <a
+                        href={`tel:${KARYA_CONTACT.phoneIndia.replace(/\s+/g, "")}`}
+                      >
+                        {KARYA_CONTACT.phoneIndia}
+                      </a>
+                      <a
+                        href={`tel:${KARYA_CONTACT.phoneUk.replace(/\s+/g, "")}`}
+                      >
+                        {KARYA_CONTACT.phoneUk}
+                      </a>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
+        );
+      })}
     </main>
 
     <!-- Minimal top-right desktop toggle button to open/close the optional sidebar -->
@@ -1693,7 +2055,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
       aria-label="Open controls and index"
       title="Controls & Index (I)"
     >
-      <span class="k-ctrl-toggle__count" id="k-toggle-counter">01 / {pad2(totalSlides)}</span>
+      <span class="k-ctrl-toggle__count" id="k-toggle-counter">
+        01 / {pad2(totalSlides)}
+      </span>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="3" y="4" width="18" height="16" rx="2.5" />
         <line x1="15" y1="4" x2="15" y2="20" />
@@ -1706,7 +2070,9 @@ function getVideoProvider(item: KaryaMediaItem): string {
     <aside class="k-ctrl" id="k-ctrl" aria-label="Deck controls and index">
       <div class="k-ctrl__top">
         <div class="k-ctrl__head">
-          <a class="k-ctrl__brand" href="#cover">Abodid Sahoo</a>
+          <a class="k-ctrl__brand" href="#cover">
+            Abodid Sahoo
+          </a>
           <span class="k-ctrl__counter" id="k-counter" aria-live="polite">
             01 / {pad2(totalSlides)}
           </span>
@@ -1795,15 +2161,27 @@ function getVideoProvider(item: KaryaMediaItem): string {
       </div>
 
       <search class="k-ctrl__section-picker">
-        <label class="k-ctrl__picker-label" for="k-section-filter">Chapter</label>
+        <label class="k-ctrl__picker-label" for="k-section-filter">
+          Chapter
+        </label>
         <div class="k-ctrl__select-wrap">
-          <select id="k-section-filter" class="k-ctrl__select" aria-controls="k-index-panel">
+          <select
+            id="k-section-filter"
+            class="k-ctrl__select"
+            aria-controls="k-index-panel"
+          >
             <option value="all">All sections ({totalSlides})</option>
             {groupedIndexSections.map((sec) => (
-              <option value={sec.id}>{sec.shortLabel} ({sec.items.length})</option>
+              <option value={sec.id}>
+                {sec.shortLabel} ({sec.items.length})
+              </option>
             ))}
           </select>
-          <svg class="k-ctrl__select-chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <svg
+            class="k-ctrl__select-chevron"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path d="M6 9l6 6 6-6" />
           </svg>
         </div>
@@ -1827,7 +2205,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
                     type="button"
                     class="k-ctrl__jump"
                     data-jump-index={idx}
-                    aria-current={idx === 0 ? 'location' : undefined}
+                    aria-current={idx === 0 ? "location" : undefined}
                   >
                     <span class="k-ctrl__label">{slide.label}</span>
                   </button>
@@ -1870,13 +2248,25 @@ function getVideoProvider(item: KaryaMediaItem): string {
       </div>
 
       <div class="k-ctrl-mobile__nav">
-        <button type="button" class="k-ctrl-mobile__icon" id="k-m-prev" aria-label="Previous slide">
+        <button
+          type="button"
+          class="k-ctrl-mobile__icon"
+          id="k-m-prev"
+          aria-label="Previous slide"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 6l-6 6 6 6" />
           </svg>
         </button>
-        <span class="k-ctrl-mobile__count" id="k-m-counter">01 / {pad2(totalSlides)}</span>
-        <button type="button" class="k-ctrl-mobile__icon" id="k-m-next" aria-label="Next slide">
+        <span class="k-ctrl-mobile__count" id="k-m-counter">
+          01 / {pad2(totalSlides)}
+        </span>
+        <button
+          type="button"
+          class="k-ctrl-mobile__icon"
+          id="k-m-next"
+          aria-label="Next slide"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 6l6 6-6 6" />
           </svg>
@@ -1946,9 +2336,16 @@ function getVideoProvider(item: KaryaMediaItem): string {
         <div class="k-lightbox__dock">
           <div class="k-lightbox__meta">
             <span id="k-lb-count" class="k-lightbox__count" hidden></span>
-            <h2 id="k-lightbox-title" class="k-lightbox__title">Preview</h2>
+            <h2 id="k-lightbox-title" class="k-lightbox__title">
+              Preview
+            </h2>
           </div>
-          <div class="k-lightbox__strip" id="k-lb-strip" hidden aria-label="Gallery thumbnails"></div>
+          <div
+            class="k-lightbox__strip"
+            id="k-lb-strip"
+            hidden
+            aria-label="Gallery thumbnails"
+          ></div>
         </div>
       </div>
     </dialog>
@@ -1956,58 +2353,75 @@ function getVideoProvider(item: KaryaMediaItem): string {
     <script>
       (() => {
         const body = document.body;
-        const deck = document.getElementById('k-deck');
-        const slides = Array.from(document.querySelectorAll('.k-slide'));
-        const counter = document.getElementById('k-counter');
-        const mobileCounter = document.getElementById('k-m-counter');
-        const ctrlPanel = document.getElementById('k-ctrl');
-        const ctrlToggleBtn = document.getElementById('k-ctrl-toggle');
-        const toggleCounter = document.getElementById('k-toggle-counter');
-        const ctrlBackdrop = document.getElementById('k-ctrl-backdrop');
-        const ctrlCloseBtn = document.getElementById('k-ctrl-close');
-        const lightbox = document.getElementById('k-lightbox');
-        const lightboxStage = document.getElementById('k-lightbox-stage');
-        const lightboxTitle = document.getElementById('k-lightbox-title');
-        const openIndexBtn = document.getElementById('k-open-index');
-        const fullscreenBtn = document.getElementById('k-fullscreen-btn');
-        const prevBtn = document.getElementById('k-prev');
-        const nextBtn = document.getElementById('k-next');
-        const mPrevBtn = document.getElementById('k-m-prev');
-        const mNextBtn = document.getElementById('k-m-next');
-        const skipCurrentBtn = document.getElementById('k-skip-current');
-        const resetSkipsBtn = document.getElementById('k-reset-skips');
-        const modeBtns = Array.from(document.querySelectorAll('[data-mode-btn]'));
-        const jumpBtns = Array.from(document.querySelectorAll('[data-jump-index]'));
-        const sectionFilter = document.getElementById('k-section-filter');
-        const groupSections = Array.from(document.querySelectorAll('[data-group-section]'));
-        const skipBtns = Array.from(document.querySelectorAll('[data-toggle-skip]'));
-        const inlineVideoSlots = Array.from(document.querySelectorAll('[data-inline-video="true"]'));
+        const deck = document.getElementById("k-deck");
+        const slides = Array.from(document.querySelectorAll(".k-slide"));
+        const counter = document.getElementById("k-counter");
+        const mobileCounter = document.getElementById("k-m-counter");
+        const ctrlPanel = document.getElementById("k-ctrl");
+        const ctrlToggleBtn = document.getElementById("k-ctrl-toggle");
+        const toggleCounter = document.getElementById("k-toggle-counter");
+        const ctrlBackdrop = document.getElementById("k-ctrl-backdrop");
+        const ctrlCloseBtn = document.getElementById("k-ctrl-close");
+        const lightbox = document.getElementById("k-lightbox");
+        const lightboxStage = document.getElementById("k-lightbox-stage");
+        const lightboxTitle = document.getElementById("k-lightbox-title");
+        const openIndexBtn = document.getElementById("k-open-index");
+        const fullscreenBtn = document.getElementById("k-fullscreen-btn");
+        const prevBtn = document.getElementById("k-prev");
+        const nextBtn = document.getElementById("k-next");
+        const mPrevBtn = document.getElementById("k-m-prev");
+        const mNextBtn = document.getElementById("k-m-next");
+        const skipCurrentBtn = document.getElementById("k-skip-current");
+        const resetSkipsBtn = document.getElementById("k-reset-skips");
+        const modeBtns = Array.from(
+          document.querySelectorAll("[data-mode-btn]"),
+        );
+        const jumpBtns = Array.from(
+          document.querySelectorAll("[data-jump-index]"),
+        );
+        const sectionFilter = document.getElementById("k-section-filter");
+        const groupSections = Array.from(
+          document.querySelectorAll("[data-group-section]"),
+        );
+        const skipBtns = Array.from(
+          document.querySelectorAll("[data-toggle-skip]"),
+        );
+        const inlineVideoSlots = Array.from(
+          document.querySelectorAll('[data-inline-video="true"]'),
+        );
 
         // Store stable slide IDs so curation never skips a different project.
-        const SKIP_KEY = 'karya-deck-skipped-slides-v2';
-        let mode = 'scroll';
+        const SKIP_KEY = "karya-deck-skipped-slides-v2";
+        let mode = "scroll";
         let activeIndex = 0;
         let skipped = new Set();
         let plyrAssetsPromise = null;
         let activeInlineSlot = null;
         let activePlyr = null;
-        let activeSlotOriginalMarkup = '';
+        let activeSlotOriginalMarkup = "";
 
         try {
-          const saved = JSON.parse(sessionStorage.getItem(SKIP_KEY) || '[]');
+          const saved = JSON.parse(sessionStorage.getItem(SKIP_KEY) || "[]");
           if (Array.isArray(saved)) {
-            skipped = new Set(saved.map((id) => slides.findIndex((slide) => slide.id === id)).filter((index) => index !== -1));
+            skipped = new Set(
+              saved
+                .map((id) => slides.findIndex((slide) => slide.id === id))
+                .filter((index) => index !== -1),
+            );
           }
         } catch {}
 
-        const pad2 = (n) => String(n).padStart(2, '0');
+        const pad2 = (n) => String(n).padStart(2, "0");
 
         const visibleIndices = () =>
           slides.map((_, i) => i).filter((i) => !skipped.has(i));
 
         const saveSkips = () => {
           try {
-            sessionStorage.setItem(SKIP_KEY, JSON.stringify([...skipped].map((index) => slides[index].id)));
+            sessionStorage.setItem(
+              SKIP_KEY,
+              JSON.stringify([...skipped].map((index) => slides[index].id)),
+            );
           } catch {}
         };
 
@@ -2017,29 +2431,29 @@ function getVideoProvider(item: KaryaMediaItem): string {
           if (plyrAssetsPromise) return plyrAssetsPromise;
 
           const cssPromise = new Promise((resolve, reject) => {
-            if (document.getElementById('plyr-stylesheet')) {
+            if (document.getElementById("plyr-stylesheet")) {
               resolve();
               return;
             }
-            const link = document.createElement('link');
-            link.id = 'plyr-stylesheet';
-            link.rel = 'stylesheet';
-            link.href = 'https://cdn.plyr.io/3.7.8/plyr.css';
+            const link = document.createElement("link");
+            link.id = "plyr-stylesheet";
+            link.rel = "stylesheet";
+            link.href = "https://cdn.plyr.io/3.7.8/plyr.css";
             link.onload = resolve;
             link.onerror = reject;
             document.head.appendChild(link);
           });
 
           const jsPromise = new Promise((resolve, reject) => {
-            const existing = document.getElementById('plyr-script');
+            const existing = document.getElementById("plyr-script");
             if (existing) {
               if (window.Plyr) resolve();
-              else existing.addEventListener('load', resolve, { once: true });
+              else existing.addEventListener("load", resolve, { once: true });
               return;
             }
-            const script = document.createElement('script');
-            script.id = 'plyr-script';
-            script.src = 'https://cdn.plyr.io/3.7.8/plyr.polyfilled.js';
+            const script = document.createElement("script");
+            script.id = "plyr-script";
+            script.src = "https://cdn.plyr.io/3.7.8/plyr.polyfilled.js";
             script.async = true;
             script.onload = resolve;
             script.onerror = reject;
@@ -2051,14 +2465,16 @@ function getVideoProvider(item: KaryaMediaItem): string {
         };
 
         const pauseOtherVideos = (except) => {
-          document.querySelectorAll('video').forEach((v) => {
-            if (v.hasAttribute('data-ambient-loop')) return;
+          document.querySelectorAll("video").forEach((v) => {
+            if (v.hasAttribute("data-ambient-loop")) return;
             if (v !== except && !v.paused) v.pause();
           });
         };
 
         // Keep ambient looping videos (Obsidian Living Vault) playing continuously from cache
-        const ambientLoops = Array.from(document.querySelectorAll('video[data-ambient-loop="true"]'));
+        const ambientLoops = Array.from(
+          document.querySelectorAll('video[data-ambient-loop="true"]'),
+        );
         const ensureAmbientLoops = () => {
           ambientLoops.forEach((v) => {
             if (v instanceof HTMLVideoElement) {
@@ -2069,7 +2485,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
           });
         };
         ensureAmbientLoops();
-        document.addEventListener('visibilitychange', () => {
+        document.addEventListener("visibilitychange", () => {
           if (!document.hidden) ensureAmbientLoops();
         });
 
@@ -2084,23 +2500,25 @@ function getVideoProvider(item: KaryaMediaItem): string {
           const slotToRestore = activeInlineSlot;
           if (slotToRestore && activeSlotOriginalMarkup) {
             slotToRestore.innerHTML = activeSlotOriginalMarkup;
-            const facade = slotToRestore.querySelector('.k-player-facade');
-            facade?.addEventListener('click', () => playInlineVideo(slotToRestore));
+            const facade = slotToRestore.querySelector(".k-player-facade");
+            facade?.addEventListener("click", () =>
+              playInlineVideo(slotToRestore),
+            );
           }
           activeInlineSlot = null;
-          activeSlotOriginalMarkup = '';
+          activeSlotOriginalMarkup = "";
         };
 
         const getPlyrEmbedUrl = (url, provider) => {
-          if (provider === 'vimeo') {
-            const id = url.split('/').pop()?.split('?')[0];
+          if (provider === "vimeo") {
+            const id = url.split("/").pop()?.split("?")[0];
             return `https://player.vimeo.com/video/${id}?loop=false&byline=false&portrait=false&title=false&speed=true&transparent=0&gesture=media`;
           }
           try {
             const u = new URL(url);
-            const id = u.hostname.includes('youtu.be')
+            const id = u.hostname.includes("youtu.be")
               ? u.pathname.slice(1)
-              : u.searchParams.get('v');
+              : u.searchParams.get("v");
             return `https://www.youtube.com/embed/${id}?origin=${location.origin}&iv_load_policy=3&modestbranding=1&playsinline=1&showinfo=0&rel=0&enablejsapi=1`;
           } catch {
             return url;
@@ -2114,26 +2532,27 @@ function getVideoProvider(item: KaryaMediaItem): string {
           destroyInlinePlayer();
           pauseOtherVideos(null);
 
-          const src = slot.getAttribute('data-video-src') || '';
-          const provider = slot.getAttribute('data-video-provider') || 'youtube';
-          const title = slot.getAttribute('data-video-title') || 'Video player';
+          const src = slot.getAttribute("data-video-src") || "";
+          const provider =
+            slot.getAttribute("data-video-provider") || "youtube";
+          const title = slot.getAttribute("data-video-title") || "Video player";
           if (!src) return;
 
           activeInlineSlot = slot;
           activeSlotOriginalMarkup = slot.innerHTML;
 
-          const wrap = document.createElement('div');
-          wrap.className = 'k-player-embed';
-          const playerHost = document.createElement('div');
-          playerHost.className = 'plyr__video-embed';
-          const iframe = document.createElement('iframe');
+          const wrap = document.createElement("div");
+          wrap.className = "k-player-embed";
+          const playerHost = document.createElement("div");
+          playerHost.className = "plyr__video-embed";
+          const iframe = document.createElement("iframe");
           iframe.src = getPlyrEmbedUrl(src, provider);
           iframe.title = title;
-          iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+          iframe.allow = "autoplay; fullscreen; picture-in-picture";
           iframe.allowFullscreen = true;
           playerHost.appendChild(iframe);
           wrap.appendChild(playerHost);
-          slot.innerHTML = '';
+          slot.innerHTML = "";
           slot.appendChild(wrap);
 
           try {
@@ -2145,13 +2564,13 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
           activePlyr = new window.Plyr(playerHost, {
             controls: [
-              'play-large',
-              'play',
-              'progress',
-              'current-time',
-              'mute',
-              'volume',
-              'fullscreen',
+              "play-large",
+              "play",
+              "progress",
+              "current-time",
+              "mute",
+              "volume",
+              "fullscreen",
             ],
             hideControls: true,
             resetOnEnd: true,
@@ -2171,48 +2590,49 @@ function getVideoProvider(item: KaryaMediaItem): string {
             },
           });
 
-          activePlyr.on('ready', () => {
+          activePlyr.on("ready", () => {
             activePlyr?.play?.();
           });
         };
 
         inlineVideoSlots.forEach((slot) => {
-          const facade = slot.querySelector('.k-player-facade');
-          facade?.addEventListener('click', () => playInlineVideo(slot));
+          const facade = slot.querySelector(".k-player-facade");
+          facade?.addEventListener("click", () => playInlineVideo(slot));
         });
 
         // Enhance local MP4 videos (Showreel, Obsidian, Sequence Room) with Plyr once loaded on interaction
-        document.querySelectorAll('video.k-inline-mp4').forEach((video) => {
-          video.addEventListener('play', () => pauseOtherVideos(video));
+        document.querySelectorAll("video.k-inline-mp4").forEach((video) => {
+          video.addEventListener("play", () => pauseOtherVideos(video));
         });
 
         const syncSkippedUI = () => {
           slides.forEach((slide, i) => {
             const isSkipped = skipped.has(i);
-            slide.classList.toggle('is-skipped', isSkipped);
-            if (mode === 'scroll') {
-              slide.style.display = isSkipped ? 'none' : '';
+            slide.classList.toggle("is-skipped", isSkipped);
+            if (mode === "scroll") {
+              slide.style.display = isSkipped ? "none" : "";
             } else {
-              slide.style.display = '';
+              slide.style.display = "";
             }
           });
           skipBtns.forEach((btn) => {
-            const i = Number(btn.getAttribute('data-toggle-skip'));
+            const i = Number(btn.getAttribute("data-toggle-skip"));
             const isSkipped = skipped.has(i);
-            btn.setAttribute('aria-pressed', String(isSkipped));
-            btn.textContent = isSkipped ? 'Show' : 'Skip';
-            const row = btn.closest('[data-index-row]');
-            if (row) row.classList.toggle('is-skipped', isSkipped);
+            btn.setAttribute("aria-pressed", String(isSkipped));
+            btn.textContent = isSkipped ? "Show" : "Skip";
+            const row = btn.closest("[data-index-row]");
+            if (row) row.classList.toggle("is-skipped", isSkipped);
           });
           if (resetSkipsBtn) {
             const count = skipped.size;
             resetSkipsBtn.hidden = count === 0;
-            resetSkipsBtn.textContent = count > 0 ? `Restore (${count})` : 'Restore all';
+            resetSkipsBtn.textContent =
+              count > 0 ? `Restore (${count})` : "Restore all";
           }
           if (skipCurrentBtn) {
             const currentSkipped = skipped.has(activeIndex);
-            skipCurrentBtn.setAttribute('aria-pressed', String(currentSkipped));
-            skipCurrentBtn.textContent = currentSkipped ? 'Show' : 'Skip';
+            skipCurrentBtn.setAttribute("aria-pressed", String(currentSkipped));
+            skipCurrentBtn.textContent = currentSkipped ? "Show" : "Skip";
           }
         };
 
@@ -2225,14 +2645,16 @@ function getVideoProvider(item: KaryaMediaItem): string {
           if (counter) counter.textContent = text;
           if (toggleCounter) toggleCounter.textContent = text;
           if (mobileCounter) mobileCounter.textContent = text;
-          slides.forEach((s, i) => s.classList.toggle('is-current', i === index));
+          slides.forEach((s, i) =>
+            s.classList.toggle("is-current", i === index),
+          );
           jumpBtns.forEach((btn) => {
-            const i = Number(btn.getAttribute('data-jump-index'));
+            const i = Number(btn.getAttribute("data-jump-index"));
             if (i === index) {
-              btn.setAttribute('aria-current', 'location');
-              btn.scrollIntoView({ block: 'nearest' });
+              btn.setAttribute("aria-current", "location");
+              btn.scrollIntoView({ block: "nearest" });
             } else {
-              btn.removeAttribute('aria-current');
+              btn.removeAttribute("aria-current");
             }
           });
         };
@@ -2251,15 +2673,16 @@ function getVideoProvider(item: KaryaMediaItem): string {
           updateIndicator(resolved);
           const slide = slides[resolved];
           if (!slide) return;
-          if (mode === 'scroll') {
-            slide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (mode === "scroll") {
+            slide.scrollIntoView({ behavior: "smooth", block: "start" });
           } else {
             slide.scrollTop = 0;
           }
-          history.replaceState(null, '', `#${slide.id}`);
+          history.replaceState(null, "", `#${slide.id}`);
           if (focusHeading) {
-            const heading = slide.querySelector('h1, h2');
-            if (heading instanceof HTMLElement) heading.focus({ preventScroll: true });
+            const heading = slide.querySelector("h1, h2");
+            if (heading instanceof HTMLElement)
+              heading.focus({ preventScroll: true });
           }
         };
 
@@ -2271,17 +2694,17 @@ function getVideoProvider(item: KaryaMediaItem): string {
             visible.length - 1,
             Math.max(0, (currentPos === -1 ? 0 : currentPos) + delta),
           );
-          goToSlide(visible[nextPos], mode === 'deck');
+          goToSlide(visible[nextPos], mode === "deck");
         };
 
         const setMode = (nextMode) => {
           mode = nextMode;
-          body.classList.toggle('is-deck-mode', mode === 'deck');
-          body.classList.toggle('is-scroll-mode', mode === 'scroll');
+          body.classList.toggle("is-deck-mode", mode === "deck");
+          body.classList.toggle("is-scroll-mode", mode === "scroll");
           modeBtns.forEach((btn) => {
-            const active = btn.getAttribute('data-mode-btn') === mode;
-            btn.classList.toggle('is-active', active);
-            btn.setAttribute('aria-pressed', String(active));
+            const active = btn.getAttribute("data-mode-btn") === mode;
+            btn.classList.toggle("is-active", active);
+            btn.setAttribute("aria-pressed", String(active));
           });
           syncSkippedUI();
           goToSlide(activeIndex, false);
@@ -2290,17 +2713,17 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
         const syncFullscreen = () => {
           const isFs = Boolean(document.fullscreenElement);
-          body.classList.toggle('is-fullscreen', isFs);
+          body.classList.toggle("is-fullscreen", isFs);
           if (fullscreenBtn) {
-            fullscreenBtn.textContent = isFs ? 'Exit full' : 'Fullscreen';
-            fullscreenBtn.setAttribute('aria-pressed', String(isFs));
+            fullscreenBtn.textContent = isFs ? "Exit full" : "Fullscreen";
+            fullscreenBtn.setAttribute("aria-pressed", String(isFs));
           }
         };
 
         const toggleFullscreen = async () => {
           try {
             if (!document.fullscreenElement) {
-              if (mode !== 'deck') setMode('deck');
+              if (mode !== "deck") setMode("deck");
               await document.documentElement.requestFullscreen();
             } else {
               await document.exitFullscreen();
@@ -2308,69 +2731,72 @@ function getVideoProvider(item: KaryaMediaItem): string {
           } catch {}
         };
 
-        fullscreenBtn?.addEventListener('click', toggleFullscreen);
-        document.addEventListener('fullscreenchange', syncFullscreen);
+        fullscreenBtn?.addEventListener("click", toggleFullscreen);
+        document.addEventListener("fullscreenchange", syncFullscreen);
 
         modeBtns.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            setMode(btn.getAttribute('data-mode-btn') || 'scroll');
+          btn.addEventListener("click", () => {
+            setMode(btn.getAttribute("data-mode-btn") || "scroll");
           });
         });
 
         const isDrawerOpen = () =>
           window.innerWidth <= 980
-            ? Boolean(ctrlPanel?.classList.contains('is-open'))
-            : body.classList.contains('is-sidebar-open');
+            ? Boolean(ctrlPanel?.classList.contains("is-open"))
+            : body.classList.contains("is-sidebar-open");
 
         const setDrawerOpen = (open) => {
           if (!ctrlPanel) return;
           if (window.innerWidth <= 980) {
-            ctrlPanel.classList.toggle('is-open', open);
-            ctrlBackdrop?.classList.toggle('is-open', open);
-            openIndexBtn?.setAttribute('aria-expanded', String(open));
-            openIndexBtn?.classList.toggle('is-active', open);
+            ctrlPanel.classList.toggle("is-open", open);
+            ctrlBackdrop?.classList.toggle("is-open", open);
+            openIndexBtn?.setAttribute("aria-expanded", String(open));
+            openIndexBtn?.classList.toggle("is-active", open);
           } else {
-            body.classList.toggle('is-sidebar-open', open);
-            ctrlPanel.classList.toggle('is-open', open);
-            ctrlToggleBtn?.setAttribute('aria-expanded', String(open));
+            body.classList.toggle("is-sidebar-open", open);
+            ctrlPanel.classList.toggle("is-open", open);
+            ctrlToggleBtn?.setAttribute("aria-expanded", String(open));
           }
           if (open) {
-            const currentRow = ctrlPanel.querySelector('[aria-current="location"]');
+            const currentRow = ctrlPanel.querySelector(
+              '[aria-current="location"]',
+            );
             if (currentRow instanceof HTMLElement) {
-              currentRow.scrollIntoView({ block: 'nearest' });
+              currentRow.scrollIntoView({ block: "nearest" });
             }
           }
         };
 
-        openIndexBtn?.addEventListener('click', (e) => {
+        openIndexBtn?.addEventListener("click", (e) => {
           e.stopPropagation();
           setDrawerOpen(!isDrawerOpen());
         });
 
-        ctrlToggleBtn?.addEventListener('click', () => {
+        ctrlToggleBtn?.addEventListener("click", () => {
           setDrawerOpen(!isDrawerOpen());
         });
 
-        ctrlCloseBtn?.addEventListener('click', () => setDrawerOpen(false));
-        ctrlBackdrop?.addEventListener('click', () => setDrawerOpen(false));
+        ctrlCloseBtn?.addEventListener("click", () => setDrawerOpen(false));
+        ctrlBackdrop?.addEventListener("click", () => setDrawerOpen(false));
 
-        prevBtn?.addEventListener('click', () => step(-1));
-        nextBtn?.addEventListener('click', () => step(1));
-        mPrevBtn?.addEventListener('click', () => step(-1));
-        mNextBtn?.addEventListener('click', () => step(1));
+        prevBtn?.addEventListener("click", () => step(-1));
+        nextBtn?.addEventListener("click", () => step(1));
+        mPrevBtn?.addEventListener("click", () => step(-1));
+        mNextBtn?.addEventListener("click", () => step(1));
 
-        skipCurrentBtn?.addEventListener('click', () => {
+        skipCurrentBtn?.addEventListener("click", () => {
           const visible = visibleIndices();
           if (visible.length <= 1) return;
           skipped.add(activeIndex);
           saveSkips();
           syncSkippedUI();
           const nextVisible = visibleIndices();
-          const target = nextVisible.find((i) => i > activeIndex) ?? nextVisible[0];
-          goToSlide(target, mode === 'deck');
+          const target =
+            nextVisible.find((i) => i > activeIndex) ?? nextVisible[0];
+          goToSlide(target, mode === "deck");
         });
 
-        resetSkipsBtn?.addEventListener('click', () => {
+        resetSkipsBtn?.addEventListener("click", () => {
           skipped.clear();
           saveSkips();
           syncSkippedUI();
@@ -2378,22 +2804,22 @@ function getVideoProvider(item: KaryaMediaItem): string {
         });
 
         jumpBtns.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const i = Number(btn.getAttribute('data-jump-index'));
+          btn.addEventListener("click", () => {
+            const i = Number(btn.getAttribute("data-jump-index"));
             if (skipped.has(i)) {
               skipped.delete(i);
               saveSkips();
               syncSkippedUI();
             }
             if (window.innerWidth <= 980) setDrawerOpen(false);
-            goToSlide(i, mode === 'deck');
+            goToSlide(i, mode === "deck");
           });
         });
 
         skipBtns.forEach((btn) => {
-          btn.addEventListener('click', (e) => {
+          btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            const i = Number(btn.getAttribute('data-toggle-skip'));
+            const i = Number(btn.getAttribute("data-toggle-skip"));
             if (skipped.has(i)) {
               skipped.delete(i);
             } else if (visibleIndices().length > 1) {
@@ -2403,7 +2829,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
             syncSkippedUI();
             if (skipped.has(activeIndex)) {
               const nextVisible = visibleIndices();
-              const target = nextVisible.find((idx) => idx > activeIndex) ?? nextVisible[0];
+              const target =
+                nextVisible.find((idx) => idx > activeIndex) ?? nextVisible[0];
               if (target !== undefined) goToSlide(target, false);
             } else {
               updateIndicator(activeIndex);
@@ -2412,10 +2839,10 @@ function getVideoProvider(item: KaryaMediaItem): string {
         });
 
         // Gallery Lightbox with thumbnail strip & arrow navigation (inspired by /photography)
-        const lbPrevBtn = document.getElementById('k-lb-prev');
-        const lbNextBtn = document.getElementById('k-lb-next');
-        const lbStrip = document.getElementById('k-lb-strip');
-        const lbCount = document.getElementById('k-lb-count');
+        const lbPrevBtn = document.getElementById("k-lb-prev");
+        const lbNextBtn = document.getElementById("k-lb-next");
+        const lbStrip = document.getElementById("k-lb-strip");
+        const lbCount = document.getElementById("k-lb-count");
         let lbItems = [];
         let lbIndex = 0;
 
@@ -2424,15 +2851,15 @@ function getVideoProvider(item: KaryaMediaItem): string {
           lbIndex = (idx + lbItems.length) % lbItems.length;
           const item = lbItems[lbIndex];
 
-          lightboxStage.innerHTML = '';
-          const img = document.createElement('img');
-          img.className = 'k-lightbox__media';
+          lightboxStage.innerHTML = "";
+          const img = document.createElement("img");
+          img.className = "k-lightbox__media";
           img.src = item.src;
           img.alt = item.title;
           lightboxStage.appendChild(img);
 
           const multi = lbItems.length > 1;
-          const isNumericOnly = /^\d{1,2}$/.test((item.title || '').trim());
+          const isNumericOnly = /^\d{1,2}$/.test((item.title || "").trim());
           if (lightboxTitle) {
             lightboxTitle.textContent = item.title;
             lightboxTitle.hidden = multi && isNumericOnly;
@@ -2445,42 +2872,52 @@ function getVideoProvider(item: KaryaMediaItem): string {
           }
           if (lbStrip) {
             lbStrip.hidden = !multi;
-            lbStrip.querySelectorAll('.k-lightbox__thumb').forEach((btn, i) => {
+            lbStrip.querySelectorAll(".k-lightbox__thumb").forEach((btn, i) => {
               const active = i === lbIndex;
-              btn.classList.toggle('is-active', active);
-              btn.setAttribute('aria-current', active ? 'true' : 'false');
-              if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+              btn.classList.toggle("is-active", active);
+              btn.setAttribute("aria-current", active ? "true" : "false");
+              if (active)
+                btn.scrollIntoView({
+                  behavior: "smooth",
+                  inline: "center",
+                  block: "nearest",
+                });
             });
           }
         };
 
         const openLightboxGroup = (trigger) => {
-          if (!(lightbox instanceof HTMLDialogElement) || !lightboxStage) return;
-          const groupName = trigger.getAttribute('data-lightbox-group');
+          if (!(lightbox instanceof HTMLDialogElement) || !lightboxStage)
+            return;
+          const groupName = trigger.getAttribute("data-lightbox-group");
           const groupNodes = groupName
-            ? Array.from(document.querySelectorAll(`[data-lightbox-group="${groupName}"]`))
+            ? Array.from(
+                document.querySelectorAll(
+                  `[data-lightbox-group="${groupName}"]`,
+                ),
+              )
             : [trigger];
 
           lbItems = groupNodes.map((el) => ({
-            src: el.getAttribute('data-lightbox-src') || '',
-            title: el.getAttribute('data-lightbox-title') || 'Preview',
+            src: el.getAttribute("data-lightbox-src") || "",
+            title: el.getAttribute("data-lightbox-title") || "Preview",
           }));
           const startIdx = Math.max(0, groupNodes.indexOf(trigger));
 
           if (lbStrip) {
-            lbStrip.innerHTML = '';
+            lbStrip.innerHTML = "";
             if (lbItems.length > 1) {
               lbItems.forEach((it, i) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'k-lightbox__thumb';
-                btn.setAttribute('aria-label', `View image ${i + 1}`);
-                const thumb = document.createElement('img');
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "k-lightbox__thumb";
+                btn.setAttribute("aria-label", `View image ${i + 1}`);
+                const thumb = document.createElement("img");
                 thumb.src = it.src;
                 thumb.alt = it.title;
-                thumb.loading = 'lazy';
+                thumb.loading = "lazy";
                 btn.appendChild(thumb);
-                btn.addEventListener('click', () => renderLightboxSlide(i));
+                btn.addEventListener("click", () => renderLightboxSlide(i));
                 lbStrip.appendChild(btn);
               });
             }
@@ -2490,33 +2927,37 @@ function getVideoProvider(item: KaryaMediaItem): string {
           lightbox.showModal();
         };
 
-        lbPrevBtn?.addEventListener('click', () => renderLightboxSlide(lbIndex - 1));
-        lbNextBtn?.addEventListener('click', () => renderLightboxSlide(lbIndex + 1));
+        lbPrevBtn?.addEventListener("click", () =>
+          renderLightboxSlide(lbIndex - 1),
+        );
+        lbNextBtn?.addEventListener("click", () =>
+          renderLightboxSlide(lbIndex + 1),
+        );
 
-        lightbox?.addEventListener('click', (e) => {
+        lightbox?.addEventListener("click", (e) => {
           const t = e.target;
           if (
             t === lightbox ||
             (t instanceof HTMLElement &&
-              (t.id === 'k-lightbox-backdrop' ||
-                t.id === 'k-lightbox-stage-wrap' ||
-                t.id === 'k-lightbox-stage'))
+              (t.id === "k-lightbox-backdrop" ||
+                t.id === "k-lightbox-stage-wrap" ||
+                t.id === "k-lightbox-stage"))
           ) {
             lightbox.close();
           }
         });
 
-        document.querySelectorAll('[data-lightbox-src]').forEach((trigger) => {
-          trigger.addEventListener('click', () => openLightboxGroup(trigger));
+        document.querySelectorAll("[data-lightbox-src]").forEach((trigger) => {
+          trigger.addEventListener("click", () => openLightboxGroup(trigger));
         });
 
-        lightbox?.addEventListener('keydown', (e) => {
+        lightbox?.addEventListener("keydown", (e) => {
           if (lbItems.length <= 1) return;
-          if (e.key === 'ArrowLeft') {
+          if (e.key === "ArrowLeft") {
             e.preventDefault();
             e.stopPropagation();
             renderLightboxSlide(lbIndex - 1);
-          } else if (e.key === 'ArrowRight') {
+          } else if (e.key === "ArrowRight") {
             e.preventDefault();
             e.stopPropagation();
             renderLightboxSlide(lbIndex + 1);
@@ -2524,35 +2965,48 @@ function getVideoProvider(item: KaryaMediaItem): string {
         });
 
         // Live page counter inside inline scrollable PPM deck viewer
-        document.querySelectorAll('[data-ppm-viewer="true"]').forEach((viewer) => {
-          const scroller = viewer.querySelector('.k-ppm-viewer__scroll');
-          const countEl = viewer.querySelector('[data-ppm-count]');
-          const total = Number(viewer.getAttribute('data-ppm-total') || 0);
-          const pages = Array.from(viewer.querySelectorAll('[data-ppm-page]'));
-          if (!scroller || !countEl || !pages.length) return;
+        document
+          .querySelectorAll('[data-ppm-viewer="true"]')
+          .forEach((viewer) => {
+            const scroller = viewer.querySelector(".k-ppm-viewer__scroll");
+            const countEl = viewer.querySelector("[data-ppm-count]");
+            const total = Number(viewer.getAttribute("data-ppm-total") || 0);
+            const pages = Array.from(
+              viewer.querySelectorAll("[data-ppm-page]"),
+            );
+            if (!scroller || !countEl || !pages.length) return;
 
-          const obs = new IntersectionObserver(
-            (entries) => {
-              const visible = entries
-                .filter((e) => e.isIntersecting)
-                .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-              if (visible[0]) {
-                const num = Number(visible[0].target.getAttribute('data-ppm-page'));
-                if (num) countEl.textContent = `${pad2(num)} / ${pad2(total)}`;
-              }
-            },
-            { root: scroller, threshold: [0.35, 0.7] },
-          );
-          pages.forEach((p) => obs.observe(p));
-        });
+            const obs = new IntersectionObserver(
+              (entries) => {
+                const visible = entries
+                  .filter((e) => e.isIntersecting)
+                  .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+                if (visible[0]) {
+                  const num = Number(
+                    visible[0].target.getAttribute("data-ppm-page"),
+                  );
+                  if (num)
+                    countEl.textContent = `${pad2(num)} / ${pad2(total)}`;
+                }
+              },
+              { root: scroller, threshold: [0.35, 0.7] },
+            );
+            pages.forEach((p) => obs.observe(p));
+          });
 
         // Optical hover loupe / magnifier for upfront document sheets (e.g. Hermosa budget sheet)
         const MAG_ZOOM = 2.6;
         document.querySelectorAll('[data-magnifier="true"]').forEach((host) => {
-          const img = host.querySelector('img');
-          const lens = host.querySelector('.k-magnifier__lens');
-          const fullSrc = host.getAttribute('data-magnifier-src') || img?.src || '';
-          if (!(img instanceof HTMLImageElement) || !(lens instanceof HTMLElement) || !fullSrc) return;
+          const img = host.querySelector("img");
+          const lens = host.querySelector(".k-magnifier__lens");
+          const fullSrc =
+            host.getAttribute("data-magnifier-src") || img?.src || "";
+          if (
+            !(img instanceof HTMLImageElement) ||
+            !(lens instanceof HTMLElement) ||
+            !fullSrc
+          )
+            return;
 
           const getContainedRect = () => {
             const box = host.getBoundingClientRect();
@@ -2585,7 +3039,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
               localY <= offsetY + drawH;
 
             if (!inside) {
-              host.classList.remove('is-magnifying');
+              host.classList.remove("is-magnifying");
               return;
             }
 
@@ -2597,28 +3051,28 @@ function getVideoProvider(item: KaryaMediaItem): string {
             lens.style.backgroundImage = `url("${fullSrc}")`;
             lens.style.backgroundSize = `${drawW * MAG_ZOOM}px ${drawH * MAG_ZOOM}px`;
             lens.style.backgroundPosition = `${lensHalf - relX * MAG_ZOOM}px ${lensHalf - relY * MAG_ZOOM}px`;
-            host.classList.add('is-magnifying');
+            host.classList.add("is-magnifying");
           };
 
-          host.addEventListener('pointerenter', (e) => {
-            if (e.pointerType === 'mouse') updateLens(e);
+          host.addEventListener("pointerenter", (e) => {
+            if (e.pointerType === "mouse") updateLens(e);
           });
-          host.addEventListener('pointermove', (e) => {
-            if (e.pointerType === 'mouse') updateLens(e);
+          host.addEventListener("pointermove", (e) => {
+            if (e.pointerType === "mouse") updateLens(e);
           });
-          host.addEventListener('pointerleave', () => {
-            host.classList.remove('is-magnifying');
+          host.addEventListener("pointerleave", () => {
+            host.classList.remove("is-magnifying");
           });
         });
 
-        lightbox?.addEventListener('close', () => {
-          if (lightboxStage) lightboxStage.innerHTML = '';
-          if (lbStrip) lbStrip.innerHTML = '';
+        lightbox?.addEventListener("close", () => {
+          if (lightboxStage) lightboxStage.innerHTML = "";
+          if (lbStrip) lbStrip.innerHTML = "";
           lbItems = [];
         });
 
         // Safari fallback for <dialog closedby="any"> light dismiss
-        if (!('closedBy' in HTMLDialogElement.prototype)) {
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
           const outside = (e, dialog) => {
             const r = dialog.getBoundingClientRect();
             return (
@@ -2628,24 +3082,26 @@ function getVideoProvider(item: KaryaMediaItem): string {
               e.clientY > r.bottom
             );
           };
-          for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+          for (const dialog of document.querySelectorAll(
+            'dialog[closedby="any"]',
+          )) {
             let pressedOutside = false;
-            dialog.addEventListener('pointerdown', (e) => {
+            dialog.addEventListener("pointerdown", (e) => {
               pressedOutside = outside(e, dialog);
             });
-            dialog.addEventListener('pointerup', (e) => {
+            dialog.addEventListener("pointerup", (e) => {
               if (pressedOutside && outside(e, dialog)) dialog.close();
             });
           }
         }
 
         // Scroll snap sync + IntersectionObserver fallback
-        if (deck && 'onscrollsnapchange' in HTMLElement.prototype) {
-          deck.addEventListener('scrollsnapchange', (event) => {
-            if (mode !== 'scroll') return;
+        if (deck && "onscrollsnapchange" in HTMLElement.prototype) {
+          deck.addEventListener("scrollsnapchange", (event) => {
+            if (mode !== "scroll") return;
             const target = event.snapTargetBlock;
             if (target instanceof HTMLElement) {
-              const idx = Number(target.getAttribute('data-slide-index'));
+              const idx = Number(target.getAttribute("data-slide-index"));
               if (!Number.isNaN(idx)) updateIndicator(idx);
             }
           });
@@ -2653,12 +3109,14 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
         const observer = new IntersectionObserver(
           (entries) => {
-            if (mode !== 'scroll') return;
+            if (mode !== "scroll") return;
             const visible = entries
               .filter((e) => e.isIntersecting)
               .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
             if (visible[0]) {
-              const idx = Number(visible[0].target.getAttribute('data-slide-index'));
+              const idx = Number(
+                visible[0].target.getAttribute("data-slide-index"),
+              );
               if (!Number.isNaN(idx)) updateIndicator(idx);
             }
           },
@@ -2667,45 +3125,60 @@ function getVideoProvider(item: KaryaMediaItem): string {
         slides.forEach((slide) => observer.observe(slide));
 
         // Keyboard navigation
-        document.addEventListener('keydown', (e) => {
+        document.addEventListener("keydown", (e) => {
           const target = e.target;
           if (
             target instanceof HTMLElement &&
-            ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
           ) {
             return;
           }
           // Leave the native dialog's Escape handling and button activation intact.
           if (lightbox instanceof HTMLDialogElement && lightbox.open) return;
-          if (target instanceof HTMLElement && [' ', 'Enter'].includes(e.key) && target.closest('button, a, summary')) return;
-          if (e.key === 'Escape' && isDrawerOpen()) {
+          if (
+            target instanceof HTMLElement &&
+            [" ", "Enter"].includes(e.key) &&
+            target.closest("button, a, summary")
+          )
+            return;
+          if (e.key === "Escape" && isDrawerOpen()) {
             e.preventDefault();
             setDrawerOpen(false);
             return;
           }
-          if (window.innerWidth <= 980 && isDrawerOpen() && e.key.toLowerCase() !== 'i') {
+          if (
+            window.innerWidth <= 980 &&
+            isDrawerOpen() &&
+            e.key.toLowerCase() !== "i"
+          ) {
             return;
           }
 
-          if (e.key === 'ArrowRight' || (mode === 'deck' && e.key === 'ArrowDown')) {
+          if (
+            e.key === "ArrowRight" ||
+            (mode === "deck" && e.key === "ArrowDown")
+          ) {
             e.preventDefault();
             step(1);
-          } else if (e.key === 'ArrowLeft' || (mode === 'deck' && e.key === 'ArrowUp')) {
+          } else if (
+            e.key === "ArrowLeft" ||
+            (mode === "deck" && e.key === "ArrowUp")
+          ) {
             e.preventDefault();
             step(-1);
-          } else if (e.key === ' ' && mode === 'deck') {
+          } else if (e.key === " " && mode === "deck") {
             e.preventDefault();
             step(1);
-          } else if (e.key.toLowerCase() === 'i') {
+          } else if (e.key.toLowerCase() === "i") {
             e.preventDefault();
             setDrawerOpen(!isDrawerOpen());
-          } else if (e.key.toLowerCase() === 'f') {
+          } else if (e.key.toLowerCase() === "f") {
             e.preventDefault();
             toggleFullscreen();
-          } else if (e.key === 'Home') {
+          } else if (e.key === "Home") {
             e.preventDefault();
             goToSlide(visibleIndices()[0] ?? 0, true);
-          } else if (e.key === 'End') {
+          } else if (e.key === "End") {
             const v = visibleIndices();
             e.preventDefault();
             goToSlide(v[v.length - 1] ?? 0, true);
@@ -2720,7 +3193,7 @@ function getVideoProvider(item: KaryaMediaItem): string {
             const Ctx = window.AudioContext || window.webkitAudioContext;
             if (!Ctx) return;
             if (!audioCtx) audioCtx = new Ctx();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (audioCtx.state === "suspended") audioCtx.resume();
             const dur = 0.24;
             const bufLen = Math.floor(audioCtx.sampleRate * dur);
             const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
@@ -2735,15 +3208,27 @@ function getVideoProvider(item: KaryaMediaItem): string {
             const src = audioCtx.createBufferSource();
             src.buffer = buf;
             const filter = audioCtx.createBiquadFilter();
-            filter.type = 'bandpass';
+            filter.type = "bandpass";
             filter.frequency.setValueAtTime(1150, audioCtx.currentTime);
-            filter.frequency.exponentialRampToValueAtTime(2400, audioCtx.currentTime + dur * 0.45);
-            filter.frequency.exponentialRampToValueAtTime(750, audioCtx.currentTime + dur);
+            filter.frequency.exponentialRampToValueAtTime(
+              2400,
+              audioCtx.currentTime + dur * 0.45,
+            );
+            filter.frequency.exponentialRampToValueAtTime(
+              750,
+              audioCtx.currentTime + dur,
+            );
             filter.Q.value = 0.9;
             const gain = audioCtx.createGain();
             gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            gain.gain.linearRampToValueAtTime(
+              0.18,
+              audioCtx.currentTime + 0.03,
+            );
+            gain.gain.exponentialRampToValueAtTime(
+              0.001,
+              audioCtx.currentTime + dur,
+            );
             src.connect(filter).connect(gain).connect(audioCtx.destination);
             src.start();
           } catch (_) {
@@ -2752,15 +3237,17 @@ function getVideoProvider(item: KaryaMediaItem): string {
         };
 
         document.querySelectorAll('[data-flipbook="true"]').forEach((wrap) => {
-          const book = wrap.querySelector('.k-flipbook');
-          const leaves = Array.from(wrap.querySelectorAll('.k-flip-leaf'));
-          const prevB = wrap.querySelector('[data-flip-prev]');
-          const nextB = wrap.querySelector('[data-flip-next]');
-          const status = wrap.querySelector('[data-flip-status]');
-          const zoomB = wrap.querySelector('[data-flip-zoom]');
-          const soundB = wrap.querySelector('[data-flip-sound]');
-          const totalPages = Number(wrap.getAttribute('data-flipbook-count') || 0);
-          const groupName = wrap.getAttribute('data-flipbook-group') || '';
+          const book = wrap.querySelector(".k-flipbook");
+          const leaves = Array.from(wrap.querySelectorAll(".k-flip-leaf"));
+          const prevB = wrap.querySelector("[data-flip-prev]");
+          const nextB = wrap.querySelector("[data-flip-next]");
+          const status = wrap.querySelector("[data-flip-status]");
+          const zoomB = wrap.querySelector("[data-flip-zoom]");
+          const soundB = wrap.querySelector("[data-flip-sound]");
+          const totalPages = Number(
+            wrap.getAttribute("data-flipbook-count") || 0,
+          );
+          const groupName = wrap.getAttribute("data-flipbook-group") || "";
           const maxFlip = Math.max(0, Math.floor((totalPages - 1) / 2));
           if (!book || !leaves.length) return;
 
@@ -2769,13 +3256,13 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
           const syncBook = (silent = false) => {
             if (!silent) playFlipSound(soundOn);
-            book.setAttribute('data-flip-index', String(flipped));
-            book.classList.toggle('is-closed-front', flipped === 0);
+            book.setAttribute("data-flip-index", String(flipped));
+            book.classList.toggle("is-closed-front", flipped === 0);
 
             leaves.forEach((leaf, i) => {
               const isFlipped = i < flipped;
-              leaf.classList.toggle('is-flipped', isFlipped);
-              leaf.style.transform = '';
+              leaf.classList.toggle("is-flipped", isFlipped);
+              leaf.style.transform = "";
               // Maintain realistic stacking order on both sides of the spine
               leaf.style.zIndex = String(isFlipped ? i + 1 : leaves.length - i);
             });
@@ -2804,19 +3291,22 @@ function getVideoProvider(item: KaryaMediaItem): string {
             syncBook(false);
           };
 
-          prevB?.addEventListener('click', () => turn(-1));
-          nextB?.addEventListener('click', () => turn(1));
+          prevB?.addEventListener("click", () => turn(-1));
+          nextB?.addEventListener("click", () => turn(1));
 
-          soundB?.addEventListener('click', () => {
+          soundB?.addEventListener("click", () => {
             soundOn = !soundOn;
-            soundB.setAttribute('aria-pressed', String(soundOn));
-            soundB.textContent = soundOn ? 'Sound' : 'Muted';
+            soundB.setAttribute("aria-pressed", String(soundOn));
+            soundB.textContent = soundOn ? "Sound" : "Muted";
             if (soundOn) playFlipSound(true);
           });
 
-          zoomB?.addEventListener('click', () => {
-            const targetPageIdx = flipped === 0 ? 0 : Math.min(totalPages - 1, flipped * 2 - 1);
-            const triggers = wrap.querySelectorAll(`[data-lightbox-group="${groupName}"]`);
+          zoomB?.addEventListener("click", () => {
+            const targetPageIdx =
+              flipped === 0 ? 0 : Math.min(totalPages - 1, flipped * 2 - 1);
+            const triggers = wrap.querySelectorAll(
+              `[data-lightbox-group="${groupName}"]`,
+            );
             const target = triggers[targetPageIdx];
             if (target instanceof HTMLElement) openLightboxGroup(target);
           });
@@ -2828,8 +3318,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
           let dragLeaf = null;
           let dragging = false;
 
-          book.addEventListener('pointerdown', (e) => {
-            if (e.button !== 0 && e.pointerType === 'mouse') return;
+          book.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0 && e.pointerType === "mouse") return;
             const rect = book.getBoundingClientRect();
             const relX = (e.clientX - rect.left) / rect.width;
             dragStartX = e.clientX;
@@ -2849,14 +3339,15 @@ function getVideoProvider(item: KaryaMediaItem): string {
               dragLeaf = null;
             }
             if (dragLeaf) {
-              dragLeaf.classList.add('is-dragging');
-              if (dragDir === 1) dragLeaf.style.zIndex = String(leaves.length + 5);
+              dragLeaf.classList.add("is-dragging");
+              if (dragDir === 1)
+                dragLeaf.style.zIndex = String(leaves.length + 5);
               else dragLeaf.style.zIndex = String(leaves.length + 5);
             }
             book.setPointerCapture?.(e.pointerId);
           });
 
-          book.addEventListener('pointermove', (e) => {
+          book.addEventListener("pointermove", (e) => {
             if (!dragging || !dragLeaf) return;
             const rect = book.getBoundingClientRect();
             dragDelta = e.clientX - dragStartX;
@@ -2879,8 +3370,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
             const moved = Math.abs(dragDelta);
 
             if (dragLeaf) {
-              dragLeaf.classList.remove('is-dragging');
-              dragLeaf.style.transform = '';
+              dragLeaf.classList.remove("is-dragging");
+              dragLeaf.style.transform = "";
             }
 
             if (moved < 8) {
@@ -2901,58 +3392,85 @@ function getVideoProvider(item: KaryaMediaItem): string {
             dragDelta = 0;
           };
 
-          book.addEventListener('pointerup', endDrag);
-          book.addEventListener('pointercancel', endDrag);
+          book.addEventListener("pointerup", endDrag);
+          book.addEventListener("pointercancel", endDrag);
 
           syncBook(true);
         });
 
-        sectionFilter?.addEventListener('change', () => {
+        sectionFilter?.addEventListener("change", () => {
           const filter = sectionFilter.value;
           groupSections.forEach((group) => {
-            group.hidden = filter !== 'all' && group.getAttribute('data-group-section') !== filter;
+            group.hidden =
+              filter !== "all" &&
+              group.getAttribute("data-group-section") !== filter;
           });
         });
 
         // Cover portrait parallax + "One person." statement scroll reveal
-        const coverSlide = document.querySelector(".k-slide[data-kind='cover']");
-        const coverPortrait = coverSlide?.querySelector('.k-cover-portrait');
+        const coverSlide = document.querySelector(
+          ".k-slide[data-kind='cover']",
+        );
+        const coverPortrait = coverSlide?.querySelector(".k-cover-portrait");
         const coverLayers = coverSlide
           ? [
-              { el: coverSlide.querySelector('.k-display'), speed: 0.18, start: 0.18, span: 0.67 },
-              { el: coverSlide.querySelector('.k-lead'), speed: 0.24, start: 0.14, span: 0.66 },
-              { el: coverSlide.querySelector('.k-cover-alumnus'), speed: 0.28, start: 0.12, span: 0.64 },
-              { el: coverSlide.querySelector('.k-cover-meta'), speed: 0.28, start: 0.12, span: 0.64 },
+              {
+                el: coverSlide.querySelector(".k-display"),
+                speed: 0.18,
+                start: 0.18,
+                span: 0.67,
+              },
+              {
+                el: coverSlide.querySelector(".k-lead"),
+                speed: 0.24,
+                start: 0.14,
+                span: 0.66,
+              },
+              {
+                el: coverSlide.querySelector(".k-cover-alumnus"),
+                speed: 0.28,
+                start: 0.12,
+                span: 0.64,
+              },
+              {
+                el: coverSlide.querySelector(".k-cover-meta"),
+                speed: 0.28,
+                start: 0.12,
+                span: 0.64,
+              },
             ].filter((layer) => layer.el)
           : [];
         const statementSections = Array.from(
           document.querySelectorAll(".k-slide[data-kind='metrics']"),
         ).map((el) => ({
           el,
-          words: Array.from(el.querySelectorAll('.k-statement-word')),
+          words: Array.from(el.querySelectorAll(".k-statement-word")),
         }));
-        const worldSlideEl = document.getElementById('right-hand');
+        const worldSlideEl = document.getElementById("right-hand");
         const worldWords = worldSlideEl
-          ? Array.from(worldSlideEl.querySelectorAll('.k-world-word'))
+          ? Array.from(worldSlideEl.querySelectorAll(".k-world-word"))
           : [];
         const worldItems = worldSlideEl
-          ? Array.from(worldSlideEl.querySelectorAll('.k-world-item'))
+          ? Array.from(worldSlideEl.querySelectorAll(".k-world-item"))
           : [];
-        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const reducedMotionQuery = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        );
         let coverTicking = false;
 
         function updateCoverParallax() {
           coverTicking = false;
           const resetMotion =
-            reducedMotionQuery.matches || body.classList.contains('is-deck-mode');
+            reducedMotionQuery.matches ||
+            body.classList.contains("is-deck-mode");
 
           if (coverSlide && coverPortrait) {
             if (resetMotion) {
-              coverPortrait.style.removeProperty('--k-cover-y');
-              coverPortrait.style.removeProperty('--k-cover-opacity');
+              coverPortrait.style.removeProperty("--k-cover-y");
+              coverPortrait.style.removeProperty("--k-cover-opacity");
               coverLayers.forEach(({ el }) => {
-                el.style.removeProperty('--k-el-y');
-                el.style.removeProperty('--k-el-opacity');
+                el.style.removeProperty("--k-el-y");
+                el.style.removeProperty("--k-el-opacity");
               });
             } else {
               const rect = coverSlide.getBoundingClientRect();
@@ -2961,14 +3479,20 @@ function getVideoProvider(item: KaryaMediaItem): string {
               const offsetY = -progress * height * 0.48;
               const fade = Math.min(Math.max((progress - 0.08) / 0.64, 0), 1);
               const opacity = 1 - fade * fade;
-              coverPortrait.style.setProperty('--k-cover-y', `${offsetY.toFixed(1)}px`);
-              coverPortrait.style.setProperty('--k-cover-opacity', opacity.toFixed(3));
+              coverPortrait.style.setProperty(
+                "--k-cover-y",
+                `${offsetY.toFixed(1)}px`,
+              );
+              coverPortrait.style.setProperty(
+                "--k-cover-opacity",
+                opacity.toFixed(3),
+              );
               coverLayers.forEach(({ el, speed, start, span }) => {
                 const y = -progress * height * speed;
                 const f = Math.min(Math.max((progress - start) / span, 0), 1);
                 const op = 1 - f * f;
-                el.style.setProperty('--k-el-y', `${y.toFixed(1)}px`);
-                el.style.setProperty('--k-el-opacity', op.toFixed(3));
+                el.style.setProperty("--k-el-y", `${y.toFixed(1)}px`);
+                el.style.setProperty("--k-el-opacity", op.toFixed(3));
               });
             }
           }
@@ -2977,8 +3501,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
             if (!words.length) return;
             if (resetMotion) {
               words.forEach((word) => {
-                word.style.removeProperty('--k-word-opacity');
-                word.style.removeProperty('--k-word-y');
+                word.style.removeProperty("--k-word-opacity");
+                word.style.removeProperty("--k-word-y");
               });
             } else {
               const vh = Math.max(window.innerHeight, 1);
@@ -2988,16 +3512,17 @@ function getVideoProvider(item: KaryaMediaItem): string {
               const raw = Math.min(Math.max((vh - center) / (vh * 0.5), 0), 1);
               const wordSpan = 0.42;
               const step =
-                words.length > 1
-                  ? (1 - wordSpan) / (words.length - 1)
-                  : 0;
+                words.length > 1 ? (1 - wordSpan) / (words.length - 1) : 0;
               words.forEach((word, i) => {
                 const start = i * step;
-                const local = Math.min(Math.max((raw - start) / wordSpan, 0), 1);
+                const local = Math.min(
+                  Math.max((raw - start) / wordSpan, 0),
+                  1,
+                );
                 const eased = local * (2 - local);
                 const offsetY = (1 - eased) * 10;
-                word.style.setProperty('--k-word-opacity', eased.toFixed(3));
-                word.style.setProperty('--k-word-y', `${offsetY.toFixed(1)}px`);
+                word.style.setProperty("--k-word-opacity", eased.toFixed(3));
+                word.style.setProperty("--k-word-y", `${offsetY.toFixed(1)}px`);
               });
             }
           });
@@ -3005,18 +3530,21 @@ function getVideoProvider(item: KaryaMediaItem): string {
           if (worldSlideEl) {
             if (resetMotion) {
               worldWords.forEach((word) => {
-                word.style.removeProperty('--k-world-word-y');
-                word.style.removeProperty('--k-world-word-opacity');
+                word.style.removeProperty("--k-world-word-y");
+                word.style.removeProperty("--k-world-word-opacity");
               });
               worldItems.forEach((item) => {
-                item.style.removeProperty('--k-world-opacity');
-                item.style.removeProperty('--k-world-y');
+                item.style.removeProperty("--k-world-opacity");
+                item.style.removeProperty("--k-world-y");
               });
             } else {
               const vh = Math.max(window.innerHeight, 1);
               const rect = worldSlideEl.getBoundingClientRect();
               const center = rect.top + rect.height / 2;
-              const raw = Math.min(Math.max((vh * 0.96 - center) / (vh * 0.56), 0), 1);
+              const raw = Math.min(
+                Math.max((vh * 0.96 - center) / (vh * 0.56), 0),
+                1,
+              );
 
               // Phase 1 (0.00 -> 0.42): "My" rises slowly first, then "World" rises slowly second
               const titleSpan = 0.28;
@@ -3026,11 +3554,20 @@ function getVideoProvider(item: KaryaMediaItem): string {
                   : 0;
               worldWords.forEach((word, i) => {
                 const start = i * titleStep;
-                const tLocal = Math.min(Math.max((raw - start) / titleSpan, 0), 1);
+                const tLocal = Math.min(
+                  Math.max((raw - start) / titleSpan, 0),
+                  1,
+                );
                 const tEased = tLocal * (2 - tLocal);
                 const ty = (1 - tEased) * 26;
-                word.style.setProperty('--k-world-word-y', `${ty.toFixed(1)}px`);
-                word.style.setProperty('--k-world-word-opacity', tEased.toFixed(3));
+                word.style.setProperty(
+                  "--k-world-word-y",
+                  `${ty.toFixed(1)}px`,
+                );
+                word.style.setProperty(
+                  "--k-world-word-opacity",
+                  tEased.toFixed(3),
+                );
               });
 
               // Phase 2 (0.34 -> 1.00): 4 pointers gently stagger up one after another
@@ -3043,11 +3580,17 @@ function getVideoProvider(item: KaryaMediaItem): string {
                   : 0;
               worldItems.forEach((item, i) => {
                 const start = itemsStart + i * step;
-                const local = Math.min(Math.max((raw - start) / itemSpan, 0), 1);
+                const local = Math.min(
+                  Math.max((raw - start) / itemSpan, 0),
+                  1,
+                );
                 const eased = local * (2 - local);
                 const offsetY = (1 - eased) * 22;
-                item.style.setProperty('--k-world-opacity', eased.toFixed(3));
-                item.style.setProperty('--k-world-y', `${offsetY.toFixed(1)}px`);
+                item.style.setProperty("--k-world-opacity", eased.toFixed(3));
+                item.style.setProperty(
+                  "--k-world-y",
+                  `${offsetY.toFixed(1)}px`,
+                );
               });
             }
           }
@@ -3060,26 +3603,31 @@ function getVideoProvider(item: KaryaMediaItem): string {
           }
         };
 
-        window.addEventListener('scroll', scheduleCoverParallax, { passive: true });
-        window.addEventListener('resize', scheduleCoverParallax, { passive: true });
-        reducedMotionQuery.addEventListener?.('change', scheduleCoverParallax);
+        window.addEventListener("scroll", scheduleCoverParallax, {
+          passive: true,
+        });
+        window.addEventListener("resize", scheduleCoverParallax, {
+          passive: true,
+        });
+        reducedMotionQuery.addEventListener?.("change", scheduleCoverParallax);
         updateCoverParallax();
 
         // Native /karya horizontal testimonials carousel
-        document.querySelectorAll('[data-k-testimonials]').forEach((root) => {
-          const rail = root.querySelector('[data-kt-rail]');
-          const cards = Array.from(root.querySelectorAll('[data-kt-card]'));
-          const prev = root.querySelector('[data-kt-prev]');
-          const next = root.querySelector('[data-kt-next]');
-          const counter = root.querySelector('[data-kt-count]');
+        document.querySelectorAll("[data-k-testimonials]").forEach((root) => {
+          const rail = root.querySelector("[data-kt-rail]");
+          const cards = Array.from(root.querySelectorAll("[data-kt-card]"));
+          const prev = root.querySelector("[data-kt-prev]");
+          const next = root.querySelector("[data-kt-next]");
+          const counter = root.querySelector("[data-kt-count]");
           if (!rail || !cards.length) return;
 
           let current = 0;
           const total = cards.length;
-          const pad = (n) => String(n).padStart(2, '0');
+          const pad = (n) => String(n).padStart(2, "0");
 
           const sync = () => {
-            if (counter) counter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+            if (counter)
+              counter.textContent = `${pad(current + 1)} / ${pad(total)}`;
             if (prev) prev.disabled = current <= 0;
             if (next) next.disabled = current >= total - 1;
           };
@@ -3087,52 +3635,336 @@ function getVideoProvider(item: KaryaMediaItem): string {
           const scrollToCard = (idx) => {
             current = Math.max(0, Math.min(total - 1, idx));
             const target = cards[current];
-            rail.scrollTo({ left: target.offsetLeft - rail.offsetLeft, behavior: 'smooth' });
+            rail.scrollTo({
+              left: target.offsetLeft - rail.offsetLeft,
+              behavior: "smooth",
+            });
             sync();
           };
 
-          prev?.addEventListener('click', () => scrollToCard(current - 1));
-          next?.addEventListener('click', () => scrollToCard(current + 1));
+          prev?.addEventListener("click", () => scrollToCard(current - 1));
+          next?.addEventListener("click", () => scrollToCard(current + 1));
 
           let scrollTick = false;
-          rail.addEventListener('scroll', () => {
-            if (scrollTick) return;
-            scrollTick = true;
-            requestAnimationFrame(() => {
-              scrollTick = false;
-              const base = rail.scrollLeft + rail.offsetLeft + 24;
-              let best = 0;
-              let bestDist = Infinity;
-              cards.forEach((c, i) => {
-                const d = Math.abs(c.offsetLeft - base);
-                if (d < bestDist) {
-                  bestDist = d;
-                  best = i;
+          rail.addEventListener(
+            "scroll",
+            () => {
+              if (scrollTick) return;
+              scrollTick = true;
+              requestAnimationFrame(() => {
+                scrollTick = false;
+                const base = rail.scrollLeft + rail.offsetLeft + 24;
+                let best = 0;
+                let bestDist = Infinity;
+                cards.forEach((c, i) => {
+                  const d = Math.abs(c.offsetLeft - base);
+                  if (d < bestDist) {
+                    bestDist = d;
+                    best = i;
+                  }
+                });
+                if (best !== current) {
+                  current = best;
+                  sync();
                 }
               });
-              if (best !== current) {
-                current = best;
-                sync();
-              }
-            });
-          }, { passive: true });
+            },
+            { passive: true },
+          );
 
           sync();
         });
+
+        // Mobile progressive disclosure (<= 640px, scroll mode):
+        // Exclusive drawer behavior across ALL content sections (entries,
+        // special layouts, showreel, journey, testimonials). Initial section
+        // starts open (or hash target); tapping morphs + to − and reveals up
+        // to 6 items at a time for multi-item grids.
+        const mobileQuery = window.matchMedia("(max-width: 640px)");
+        const MOBILE_BATCH = 6;
+        const COLLAPSIBLE_KINDS = new Set([
+          "entry",
+          "reel",
+          "journey",
+          "testimonials",
+        ]);
+        const mobileEntries = [];
+
+        slides.forEach((slide) => {
+          if (!COLLAPSIBLE_KINDS.has(slide.dataset.kind || "")) return;
+          const head = slide.querySelector(".k-slide__head, .k-t-head");
+          if (!head) return;
+
+          const grid = slide.querySelector(
+            ".k-media-grid, .k-cries-spread__gallery",
+          );
+          const panel =
+            grid ||
+            slide.querySelector(
+              ".k-ppm-grid, .k-vault-split, .k-flipbook-layout, .k-cries-cover-layout, .k-cine-split, .k-photo-reader, .k-bfi-split, .k-reel-shell, .k-journey-grid, .k-t-rail",
+            );
+          if (!panel) return;
+
+          const frames = grid
+            ? Array.from(grid.children).filter((el) =>
+                el.classList.contains("k-media-frame"),
+              )
+            : [];
+
+          const total = frames.length;
+          const videoCount = frames.filter((f) =>
+            f.querySelector(
+              "video, [data-inline-video], .k-media-trigger--video",
+            ),
+          ).length;
+          const getNoun = (count) =>
+            videoCount === total
+              ? count === 1
+                ? "video"
+                : "videos"
+              : videoCount === 0
+                ? count === 1
+                  ? "photo"
+                  : "photos"
+                : count === 1
+                  ? "item"
+                  : "items";
+          const titleText =
+            head.querySelector("h2, h1, h3")?.textContent?.trim() || "section";
+
+          const panelId = panel.id || `m-panel-${slide.id}`;
+          panel.id = panelId;
+
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "k-m-toggle";
+          toggle.setAttribute("aria-controls", panelId);
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.setAttribute(
+            "aria-label",
+            total > 0
+              ? `Expand ${titleText} (${total} ${getNoun(total)})`
+              : `Expand ${titleText}`,
+          );
+          const plusIcon = document.createElement("span");
+          plusIcon.className = "k-m-plus";
+          plusIcon.setAttribute("aria-hidden", "true");
+          toggle.append(plusIcon);
+          head.append(toggle);
+
+          const actions = document.createElement("div");
+          actions.className = "k-m-actions";
+          const moreBtn = document.createElement("button");
+          moreBtn.type = "button";
+          moreBtn.className = "k-m-btn k-m-btn--more";
+          const collapseBtn = document.createElement("button");
+          collapseBtn.type = "button";
+          collapseBtn.className = "k-m-btn k-m-btn--collapse";
+          collapseBtn.textContent = "Collapse ↑";
+          actions.append(moreBtn, collapseBtn);
+          panel.insertAdjacentElement("afterend", actions);
+
+          const entry = {
+            slide,
+            head,
+            frames,
+            total,
+            titleText,
+            toggle,
+            actions,
+            moreBtn,
+            collapseBtn,
+            expanded: false,
+            visibleCount: total > 0 ? Math.min(MOBILE_BATCH, total) : 0,
+          };
+
+          const isMobileScroll = () =>
+            mobileQuery.matches && body.classList.contains("is-scroll-mode");
+
+          const renderEntry = () => {
+            if (!isMobileScroll()) {
+              slide.removeAttribute("data-m-collapsible");
+              slide.removeAttribute("data-m-state");
+              frames.forEach((f) => f.classList.remove("is-m-hidden"));
+              toggle.setAttribute("aria-expanded", "true");
+              return;
+            }
+            slide.setAttribute("data-m-collapsible", "true");
+            slide.setAttribute(
+              "data-m-state",
+              entry.expanded ? "expanded" : "collapsed",
+            );
+            toggle.setAttribute("aria-expanded", String(entry.expanded));
+
+            if (!entry.expanded) {
+              toggle.setAttribute(
+                "aria-label",
+                total > 0
+                  ? `Expand ${titleText} (${total} ${getNoun(total)})`
+                  : `Expand ${titleText}`,
+              );
+              frames.forEach((f) => f.classList.remove("is-m-hidden"));
+              moreBtn.hidden = true;
+              return;
+            }
+
+            toggle.setAttribute("aria-label", `Collapse ${titleText}`);
+            frames.forEach((f, idx) => {
+              f.classList.toggle("is-m-hidden", idx >= entry.visibleCount);
+            });
+            const remaining = total - entry.visibleCount;
+            if (remaining > 0) {
+              const nextBatch = Math.min(MOBILE_BATCH, remaining);
+              moreBtn.textContent =
+                remaining <= MOBILE_BATCH
+                  ? `Show ${remaining} more ${getNoun(remaining)}`
+                  : `Show ${nextBatch} more (${remaining} left)`;
+              moreBtn.hidden = false;
+            } else {
+              moreBtn.hidden = true;
+            }
+          };
+
+          const toggleEntry = (forceState) => {
+            if (!isMobileScroll()) return;
+            const next =
+              typeof forceState === "boolean" ? forceState : !entry.expanded;
+            if (!next && entry.expanded && slide.getBoundingClientRect().top < -4) {
+              entry.expanded = false;
+              entry.visibleCount = Math.min(MOBILE_BATCH, total);
+              renderEntry();
+              slide.scrollIntoView({ behavior: "smooth", block: "start" });
+              return;
+            }
+            if (next) {
+              const beforeTop = slide.getBoundingClientRect().top;
+              let closedAbove = false;
+              mobileEntries.forEach((other) => {
+                if (other !== entry && other.expanded) {
+                  if (other.slide.getBoundingClientRect().top < beforeTop) {
+                    closedAbove = true;
+                  }
+                  other.expanded = false;
+                  other.visibleCount = Math.min(MOBILE_BATCH, other.total);
+                  other.render();
+                }
+              });
+              entry.expanded = true;
+              entry.visibleCount = Math.min(MOBILE_BATCH, total);
+              renderEntry();
+              if (closedAbove) {
+                const afterTop = slide.getBoundingClientRect().top;
+                const delta = afterTop - beforeTop;
+                if (Math.abs(delta) > 1) {
+                  window.scrollBy({ top: delta, behavior: "instant" });
+                }
+              }
+              return;
+            }
+            entry.expanded = false;
+            entry.visibleCount = Math.min(MOBILE_BATCH, total);
+            renderEntry();
+          };
+
+          toggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleEntry();
+          });
+
+          head.addEventListener("click", (e) => {
+            if (e.target.closest("button, a")) return;
+            toggleEntry();
+          });
+
+          moreBtn.addEventListener("click", () => {
+            entry.visibleCount = Math.min(
+              total,
+              entry.visibleCount + MOBILE_BATCH,
+            );
+            renderEntry();
+          });
+
+          collapseBtn.addEventListener("click", () => toggleEntry(false));
+
+          entry.render = renderEntry;
+          entry.open = () => {
+            if (!isMobileScroll()) return;
+            mobileEntries.forEach((other) => {
+              if (other !== entry && other.expanded) {
+                other.expanded = false;
+                other.visibleCount = Math.min(MOBILE_BATCH, other.total);
+                other.render();
+              }
+            });
+            entry.expanded = true;
+            entry.visibleCount = Math.min(MOBILE_BATCH, total);
+            renderEntry();
+          };
+          mobileEntries.push(entry);
+        });
+
+        let lastAccordionActive = null;
+        let mobileInitialized = false;
+        const syncMobileAccordion = () => {
+          const active =
+            mobileQuery.matches && body.classList.contains("is-scroll-mode");
+          if (active === lastAccordionActive) return;
+          lastAccordionActive = active;
+          body.classList.toggle("is-mobile-accordion", active);
+          if (active && !mobileInitialized) {
+            mobileInitialized = true;
+            const hasHashEntry =
+              Boolean(location.hash) &&
+              mobileEntries.some(
+                (e) =>
+                  `#${e.slide.id}` === location.hash ||
+                  (e.slide.dataset.slideAliases || "")
+                    .split(" ")
+                    .some((alias) => `#${alias}` === location.hash),
+              );
+            if (!hasHashEntry && mobileEntries.length > 0) {
+              mobileEntries[0].expanded = true;
+              mobileEntries[0].visibleCount = Math.min(
+                MOBILE_BATCH,
+                mobileEntries[0].total,
+              );
+            }
+          }
+          mobileEntries.forEach((e) => e.render());
+        };
+
+        mobileQuery.addEventListener?.("change", syncMobileAccordion);
+        new MutationObserver(syncMobileAccordion).observe(body, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+        syncMobileAccordion();
 
         // Initial hash sync
         syncFullscreen();
         syncSkippedUI();
         if (location.hash) {
-          const matchIdx = slides.findIndex((s) => `#${s.id}` === location.hash || (s.dataset.slideAliases || "").split(" ").some(alias => `#${alias}` === location.hash));
+          const matchIdx = slides.findIndex(
+            (s) =>
+              `#${s.id}` === location.hash ||
+              (s.dataset.slideAliases || "")
+                .split(" ")
+                .some((alias) => `#${alias}` === location.hash),
+          );
           if (matchIdx !== -1) {
             updateIndicator(matchIdx);
-            if (location.hash !== `#${slides[matchIdx].id}`) {
+            const targetSlide = slides[matchIdx];
+            const mEntry = mobileEntries.find((e) => e.slide === targetSlide);
+            if (mEntry) mEntry.open();
+            if (location.hash !== `#${targetSlide.id}`) {
               // An old project link now points to a shared slide. Resolve it
               // after layout, without animating through the entire portfolio.
               requestAnimationFrame(() => {
-                slides[matchIdx].scrollIntoView({ behavior: 'instant', block: 'start' });
-                history.replaceState(null, '', `#${slides[matchIdx].id}`);
+                targetSlide.scrollIntoView({
+                  behavior: "instant",
+                  block: "start",
+                });
+                history.replaceState(null, "", `#${targetSlide.id}`);
                 updateIndicator(matchIdx);
               });
             }
