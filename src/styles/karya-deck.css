@@ -3619,7 +3619,7 @@ body.is-deck-mode #superprof .k-media-grid--duo {
 }
 
 /* Bold 2-slot typographic callout filling the bottom-right corner of the 5×3 grids */
-:is(#bfi-london, #outernet-london, #into-the-flux, #dambulla-food-culture, #funeral-rituals-odisha, #bhaguni-kalahandi) .k-bfi-callout {
+:is(#bfi-london, #outernet-london, #into-the-flux, #dambulla-food-culture, #funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set) .k-bfi-callout {
   grid-column: span 2;
   display: flex;
   flex-direction: column;
@@ -3636,18 +3636,18 @@ body.is-deck-mode #superprof .k-media-grid--duo {
   text-wrap: balance;
 }
 
-:is(#funeral-rituals-odisha, #bhaguni-kalahandi) .k-bfi-callout--credit {
+:is(#funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london) .k-bfi-callout--credit {
   gap: 0.28rem;
 }
 
-:is(#funeral-rituals-odisha, #bhaguni-kalahandi) .k-callout-main {
+:is(#funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london) .k-callout-main {
   font-size: clamp(1.3rem, 2.25vw, 2rem);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.03em;
 }
 
-#funeral-rituals-odisha .k-callout-sub {
+:is(#funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set) .k-callout-sub {
   font-size: clamp(1.05rem, 1.6vw, 1.4rem);
   font-weight: 600;
   line-height: 1.15;
@@ -3655,7 +3655,7 @@ body.is-deck-mode #superprof .k-media-grid--duo {
   opacity: 0.86;
 }
 
-:is(#funeral-rituals-odisha, #dambulla-food-culture, #bhaguni-kalahandi) .k-callout-note {
+:is(#funeral-rituals-odisha, #dambulla-food-culture, #bhaguni-kalahandi, #bhaguni-on-set, #outernet-london, #bfi-london) .k-callout-note {
   margin-top: 0.35rem;
   font-size: clamp(0.78rem, 1vw, 0.9rem);
   font-weight: 400;
@@ -3665,7 +3665,7 @@ body.is-deck-mode #superprof .k-media-grid--duo {
 }
 
 @media (max-width: 640px) {
-  :is(#bfi-london, #outernet-london, #into-the-flux, #dambulla-food-culture, #funeral-rituals-odisha, #bhaguni-kalahandi) .k-bfi-callout {
+  :is(#bfi-london, #outernet-london, #into-the-flux, #dambulla-food-culture, #funeral-rituals-odisha, #bhaguni-kalahandi, #bhaguni-on-set) .k-bfi-callout {
     grid-column: 1 / -1;
     padding-inline: 0;
   }
@@ -7885,9 +7885,9 @@ body.is-deck-mode #all-stories-about-hands .k-media-grid--contact-30 {
   align-content: center;
 }
 
-/* Bold 3-slot callout completing row 4 of the 7×4 Experiments (hands) grid (25 + 3 = 28) */
+/* Bold 2-slot callout completing row 4 of the 7×4 Experiments (hands) grid (26 + 2 = 28) */
 #all-stories-about-hands .k-hands-callout {
-  grid-column: span 3;
+  grid-column: span 2;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -7903,7 +7903,7 @@ body.is-deck-mode #all-stories-about-hands .k-media-grid--contact-30 {
 
 @media (max-width: 900px) {
   #all-stories-about-hands .k-hands-callout {
-    grid-column: span 3;
+    grid-column: span 2;
   }
 }
 
@@ -8378,6 +8378,56 @@ body.is-deck-mode #all-stories-about-hands .k-media-grid--contact-30 {
   flex-direction: column;
   gap: clamp(0.85rem, 1.8vw, 1.5rem);
   max-inline-size: 26ch;
+}
+
+#bfi-dayrate-dream .k-bfi-note {
+  max-inline-size: min(100%, 38rem);
+  gap: clamp(1.35rem, 2.4vw, 2rem);
+}
+
+#bfi-dayrate-dream .k-bfi-note__answer {
+  margin: 0;
+  font-family: var(--k-sans);
+  font-size: clamp(1.15rem, 1.85vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.38;
+  letter-spacing: -0.018em;
+  color: inherit;
+  opacity: 0.94;
+  text-wrap: pretty;
+}
+
+#bfi-dayrate-dream .k-bfi-note__dream {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.55rem, 1.05vw, 0.85rem);
+  padding-top: clamp(1.2rem, 2vw, 1.65rem);
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+#bfi-dayrate-dream .k-bfi-note__copy {
+  font-size: clamp(0.95rem, 1.3vw, 1.12rem);
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  opacity: 0.72;
+  max-inline-size: 46ch;
+}
+
+#bfi-dayrate-dream .k-bfi-note__math {
+  font-size: clamp(1.5rem, 2.75vw, 2.35rem);
+  line-height: 1.08;
+}
+
+#bfi-dayrate-dream .k-bfi-note__someday {
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  margin-top: 0.1rem;
+  opacity: 0.76;
+}
+
+#bfi-dayrate-dream .k-bfi-note__aside {
+  font-size: clamp(0.84rem, 1.05vw, 0.96rem);
+  margin-top: -0.35rem;
+  opacity: 0.56;
 }
 
 .k-bfi-note__copy {

@@ -600,7 +600,15 @@ function getVideoProvider(item: KaryaMediaItem): string {
                           </p>
                         )}
                         {slide.entry.note && (
-                          <p class="k-meta">{slide.entry.note}</p>
+                          <p class="k-meta">
+                            {slide.entry.note.startsWith('Client: ') ? (
+                              <Fragment>
+                                <strong>Client:</strong> {slide.entry.note.slice('Client: '.length)}
+                              </Fragment>
+                            ) : (
+                              slide.entry.note
+                            )}
+                          </p>
                         )}
                         {slide.entry.fit && (
                           <p class="k-meta k-fit">
@@ -1132,12 +1140,17 @@ function getVideoProvider(item: KaryaMediaItem): string {
                         </figure>
 
                         <div class="k-bfi-note">
-                          <p class="k-bfi-note__copy">
-                            If for a single-day photoshoot someone could pay me £820 as a solo photographer, can I do it for all 30 days in a month to earn:
+                          <p class="k-bfi-note__answer">
+                            I really don’t believe in previous CTC, but believe in how much the new role can offer and how much I am expecting to give my best.
                           </p>
-                          <p class="k-bfi-note__math">30 × £820 = £24,600</p>
-                          <p class="k-bfi-note__someday">Someday!!!</p>
-                          <p class="k-bfi-note__aside">(Maybe I just need a right manager!!!)</p>
+                          <div class="k-bfi-note__dream">
+                            <p class="k-bfi-note__copy">
+                              If for a single-day photoshoot someone could pay me £820 as a solo photographer, can I do it for all 30 days in a month to earn:
+                            </p>
+                            <p class="k-bfi-note__math">30 × £820 = £24,600</p>
+                            <p class="k-bfi-note__someday">Someday!!!</p>
+                            <p class="k-bfi-note__aside">(Maybe I just need a right manager!!!)</p>
+                          </div>
                         </div>
                       </div>
                     )}
@@ -1417,20 +1430,27 @@ function getVideoProvider(item: KaryaMediaItem): string {
 
                           return null;
                         })}
-                        {(slide.id === 'bfi-london' || slide.id === 'outernet-london' || slide.id === 'into-the-flux') && (
+                        {slide.id === 'into-the-flux' && (
                           <div class="k-bfi-callout">
-                            <span>
-                              {slide.id === 'bfi-london'
-                                ? 'Another £820 Photoshoot'
-                                : slide.id === 'into-the-flux'
-                                  ? '10,000+ Visitors'
-                                  : 'The £820 Photoshoot'}
-                            </span>
+                            <span>10,000+ Visitors</span>
                           </div>
                         )}
-                        {slide.id === 'bhaguni-kalahandi' && (
+                        {slide.id === 'outernet-london' && (
                           <div class="k-bfi-callout k-bfi-callout--credit">
-                            <span class="k-callout-main">Selected for 57th IFFI Goa 2026</span>
+                            <span class="k-callout-main">Outernet London</span>
+                            <span class="k-callout-note">The £820 Photoshoot</span>
+                          </div>
+                        )}
+                        {slide.id === 'bfi-london' && (
+                          <div class="k-bfi-callout k-bfi-callout--credit">
+                            <span class="k-callout-main">British Film Institute</span>
+                            <span class="k-callout-note">Another £820 Photoshoot</span>
+                          </div>
+                        )}
+                        {(slide.id === 'bhaguni-kalahandi' || slide.id === 'bhaguni-on-set') && (
+                          <div class="k-bfi-callout k-bfi-callout--credit">
+                            <span class="k-callout-main">Baghuni: Feature Film</span>
+                            <span class="k-callout-sub">Selected for 57th IFFI Goa 2026</span>
                             <span class="k-callout-note">Expected release 2027.</span>
                           </div>
                         )}
@@ -1448,7 +1468,8 @@ function getVideoProvider(item: KaryaMediaItem): string {
                         {slide.id === 'irushi-tennekoon-studio' && (
                           <div class="k-bfi-callout k-bfi-callout--single">
                             <span class="k-callout-main">Irushi Tennekoon</span>
-                            <span class="k-callout-note">Animation Studio · Chevening Scholar</span>
+                            <span class="k-callout-note">Animation Studio</span>
+                            <span class="k-callout-note">Colombo, Sri Lanka</span>
                           </div>
                         )}
                         {slide.id === 'funeral-rituals-odisha' && (

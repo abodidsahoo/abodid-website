@@ -450,9 +450,10 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'hermosa',
-        title: 'Hermosa Design Studio',
+        title: 'Brand Film Production',
         meta: 'Hindi & English · Brand film · Furnmill · ₹9,68,000 working budget',
         role: 'Director · Producer · Casting · Budgeting · Editor',
+        note: 'Client: Hermosa Design Studio',
         fit: 'Bilingual films, full production.',
         layout: 'duo',
         surface: 'backdrop-2',
@@ -482,9 +483,10 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'hermosa-ppm',
-        title: 'Hermosa Design Studio: PPM Deck',
+        title: 'Brand Film Production: PPM Deck',
         meta: 'Furnmill Brand Film · 65 pages · Treatment, Script & Working Budget',
         role: 'Director · Editor · Producer · Writer',
+        note: 'Client: Hermosa Design Studio',
         fit: 'Brand scripts and shot plans.',
         keywords: ['Brand Guidelines', 'Moodboard', 'Scripts', 'References', 'Factory Photos'],
         layout: 'deck-scroll',
@@ -575,7 +577,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
     entries: [
       {
         id: 'bhaguni-kalahandi',
-        title: 'Baghuni: Feature Film',
+        title: 'Rural Location Recce',
         meta: 'Rural Locations in Odisha · Kalahandi District · 13 Frames',
         role: 'Unit Still Photographer · Rural Field Documentation',
         fit: 'Quiet rural field observation.',
@@ -652,8 +654,8 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'bhaguni-on-set',
-        title: 'Baghuni: On Set (Unit Stills)',
-        meta: 'Feature Film · Rural Locations in Odisha · Dance Like a Tiger · 15 Frames',
+        title: 'Film Set (Unit Stills)',
+        meta: 'Feature Film · Rural Locations in Odisha · Dance Like a Tiger · 13 Frames',
         role: 'Unit Still Photographer · Behind the Scenes',
         fit: 'Unobtrusive unit stills.',
         keywords: ['Feature Film', 'Unit Stills', 'On Set', 'Rural Odisha', 'Kalahandi'],
@@ -723,16 +725,6 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
           {
             src: '/karya/bhaguni-kalahandi/set-11.webp',
             alt: 'Close-up detail of warm body paint being brushed above an embroidered blue and gold costume',
-            aspect: 'portrait',
-          },
-          {
-            src: '/karya/bhaguni-kalahandi/set-12.webp',
-            alt: 'Painted performer holding two tall bamboo poles while makeup artists finish preparing his legs',
-            aspect: 'portrait',
-          },
-          {
-            src: '/karya/bhaguni-kalahandi/set-13.webp',
-            alt: 'Young actor in blue school uniform walking through dry straw past film lights',
             aspect: 'portrait',
           },
         ],
@@ -1223,12 +1215,12 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       {
         id: 'all-stories-about-hands',
         title: 'Experiments',
-        meta: 'All stories are about hands. · 25 Frames · Monochrome Film Grain',
+        meta: 'All stories are about hands. · 26 Frames · Monochrome Film Grain',
         role: 'Photographer · Visual Essayist',
         fit: 'Human stories through gesture.',
         layout: 'contact-30',
         surface: 'backdrop-1',
-        media: Array.from({ length: 25 }, (_, i) => {
+        media: Array.from({ length: 26 }, (_, i) => {
           const num = String(i + 1).padStart(2, '0');
           return {
             src: `/karya/hands/hand-${num}.webp`,
@@ -1660,7 +1652,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'bfi-london',
-        title: 'British Film Institute',
+        title: 'Film Screening Documentation',
         meta: 'Commissioned · £820 One-Day Shoot · BFI Southbank · 13 Frames',
         role: 'Commissioned Photographer · Visual Storyteller',
         fit: 'Commissioned event storytelling.',
@@ -1738,7 +1730,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'bfi-dayrate-dream',
-        title: 'The £24,600 / Month Daydream',
+        title: 'What was your previous CTC?',
         meta: 'BFI Day Rate · £820 × 30 Days',
         layout: 'bfi-invoice-split',
         surface: 'backdrop-2',
@@ -1753,7 +1745,7 @@ export const KARYA_CHAPTERS: KaryaChapter[] = [
       },
       {
         id: 'outernet-london',
-        title: 'Outernet',
+        title: 'Media Space Documentation',
         meta: 'London · Royal College of Art · 2023–2025 · 13 Frames',
         role: 'Photographer · Documentation',
         fit: 'Immersive-space photography.',
